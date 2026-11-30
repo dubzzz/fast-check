@@ -302,8 +302,8 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
       ava:
-        specifier: ^8.5.0
-        version: 8.5.0(rollup@4.68.9)(supports-color@8.1.1)
+        specifier: ^8.6.0
+        version: 8.6.0(rollup@4.68.9)(supports-color@8.1.1)
       esm:
         specifier: ^3.2.25
         version: 3.2.25
@@ -5047,8 +5047,8 @@ packages:
     peerDependencies:
       postcss: ^8.1.0
 
-  ava@8.5.0:
-    resolution: {integrity: sha512-b3QZLx0R6vziwOZFhXySwu8rt/6UKmhCkjV1m7GlibzG2I1jXbHTZdbtvXUHbIDyPphMuC6AuHGZ6l5++QNklg==}
+  ava@8.6.0:
+    resolution: {integrity: sha512-+dL6qq7ptAtq2Oci0DwgBwMFzyTvEJgl+aLhEFIGUAE5PXU3iTCib5LQ2JBBb3iESCTnxdCbYZfoFICWG++mDA==}
     engines: {node: ^22.20 || ^24.12 || >=26}
     hasBin: true
     peerDependencies:
@@ -16350,7 +16350,7 @@ snapshots:
       postcss: 8.5.34
       postcss-value-parser: 4.2.0
 
-  ava@8.5.0(rollup@4.68.9)(supports-color@8.1.1):
+  ava@8.6.0(rollup@4.68.9)(supports-color@8.1.1):
     dependencies:
       '@vercel/nft': 1.11.16(rollup@4.68.9)(supports-color@8.1.1)
       acorn: 8.19.0
