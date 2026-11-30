@@ -6,7 +6,9 @@ function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
   return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
 }
 
-function classifyUse(j: JSCodeshift, path: ASTPath): 'await' | 'promise' | 'sync' | 'unknown' {
+type Usage = 'await' | 'promise' | 'sync' | 'unknown';
+
+function classifyUse(j: JSCodeshift, path: ASTPath): Usage {
   const parent = path.parent.node;
   if (j.AwaitExpression.check(parent)) return 'await';
   if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) return 'unknown';
@@ -45,11 +47,30 @@ export default function transform(file: FileInfo, api: API): string {
       )
       .paths();
   }
+  function bindingUses(binding: Identifier, seen = new Set<Identifier>()): Usage[] {
+    if (seen.has(binding)) return ['unknown'];
+    seen.add(binding);
+    return references(binding).flatMap((ref) => {
+      const declarator = ref.parent.node;
+      const declaration = ref.parent.parent;
+      if (
+        j.VariableDeclarator.check(declarator) &&
+        declarator.init === ref.node &&
+        j.Identifier.check(declarator.id) &&
+        j.VariableDeclaration.check(declaration.node) &&
+        declaration.node.kind === 'const' &&
+        !j.ExportNamedDeclaration.check(declaration.parent.node)
+      ) {
+        return bindingUses(declarator.id, seen);
+      }
+      return [classifyUse(j, ref)];
+    });
+  }
   function statements(source: string) {
     return j(source).find(j.Program).get().node.body;
   }
-  function replaceStatement(path: ASTPath<Statement>, source: string) {
-    const replacement = statements(source);
+  function replaceStatement(path: ASTPath<Statement>, source: string | Statement[]) {
+    const replacement = typeof source === 'string' ? statements(source) : source;
     replacement[0].comments = path.node.comments;
     path.replace(...replacement);
     changed = true;
@@ -98,15 +119,27 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
         continue;
       }
       if (!awaited) {
-        const uses = references(declarator.id).map((ref) => classifyUse(j, ref));
+        const uses = bindingUses(declarator.id);
         const promise = uses.includes('promise');
         const sync = uses.includes('sync');
-        if (promise || uses.includes('unknown') || !sync) {
+        if ((promise && sync) || uses.includes('unknown') || (!promise && !sync)) {
           report(
             promise && sync
               ? 'Cannot migrate a result used both synchronously and through promise methods.'
               : 'Indirect or uncertain result consumption or an unused result requires manual migration.',
           );
+          continue;
+        }
+        if (promise) {
+          const name = freshName('runDetails');
+          const [declaration, assertion] = statements(capture(name, false));
+          const pending = j.callExpression(j.memberExpression(assertion.expression, j.identifier('then')), [
+            j.arrowFunctionExpression([], j.identifier(name)),
+          ]);
+          replaceStatement(statement, [
+            declaration,
+            j.variableDeclaration('const', [j.variableDeclarator(declarator.id, pending)]),
+          ]);
           continue;
         }
       }

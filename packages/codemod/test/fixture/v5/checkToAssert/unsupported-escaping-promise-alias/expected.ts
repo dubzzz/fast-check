@@ -3,6 +3,7 @@ import { myProperty as property } from 'my-property-store';
 
 const out = fc.check(property);
 const alias = out;
-alias['then']((details) => {
+consume(alias);
+alias.then((details) => {
   console.log(details.failed);
 });
