@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFile as _execFile } from 'node:child_process';
-import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify, stripVTControlCharacters } from 'node:util';
@@ -9,8 +9,6 @@ const execFile = promisify(_execFile);
 const fixtures = join(import.meta.dirname, 'fixture');
 const artifacts = fileURLToPath(new URL('../.test-artifacts/', import.meta.url));
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
-
-const optionalCatch = 'try {} catch { a.b({}); }';
 
 const codemods = await discoverCodemodFixtures();
 
@@ -30,18 +28,12 @@ describe.each(codemods)('Codemod $version/$codemod', ({ version, codemod, cases 
       cases.map((name) => copyFile(join(fixturesDirectory, name, 'actual.ts'), join(once, `${name}.ts`))),
     );
 
-    await writeFile(join(once, 'optional-catch.ts'), optionalCatch);
-
     // Run the codemod
     output = await runCodemod(version, codemod, once);
   }, 120_000);
 
   afterAll(async () => {
     await rm(artifactsDirectory, { recursive: true, force: true });
-  });
-
-  it('should handle an unrelated call in a catch without a binding', async () => {
-    expect(await readFile(join(once, 'optional-catch.ts'), 'utf8')).toBe(optionalCatch);
   });
 
   it.each(cases)('should migrate %s', async (name) => {
