@@ -47,7 +47,7 @@ if (isMainThread) {
 }
 ```
 
-Refer to our [end-to-end tests](test/e2e) for more examples.
+Refer to the tests defined `test/main.spec.ts` for a living example of how you can use this package with a test runner such as Jest.
 
 ## Extra options
 
@@ -72,26 +72,11 @@ const property = propertyFor(new URL(import.meta.url), { randomSource: 'worker' 
 
 ## Minimal requirements
 
-| @fast-check/worker | fast-check                        | Node                                                             | TypeScript (optional)                      |
-| ------------------ | --------------------------------- | ---------------------------------------------------------------- | ------------------------------------------ |
-| **0.7**            | ^4.10.3 \|\| ^5.0.0<sup>(1)</sup> | ≥20.19.0<sup>(2)</sup> (fast-check 4)<br>≥22.12.0 (fast-check 5) | ≥5.0 (fast-check 4)<br>≥5.8 (fast-check 5) |
-| **0.6**            | ^4.0.0                            | ≥20.19.0<sup>(2)</sup>                                           | ≥5.0                                       |
-| **0.5**            | ^4.0.0                            | ≥14.18.0<sup>(3)</sup><sup>(4)</sup><sup>(5)</sup>               | ≥5.0                                       |
-| **0.4**            | ^3.4.0 \|\| ^4.0.0<sup>(6)</sup>  | ≥14.18.0<sup>(3)</sup><sup>(4)</sup><sup>(5)</sup>               | ≥4.1 (fast-check 3)<br>≥5.0 (fast-check 4) |
-| **0.3**            | ^3.4.0                            | ≥14.18.0<sup>(3)</sup><sup>(4)</sup><sup>(5)</sup>               | ≥4.1                                       |
-| **0.2**            | ^3.4.0                            | ≥14.18.0<sup>(3)</sup><sup>(4)</sup><sup>(5)</sup>               | ≥4.1                                       |
-| **0.1**            | ^3.4.0                            | ≥14.18.0<sup>(3)</sup><sup>(4)</sup><sup>(5)</sup>               | ≥4.1                                       |
-| **0.0**            | ^3.0.0<sup>(7)</sup>              | ≥14.18.0<sup>(3)</sup><sup>(4)</sup><sup>(5)</sup>               | ≥4.1                                       |
+- Node ≥14.18.0<sup>(1)</sup><sup>(2)</sup><sup>(3)</sup>
+- TypeScript ≥4.1 (optional)
 
-<details>
-<summary>More details...</summary>
+_(1): `worker_threads` alone would only require Node ≥10.5.0, but our usage of `require(node:*)` forces us to request at least Node ≥14.18.0_
 
-1. Prereleases of fast-check matching `>=5.0.0-alpha <5.0.0` are also supported.
-2. Since 0.6.0, this package is ESM-only. Loading it from CommonJS requires Node support for `require(esm)`; test runners such as Jest may require additional [ESM setup](../jest/README.md#extra-setup-for-fast-checkworker-060-and-later).
-3. `worker_threads` alone would only require Node ≥10.5.0, but our usage of `require(node:*)` forces us to request at least Node ≥14.18.0.
-4. Versions up to 0.5 target the ES2020 specification, which is quite well supported (more than 94%) by any Node ≥14.5.0.
-5. This package requires a version of Node able to understand `package.json#exports`, supported by any Node ≥12.17.0.
-6. Official support for version 4.x of fast-check starts at 0.4.2.
-7. Since 0.0.4, fast-check ^3.4.0 is required.
+_(2): this package targets ES2020 specification which is quite well supported (more than 94%) by any Node ≥14.5.0_
 
-</details>
+_(3): this package requires a version of node able to understand `package.json#exports`, supported by any Node ≥12.17.0_
