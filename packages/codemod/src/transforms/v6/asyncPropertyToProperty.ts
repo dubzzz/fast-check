@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift } from 'jscodeshift';
 import { findBinding, memberName } from '../fastCheck.js';
 
@@ -55,5 +56,5 @@ export default function transform(file: FileInfo, api: API): string {
       return renamed;
     });
   });
-  return changed ? root.toSource({ quote: 'single' }) : file.source;
+  return changed ? printSource(root, file.source) : file.source;
 }

@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type { API, FileInfo } from 'jscodeshift';
 import { reportUnsupported } from '../reportUnsupported.js';
 
@@ -30,5 +31,5 @@ export default function transform(file: FileInfo, api: API): string {
     changed = true;
   });
 
-  return changed ? root.toSource({ quote: 'single' }) : file.source;
+  return changed ? printSource(root, file.source) : file.source;
 }

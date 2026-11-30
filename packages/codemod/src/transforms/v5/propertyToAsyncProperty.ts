@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifier } from 'jscodeshift';
 import { awaitContext } from '../allowAwait.js';
 import { findBinding, importedName, isReference, memberName } from '../fastCheck.js';
@@ -189,5 +190,5 @@ export default function transform(file: FileInfo, api: API): string {
     if (j.MemberExpression.check(property.node.callee)) property.node.callee.property = j.identifier('asyncProperty');
     for (const apply of applyConsumers) apply();
   }
-  return root.toSource({ quote: 'single' });
+  return printSource(root, file.source);
 }

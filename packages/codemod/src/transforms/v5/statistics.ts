@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type {
   API,
   ASTPath,
@@ -88,5 +89,5 @@ export default function transform(file: FileInfo, api: API): string {
       ),
     );
   }
-  return root.toSource({ quote: 'single' });
+  return printSource(root, file.source);
 }
