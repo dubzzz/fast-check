@@ -158,40 +158,26 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     }
 
     if (j.ReturnStatement.check(path.parent.node) && isStatementInList(j, path.parent)) {
-      const stillSync = freshName('stillSync');
-      const done = freshName('done');
-      const syncOut = freshName('syncOut');
-      const resolve = freshName('resolve');
-      const asyncOut = freshName('asyncOut');
-      const resolver = freshName('r');
+      const out = freshName('out');
+      const execution = freshName('execution');
       const result = freshName('result');
       replaceStatement(
         path.parent,
-        `let ${stillSync} = true;
-let ${done} = false;
-let ${syncOut}${type('!: ' + namespace + '.RunDetails<unknown>')};
-let ${resolve}${type('!: (result: typeof ' + syncOut + ') => void')};
-const ${asyncOut} = new Promise${type('<typeof ' + syncOut + '>')}((${resolver}) => (${resolve} = ${resolver}));
-
-${namespace}.assert(${property.name}, {
+        `let ${out}${type('!: ' + namespace + '.RunDetails<unknown>')};
+const ${execution} = ${namespace}.assert(${property.name}, {
   noDefaultPlugins: true,
   plugins: [
     () => ({
       onAllRunsComplete(${result}) {
-        ${done} = true;
-        if (${stillSync}) {
-          ${syncOut} = ${result};
-        }
-        ${resolve}(${result});
+        ${out} = ${result};
       },
     }),
   ],
 });
-if (${done}) {
-  return ${syncOut};
+if (${execution} === undefined) {
+  return ${out};
 }
-${stillSync} = false;
-return ${asyncOut};`,
+return ${execution}.then(() => ${out});`,
       );
       continue;
     }

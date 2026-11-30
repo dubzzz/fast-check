@@ -1,29 +1,19 @@
 import * as fc from 'fast-check';
 
 function run(property) {
-  let stillSync = true;
-  let done = false;
-  let syncOut!: fc.RunDetails<unknown>;
-  let resolve!: (result: typeof syncOut) => void;
-  const asyncOut = new Promise<typeof syncOut>((r) => (resolve = r));
-
-  fc.assert(property, {
+  let out!: fc.RunDetails<unknown>;
+  const execution = fc.assert(property, {
     noDefaultPlugins: true,
     plugins: [
       () => ({
         onAllRunsComplete(result) {
-          done = true;
-          if (stillSync) {
-            syncOut = result;
-          }
-          resolve(result);
+          out = result;
         },
       }),
     ],
   });
-  if (done) {
-    return syncOut;
+  if (execution === undefined) {
+    return out;
   }
-  stillSync = false;
-  return asyncOut;
+  return execution.then(() => out);
 }
