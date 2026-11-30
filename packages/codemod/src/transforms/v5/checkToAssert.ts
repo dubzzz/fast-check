@@ -6,15 +6,18 @@ function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
   return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
 }
 
-function isPromiseUse(j: JSCodeshift, path: ASTPath): boolean {
+function classifyUse(j: JSCodeshift, path: ASTPath): 'await' | 'promise' | 'sync' | 'unknown' {
   const parent = path.parent.node;
-  return (
-    j.MemberExpression.check(parent) &&
-    parent.object === path.node &&
-    !parent.computed &&
-    j.Identifier.check(parent.property) &&
-    ['then', 'catch', 'finally'].includes(parent.property.name)
-  );
+  if (j.AwaitExpression.check(parent)) return 'await';
+  if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) return 'unknown';
+  const name =
+    !parent.computed && j.Identifier.check(parent.property)
+      ? parent.property.name
+      : parent.computed && j.StringLiteral.check(parent.property)
+        ? parent.property.value
+        : undefined;
+  if (name === undefined) return 'unknown';
+  return ['then', 'catch', 'finally'].includes(name) ? 'promise' : 'sync';
 }
 
 export default function transform(file: FileInfo, api: API): string {
@@ -95,14 +98,14 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
         continue;
       }
       if (!awaited) {
-        const uses = references(declarator.id);
-        const promise = uses.some((ref) => isPromiseUse(j, ref));
-        const sync = uses.some((ref) => !j.AwaitExpression.check(ref.parent.node) && !isPromiseUse(j, ref));
-        if (promise || !sync) {
+        const uses = references(declarator.id).map((ref) => classifyUse(j, ref));
+        const promise = uses.includes('promise');
+        const sync = uses.includes('sync');
+        if (promise || uses.includes('unknown') || !sync) {
           report(
             promise && sync
               ? 'Cannot migrate a result used both synchronously and through promise methods.'
-              : 'Indirect promise consumption or an unused result requires manual migration.',
+              : 'Indirect or uncertain result consumption or an unused result requires manual migration.',
           );
           continue;
         }
