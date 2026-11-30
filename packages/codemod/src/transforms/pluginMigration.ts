@@ -8,8 +8,15 @@ import type {
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { findBinding, importedName as fastCheckName, isFastCheckNamespace, isReference } from './fastCheck.js';
+import {
+  findBinding,
+  findBindings,
+  importedName as fastCheckName,
+  isFastCheckNamespace,
+  isReference,
+} from './fastCheck.js';
 import { reportUnsupported } from './reportUnsupported.js';
+import { parseSource } from './parseSource.js';
 
 export type Expression = Exclude<CallExpression['arguments'][number], SpreadElement>;
 
@@ -65,7 +72,7 @@ function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): strin
     j.CallExpression.check(init) &&
     j.Identifier.check(init.callee) &&
     init.callee.name === 'require' &&
-    !declaration.scope.lookup('require') &&
+    !findBindings(j, declaration, 'require') &&
     init.arguments.length === 1 &&
     j.StringLiteral.check(init.arguments[0]) &&
     init.arguments[0].value === 'fast-check'
@@ -167,7 +174,7 @@ export function migratePluginCalls(
   migrate: (site: PluginCall) => PluginEdit | undefined,
 ): string {
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   const calls = root.find(j.CallExpression).paths();
   const globalCalls = calls.filter((path) => runnerName(j, path, path.node) === 'configureGlobal');
   const hasCheck = calls.some((path) => runnerName(j, path, path.node) === 'check');

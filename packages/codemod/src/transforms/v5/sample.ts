@@ -3,10 +3,11 @@ import { allowAwait } from '../allowAwait.js';
 import { reportUnsupported } from '../reportUnsupported.js';
 import { importedName } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
+import { parseSource } from '../parseSource.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
     const { callee, arguments: args } = path.node;
     if (importedName(j, path, callee) !== 'sample') continue;

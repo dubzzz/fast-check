@@ -1,22 +1,23 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
+import { findBinding, findBindings } from '../fastCheck.js';
 import { reportUnsupported } from '../reportUnsupported.js';
+import { parseSource } from '../parseSource.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   const expression = j.template.expression;
   function isFastCheckRandom(path: ASTPath<CallExpression>, name: string): boolean {
-    const bindings = path.scope.lookup(name)?.getBindings()[name];
-    if (bindings?.length !== 1) return false;
-    const binding = bindings[0];
+    const binding = findBinding(j, path, name);
+    if (!binding) return false;
     const annotation = binding.node.typeAnnotation?.typeAnnotation;
     if (!j.TSTypeReference.check(annotation)) return false;
     const type = annotation.typeName;
     const qualified = j.TSQualifiedName.check(type);
     if (qualified && (!j.Identifier.check(type.right) || type.right.name !== 'Random')) return false;
     const imported = qualified ? type.left : type;
-    if (!j.Identifier.check(imported) || binding.scope.lookupType(imported.name)) return false;
-    const specifierPath = binding.scope.lookup(imported.name)?.getBindings()[imported.name]?.[0]?.parent;
+    if (!j.Identifier.check(imported) || findBindings(j, binding, imported.name, 'type')) return false;
+    const specifierPath = findBinding(j, binding, imported.name)?.parent;
     const declaration = specifierPath?.parent.node;
     if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') return false;
     const specifier = specifierPath.node;
