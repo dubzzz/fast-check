@@ -5,6 +5,7 @@ import { importedName } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
 
 export default function transform(file: FileInfo, api: API): string {
+  let changed = false;
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
   const root = j(file.source);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
@@ -20,15 +21,27 @@ export default function transform(file: FileInfo, api: API): string {
     if (property === undefined) {
       reportUnsupported(api, path.node, 'If the sample input is a property, set noPredicateExecution to true.');
     }
-    if (!awaited) path.replace(j.awaitExpression(path.node));
+    if (!awaited) {
+      path.replace(j.awaitExpression(path.node));
+      changed = true;
+    }
     if (args.length > 2) continue;
     const options = samplingOptions(j, params);
     if (!options) continue;
     const { opts, keys } = options;
     if (keys.includes('logger')) continue;
-    if (property) opts.properties.push(j.objectProperty(j.identifier('noPredicateExecution'), j.booleanLiteral(true)));
-    if (opts.properties.length) args[1] = opts;
-    else if (params) args.splice(1, 1);
+    if (property) {
+      opts.properties.push(j.objectProperty(j.identifier('noPredicateExecution'), j.booleanLiteral(true)));
+      changed = true;
+    }
+    if (opts.properties.length && opts !== params) {
+      args[1] = opts;
+      changed = true;
+    } else if (!opts.properties.length && params) {
+      args.splice(1, 1);
+      changed = true;
+    }
   }
+  if (!changed) return file.source;
   return root.toSource({ quote: 'single' });
 }
