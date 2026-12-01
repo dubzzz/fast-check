@@ -30,7 +30,7 @@ Run a preset to apply multiple transforms in order:
 - `v5/minimal` (≥5.0.0): all v5 transforms.
 - `v5/recommended` (≥5.0.0): `v5/minimal` plus `v6/asyncPropertyToProperty`.
 
-For example: `npx @fast-check/codemod@latest v5/recommended ./src`.
+For example: `npx @fast-check/codemod@latest v5/recommended .`.
 
 **Unitary rules**
 
