@@ -12,6 +12,7 @@ const optionsIndex = new Map([
 const factories = ['congruential32', 'mersenne', 'xorshift128plus', 'xoroshiro128plus'];
 
 export default function transform(file: FileInfo, api: API): string {
+  let changed = false;
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
   const root = j(file.source);
   const imports = root.find(j.ImportDeclaration);
@@ -86,9 +87,11 @@ export default function transform(file: FileInfo, api: API): string {
         names.add(local);
         newFactories.set(factory, local);
       }
+      changed = true;
       prop.value = Object.assign(j.identifier(local), { comments: prop.value.comments });
     }
   });
+  if (!changed) return file.source;
   for (const [factory, local] of newFactories) {
     const spec = j.importSpecifier(j.identifier(factory), local === factory ? null : j.identifier(local));
     imports.at(0).insertBefore(j.importDeclaration([spec], j.stringLiteral('pure-rand/generator/' + factory)));

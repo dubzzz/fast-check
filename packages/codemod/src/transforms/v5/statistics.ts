@@ -39,6 +39,7 @@ function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {
 }
 
 export default function transform(file: FileInfo, api: API): string {
+  let changed = false;
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
   const root = j(file.source);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
@@ -65,6 +66,7 @@ export default function transform(file: FileInfo, api: API): string {
     const options = samplingOptions(j, params);
     const logger = options?.opts.properties[options.keys.indexOf('logger')];
     const log = j.ObjectProperty.check(logger) ? logger.value : undefined;
+    changed = true;
     const result = j.awaitExpression(path.node);
     if (!options || (log && !canMoveLogger(j, path, log))) {
       reportUnsupported(
@@ -88,5 +90,6 @@ export default function transform(file: FileInfo, api: API): string {
       ),
     );
   }
+  if (!changed) return file.source;
   return root.toSource({ quote: 'single' });
 }
