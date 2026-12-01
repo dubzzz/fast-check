@@ -16,7 +16,6 @@ export default function transform(file: FileInfo, api: API): string {
     randomTypeFactory,
     // Expose properties hidden by hooks before making their consumers asynchronous.
     lifecyclePlugins,
-    // Await check() before replacing it with assert() and capturing its result.
     propertyToAsyncProperty,
     checkToAssert,
     runnerPlugins,
