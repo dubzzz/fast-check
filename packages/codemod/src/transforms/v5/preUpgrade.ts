@@ -15,9 +15,9 @@ export default function transform(file: FileInfo, api: API): string {
     stringUnit,
     randomTypeFactory,
     lifecyclePlugins,
+    runnerPlugins, // Before checkToAssert so global reporters shared with check() stay unmigrated.
     checkToAssert,
     propertyToAsyncProperty,
-    runnerPlugins,
   ];
   let source = file.source;
   for (const transform of transforms) {
