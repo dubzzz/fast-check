@@ -10,6 +10,8 @@ Requires Node.js 22.12.0 or later. Run a transform on a file or directory:
 
 ```sh
 npx @fast-check/codemod@latest <transform> <path>
+pnpm dlx @fast-check/codemod@latest <transform> <path>
+yarn dlx @fast-check/codemod@latest <transform> <path>
 ```
 
 Add `--dry --print` to preview changes without writing files. Commit your work before running a codemod, then review the diff.
@@ -19,6 +21,18 @@ Patterns that require manual migration are left unchanged and reported with thei
 ## Transforms
 
 ### Migrate to v5
+
+**Presets**
+
+Run a preset to apply multiple transforms in order:
+
+- `v5/preUpgrade` (≥4.11.0): all v5 transforms usable before upgrading.
+- `v5/minimal` (≥5.0.0): all v5 transforms.
+- `v5/recommended` (≥5.0.0): all v5 transforms plus `v6/asyncPropertyToProperty`.
+
+For example: `npx @fast-check/codemod@latest v5/recommended .`.
+
+**Unitary rules**
 
 <details><summary><code>v5/defaultImport</code> (≥1.0.0)<sup><a href="#minimum-fast-check-version">(1)</a></sup> — Replaces default imports with namespace imports</summary>
 
