@@ -9,7 +9,7 @@ import runnerPlugins from './runnerPlugins.js';
 import stringUnit from './stringUnit.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  return [
+  const transforms = [
     defaultImport,
     randomMethods,
     stringUnit,
@@ -18,5 +18,10 @@ export default function transform(file: FileInfo, api: API): string {
     checkToAssert,
     propertyToAsyncProperty,
     runnerPlugins,
-  ].reduce((source, transform) => transform({ ...file, source }, api), file.source);
+  ];
+  let source = file.source;
+  for (const transform of transforms) {
+    source = transform({ ...file, source }, api);
+  }
+  return source;
 }

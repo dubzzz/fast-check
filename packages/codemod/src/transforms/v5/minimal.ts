@@ -4,8 +4,10 @@ import sample from './sample.js';
 import statistics from './statistics.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  return [preUpgrade, sample, statistics].reduce(
-    (source, transform) => transform({ ...file, source }, api),
-    file.source,
-  );
+  const transforms = [preUpgrade, sample, statistics];
+  let source = file.source;
+  for (const transform of transforms) {
+    source = transform({ ...file, source }, api);
+  }
+  return source;
 }
