@@ -22,6 +22,8 @@ Patterns that require manual migration are left unchanged and reported with thei
 
 ### Migrate to v5
 
+**Presets**
+
 Run a preset to apply multiple transforms in order:
 
 - `v5/minimal` (≥5.0.0): all v5 transforms.
@@ -29,6 +31,8 @@ Run a preset to apply multiple transforms in order:
 - `v5/recommended` (≥5.0.0): `v5/minimal` plus `v6/asyncPropertyToProperty` to replace the deprecated alias.
 
 For example: `npx @fast-check/codemod@latest v5/recommended ./src`.
+
+**Unitary rules**
 
 <details><summary><code>v5/defaultImport</code> (≥1.0.0)<sup><a href="#minimum-fast-check-version">(1)</a></sup> — Replaces default imports with namespace imports</summary>
 
