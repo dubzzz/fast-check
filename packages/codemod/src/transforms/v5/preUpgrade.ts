@@ -15,8 +15,8 @@ export default function transform(file: FileInfo, api: API): string {
     stringUnit,
     randomTypeFactory,
     lifecyclePlugins,
-    propertyToAsyncProperty,
     checkToAssert,
+    propertyToAsyncProperty,
     runnerPlugins,
   ].reduce((source, transform) => transform({ ...file, source }, api), file.source);
 }
