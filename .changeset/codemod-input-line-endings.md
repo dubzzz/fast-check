@@ -2,4 +2,4 @@
 '@fast-check/codemod': patch
 ---
 
-Preserve the input line ending when printing codemod output.
+Use the input line ending for codemod output and preserve embedded line breaks in multiline literals.
