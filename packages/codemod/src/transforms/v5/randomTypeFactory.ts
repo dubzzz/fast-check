@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type { API, FileInfo } from 'jscodeshift';
 import { findBinding, memberName } from '../fastCheck.js';
 import { reportUnsupported } from '../reportUnsupported.js';
@@ -97,5 +98,5 @@ export default function transform(file: FileInfo, api: API): string {
     const spec = j.importSpecifier(j.identifier(factory), local === factory ? null : j.identifier(local));
     imports.at(0).insertBefore(j.importDeclaration([spec], j.stringLiteral('pure-rand/generator/' + factory)));
   }
-  return root.toSource({ quote: 'single' });
+  return printSource(root, file.source);
 }

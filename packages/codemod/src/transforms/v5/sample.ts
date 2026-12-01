@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type { API, FileInfo } from 'jscodeshift';
 import { allowAwait } from '../allowAwait.js';
 import { reportUnsupported } from '../reportUnsupported.js';
@@ -44,5 +45,5 @@ export default function transform(file: FileInfo, api: API): string {
     }
   }
   if (!changed) return file.source;
-  return root.toSource({ quote: 'single' });
+  return printSource(root, file.source);
 }

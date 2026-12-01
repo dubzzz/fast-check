@@ -1,3 +1,4 @@
+import { printSource } from '../printSource.js';
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { findBinding, importedName, isReference } from '../fastCheck.js';
 import { reportUnsupported } from '../reportUnsupported.js';
@@ -217,5 +218,5 @@ return ${execution}.then(() => ${out});`,
     }
     report('This check() expression requires manual migration.');
   }
-  return changed ? root.toSource({ quote: 'single' }) : file.source;
+  return changed ? printSource(root, file.source) : file.source;
 }

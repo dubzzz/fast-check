@@ -1,3 +1,4 @@
+import { printSource } from './printSource.js';
 import type {
   API,
   ASTPath,
@@ -365,5 +366,5 @@ export function migratePluginCalls(
       j.importDeclaration([j.importNamespaceSpecifier(j.identifier(namespace))], j.stringLiteral('fast-check')),
     );
   }
-  return changed ? root.toSource({ quote: 'single' }) : file.source;
+  return changed ? printSource(root, file.source) : file.source;
 }
