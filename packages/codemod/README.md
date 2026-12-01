@@ -157,8 +157,6 @@ This codemod is changing all references to `property` into references to `asyncP
 
 This codemod moves local runner options and custom reporters into plugins. For a one-time global setup, it installs the corresponding plugins globally.
 
-**Warning:** Run this before `v5/checkToAssert` so `check` consumers remain detectable. Global reporters shared with `check` are left for manual migration because `check` ignores them.
-
 **Example of code change:**
 
 ```diff
