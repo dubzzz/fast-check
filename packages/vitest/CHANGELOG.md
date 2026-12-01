@@ -1,3 +1,13 @@
+# 0.6.1
+
+_Simplify internal calls to `asyncProperty` and clarify compatibility requirements_
+[[Code](https://github.com/dubzzz/fast-check/tree/vitest%2Fv0.6.1)][[Diff](https://github.com/dubzzz/fast-check/compare/vitest%2Fv0.6.0...vitest%2Fv0.6.1)]
+
+## Fixes
+
+- ([PR#7671](https://github.com/dubzzz/fast-check/pull/7671)) Doc: Update compatibility requirements and README links
+- ([PR#7674](https://github.com/dubzzz/fast-check/pull/7674)) Refactor: Use `fc.asyncProperty` directly
+
 # 0.6.0
 
 _Get ready for fast-check@5_
