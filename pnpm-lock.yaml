@@ -193,7 +193,7 @@ importers:
   .:
     devDependencies:
       '@atproto/api':
-        specifier: ^0.32.10
+        specifier: ^0.32.11
         version: 0.32.11
       '@changesets/cli':
         specifier: ^3.1.0
