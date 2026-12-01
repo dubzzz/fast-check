@@ -40,10 +40,6 @@ jobs:
       - name: Update pnpm cache
         if: steps.pnpm-cache.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile --ignore-scripts
-  warmup_pnpm_cache_macos:
-    name: 'Warm up pnpm cache (macOS)'
-    runs-on: macos-latest
-    steps: *warmup_steps
   warmup_pnpm_cache_windows:
     name: 'Warm up pnpm cache (Windows)'
     runs-on: windows-latest
@@ -211,8 +207,10 @@ jobs:
           echo "DEFAULT_SEED is: ${DEFAULT_SEED}"
           if [ "${ENABLE_COVERAGE}" = "true" ]; then
             pnpm run test:coverage --shard=${{matrix.shard-id}}/${{matrix.shard-count}}
-          else
+          elif [ -n "${{matrix.shard-id}}" ]; then
             pnpm run test --shard=${{matrix.shard-id}}/${{matrix.shard-count}}
+          else
+            pnpm run test
           fi
       - name: Upload coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -224,16 +222,12 @@ jobs:
           retention-days: 1
   test_macos:
     name: 'Test'
-    needs:
-      - warmup_pnpm_cache_macos
-      - production_packages
+    needs: production_packages
     runs-on: ${{matrix.os}}
     strategy:
       matrix:
         node-version: [26.x]
         os: ['macos-latest']
-        shard-id: ['1', '2', '3']
-        shard-count: ['3']
     env: *test_env
     steps: *test_steps
   test_windows:
