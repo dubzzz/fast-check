@@ -26,9 +26,9 @@ Patterns that require manual migration are left unchanged and reported with thei
 
 Run a preset to apply multiple transforms in order:
 
+- `v5/preUpgrade` (≥4.11.0): all v5 transforms usable before upgrading.
 - `v5/minimal` (≥5.0.0): all v5 transforms.
-- `v5/preUpgrade` (≥4.11.0): all v5 transforms except `sample` and `statistics`, usable before upgrading.
-- `v5/recommended` (≥5.0.0): `v5/minimal` plus `v6/asyncPropertyToProperty` to replace the deprecated alias.
+- `v5/recommended` (≥5.0.0): `v5/minimal` plus `v6/asyncPropertyToProperty`.
 
 For example: `npx @fast-check/codemod@latest v5/recommended ./src`.
 
