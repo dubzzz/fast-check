@@ -35,29 +35,29 @@ Version 5 of fast-check introduces significant changes as part of its major rele
 
 To ensure a smoother migration to version 5, we recommend first upgrading to the latest version of v4. In particular, version 4.10.0 introduced plugins and deprecation notices to help prepare for this migration. Then, review and address the following changes before upgrading to version 5.
 
-The [`@fast-check/codemod` documentation](https://github.com/dubzzz/fast-check/tree/main/packages/codemod#readme) lists transforms that automate parts of this migration and the minimum fast-check version required for each. In the commands below, replace `path/to/code` with the file or directory to migrate. Add `--dry --print` to preview changes, then review the diff and any warnings about patterns requiring manual migration.
+The [`@fast-check/codemod` documentation](https://github.com/dubzzz/fast-check/tree/main/packages/codemod#readme) lists transforms that automate parts of this migration and the minimum fast-check version required for each. Run the codemods with Node 22.12.0 or later, even when preparing code that still uses v4. In the commands below, replace `path/to/code` with the file or directory to migrate. Add `--dry --print` to preview changes, then review the diff and any warnings about patterns requiring manual migration.
 
 The available transforms cover the following steps. Minimum versions refer to fast-check, not to the codemod package:
 
-| Codemod                      | Minimum fast-check version | Migration                                                           |
-| ---------------------------- | -------------------------- | ------------------------------------------------------------------- |
-| `v5/defaultImport`           | 1.0.0                      | Default imports to namespace imports                                |
-| `v5/randomMethods`           | 1.0.0                      | Removed `Random` methods to bounded `nextInt` calls                 |
-| `v5/stringUnit`              | 3.23.0                     | Unicode string flags to `stringUnit`                                |
-| `v5/randomTypeFactory`       | 4.6.0                      | Random generator names to factory functions                         |
-| `v5/lifecyclePlugins`        | 4.10.0                     | Local property hooks and one-time global hooks to plugins           |
-| `v5/propertyToAsyncProperty` | 4.11.0                     | Synchronous properties and assertions to asynchronous ones          |
-| `v5/runnerPlugins`           | 4.11.0                     | Runner options and custom reporters to plugins                      |
-| `v5/checkToAssert`           | 5.0.0                      | Asynchronous `check` calls to `assert` while preserving run details |
-| `v5/sample`                  | 5.0.0                      | Await sampling and preserve generation without predicate execution  |
-| `v5/statistics`              | 5.0.0                      | Await statistics, adapt property classifiers, and log the result    |
-| `v6/asyncPropertyToProperty` | 5.0.0                      | Deprecated `asyncProperty` to `property`                            |
+| Codemod                      | Minimum fast-check version | Migration                                                          |
+| ---------------------------- | -------------------------- | ------------------------------------------------------------------ |
+| `v5/defaultImport`           | 1.0.0                      | Default imports to namespace imports                               |
+| `v5/randomMethods`           | 1.0.0                      | Removed `Random` methods to bounded `nextInt` calls                |
+| `v5/stringUnit`              | 3.23.0                     | Unicode string flags to `stringUnit`                               |
+| `v5/randomTypeFactory`       | 4.6.0                      | Random generator names to factory functions                        |
+| `v5/lifecyclePlugins`        | 4.10.0                     | Local property hooks and one-time global hooks to plugins          |
+| `v5/propertyToAsyncProperty` | 4.11.0                     | Synchronous properties and assertions to asynchronous ones         |
+| `v5/runnerPlugins`           | 4.11.0                     | Runner options and custom reporters to plugins                     |
+| `v5/checkToAssert`           | 4.11.0                     | Sync and async `check` to `assert`, preserving run details         |
+| `v5/sample`                  | 5.0.0                      | Await sampling and preserve generation without predicate execution |
+| `v5/statistics`              | 5.0.0                      | Await statistics, adapt property classifiers, and log the result   |
+| `v6/asyncPropertyToProperty` | 5.0.0                      | Deprecated `asyncProperty` to `property`                           |
 
-For properties with chained hooks, apply `v5/lifecyclePlugins` before `v5/propertyToAsyncProperty`. Apply transforms requiring v5 only after the major-version upgrade.
+For properties with chained hooks, apply `v5/lifecyclePlugins` before `v5/propertyToAsyncProperty`. When preparing asynchronous assertions too, apply `v5/propertyToAsyncProperty` before `v5/checkToAssert`: the latter preserves the existing execution mode and introduces type references that can prevent automatic property migration. Apply transforms requiring v5 only after the major-version upgrade.
 
 Renaming `asyncProperty` with `v6/asyncPropertyToProperty` is optional cleanup, described at the end of this guide. It is not required to use v5.
 
-The published `@fast-check/codemod@0.0.0` only includes `v5/defaultImport`; use a release containing the other transforms before applying them.
+All 11 transforms are published in `@fast-check/codemod@0.0.1`. The newer `v5/checkToAssert` implementation supporting v4.11.0 is merged but not included in that release; its section uses a preview command until it is published.
 
 ### Prepare asynchronous assertions
 
@@ -86,6 +86,42 @@ To prepare without triggering this rule, first upgrade to v4.11.0, where `asyncP
 The assertion now returns a `Promise<void>`, even if `predicate` is synchronous. You can also return that promise to your test runner. The `v5/propertyToAsyncProperty` codemod automates this step for supported patterns. If you test assertion failures, update synchronous throw expectations to promise rejection expectations at this stage, as described in [Always await `assert`](#always-await-assert).
 
 After upgrading to v5, keep `await fc.assert(fc.asyncProperty(arb, predicate))` temporarily: `asyncProperty` remains available as a deprecated alias of `property`. Then, when ready, switch to `await fc.assert(fc.property(arb, predicate))`. This separates the migration to asynchronous assertions from the major-version upgrade.
+
+### Replace `check` with `assert` and a plugin
+
+```bash npm2yarn
+npx https://pkg.pr.new/@fast-check/codemod@7670 v5/checkToAssert path/to/code
+```
+
+This command uses the preview of merged [#7670](https://github.com/dubzzz/fast-check/pull/7670), which supports synchronous and asynchronous calls starting in v4.11.0. The implementation in `@fast-check/codemod@0.0.1` targets v5 and only migrates asynchronous calls.
+
+The `check` runner has been removed in v5. If you only used it to detect and throw on a failure, use `fc.assert(property, parameters)` instead. Await it when using an asynchronous property in v4, and for all properties in v5.
+
+If you need access to `RunDetails`, capture them in a plugin's `onAllRunsComplete` callback. This TypeScript example keeps a synchronous call synchronous while still on v4.11.0:
+
+```diff
+-const out = fc.check(property);
++let out!: fc.RunDetails<ReturnType<typeof property.generate>['value']>;
++fc.assert(property, {
++  noDefaultPlugins: true,
++  plugins: [
++    () => ({
++      onAllRunsComplete(result) {
++        out = result;
++      },
++    }),
++  ],
++});
+ if (out.failed) console.log(out.counterexample);
+```
+
+In JavaScript, use `let out;` without the type annotation. For an existing `await fc.check(property)`, await `fc.assert` before reading the captured result. The assertion itself does not return the run details.
+
+The codemod preserves the existing synchronous or asynchronous execution mode; it does not make synchronous tests asynchronous. If applying both transforms, run `v5/propertyToAsyncProperty` first, as described in [Prepare asynchronous assertions](#prepare-asynchronous-assertions). Calls with runner options or unsupported uses of the result need manual migration; review the reported warnings.
+
+Setting `noDefaultPlugins: true`, available since v4.11.0, disables the default failure reporter so you can inspect failed results without the assertion throwing. Omit this option when your callback only observes results and you still want the usual assertion failures. Locally configured and globally installed plugins still run and may throw; in v5, use `noGlobalPlugins: true` as well if this particular assessment must exclude globally installed plugins.
+
+Related pull requests: [#7523](https://github.com/dubzzz/fast-check/pull/7523), [#7526](https://github.com/dubzzz/fast-check/pull/7526), [#7533](https://github.com/dubzzz/fast-check/pull/7533), [#7670](https://github.com/dubzzz/fast-check/pull/7670)
 
 ### Replace default imports
 
@@ -381,37 +417,6 @@ For typed wrappers, use `SampleParameters<T, 'arbitrary'>` or `SampleParameters<
 The `v5/statistics` codemod awaits supported calls and logs the result, preserving a supported custom logger. For known property inputs, it adds `noPredicateExecution: true` and adapts supported classifiers to receive separate arguments. Review warnings about unknown inputs, classifiers, or options; these cases need manual changes.
 
 Related pull requests: [#7587](https://github.com/dubzzz/fast-check/pull/7587), [#7588](https://github.com/dubzzz/fast-check/pull/7588), [#7592](https://github.com/dubzzz/fast-check/pull/7592), [#7594](https://github.com/dubzzz/fast-check/pull/7594), [#7638](https://github.com/dubzzz/fast-check/pull/7638)
-
-### Replace `check` with `assert` and a plugin
-
-```bash npm2yarn
-npx @fast-check/codemod@latest v5/checkToAssert path/to/code
-```
-
-The `check` runner has been removed. If you only used it to detect and throw on a failure, use `await fc.assert(property, parameters)` instead.
-
-If you need access to `RunDetails`, handle them in a plugin's `onAllRunsComplete` callback:
-
-```diff
--const out = await fc.check(property);
--handleResult(out);
-+await fc.assert(property, {
-+  noDefaultPlugins: true,
-+  plugins: [
-+    () => ({
-+      onAllRunsComplete(out) {
-+        return handleResult(out);
-+      },
-+    }),
-+  ],
-+});
-```
-
-Here, `handleResult` can return nothing or a `Promise<void>`, and can throw to report a failure. The assertion itself does not return the run details.
-
-Setting `noDefaultPlugins: true` disables the default failure reporter, allowing your callback to decide whether an outcome is acceptable. Omit this option when your callback only observes results and you still want the usual assertion failures. Locally configured and globally installed plugins still run and may throw; use `noGlobalPlugins: true` as well if this particular assessment must exclude globally installed plugins.
-
-Related pull requests: [#7523](https://github.com/dubzzz/fast-check/pull/7523), [#7526](https://github.com/dubzzz/fast-check/pull/7526), [#7533](https://github.com/dubzzz/fast-check/pull/7533)
 
 ### Replace `reporter` and `asyncReporter`
 
