@@ -83,8 +83,6 @@ describe('with it', () => {
 
 **The following feature is experimental!** When used it makes runners able to kill long running synchonous code. Meaning that it will make fast-check able to kill infinite loops blocking the main thread. So far, the feature does not fully support transformations performed via transform steps defined with jest.
 
-For `@fast-check/jest` 3.x, install `@fast-check/worker` 0.7.x and `@jest/expect` matching your Jest version (Jest 28 or later). Both are optional peer dependencies required by this runner.
-
 The CommonJS approach would be:
 
 ```js
