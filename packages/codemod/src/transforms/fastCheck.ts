@@ -36,12 +36,19 @@ function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): ASTPat
   return scope;
 }
 
-export function findBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
+export function findBindings(
+  j: JSCodeshift,
+  path: ASTPath,
+  name: string,
+  namespace: 'value' | 'type' = 'value',
+): ASTPath[] | undefined {
   const enclosing = new Set<ASTPath>();
   for (let p = path; p; p = p.parentPath) enclosing.add(p);
-  for (let scope = path.scope.lookup(name); scope; scope = scope.parent?.lookup(name)) {
-    const bindings: ASTPath<Identifier>[] = scope.getBindings()[name];
-    const regions = new Map<ASTPath, ASTPath<Identifier>[]>();
+  for (let scope = path.scope; scope; scope = scope.parent) {
+    const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
+    if (!Object.hasOwn(names, name)) continue;
+    const bindings: ASTPath[] = names[name];
+    const regions = new Map<ASTPath, ASTPath[]>();
     for (const binding of bindings) {
       const region = bindingRegion(j, binding, scope.path);
       const group = regions.get(region) ?? [];
@@ -51,9 +58,15 @@ export function findBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPat
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {
       const visible = regions.get(region);
-      if (visible) return visible.length === 1 ? visible[0] : undefined;
+      if (visible) return visible;
     }
   }
+}
+
+export function findBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
+  const bindings = findBindings(j, path, name);
+  // ast-types records value bindings at their identifier paths.
+  return bindings?.length === 1 ? (bindings[0] as ASTPath<Identifier>) : undefined;
 }
 
 export function isFastCheckNamespace(j: JSCodeshift, path: ASTPath, node: unknown): boolean {

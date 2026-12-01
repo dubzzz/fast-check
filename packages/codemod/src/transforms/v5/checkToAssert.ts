@@ -2,6 +2,7 @@ import { printSource } from '../printSource.js';
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { findBinding, importedName, isReference } from '../fastCheck.js';
 import { reportUnsupported } from '../reportUnsupported.js';
+import { parseSource } from '../parseSource.js';
 
 function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
   return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
@@ -26,7 +27,7 @@ function classifyUse(j: JSCodeshift, path: ASTPath): Usage {
 export default function transform(file: FileInfo, api: API): string {
   const typed = /\.[cm]?tsx?$/.test(file.path);
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   let changed = false;
   const names = new Set(
     root

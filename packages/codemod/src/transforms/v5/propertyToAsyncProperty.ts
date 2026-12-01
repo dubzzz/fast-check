@@ -3,10 +3,11 @@ import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifie
 import { awaitContext } from '../allowAwait.js';
 import { findBinding, importedName, isReference, memberName } from '../fastCheck.js';
 import { reportUnsupported } from '../reportUnsupported.js';
+import { parseSource } from '../parseSource.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   const references = (binding: ASTPath<Identifier>): ASTPath<Identifier>[] =>
     root
       .find(j.Identifier, { name: binding.node.name })

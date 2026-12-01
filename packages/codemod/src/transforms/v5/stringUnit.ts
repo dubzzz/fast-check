@@ -1,17 +1,19 @@
 import { printSource } from '../printSource.js';
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
+import { findBinding } from '../fastCheck.js';
+import { parseSource } from '../parseSource.js';
 import { reportUnsupported } from '../reportUnsupported.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   function arbitraryName(path: ASTPath<CallExpression>): string | undefined {
     const { callee } = path.node;
     const member = j.MemberExpression.check(callee) && !callee.computed ? callee : undefined;
     const receiver = member ? member.object : callee;
     if (!j.Identifier.check(receiver)) return;
 
-    const binding = path.scope.lookup(receiver.name)?.getBindings()[receiver.name]?.[0];
+    const binding = findBinding(j, path, receiver.name);
     const specifier = binding?.parent.node;
     const declaration = binding?.parent.parent.node;
     if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') return;

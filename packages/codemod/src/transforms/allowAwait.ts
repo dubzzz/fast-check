@@ -1,11 +1,11 @@
 import type { ASTPath, Function, JSCodeshift } from 'jscodeshift';
-import { findBinding } from './fastCheck.js';
+import { findBindings } from './fastCheck.js';
 
 function isTestApi(j: JSCodeshift, path: ASTPath, node: unknown, names: string[]): boolean {
   if (!j.Identifier.check(node)) return false;
-  const scope = path.scope.lookup(node.name);
-  if (!scope) return names.includes(node.name);
-  const specifier = findBinding(j, path, node.name)?.parent;
+  const bindings = findBindings(j, path, node.name);
+  if (!bindings) return names.includes(node.name);
+  const specifier = bindings.length === 1 ? bindings[0].parent : undefined;
   return (
     j.ImportSpecifier.check(specifier?.node) &&
     j.Identifier.check(specifier.node.imported) &&
