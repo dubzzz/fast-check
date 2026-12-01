@@ -42,6 +42,7 @@ export default function transform(file: FileInfo, api: API): string {
     }
   }
 
+  let changed = false;
   for (const path of callsInsideOut(j, root)) {
     const { callee, arguments: args } = path.node;
     if (!isFastCheckMember(j, path, callee, 'statistics')) {
@@ -55,6 +56,7 @@ export default function transform(file: FileInfo, api: API): string {
     if (!sampling) {
       continue;
     }
+    changed = true;
     const { result, property } = sampling;
     if (property) {
       migrateClassifier(j, path.node, report);
@@ -76,5 +78,5 @@ export default function transform(file: FileInfo, api: API): string {
       ),
     );
   }
-  return print();
+  return print(changed);
 }

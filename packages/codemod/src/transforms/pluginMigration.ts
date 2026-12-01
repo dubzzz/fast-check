@@ -8,11 +8,12 @@ import type {
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember } from './ast.js';
+import { isFunctionExpression, isNamedMember, isStatementInList } from './ast.js';
 import {
   findBinding,
+  findBindings,
   findSingleConstBinding,
-  freshName,
+  reserveName,
   identifierNames,
   isConstDeclarator,
   referencesOf,
@@ -79,7 +80,7 @@ function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): strin
     j.CallExpression.check(init) &&
     j.Identifier.check(init.callee) &&
     init.callee.name === 'require' &&
-    !declaration.scope.lookup('require') &&
+    !findBindings(j, declaration, 'require') &&
     init.arguments.length === 1 &&
     j.StringLiteral.check(init.arguments[0]) &&
     init.arguments[0].value === 'fast-check'
@@ -154,10 +155,7 @@ function constantOptions(
     return undefined;
   }
   const declaration = binding.parent;
-  if (
-    declaration.parent.node.comments?.length ||
-    !['Program', 'BlockStatement'].includes(declaration.parent.parent.node.type)
-  ) {
+  if (declaration.parent.node.comments?.length || !isStatementInList(j, declaration.parent)) {
     return undefined;
   }
   const init = declaration.node.init;
@@ -209,7 +207,7 @@ export function migratePluginCalls(
   const globalKeys = new Set<string>();
   const localKeys = new Set<string>();
   let needsNamespace = false;
-  const namespace = freshName(identifierNames(j, root), 'fc');
+  const namespace = reserveName(identifierNames(j, root), 'fc');
 
   for (const { path, runner } of calls) {
     if (runner !== 'configureGlobal' && runner !== 'check' && runner !== 'assert') {

@@ -25,13 +25,21 @@ describe('sampling options', () => {
     const call = j(source).find(j.CallExpression).nodes()[0];
     const inputs = call.arguments.slice(0, index);
     const options = samplingOptions(j, call.arguments[index]);
-    applySamplingOptions(j, call, index, options!.object, property);
+    expect(applySamplingOptions(j, call, index, options!.object, property)).toBe(true);
     expect(call.arguments.slice(0, index)).toEqual(inputs);
     if (expected) {
       expect(call.arguments[index]).toMatchObject({ type: 'ObjectExpression', properties: expected });
     } else {
       expect(call.arguments).toHaveLength(index);
     }
+  });
+  it('should distinguish an in-place property edit from unchanged arbitrary options', () => {
+    const call = j('sample(input, {seed: 1})').find(j.CallExpression).nodes()[0];
+    const options = samplingOptions(j, call.arguments[1])!.object;
+    expect(applySamplingOptions(j, call, 1, options, false)).toBe(false);
+    expect(applySamplingOptions(j, call, 1, options, true)).toBe(true);
+    expect(call.arguments[1]).toBe(options);
+    expect(options.properties[1]).toMatchObject({ key: { name: 'noPredicateExecution' }, value: { value: true } });
   });
 });
 

@@ -14,7 +14,7 @@ describe('parseFile', () => {
     const api = { j: jscodeshift, jscodeshift, stats: vi.fn(), report: vi.fn() };
     const file = parseFile({ path, source }, api);
     expect(file.typescript).toBe(typescript);
-    expect(file.print()).toBe(source);
+    expect(file.print(true)).toBe(source);
   });
 
   it('should report original coordinates and preserve the original bytes when an edit is skipped', () => {

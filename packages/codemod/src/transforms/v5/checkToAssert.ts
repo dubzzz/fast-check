@@ -1,87 +1,194 @@
-import type { API, ASTPath, FileInfo, JSCodeshift } from 'jscodeshift';
-import { isNamedMember, isResultDiscarded } from '../ast.js';
-import { freshName, identifierNames, localConstBinding, referencesOf } from '../bindings.js';
-import { isFastCheckMember } from '../fastCheck.js';
+import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
+import { callResultPath, isNamedMember, isStatementInList, withComments } from '../ast.js';
+import { identifierNames, localConstBinding, referencesOf, reserveName } from '../bindings.js';
+import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
-function isPromiseConsumer(j: JSCodeshift, path: ASTPath): boolean {
+type Usage = 'await' | 'promise' | 'sync' | 'unknown';
+
+function classifyUse(j: JSCodeshift, path: ASTPath): Usage {
   const parent = path.parent.node;
   if (j.AwaitExpression.check(parent)) {
-    return true;
+    return 'await';
   }
-  const call = path.parent.parent.node;
-  return (
-    isNamedMember(j, parent) &&
-    parent.object === path.node &&
-    ['then', 'catch', 'finally'].includes(parent.property.name) &&
-    j.CallExpression.check(call) &&
-    call.callee === parent
-  );
+  if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) {
+    return 'unknown';
+  }
+  const name =
+    !parent.computed && j.Identifier.check(parent.property)
+      ? parent.property.name
+      : parent.computed && j.StringLiteral.check(parent.property)
+        ? parent.property.value
+        : undefined;
+  if (name === undefined) {
+    return 'unknown';
+  }
+  return ['then', 'catch', 'finally'].includes(name) ? 'promise' : 'sync';
 }
 
 export default function transform(file: FileInfo, api: API): string {
-  const { j, root, report, typescript: typed, print } = parseFile(file, api);
-  const helper = freshName(identifierNames(j, root), 'assertAndGetRunDetails', 'ForCheck');
-  let namespace: string | undefined;
+  const { j, root, report: reportAt, typescript: typed, print } = parseFile(file, api);
+  const names = identifierNames(j, root);
+  let changed = false;
 
-  function hasPromiseConsumer(path: ASTPath): boolean {
-    if (isPromiseConsumer(j, path)) {
-      return true;
+  function bindingUses(binding: ASTPath<Identifier>, seen = new Set<Identifier>()): Usage[] {
+    if (seen.has(binding.node)) {
+      return ['unknown'];
     }
-    const binding = localConstBinding(j, path);
-    if (binding) {
-      const uses = referencesOf(j, binding);
-      if (uses.length > 0 && uses.every((ref) => isPromiseConsumer(j, ref))) {
-        return true;
-      }
-    }
-    report(
-      path.node,
-      'Cannot determine that check() is consumed as a promise; synchronous or uncertain usages require manual migration.',
-    );
-    return false;
+    seen.add(binding.node);
+    return referencesOf(j, binding).flatMap((ref) => {
+      const alias = localConstBinding(j, ref);
+      return alias ? bindingUses(alias, seen) : [classifyUse(j, ref)];
+    });
+  }
+  function statements(source: string) {
+    return j(source).find(j.Program).get().node.body;
+  }
+  function replaceStatement(path: ASTPath<Statement>, source: string | Statement[]) {
+    const replacement = typeof source === 'string' ? statements(source) : source;
+    withComments(replacement[0], path.node);
+    path.replace(...replacement);
+    changed = true;
   }
 
-  root.find(j.CallExpression).forEach((path) => {
-    const { callee } = path.node;
-    if (!isFastCheckMember(j, path, callee, 'check') || !hasPromiseConsumer(path)) {
-      return;
+  for (const path of root.find(j.CallExpression).paths()) {
+    const { callee, arguments: args } = path.node;
+    if (importedName(j, path, callee) !== 'check') {
+      continue;
     }
-    const discarded = isResultDiscarded(j, path);
-    const [property, params] = path.node.arguments;
-    if (!j.Expression.check(property) || path.node.arguments.length > 2 || j.SpreadElement.check(params)) {
-      report(path.node, 'Cannot migrate check() with these arguments; migrate the call manually.');
-      return;
+    const report = (message: string) => reportAt(path.node, message);
+    const property = args[0];
+    if (
+      !j.MemberExpression.check(callee) ||
+      !j.Identifier.check(callee.object) ||
+      path.node.optional ||
+      args.length !== 1 ||
+      !j.Identifier.check(property)
+    ) {
+      report('Only namespace check() calls with a property identifier and no options are supported.');
+      continue;
     }
-    if (!discarded && namespace && namespace !== callee.object.name) {
-      report(path.node, 'Cannot migrate check() using multiple fast-check namespaces in one file.');
-      return;
-    }
-    if (discarded) {
-      const disableDefaults = j.objectProperty(j.identifier('noDefaultPlugins'), j.booleanLiteral(true));
-      // Put the override last, including when the supplied options come from another scope.
-      const options = j.objectExpression(params ? [j.spreadElement(params), disableDefaults] : [disableDefaults]);
-      path.node.arguments = [property, options];
-      callee.property = j.identifier('assert');
-    } else {
-      namespace = callee.object.name;
-      path.node.callee = j.identifier(helper);
-    }
-  });
-
-  if (namespace) {
+    const namespace = callee.object.name;
     const type = (annotation: string) => (typed ? annotation : '');
-    const definition = `
-async function ${helper}${type('<Ts>')}(property${type(': ' + namespace + '.Property<Ts>')}, params${type('?: ' + namespace + '.Parameters<Ts>')}${typed ? '' : ' = {}'}) {
-  let details${type('!: ' + namespace + '.RunDetails<Ts>')};
-  await ${namespace}.assert(property, {
-    ...params,
-    noDefaultPlugins: true,
-    plugins: [...(params?.plugins ?? []), () => ({ onAllRunsComplete(result) { details = result; } })],
-  });
-  return details;
-}`;
-    root.find(j.Program).get().node.body.push(j(definition).find(j.FunctionDeclaration).get().node);
+    const detailsType = `${namespace}.RunDetails<ReturnType<typeof ${property.name}.generate>['value']>`;
+    const capture = (name: string, awaited: boolean) => {
+      const result = reserveName(names, 'result');
+      return `let ${name}${type('!: ' + detailsType)};
+${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
+  noDefaultPlugins: true,
+  plugins: [() => ({ onAllRunsComplete(${result}) { ${name} = ${result}; } })],
+});`;
+    };
+
+    const value = callResultPath(j, path);
+    const awaited = value !== path;
+    const declarator = value.parent.node;
+    if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
+      const statement = value.parent.parent;
+      if (
+        !j.Identifier.check(declarator.id) ||
+        !j.VariableDeclaration.check(statement.node) ||
+        statement.node.kind !== 'const' ||
+        statement.node.declarations.length !== 1 ||
+        !isStatementInList(j, statement)
+      ) {
+        report('Only standalone const declarations with a single result binding are supported.');
+        continue;
+      }
+      if (!awaited) {
+        const uses = bindingUses(value.parent.get('id'));
+        const promise = uses.includes('promise');
+        const sync = uses.includes('sync');
+        if ((promise && sync) || uses.includes('unknown') || (!promise && !sync)) {
+          report(
+            promise && sync
+              ? 'Cannot migrate a result used both synchronously and through promise methods.'
+              : 'Indirect or uncertain result consumption or an unused result requires manual migration.',
+          );
+          continue;
+        }
+        if (promise) {
+          const name = reserveName(names, 'runDetails');
+          const [declaration, assertion] = statements(capture(name, false));
+          const pending = j.callExpression(j.memberExpression(assertion.expression, j.identifier('then')), [
+            j.arrowFunctionExpression([], j.identifier(name)),
+          ]);
+          replaceStatement(statement, [
+            declaration,
+            j.variableDeclaration('const', [j.variableDeclarator(declarator.id, pending)]),
+          ]);
+          continue;
+        }
+      }
+      replaceStatement(statement, capture(declarator.id.name, awaited));
+      continue;
+    }
+
+    const member = path.parent.node;
+    const then = path.parent.parent;
+    if (
+      isNamedMember(j, member) &&
+      member.object === path.node &&
+      !member.optional &&
+      member.property.name === 'then' &&
+      j.CallExpression.check(then.node) &&
+      then.node.callee === member &&
+      !then.node.optional
+    ) {
+      const callback = then.node.arguments[0];
+      const statement = then.parent;
+      if (
+        then.node.arguments.length !== 1 ||
+        !j.ArrowFunctionExpression.check(callback) ||
+        callback.params.length !== 1 ||
+        !j.Identifier.check(callback.params[0]) ||
+        !j.BlockStatement.check(callback.body) ||
+        !j.ExpressionStatement.check(statement.node) ||
+        !isStatementInList(j, statement)
+      ) {
+        report('Only standalone .then() calls with a single arrow callback and result parameter are supported.');
+        continue;
+      }
+      const param = callback.params[0];
+      const uses = referencesOf(j, then.get('arguments', 0, 'params', 0));
+      const boundNodes = new Set([param, ...uses.map((ref) => ref.node)]);
+      const collides = root.find(j.Identifier, { name: param.name }).some((ref) => !boundNodes.has(ref.node));
+      const name = collides ? reserveName(names, param.name) : param.name;
+      const [declaration, assertion] = statements(capture(name, false));
+      for (const ref of uses) ref.node.name = name;
+      callback.params = [];
+      path.replace(assertion.expression);
+      assertion.expression = then.node;
+      statement.replace(withComments(declaration, statement.node), assertion);
+      changed = true;
+      continue;
+    }
+
+    if (j.ReturnStatement.check(path.parent.node) && isStatementInList(j, path.parent)) {
+      const out = reserveName(names, 'out');
+      const execution = reserveName(names, 'execution');
+      const result = reserveName(names, 'result');
+      replaceStatement(
+        path.parent,
+        `let ${out}${type('!: ' + namespace + '.RunDetails<unknown>')};
+const ${execution} = ${namespace}.assert(${property.name}, {
+  noDefaultPlugins: true,
+  plugins: [
+    () => ({
+      onAllRunsComplete(${result}) {
+        ${out} = ${result};
+      },
+    }),
+  ],
+});
+if (${execution} === undefined) {
+  return ${out};
+}
+return ${execution}.then(() => ${out});`,
+      );
+      continue;
+    }
+    report('This check() expression requires manual migration.');
   }
-  return print();
+  return print(changed);
 }

@@ -36,7 +36,10 @@ export function callsInsideOut(j: JSCodeshift, root: Collection): ASTPath<CallEx
   return root.find(j.CallExpression).paths().reverse();
 }
 
-export function isResultDiscarded(j: JSCodeshift, call: ASTPath<CallExpression>): boolean {
-  const result = j.AwaitExpression.check(call.parent.node) ? call.parent : call;
-  return j.ExpressionStatement.check(result.parent.node);
+export function callResultPath(j: JSCodeshift, call: ASTPath<CallExpression>): ASTPath {
+  return j.AwaitExpression.check(call.parent.node) ? call.parent : call;
+}
+
+export function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
+  return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
 }

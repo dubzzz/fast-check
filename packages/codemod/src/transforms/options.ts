@@ -13,10 +13,13 @@ export function inspectOptions(
   return { named, hasUnsupportedProperties: known.length !== object.properties.length };
 }
 
-export function setOptionsArgument(call: CallExpression, index: number, options: ObjectExpression): void {
-  if (options.properties.length) {
-    call.arguments[index] = options;
-  } else {
-    call.arguments.splice(index, 1);
+export function setOptionsArgument(call: CallExpression, index: number, options: ObjectExpression): boolean {
+  if (!options.properties.length) {
+    return call.arguments.splice(index, 1).length !== 0;
   }
+  if (call.arguments[index] === options) {
+    return false;
+  }
+  call.arguments[index] = options;
+  return true;
 }

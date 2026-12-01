@@ -1,6 +1,6 @@
 import jscodeshift from 'jscodeshift';
 import { describe, expect, it } from 'vitest';
-import { findSingleConstBinding, referencesOf } from './bindings.js';
+import { findBinding, findBindings, findSingleConstBinding, referencesOf, reserveName } from './bindings.js';
 
 const j = jscodeshift.withParser('ts');
 
@@ -39,5 +39,26 @@ describe('findSingleConstBinding', () => {
       undefined,
       undefined,
     ]);
+  });
+});
+
+describe('findBindings', () => {
+  it('should distinguish a block-local type from a value visible on both sides of the block', () => {
+    const root = j('const Random = factory; { interface Random {} use(Random); } use(Random);');
+    const [inside, outside] = root.find(j.CallExpression).paths();
+    const value = root.find(j.VariableDeclarator).get().node.id;
+    const type = root.find(j.TSInterfaceDeclaration).get().node.id;
+    expect(findBindings(j, inside, 'Random', 'type')?.map((binding) => binding.node)).toEqual([type]);
+    expect(findBindings(j, outside, 'Random', 'type')).toBeUndefined();
+    expect(findBinding(j, inside, 'Random')?.node).toBe(value);
+    expect(findBinding(j, outside, 'Random')?.node).toBe(value);
+  });
+});
+
+describe('reserveName', () => {
+  it('should skip both existing identifiers and names reserved for earlier edits', () => {
+    const names = new Set(['result', 'result3']);
+    expect(reserveName(names, 'result')).toBe('result2');
+    expect(reserveName(names, 'result')).toBe('result4');
   });
 });

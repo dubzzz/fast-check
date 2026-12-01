@@ -1,6 +1,6 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { isFunctionExpression, isNamedProperty, withComments } from '../ast.js';
-import { freshName, identifierNames } from '../bindings.js';
+import { reserveName, identifierNames } from '../bindings.js';
 import { isFastCheckMember } from '../fastCheck.js';
 import { resolveImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
@@ -19,6 +19,7 @@ export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
   const imports = root.find(j.ImportDeclaration);
   const names = identifierNames(j, root);
+  let changed = false;
   const newFactories = new Map<string, string>();
 
   root.find(j.CallExpression).forEach((path) => {
@@ -62,10 +63,10 @@ export default function transform(file: FileInfo, api: API): string {
       let local =
         visibleNamedImport(j, imports, generatorSource(factory), factory, [path]) ?? newFactories.get(factory);
       if (!local) {
-        local = freshName(names, factory, 'Factory');
-        names.add(local);
+        local = reserveName(names, factory, 'Factory');
         newFactories.set(factory, local);
       }
+      changed = true;
       prop.value = withComments(j.identifier(local), prop.value);
     }
   });
@@ -74,5 +75,5 @@ export default function transform(file: FileInfo, api: API): string {
     const spec = j.importSpecifier(j.identifier(factory), local === factory ? null : j.identifier(local));
     firstImport.insertBefore(j.importDeclaration([spec], j.stringLiteral(generatorSource(factory))));
   }
-  return print();
+  return print(changed);
 }

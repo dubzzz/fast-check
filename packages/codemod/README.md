@@ -6,7 +6,7 @@ Codemods to help upgrade projects using `fast-check`.
 
 ## Getting Started
 
-Requires Node.js 20.19.0 or later. Run a transform on a file or directory:
+Requires Node.js 22.12.0 or later. Run a transform on a file or directory:
 
 ```sh
 npx @fast-check/codemod@latest <transform> <path>
@@ -99,6 +99,26 @@ This codemod moves local before and after hooks into runner plugins. It also mig
 
 </details>
 
+<details><summary><code>v5/checkToAssert</code> (≥4.11.0) — Preserves RunDetails when migrating check to assert</summary>
+
+**What is doing this codemod?**
+
+This codemod replaces `check` calls with inline `assert` calls using `noDefaultPlugins: true` and captures `RunDetails` through a plugin’s `onAllRunsComplete` hook. It handles bot hsynchronous and asynchronous forms given both are eligible in `4.x`.
+
+**Example of code change:**
+
+```diff
+-const details = await fc.check(property);
++let details!: fc.RunDetails<ReturnType<typeof property.generate>['value']>;
++await fc.assert(property, {
++  noDefaultPlugins: true,
++  plugins: [() => ({ onAllRunsComplete(result) { details = result; } })],
++});
+ if (details.failed) console.log(details.counterexample);
+```
+
+</details>
+
 <details><summary><code>v5/propertyToAsyncProperty</code> (≥4.11.0) — Renames property to asyncProperty</summary>
 
 **What is doing this codemod?**
@@ -128,24 +148,6 @@ This codemod moves local runner options and custom reporters into plugins. For a
 ```diff
 -fc.assert(property, { timeout: 500 });
 +fc.assert(property, { plugins: [fc.timeout(500)] });
-```
-
-</details>
-
-<details><summary><code>v5/checkToAssert</code> (≥5.0.0) — Preserves RunDetails when migrating check to assert</summary>
-
-**What is doing this codemod?**
-
-This codemod replaces `check` calls with `assert` calls using `noDefaultPlugins: true`. It preserves access to `RunDetails` by adding a helper that captures them through a plugin’s `onAllRunsComplete` hook.
-
-Assumes fast-check v5 after `v5/propertyToAsyncProperty`, where `check` always returns a promise. Synchronous or uncertain usages are left unchanged with a warning.
-
-**Example of code change:**
-
-```diff
--const details = await fc.check(property);
-+const details = await assertAndGetRunDetails(property);
- if (details.failed) console.log(details.counterexample);
 ```
 
 </details>

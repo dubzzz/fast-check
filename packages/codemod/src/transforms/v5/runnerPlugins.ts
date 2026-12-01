@@ -1,5 +1,5 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { isResultDiscarded } from '../ast.js';
+import { callResultPath } from '../ast.js';
 import {
   migratePluginCalls,
   runnerPluginNames,
@@ -65,7 +65,8 @@ function runnerPlugins(site: PluginCall): PluginEdit | undefined {
     }
   }
   // When callers read check's result, v4 must mark the interruption without throwing from a hook.
-  const ignoresCheckResult = runner === 'check' && isResultDiscarded(j, site.path);
+  const ignoresCheckResult =
+    runner === 'check' && j.ExpressionStatement.check(callResultPath(j, site.path).parent.node);
   if (
     markFailure &&
     (runner === 'assert' ||

@@ -70,9 +70,9 @@ export function applySamplingOptions(
   index: number,
   options: ObjectExpression,
   property: boolean | undefined,
-): void {
+): boolean {
   if (property) {
     options.properties.push(j.objectProperty(j.identifier('noPredicateExecution'), j.booleanLiteral(true)));
   }
-  setOptionsArgument(call, index, options);
+  return setOptionsArgument(call, index, options) || property === true;
 }

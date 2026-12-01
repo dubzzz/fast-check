@@ -1,17 +1,18 @@
 import type { ASTPath, AwaitExpression, CallExpression, JSCodeshift } from 'jscodeshift';
 import { isFunctionExpression, isNamedMember } from './ast.js';
-import { resolveImport } from './imports.js';
+import { findBindings } from './bindings.js';
+import { importOfBinding } from './imports.js';
 import type { Report } from './transformFile.js';
 
 function isTestApi(j: JSCodeshift, path: ASTPath, node: unknown, names: string[]): boolean {
   if (!j.Identifier.check(node)) {
     return false;
   }
-  const scope = path.scope.lookup(node.name);
-  if (!scope) {
+  const bindings = findBindings(j, path, node.name);
+  if (!bindings) {
     return names.includes(node.name);
   }
-  const binding = resolveImport(j, path, node);
+  const binding = bindings.length === 1 ? importOfBinding(j, bindings[0]) : undefined;
   return (
     binding?.namedExport !== undefined &&
     !binding.typeOnly &&

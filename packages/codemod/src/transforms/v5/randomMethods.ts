@@ -1,6 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { callsInsideOut, isNamedMember } from '../ast.js';
-import { findBinding } from '../bindings.js';
+import { findBinding, findBindings } from '../bindings.js';
 import { resolveImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
@@ -22,7 +22,7 @@ export default function transform(file: FileInfo, api: API): string {
       return false;
     }
     const imported = qualified ? type.left : type;
-    if (!j.Identifier.check(imported) || binding.scope.lookupType(imported.name)) {
+    if (!j.Identifier.check(imported) || findBindings(j, binding, imported.name, 'type')) {
       return false;
     }
     const origin = resolveImport(j, binding, imported);

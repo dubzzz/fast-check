@@ -23,11 +23,8 @@ export function namedImports(
     .find(j.ImportSpecifier, { imported: { name: imported } });
 }
 
-export function resolveImport(j: JSCodeshift, path: ASTPath, local: unknown): ImportBinding | undefined {
-  if (!j.Identifier.check(local)) {
-    return;
-  }
-  const specifier = findBinding(j, path, local.name)?.parent;
+export function importOfBinding(j: JSCodeshift, binding: ASTPath | undefined): ImportBinding | undefined {
+  const specifier = binding?.parent;
   const declaration = specifier?.parent.node;
   if (!j.ImportDeclaration.check(declaration) || typeof declaration.source.value !== 'string') {
     return;
@@ -41,6 +38,13 @@ export function resolveImport(j: JSCodeshift, path: ASTPath, local: unknown): Im
     namedExport: named ? specifier.node.imported.name : undefined,
     typeOnly: isTypeOnlyImport(specifier),
   };
+}
+
+export function resolveImport(j: JSCodeshift, path: ASTPath, local: unknown): ImportBinding | undefined {
+  if (!j.Identifier.check(local)) {
+    return;
+  }
+  return importOfBinding(j, findBinding(j, path, local.name));
 }
 
 // An alias can be reused only if every edited call still sees that exact import.

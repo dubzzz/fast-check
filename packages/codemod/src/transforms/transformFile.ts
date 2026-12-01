@@ -1,4 +1,6 @@
 import type { API, Collection, FileInfo, JSCodeshift, Node } from 'jscodeshift';
+import { parseSource } from './parseSource.js';
+import { printSource } from './printSource.js';
 
 export type Report = (node: Node, message: string) => void;
 
@@ -7,12 +9,12 @@ interface TransformFile {
   root: Collection;
   typescript: boolean;
   report: Report;
-  print: (changed?: boolean) => string;
+  print: (changed: boolean) => string;
 }
 
 export function parseFile(file: FileInfo, api: API): TransformFile {
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   return {
     j,
     root,
@@ -22,6 +24,6 @@ export function parseFile(file: FileInfo, api: API): TransformFile {
       const location = start ? ` (${start.line}:${start.column + 1})` : '';
       api.report(`warning${location}: ${message}`);
     },
-    print: (changed = true) => (changed ? root.toSource({ quote: 'single' }) : file.source),
+    print: (changed) => (changed ? printSource(root, file.source) : file.source),
   };
 }

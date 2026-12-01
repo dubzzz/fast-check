@@ -45,20 +45,35 @@ function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): ASTPat
   return scope;
 }
 
-export function findBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
+export function findBindings(
+  j: JSCodeshift,
+  path: ASTPath,
+  name: string,
+  namespace: 'value' | 'type' = 'value',
+): ASTPath[] | undefined {
   const enclosing = new Set<ASTPath>();
   for (let p = path; p; p = p.parentPath) enclosing.add(p);
-  for (let scope = path.scope.lookup(name); scope; scope = scope.parent?.lookup(name)) {
-    const bindings: ASTPath<Identifier>[] = scope.getBindings()[name];
+  for (let scope = path.scope; scope; scope = scope.parent) {
+    const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
+    if (!Object.hasOwn(names, name)) {
+      continue;
+    }
+    const bindings: ASTPath[] = names[name];
     const regions = Map.groupBy(bindings, (binding) => bindingRegion(j, binding, scope.path));
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {
       const visible = regions.get(region);
       if (visible) {
-        return visible.length === 1 ? visible[0] : undefined;
+        return visible;
       }
     }
   }
+}
+
+export function findBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
+  const bindings = findBindings(j, path, name);
+  // ast-types records value bindings at their identifier paths.
+  return bindings?.length === 1 ? (bindings[0] as ASTPath<Identifier>) : undefined;
 }
 
 export function referencesOf(j: JSCodeshift, binding: ASTPath<Identifier>): ASTPath<Identifier>[] {
@@ -113,8 +128,9 @@ export function identifierNames(j: JSCodeshift, root: Collection): Set<string> {
   );
 }
 
-export function freshName(names: ReadonlySet<string>, base: string, suffix?: string): string {
+export function reserveName(names: Set<string>, base: string, suffix?: string): string {
   let name = base;
   for (let i = 2; names.has(name); ++i) name = suffix ? name + suffix : base + i;
+  names.add(name);
   return name;
 }

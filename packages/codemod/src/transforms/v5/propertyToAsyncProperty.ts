@@ -1,6 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { planAwait } from '../awaitCall.js';
-import { findBinding, freshName, identifierNames, localConstBinding, referencesOf } from '../bindings.js';
+import { findBinding, reserveName, identifierNames, localConstBinding, referencesOf } from '../bindings.js';
 import { importedName, inputFactoryName, isFastCheckMember, isPropertyFactory } from '../fastCheck.js';
 import { namedImports, renameImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
@@ -112,14 +112,14 @@ export default function transform(file: FileInfo, api: API): string {
       }
     } else if (allMigrated) {
       local = binding.node.name === 'property' && !reserved.has('asyncProperty') ? 'asyncProperty' : binding.node.name;
+      reserved.add(local);
       const replacement = renameImport(j, specifier.node, 'asyncProperty', j.identifier(local));
       importEdits.push(() => specifier.replace(replacement));
     } else {
-      local = freshName(reserved, 'asyncProperty', 'ForProperty');
+      local = reserveName(reserved, 'asyncProperty', 'ForProperty');
       const addition = j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local));
       importEdits.push(() => specifier.parent.get('specifiers').push(addition));
     }
-    reserved.add(local);
     importEdits.push(() => {
       for (const call of calls) call.node.callee = j.identifier(local);
     });
@@ -143,9 +143,6 @@ export default function transform(file: FileInfo, api: API): string {
     }
   });
 
-  if (!migrations.length) {
-    return file.source;
-  }
   for (const edit of importEdits) edit();
   for (const { property, applyConsumers } of migrations) {
     if (j.MemberExpression.check(property.node.callee)) {
@@ -153,5 +150,5 @@ export default function transform(file: FileInfo, api: API): string {
     }
     for (const apply of applyConsumers) apply();
   }
-  return print();
+  return print(migrations.length > 0);
 }
