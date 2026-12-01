@@ -1,7 +1,13 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { planAwait } from '../awaitCall.js';
 import { findBinding, reserveName, identifierNames, localConstBinding, referencesOf } from '../bindings.js';
-import { importedName, inputFactoryName, isFastCheckMember, isPropertyFactory } from '../fastCheck.js';
+import {
+  importedName,
+  inputFactoryName,
+  isAssertionRunner,
+  isFastCheckMember,
+  isPropertyFactory,
+} from '../fastCheck.js';
 import { namedImports, renameImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
@@ -12,47 +18,47 @@ export default function transform(file: FileInfo, api: API): string {
   const properties = calls.filter((path) => importedName(j, path, path.node.callee) === 'property');
   const migrations: { property: ASTPath<CallExpression>; applyConsumers: (() => void)[] }[] = [];
 
-  function planConsumer(use: ASTPath): (() => void) | undefined {
-    const path = use.parent;
-    const call = path.node;
-    const name = j.CallExpression.check(call) ? importedName(j, path, call.callee) : undefined;
-    if (
-      !j.CallExpression.check(call) ||
-      call.optional ||
-      call.arguments[0] !== use.node ||
-      !name ||
-      !['assert', 'check', 'sample', 'statistics'].includes(name)
-    ) {
-      report(use.node, 'Cannot migrate a property that is exported or passed to an unknown consumer.');
-      return undefined;
+  function planConsumers(uses: ASTPath[]): (() => void)[] | undefined {
+    const edits: (() => void)[] = [];
+    let supported = true;
+    for (const use of uses) {
+      const path = use.parent;
+      const call = path.node;
+      const name =
+        j.CallExpression.check(call) && !call.optional && call.arguments[0] === use.node
+          ? importedName(j, path, call.callee)
+          : undefined;
+      // Sampling transforms handle their own awaits.
+      if (name === 'sample' || name === 'statistics') {
+        continue;
+      }
+      if (!isAssertionRunner(name)) {
+        report(use.node, 'Cannot migrate a property that is exported or passed to an unknown consumer.');
+        supported = false;
+        continue;
+      }
+      const parent = path.parent.node;
+      if (j.AwaitExpression.check(parent)) {
+        continue;
+      }
+      const awaitCall = planAwait(
+        j,
+        path,
+        file.path,
+        report,
+        `Cannot make ${name}() asynchronous in this context; migrate its caller manually.`,
+      );
+      if (!awaitCall) {
+        supported = false;
+        continue;
+      }
+      // An async function or test runner already observes a directly returned promise.
+      if (j.ReturnStatement.check(parent) || (j.ArrowFunctionExpression.check(parent) && parent.body === call)) {
+        continue;
+      }
+      edits.push(() => path.replace(awaitCall()));
     }
-    if (name === 'sample' || name === 'statistics' || j.AwaitExpression.check(path.parent.node)) {
-      return () => {
-        // The sample and statistics codemods handle their own awaits. An awaited assertion is already covered.
-      };
-    }
-    const awaitCall = planAwait(
-      j,
-      path,
-      file.path,
-      report,
-      `Cannot make ${name}() asynchronous in this context; migrate its caller manually.`,
-    );
-    if (!awaitCall) {
-      return undefined;
-    }
-    const parent = path.parent.node;
-    if (
-      (j.ReturnStatement.check(parent) && parent.argument === call) ||
-      (j.ArrowFunctionExpression.check(parent) && parent.body === call)
-    ) {
-      return () => {
-        // The async function or test runner already observes a directly returned promise.
-      };
-    }
-    return () => {
-      path.replace(awaitCall());
-    };
+    return supported ? edits : undefined;
   }
 
   for (const property of properties) {
@@ -69,16 +75,16 @@ export default function transform(file: FileInfo, api: API): string {
       uses = [property];
     }
     // Do not edit any consumers until all uses of this property have been accepted.
-    const actions = uses.map(planConsumer);
-    if (actions.every((action) => action !== undefined)) {
-      migrations.push({ property, applyConsumers: actions });
+    const applyConsumers = planConsumers(uses);
+    if (applyConsumers) {
+      migrations.push({ property, applyConsumers });
     }
   }
 
   // Report assertions whose property cannot be traced, but leave existing async properties alone.
   for (const call of calls) {
     const name = importedName(j, call, call.node.callee);
-    if (name !== 'assert' && name !== 'check') {
+    if (!isAssertionRunner(name)) {
       continue;
     }
     const origin = inputFactoryName(j, call.get('arguments', 0), 'any');

@@ -10,13 +10,15 @@ describe('resolveCallback', () => {
       const handler = () => {};
       let mutable = () => {};
       use(declared, handler, function () {}, mutable, missing);
-      { const handler = other; use(handler); }`);
+      { const handler = other; use(handler); }
+      function forward(handler) { use(handler); }`);
     const callbacks = root
       .find(j.CallExpression)
       .paths()
       .map((path) => path.node.arguments.map((arg) => resolveCallback(j, path, arg)?.type));
     expect(callbacks).toEqual([
       ['FunctionDeclaration', 'ArrowFunctionExpression', 'FunctionExpression', undefined, undefined],
+      [undefined],
       [undefined],
     ]);
   });

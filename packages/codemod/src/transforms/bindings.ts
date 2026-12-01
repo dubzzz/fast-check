@@ -1,4 +1,11 @@
-import type { ASTPath, Collection, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
+import type {
+  ASTPath,
+  Collection,
+  FunctionDeclaration,
+  Identifier,
+  JSCodeshift,
+  VariableDeclarator,
+} from 'jscodeshift';
 
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
@@ -94,17 +101,34 @@ export function isConstDeclarator(j: JSCodeshift, path: ASTPath | undefined): pa
   );
 }
 
-export function findSingleConstBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
-  const binding = findBinding(j, path, name);
-  const declarator = binding?.parent;
+export function findFunctionOrConstDeclaration(
+  j: JSCodeshift,
+  path: ASTPath,
+  identifier: Identifier,
+): FunctionDeclaration | VariableDeclarator | undefined {
+  const binding = findBinding(j, path, identifier.name);
+  // A parameter and the function's own name can have the same parent declaration.
+  if (binding?.name !== 'id') {
+    return;
+  }
+  const declaration = binding.parent;
+  if (j.FunctionDeclaration.check(declaration.node) || isConstDeclarator(j, declaration)) {
+    return declaration.node;
+  }
+}
+
+export function singleConstBinding(j: JSCodeshift, declarator: ASTPath | undefined): ASTPath<Identifier> | undefined {
   if (
-    binding &&
     isConstDeclarator(j, declarator) &&
-    declarator.node.id === binding.node &&
+    j.Identifier.check(declarator.node.id) &&
     declarator.parent.node.declarations.length === 1
   ) {
-    return binding;
+    return declarator.get('id');
   }
+}
+
+export function findSingleConstBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
+  return singleConstBinding(j, findBinding(j, path, name)?.parent);
 }
 
 export function localConstBinding(j: JSCodeshift, initializer: ASTPath): ASTPath<Identifier> | undefined {

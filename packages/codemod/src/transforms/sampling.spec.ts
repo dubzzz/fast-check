@@ -1,6 +1,7 @@
 import jscodeshift from 'jscodeshift';
 import { describe, expect, it, vi } from 'vitest';
 import { applySamplingOptions, prepareSamplingCall, samplingOptions } from './sampling.js';
+import statistics from './v5/statistics.js';
 
 const j = jscodeshift.withParser('ts');
 
@@ -80,5 +81,19 @@ describe('prepareSamplingCall', () => {
     const report = vi.fn();
     expect(prepareSamplingCall(j, path, 'test.ts', 'sample', report)).toBeUndefined();
     expect(report.mock.calls).toEqual([[path.node, 'Cannot await sample() in this synchronous context.']]);
+  });
+});
+
+describe('statistics logger', () => {
+  it('should keep a logger parameter in the options and report it for review', () => {
+    const source =
+      "import * as fc from 'fast-check';\nasync function draw(logger) { fc.statistics(fc.nat(), String, { logger }); }";
+    const api = { j: jscodeshift, jscodeshift, report: vi.fn(), stats: vi.fn() };
+    expect(statistics({ path: 'example.ts', source }, api)).toBe(
+      source.replace('fc.statistics', 'await fc.statistics'),
+    );
+    expect(api.report).toHaveBeenCalledWith(
+      'warning (2:31): Review statistics options and pass the result and original logger to logStatistics.',
+    );
   });
 });

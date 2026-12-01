@@ -18,7 +18,7 @@ import {
   isConstDeclarator,
   referencesOf,
 } from './bindings.js';
-import { importedName as fastCheckName, isFastCheckNamespace } from './fastCheck.js';
+import { importedName as fastCheckName, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
 import { setOptionsArgument } from './options.js';
 import { parseFile } from './transformFile.js';
 
@@ -182,7 +182,7 @@ function constantOptions(
       return undefined;
     }
     const runner = runnerName(j, use, use.node);
-    if (runner !== 'assert' && runner !== 'check') {
+    if (!isAssertionRunner(runner)) {
       return undefined;
     }
     sharedUses.push(use.node);
@@ -206,11 +206,10 @@ export function migratePluginCalls(
   const sites = [];
   const globalKeys = new Set<string>();
   const localKeys = new Set<string>();
-  let needsNamespace = false;
   const namespace = reserveName(identifierNames(j, root), 'fc');
 
   for (const { path, runner } of calls) {
-    if (runner !== 'configureGlobal' && runner !== 'check' && runner !== 'assert') {
+    if (runner !== 'configureGlobal' && !isAssertionRunner(runner)) {
       continue;
     }
     const index = runner === 'configureGlobal' ? 0 : 1;
@@ -272,12 +271,12 @@ export function migratePluginCalls(
     for (const key of options.keys()) keys.add(key);
     for (const key of edit?.conflicts ?? []) keys.add(key);
     if (edit && (!constant?.sharedUses || edit.shareLocalOptions)) {
-      sites.push({ path, runner, index, object, options, receiver, member, edit, report, keepsGlobal, constant });
+      sites.push({ path, runner, index, object, options, member, edit, report, keepsGlobal, constant });
     }
   }
 
   let changed = false;
-  for (const { path, runner, index, object, options, receiver, member, edit, report, keepsGlobal, constant } of sites) {
+  for (const { path, runner, index, object, options, member, edit, report, keepsGlobal, constant } of sites) {
     const global = runner === 'configureGlobal';
     const otherKeys = global ? localKeys : globalKeys;
     const otherSetup = [...edit.remove, ...(edit.conflicts ?? [])].some((key) => otherKeys.has(key));
@@ -400,11 +399,11 @@ export function migratePluginCalls(
         setOptionsArgument(path.node, index, localOptions);
       }
     }
-    needsNamespace ||= !receiver && edit.plugins.length > 0;
     changed = true;
   }
 
-  if (needsNamespace && root.find(j.Identifier, { name: namespace }).size()) {
+  // The reserved namespace can only appear in the tree if an applied edit uses it.
+  if (changed && root.find(j.Identifier, { name: namespace }).size()) {
     const first = root.find(j.ImportDeclaration, { source: { value: 'fast-check' } }).paths()[0];
     first.insertAfter(
       j.importDeclaration([j.importNamespaceSpecifier(j.identifier(namespace))], j.stringLiteral('fast-check')),

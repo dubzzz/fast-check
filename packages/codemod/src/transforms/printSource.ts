@@ -19,12 +19,8 @@ export function printSource(root: Collection, source: string): string {
   const lineTerminator = endings[0] ?? '\n';
   const options = { quote: 'single', lineTerminator } as const;
   const printed = root.toSource(options);
-  if (endings.every((ending) => ending === lineTerminator)) {
-    return printed;
-  }
-  if (printed === source.replace(lineBreak, lineTerminator)) {
-    return source;
-  }
+  if (endings.every((ending) => ending === lineTerminator)) return printed;
+  if (printed === source.replace(lineBreak, lineTerminator)) return source;
 
   // In mixed files, Recast's single output terminator would also rewrite data
   // inside literals. Keep those original tokens opaque to the printer.
@@ -35,21 +31,13 @@ export function printSource(root: Collection, source: string): string {
   const sourceLines = root.get().node.loc.lines;
   try {
     root.find(j.Node).forEach(({ node }) => {
-      if (!j.StringLiteral.check(node) && !j.JSXText.check(node) && !j.TemplateElement.check(node)) {
-        return;
-      }
+      if (!j.StringLiteral.check(node) && !j.JSXText.check(node) && !j.TemplateElement.check(node)) return;
       const loc = node.loc as RecastLocation | null;
-      if (!loc || loc.lines !== sourceLines || loc.start.line === loc.end.line) {
-        return;
-      }
+      if (!loc || loc.lines !== sourceLines || loc.start.line === loc.end.line) return;
       const breaks = endings.slice(loc.start.line - 1, loc.end.line - 1);
-      if (breaks.every((ending) => ending === lineTerminator)) {
-        return;
-      }
+      if (breaks.every((ending) => ending === lineTerminator)) return;
 
-      if (!('original' in node) || !j.types.astNodesAreEquivalent(node, node.original)) {
-        return;
-      }
+      if (!('original' in node) || !j.types.astNodesAreEquivalent(node, node.original)) return;
 
       const raw = loc.lines.sliceString(loc.start, loc.end, { lineTerminator: '\n' });
       let index = 0;
@@ -69,9 +57,7 @@ export function printSource(root: Collection, source: string): string {
         node.value = marker;
       }
     });
-    if (!tokens.length) {
-      return printed;
-    }
+    if (!tokens.length) return printed;
     const markers = new RegExp(`(["']?)${prefix}(\\d+)~\\1`, 'g');
     return root
       .toSource(options)

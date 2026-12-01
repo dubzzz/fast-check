@@ -1,6 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo, JSCodeshift } from 'jscodeshift';
 import { callsInsideOut, isFunctionExpression } from '../ast.js';
-import { findBinding, isConstDeclarator } from '../bindings.js';
+import { findFunctionOrConstDeclaration } from '../bindings.js';
 import { isFastCheckMember } from '../fastCheck.js';
 import { applySamplingOptions, prepareSamplingCall, samplingOptions } from '../sampling.js';
 import { parseFile, type Report } from '../transformFile.js';
@@ -26,12 +26,11 @@ export default function transform(file: FileInfo, api: API): string {
   function readStatisticsOptions(path: ASTPath<CallExpression>, property: boolean | undefined) {
     const options = samplingOptions(j, path.node.arguments[2]);
     const log = options?.logger?.value;
-    const binding = j.Identifier.check(log) ? findBinding(j, path, log.name)?.parent : undefined;
     if (
       options &&
       (!log ||
         isFunctionExpression(j, log) ||
-        (j.Identifier.check(log) && (j.FunctionDeclaration.check(binding?.node) || isConstDeclarator(j, binding))))
+        (j.Identifier.check(log) && findFunctionOrConstDeclaration(j, path, log)))
     ) {
       return { ...options, log };
     }

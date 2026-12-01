@@ -1,6 +1,6 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { callResultPath, isNamedMember, isStatementInList, withComments } from '../ast.js';
-import { identifierNames, localConstBinding, referencesOf, reserveName } from '../bindings.js';
+import { identifierNames, localConstBinding, referencesOf, reserveName, singleConstBinding } from '../bindings.js';
 import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -85,18 +85,13 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     const declarator = value.parent.node;
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;
-      if (
-        !j.Identifier.check(declarator.id) ||
-        !j.VariableDeclaration.check(statement.node) ||
-        statement.node.kind !== 'const' ||
-        statement.node.declarations.length !== 1 ||
-        !isStatementInList(j, statement)
-      ) {
+      const binding = singleConstBinding(j, value.parent);
+      if (!binding || !isStatementInList(j, statement)) {
         report('Only standalone const declarations with a single result binding are supported.');
         continue;
       }
       if (!awaited) {
-        const uses = bindingUses(value.parent.get('id'));
+        const uses = bindingUses(binding);
         const promise = uses.includes('promise');
         const sync = uses.includes('sync');
         if ((promise && sync) || uses.includes('unknown') || (!promise && !sync)) {
@@ -115,12 +110,12 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
           ]);
           replaceStatement(statement, [
             declaration,
-            j.variableDeclaration('const', [j.variableDeclarator(declarator.id, pending)]),
+            j.variableDeclaration('const', [j.variableDeclarator(binding.node, pending)]),
           ]);
           continue;
         }
       }
-      replaceStatement(statement, capture(declarator.id.name, awaited));
+      replaceStatement(statement, capture(binding.node.name, awaited));
       continue;
     }
 
@@ -159,8 +154,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
       callback.params = [];
       path.replace(assertion.expression);
       assertion.expression = then.node;
-      statement.replace(withComments(declaration, statement.node), assertion);
-      changed = true;
+      replaceStatement(statement, [declaration, assertion]);
       continue;
     }
 

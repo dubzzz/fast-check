@@ -31,6 +31,10 @@ export function importedName(j: JSCodeshift, path: ASTPath, node: unknown): stri
   }
 }
 
+export function isAssertionRunner(name: string | undefined): name is 'assert' | 'check' {
+  return name === 'assert' || name === 'check';
+}
+
 export function isPropertyFactory(name: string | undefined): boolean {
   return name === 'property' || name === 'asyncProperty';
 }

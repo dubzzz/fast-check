@@ -4,25 +4,27 @@ import { findBindings } from './bindings.js';
 import { importOfBinding } from './imports.js';
 import type { Report } from './transformFile.js';
 
-function isTestApi(j: JSCodeshift, path: ASTPath, node: unknown, names: string[]): boolean {
+const testNames = ['it', 'test'];
+
+function isTestApi(j: JSCodeshift, path: ASTPath, node: unknown): boolean {
   if (!j.Identifier.check(node)) {
     return false;
   }
   const bindings = findBindings(j, path, node.name);
   if (!bindings) {
-    return names.includes(node.name);
+    return testNames.includes(node.name);
   }
   const binding = bindings.length === 1 ? importOfBinding(j, bindings[0]) : undefined;
   return (
     binding?.namedExport !== undefined &&
     !binding.typeOnly &&
-    names.includes(binding.namedExport) &&
+    testNames.includes(binding.namedExport) &&
     ['vitest', '@jest/globals', 'node:test'].includes(binding.source)
   );
 }
 
 function testCallee(j: JSCodeshift, path: ASTPath, node: unknown): { parameterized: boolean } | undefined {
-  if (isTestApi(j, path, node, ['it', 'test'])) {
+  if (isTestApi(j, path, node)) {
     return { parameterized: false };
   }
   if (j.MemberExpression.check(node) && !node.computed) {
@@ -63,16 +65,17 @@ export function planAwait(
         return awaited;
       }
       const test = parent.parent.node;
-      const callee = j.CallExpression.check(test) ? testCallee(j, parent, test.callee) : undefined;
       if (
         !isFunctionExpression(j, node) ||
-        !callee ||
-        (!callee.parameterized && node.params.length) ||
         node.returnType ||
         node.generator ||
         !j.CallExpression.check(test) ||
         test.arguments[1] !== node
       ) {
+        break;
+      }
+      const callee = testCallee(j, parent, test.callee);
+      if (!callee || (!callee.parameterized && node.params.length)) {
         break;
       }
       return () => {
