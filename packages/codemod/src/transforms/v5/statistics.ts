@@ -11,6 +11,7 @@ import { reportUnsupported } from '../reportUnsupported.js';
 import { allowAwait } from '../allowAwait.js';
 import { findBinding, memberName } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
+import { parseSource } from '../parseSource.js';
 
 function canMoveLogger(
   j: JSCodeshift,
@@ -41,7 +42,7 @@ function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {
 export default function transform(file: FileInfo, api: API): string {
   let changed = false;
   const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = j(file.source);
+  const root = parseSource(j, file.source);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
     const { callee, arguments: args } = path.node;
     if (memberName(j, path, callee) !== 'statistics' || !j.MemberExpression.check(callee)) continue;
