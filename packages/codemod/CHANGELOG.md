@@ -1,20 +1,3 @@
-# 0.0.2
-
-_TODO Description_
-[[Code](https://github.com/dubzzz/fast-check/tree/codemod%2Fv0.0.2)][[Diff](https://github.com/dubzzz/fast-check/compare/codemod%2Fv0.0.1...codemod%2Fv0.0.2)]
-
-## Features
-
-
-
-## Fixes
-
-- ([PR#7670](https://github.com/dubzzz/fast-check/pull/7670)) Bug: Inline assertions when migrating check results
-- ([PR#7703](https://github.com/dubzzz/fast-check/pull/7703)) Bug: Preserve files with no migration
-- ([PR#7699](https://github.com/dubzzz/fast-check/pull/7699)) Bug: Fix scope lookup in optional catch clauses
-- ([PR#7702](https://github.com/dubzzz/fast-check/pull/7702)) Bug: Preserve input line endings
-- ([PR#7677](https://github.com/dubzzz/fast-check/pull/7677)) Clean: Remove stale changesets
-
 # 0.0.1
 
 _First (real) release of `@fast-check/codemod`_

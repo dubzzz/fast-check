@@ -1,16 +1,3 @@
-# 3.0.3
-
-_TODO Description_
-[[Code](https://github.com/dubzzz/fast-check/tree/ava%2Fv3.0.3)][[Diff](https://github.com/dubzzz/fast-check/compare/ava%2Fv3.0.2...ava%2Fv3.0.3)]
-
-## Features
-
-
-
-## Fixes
-
-- ([PR#7676](https://github.com/dubzzz/fast-check/pull/7676)) Refactor: Use `fc.asyncProperty` directly
-
 # 3.0.2
 
 _Extend official support range to fast-check 5_

@@ -1,16 +1,3 @@
-# 3.0.1
-
-_TODO Description_
-[[Code](https://github.com/dubzzz/fast-check/tree/jest%2Fv3.0.1)][[Diff](https://github.com/dubzzz/fast-check/compare/jest%2Fv3.0.0...jest%2Fv3.0.1)]
-
-## Features
-
-
-
-## Fixes
-
-- ([PR#7675](https://github.com/dubzzz/fast-check/pull/7675)) Refactor: Use `fc.asyncProperty` directly
-
 # 3.0.0
 
 _Get ready for fast-check@5_
