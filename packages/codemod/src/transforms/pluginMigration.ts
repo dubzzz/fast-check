@@ -3,26 +3,17 @@ import type {
   ASTPath,
   ArrayExpression,
   CallExpression,
-  SpreadElement,
   FileInfo,
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember, isStatementInList } from './ast.js';
-import {
-  findBinding,
-  findBindings,
-  findSingleConstBinding,
-  reserveName,
-  identifierNames,
-  isConstDeclarator,
-  referencesOf,
-} from './bindings.js';
-import { importedName as fastCheckName, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
-import { setOptionsArgument } from './options.js';
+import { isStatementInList } from './ast.js';
+import type { Expression } from './ast.js';
+import { findBinding, findSingleConstBinding, referencesOf } from './bindings.js';
+import { reserveName, identifierNames } from './names.js';
+import { importedNameOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
+import { isSimpleOption, readOptions, setOptionsArgument } from './options.js';
 import { parseFile } from './transformFile.js';
-
-export type Expression = Exclude<CallExpression['arguments'][number], SpreadElement>;
 
 // v4 applies these runner wrappers in order, around the property's own lifecycle hooks.
 export const runnerPluginNames: readonly string[] = [
@@ -61,34 +52,6 @@ export interface PluginCall {
   report: (message: string) => void;
 }
 
-function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): string | undefined {
-  const name = fastCheckName(j, path, call.callee);
-  if (name) {
-    return name;
-  }
-  // Also recognize const fc = require('fast-check').
-  const member = call.callee;
-  if (!isNamedMember(j, member) || !j.Identifier.check(member.object)) {
-    return;
-  }
-  const declaration = findBinding(j, path, member.object.name)?.parent;
-  if (!isConstDeclarator(j, declaration) || !j.Identifier.check(declaration.node.id)) {
-    return;
-  }
-  const init = declaration.node.init;
-  if (
-    j.CallExpression.check(init) &&
-    j.Identifier.check(init.callee) &&
-    init.callee.name === 'require' &&
-    !findBindings(j, declaration, 'require') &&
-    init.arguments.length === 1 &&
-    j.StringLiteral.check(init.arguments[0]) &&
-    init.arguments[0].value === 'fast-check'
-  ) {
-    return member.property.name;
-  }
-}
-
 function pluginName(j: JSCodeshift, path: CallPath, element: ArrayExpression['elements'][number]): string | undefined {
   // Conditional plugins are emitted as a spread of a conditional array.
   const plugin =
@@ -98,50 +61,8 @@ function pluginName(j: JSCodeshift, path: CallPath, element: ArrayExpression['el
       ? element.argument.consequent.elements[0]
       : element;
   if (j.CallExpression.check(plugin)) {
-    return runnerName(j, path, plugin);
+    return importedNameOrRequire(j, path, plugin.callee);
   }
-}
-
-function isExpression(j: JSCodeshift, node: unknown): node is Expression {
-  return j.Expression.check(node);
-}
-
-function readOptions(j: JSCodeshift, properties: ObjectExpression['properties']): Map<string, Expression> | undefined {
-  const options = new Map<string, Expression>();
-  for (const prop of properties) {
-    let value: Expression;
-    if (prop.type === 'ObjectMethod' && prop.kind === 'method' && !prop.computed) {
-      const fn = j.functionExpression(null, prop.params, prop.body, prop.generator);
-      fn.async = prop.async;
-      fn.returnType = prop.returnType;
-      fn.typeParameters = prop.typeParameters;
-      value = fn;
-    } else if (
-      (prop.type === 'ObjectProperty' || prop.type === 'Property') &&
-      !prop.computed &&
-      (!('kind' in prop) || prop.kind === 'init') &&
-      isExpression(j, prop.value)
-    ) {
-      value = prop.value;
-    } else {
-      return undefined;
-    }
-    const key = prop.key.type === 'Identifier' ? prop.key.name : 'value' in prop.key ? prop.key.value : undefined;
-    if (typeof key !== 'string' || options.has(key)) {
-      return undefined;
-    }
-    options.set(key, value);
-  }
-  return options;
-}
-
-function isSimple(j: JSCodeshift, value: Expression): boolean {
-  return (
-    j.Literal.check(value) ||
-    j.Identifier.check(value) ||
-    isFunctionExpression(j, value) ||
-    (j.ArrayExpression.check(value) && value.elements.every((item) => isExpression(j, item) && isSimple(j, item)))
-  );
 }
 
 // Only rewrite literal constants whose complete set of uses is known.
@@ -181,7 +102,7 @@ function constantOptions(
     if (!j.CallExpression.check(use.node) || use.node.arguments.length !== 2 || use.node.arguments[1] !== ref.node) {
       return undefined;
     }
-    const runner = runnerName(j, use, use.node);
+    const runner = importedNameOrRequire(j, use, use.node.callee);
     if (!isAssertionRunner(runner)) {
       return undefined;
     }
@@ -199,7 +120,7 @@ export function migratePluginCalls(
   const calls = root
     .find(j.CallExpression)
     .paths()
-    .map((path) => ({ path, runner: runnerName(j, path, path.node) }));
+    .map((path) => ({ path, runner: importedNameOrRequire(j, path, path.node.callee) }));
   const globalCalls = calls.filter(({ runner }) => runner === 'configureGlobal');
   const hasCheck = calls.some(({ runner }) => runner === 'check');
   const hasReset = calls.some(({ runner }) => runner === 'resetConfigureGlobal');
@@ -232,7 +153,7 @@ export function migratePluginCalls(
       first?.type === 'SpreadElement' &&
       first.argument.type === 'CallExpression' &&
       first.argument.arguments.length === 0 &&
-      runnerName(j, path, first.argument) === 'readConfigureGlobal';
+      importedNameOrRequire(j, path, first.argument.callee) === 'readConfigureGlobal';
     const options = readOptions(j, keepsGlobal ? object.properties.slice(1) : object.properties);
     if (!options) {
       continue;
@@ -264,7 +185,7 @@ export function migratePluginCalls(
       path,
       options,
       member,
-      importedName: (call) => runnerName(j, path, call),
+      importedName: (call) => importedNameOrRequire(j, path, call.callee),
       report,
     });
     const keys = runner === 'configureGlobal' ? globalKeys : localKeys;
@@ -301,14 +222,14 @@ export function migratePluginCalls(
       continue;
     }
     // Moving an option past a getter or function call can change the value it reads.
-    if ([...options].some(([key, value]) => key !== 'plugins' && !isSimple(j, value))) {
+    if ([...options].some(([key, value]) => key !== 'plugins' && !isSimpleOption(j, value))) {
       report('Review the evaluation order of this options object.');
       continue;
     }
     if (
       existing &&
       j.ArrayExpression.check(existing) &&
-      !isSimple(j, existing) &&
+      !isSimpleOption(j, existing) &&
       [...options].some(([key, value]) => edit.remove.includes(key) && j.Identifier.check(value))
     ) {
       report('Review option evaluation alongside the existing plugin factories.');

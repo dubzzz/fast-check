@@ -9,16 +9,21 @@ describe('plugin order', () => {
   it.each(['50', 'limit'])(
     'should insert lifecycle hooks before the runner plugin generated for timeout %s',
     (timeout) => {
+      // Arrange
       const api = { j: jscodeshift, jscodeshift, report: vi.fn(), stats: vi.fn() };
       const file = {
         path: 'test.ts',
         source: `import * as fc from 'fast-check';
       fc.assert(fc.property(fc.nat(), Number.isInteger).beforeEach(() => {}), {plugins: [custom], timeout: ${timeout}});`,
       };
+      const timeoutCall = { type: 'CallExpression', callee: { property: { name: 'timeout' } } };
+
+      // Act
       const source = runnerPlugins(file, api);
       const migrated = lifecyclePlugins({ ...file, source }, api);
+
+      // Assert
       const plugins = j(migrated).find(j.ArrayExpression).nodes()[0];
-      const timeoutCall = { type: 'CallExpression', callee: { property: { name: 'timeout' } } };
       expect(plugins.elements).toMatchObject([
         { type: 'Identifier', name: 'custom' },
         { type: 'CallExpression', callee: { property: { name: 'beforeEach' } } },

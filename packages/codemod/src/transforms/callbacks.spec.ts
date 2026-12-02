@@ -5,43 +5,72 @@ import { callbackStatements, resolveCallback, usesReceiver } from './callbacks.j
 const j = jscodeshift.withParser('ts');
 
 describe('resolveCallback', () => {
-  it('should resolve inline functions, declarations and const callbacks at the call site', () => {
-    const root = j(`function declared() {}
-      const handler = () => {};
-      let mutable = () => {};
-      use(declared, handler, function () {}, mutable, missing);
-      { const handler = other; use(handler); }
-      function forward(handler) { use(handler); }`);
-    const callbacks = root
-      .find(j.CallExpression)
-      .paths()
-      .map((path) => path.node.arguments.map((arg) => resolveCallback(j, path, arg)?.type));
-    expect(callbacks).toEqual([
-      ['FunctionDeclaration', 'ArrowFunctionExpression', 'FunctionExpression', undefined, undefined],
-      [undefined],
-      [undefined],
-    ]);
+  it.each([
+    ['function handler() {} use(handler);', 'FunctionDeclaration'],
+    ['const handler = () => {}; use(handler);', 'ArrowFunctionExpression'],
+    ['use(function () {});', 'FunctionExpression'],
+    ['use(() => {});', 'ArrowFunctionExpression'],
+    ['let handler = () => {}; use(handler);', undefined],
+    ['use(missing);', undefined],
+    ['use(object.handler);', undefined],
+    ['const handler = () => {}; { const handler = other; use(handler); }', undefined],
+    ['const handler = () => {}; function forward(handler) { use(handler); }', undefined],
+    ['function handler(handler) { use(handler); }', undefined],
+  ] as const)('should resolve the callback in %s', (source, expected) => {
+    // Arrange
+    const call = j(source)
+      .find(j.CallExpression, { callee: { name: 'use' } })
+      .paths()[0];
+
+    // Act
+    const callback = resolveCallback(j, call, call.node.arguments[0]);
+
+    // Assert
+    expect(callback?.type).toBe(expected);
   });
 });
 
 describe('usesReceiver', () => {
-  it('should detect this and super in callbacks', () => {
-    const root = j('class B extends A { method() { use(() => this.x, () => super.method(), () => x); } }');
-    expect(
-      root
-        .find(j.ArrowFunctionExpression)
-        .nodes()
-        .map((fn) => usesReceiver(j, fn)),
-    ).toEqual([true, true, false]);
+  it.each([
+    ['this.x', true],
+    ['super.method()', true],
+    ['x', false],
+  ] as const)('should detect receiver use in %s', (expression, expected) => {
+    // Arrange
+    const callback = j(`class B extends A { method() { use(() => ${expression}); } }`)
+      .find(j.ArrowFunctionExpression)
+      .nodes()[0];
+
+    // Act
+    const result = usesReceiver(j, callback);
+
+    // Assert
+    expect(result).toBe(expected);
   });
 });
 
 describe('callbackStatements', () => {
-  it('should preserve the return value of expression bodies and reuse block statements', () => {
-    const [expression, block] = j('use(() => result, () => { work(); });').find(j.ArrowFunctionExpression).nodes();
-    expect(callbackStatements(j, expression.body)).toMatchObject([
-      { type: 'ReturnStatement', argument: expression.body },
-    ]);
-    expect(callbackStatements(j, block.body)).toBe(j(block).find(j.BlockStatement).nodes()[0].body);
+  it('should preserve the return value of an expression body', () => {
+    // Arrange
+    const callback = j('use(() => result);').find(j.ArrowFunctionExpression).nodes()[0];
+
+    // Act
+    const statements = callbackStatements(j, callback.body);
+
+    // Assert
+    expect(statements).toHaveLength(1);
+    expect(statements[0]).toMatchObject({ type: 'ReturnStatement', argument: callback.body });
+  });
+
+  it('should reuse block statements', () => {
+    // Arrange
+    const callback = j('use(() => { work(); });').find(j.ArrowFunctionExpression).nodes()[0];
+    const body = j(callback).find(j.BlockStatement).nodes()[0].body;
+
+    // Act
+    const statements = callbackStatements(j, callback.body);
+
+    // Assert
+    expect(statements).toBe(body);
   });
 });

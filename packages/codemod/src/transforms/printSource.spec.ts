@@ -6,19 +6,34 @@ const j = jscodeshift.withParser('tsx');
 
 describe('printSource', () => {
   it('should return the original bytes when an unchanged file has mixed line endings', () => {
+    // Arrange
     const source = 'first();\r\nsecond();\n';
-    expect(printSource(j(source), source)).toBe(source);
-  });
-
-  it('should preserve line breaks inside literals when printing an edit in a mixed file', () => {
-    const literals = ['`first\nsecond`', "'first\\\nsecond'", '<p>first\nsecond</p>'];
-    const source = ['before();', ...literals.map((literal) => `read(${literal});`), ''].join('\r\n');
     const root = j(source);
-    root.find(j.Identifier, { name: 'before' }).get().replace(j.identifier('after'));
-    const expected = source.replace('before', 'after');
 
-    expect(printSource(root, source)).toBe(expected);
-    // Printing the same tree again also checks that all literal nodes were restored.
-    expect(printSource(root, source)).toBe(expected);
+    // Act
+    const printed = printSource(root, source);
+
+    // Assert
+    expect(printed).toBe(source);
   });
+
+  it.each(['`first\nsecond`', "'first\\\nsecond'", '<p>first\nsecond</p>'])(
+    'should preserve line breaks inside %s when printing an edit in a mixed file',
+    (literal) => {
+      // Arrange
+      const source = ['before();', `read(${literal});`, ''].join('\r\n');
+      const root = j(source);
+      root.find(j.Identifier, { name: 'before' }).get().replace(j.identifier('after'));
+      const expected = source.replace('before', 'after');
+
+      // Act
+      const printed = printSource(root, source);
+      const reprinted = printSource(root, source);
+
+      // Assert
+      expect(printed).toBe(expected);
+      // Printing the same tree again also checks that all literal nodes were restored.
+      expect(reprinted).toBe(expected);
+    },
+  );
 });

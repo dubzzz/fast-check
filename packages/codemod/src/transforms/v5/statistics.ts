@@ -1,5 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo, JSCodeshift } from 'jscodeshift';
-import { callsInsideOut, isFunctionExpression } from '../ast.js';
+import { callsInsideOut } from '../calls.js';
+import { isFunctionExpression } from '../callbacks.js';
 import { findFunctionOrConstDeclaration } from '../bindings.js';
 import { isFastCheckMember } from '../fastCheck.js';
 import { applySamplingOptions, prepareSamplingCall, samplingOptions } from '../sampling.js';

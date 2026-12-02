@@ -1,5 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
-import { callsInsideOut, isNamedMember } from '../ast.js';
+import { isNamedMember } from '../ast.js';
+import { callsInsideOut } from '../calls.js';
 import { findBinding, findBindings } from '../bindings.js';
 import { resolveImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';

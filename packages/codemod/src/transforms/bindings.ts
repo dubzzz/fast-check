@@ -1,11 +1,4 @@
-import type {
-  ASTPath,
-  Collection,
-  FunctionDeclaration,
-  Identifier,
-  JSCodeshift,
-  VariableDeclarator,
-} from 'jscodeshift';
+import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
 
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
@@ -141,20 +134,4 @@ export function localConstBinding(j: JSCodeshift, initializer: ASTPath): ASTPath
   ) {
     return declaration.get('id');
   }
-}
-
-export function identifierNames(j: JSCodeshift, root: Collection): Set<string> {
-  return new Set(
-    root
-      .find(j.Identifier)
-      .nodes()
-      .map((node) => node.name),
-  );
-}
-
-export function reserveName(names: Set<string>, base: string, suffix?: string): string {
-  let name = base;
-  for (let i = 2; names.has(name); ++i) name = suffix ? name + suffix : base + i;
-  names.add(name);
-  return name;
 }

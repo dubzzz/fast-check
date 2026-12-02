@@ -1,6 +1,6 @@
 import type { ASTPath, Identifier, JSCodeshift, MemberExpression } from 'jscodeshift';
 import { isNamedMember } from './ast.js';
-import { findBinding, isConstDeclarator } from './bindings.js';
+import { findBinding, findBindings, isConstDeclarator } from './bindings.js';
 import { resolveImport } from './imports.js';
 
 export function isFastCheckNamespace(j: JSCodeshift, path: ASTPath, node: unknown): node is Identifier {
@@ -47,5 +47,33 @@ export function inputFactoryName(j: JSCodeshift, input: ASTPath, declarations: '
       : input;
   if (j.CallExpression.check(definition.node)) {
     return importedName(j, definition, definition.node.callee);
+  }
+}
+
+export function importedNameOrRequire(j: JSCodeshift, path: ASTPath, node: unknown): string | undefined {
+  const name = importedName(j, path, node);
+  if (name) {
+    return name;
+  }
+  // Also recognize const fc = require('fast-check').
+  const member = node;
+  if (!isNamedMember(j, member) || !j.Identifier.check(member.object)) {
+    return;
+  }
+  const declaration = findBinding(j, path, member.object.name)?.parent;
+  if (!isConstDeclarator(j, declaration) || !j.Identifier.check(declaration.node.id)) {
+    return;
+  }
+  const init = declaration.node.init;
+  if (
+    j.CallExpression.check(init) &&
+    j.Identifier.check(init.callee) &&
+    init.callee.name === 'require' &&
+    !findBindings(j, declaration, 'require') &&
+    init.arguments.length === 1 &&
+    j.StringLiteral.check(init.arguments[0]) &&
+    init.arguments[0].value === 'fast-check'
+  ) {
+    return member.property.name;
   }
 }

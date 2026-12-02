@@ -10,6 +10,7 @@ describe('parseSource', () => {
   it.each(['\n', '\r\n'])(
     'should preserve destructured catch bindings across a parameterless catch with %j endings',
     (eol) => {
+      // Arrange
       const source = [
         'const value = outer;',
         'try {} catch ({ message: value }) {',
@@ -17,7 +18,10 @@ describe('parseSource', () => {
         '}',
         'use(value, recovered);',
       ].join(eol);
+      // Act
       const root = parseSource(j, source);
+
+      // Assert
       const [inside, outside] = root.find(j.CallExpression).paths();
       const pattern = root.find(j.ObjectProperty).get().node;
       const [outer, recovered] = root.find(j.VariableDeclarator).nodes();

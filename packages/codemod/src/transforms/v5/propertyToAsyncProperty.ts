@@ -1,6 +1,7 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
-import { planAwait } from '../awaitCall.js';
-import { findBinding, reserveName, identifierNames, localConstBinding, referencesOf } from '../bindings.js';
+import { planAwait } from '../calls.js';
+import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
+import { reserveName, identifierNames } from '../names.js';
 import {
   importedName,
   inputFactoryName,

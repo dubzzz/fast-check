@@ -1,5 +1,5 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { callsInsideOut } from '../ast.js';
+import { callsInsideOut } from '../calls.js';
 import { importedName } from '../fastCheck.js';
 import { applySamplingOptions, prepareSamplingCall, samplingOptions } from '../sampling.js';
 import { parseFile } from '../transformFile.js';

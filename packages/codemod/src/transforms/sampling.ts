@@ -6,7 +6,7 @@ import type {
   ObjectExpression,
   ObjectProperty,
 } from 'jscodeshift';
-import { planAwait } from './awaitCall.js';
+import { planAwait } from './calls.js';
 import { inputFactoryName, isPropertyFactory } from './fastCheck.js';
 import { inspectOptions, setOptionsArgument } from './options.js';
 import type { Report } from './transformFile.js';

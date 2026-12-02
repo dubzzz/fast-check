@@ -7,10 +7,16 @@ import type {
   FunctionExpression,
   JSCodeshift,
 } from 'jscodeshift';
-import { isFunctionExpression } from './ast.js';
 import { findFunctionOrConstDeclaration } from './bindings.js';
 
 type Callback = ArrowFunctionExpression | FunctionExpression | FunctionDeclaration;
+
+export function isFunctionExpression(
+  j: JSCodeshift,
+  node: unknown,
+): node is ArrowFunctionExpression | FunctionExpression {
+  return j.ArrowFunctionExpression.check(node) || j.FunctionExpression.check(node);
+}
 
 export function resolveCallback(j: JSCodeshift, path: ASTPath, expression: unknown): Callback | undefined {
   if (isFunctionExpression(j, expression)) {

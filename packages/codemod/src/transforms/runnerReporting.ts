@@ -1,6 +1,6 @@
-import { isFunctionExpression } from './ast.js';
-import { callbackStatements, resolveCallback, usesReceiver } from './callbacks.js';
-import type { Expression, PluginCall, PluginEdit } from './pluginMigration.js';
+import { isFunctionExpression, callbackStatements, resolveCallback, usesReceiver } from './callbacks.js';
+import type { PluginCall, PluginEdit } from './pluginMigration.js';
+import type { Expression } from './ast.js';
 
 export function reporting(site: PluginCall): PluginEdit | undefined {
   const { j, options, runner, report } = site;

@@ -1,64 +1,104 @@
 import jscodeshift from 'jscodeshift';
 import { describe, expect, it } from 'vitest';
-import { findBinding, findBindings, findSingleConstBinding, referencesOf, reserveName } from './bindings.js';
+import { findBinding, findBindings, findSingleConstBinding, referencesOf } from './bindings.js';
 
 const j = jscodeshift.withParser('ts');
 
 describe('referencesOf', () => {
-  it('should find references in computed keys, shorthand values and local exports while respecting shadowing', () => {
-    const root = j(`import { property as prop } from 'fast-check';
-      const object = { prop: 1, [prop]: 2, prop };
-      object.prop;
-      { const prop = other; use(prop); }
-      for (const prop of others) use(prop);
-      function inner(prop) { return prop; }
-      export { prop as factory };
-      export { prop } from 'elsewhere';
-      use(prop);`);
+  it.each([
+    ['const object = { [prop]: 1 };', [['ObjectProperty', 'key']]],
+    ['const object = { prop };', [['ObjectProperty', 'value']]],
+    ['object[prop];', [['MemberExpression', 'property']]],
+    ['export { prop as factory };', [['ExportSpecifier', 'local']]],
+    ['use(prop);', [['CallExpression', 0]]],
+    ['const object = { prop: 1 };', []],
+    ['object.prop;', []],
+    ["export { prop } from 'elsewhere';", []],
+    ['{ const prop = other; use(prop); }', []],
+    ['for (const prop of others) use(prop);', []],
+    ['function inner(prop) { return prop; }', []],
+    ['{ const prop = other; use(prop); } use(prop);', [['CallExpression', 0]]],
+  ] as const)('should identify binding references in %s', (source, expected) => {
+    // Arrange
+    const root = j(`import { property as prop } from 'fast-check'; ${source}`);
     const binding = root.find(j.ImportSpecifier).paths()[0].get('local');
 
-    expect(referencesOf(j, binding).map((ref) => [ref.parent.node.type, ref.name])).toEqual([
-      ['ObjectProperty', 'key'],
-      ['ObjectProperty', 'value'],
-      ['ExportSpecifier', 'local'],
-      ['CallExpression', 0],
-    ]);
+    // Act
+    const references = referencesOf(j, binding);
+
+    // Assert
+    expect(references.map((ref) => [ref.parent.node.type, ref.name])).toEqual(expected);
   });
 });
 
 describe('findSingleConstBinding', () => {
-  it('should accept only a directly bound name in a single const declarator', () => {
-    const root = j(`const single = 1; const first = 1, second = 2;
-      const { item } = obj; let mutable = 1; use(single, first, second, item, mutable);`);
+  it('should return the identifier of a single const declarator', () => {
+    // Arrange
+    const root = j('const value = 1; use(value);');
     const call = root.find(j.CallExpression).paths()[0];
-    const names = ['single', 'first', 'second', 'item', 'mutable'];
-    expect(names.map((name) => findSingleConstBinding(j, call, name)?.node.name)).toEqual([
-      'single',
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
+    const identifier = root.find(j.VariableDeclarator).nodes()[0].id;
+
+    // Act
+    const binding = findSingleConstBinding(j, call, 'value');
+
+    // Assert
+    expect(binding?.node).toBe(identifier);
+  });
+
+  it.each([
+    'const value = 1, second = 2;',
+    'const first = 1, value = 2;',
+    'const { value } = object;',
+    'const [value] = array;',
+    'let value = 1;',
+    'var value = 1;',
+    '',
+  ])('should reject a name without a single const declarator in %s', (declaration) => {
+    // Arrange
+    const root = j(`${declaration} use(value);`);
+    const call = root.find(j.CallExpression).paths()[0];
+
+    // Act
+    const binding = findSingleConstBinding(j, call, 'value');
+
+    // Assert
+    expect(binding).toBeUndefined();
   });
 });
 
 describe('findBindings', () => {
-  it('should distinguish a block-local type from a value visible on both sides of the block', () => {
-    const root = j('const Random = factory; { interface Random {} use(Random); } use(Random);');
-    const [inside, outside] = root.find(j.CallExpression).paths();
-    const value = root.find(j.VariableDeclarator).get().node.id;
-    const type = root.find(j.TSInterfaceDeclaration).get().node.id;
-    expect(findBindings(j, inside, 'Random', 'type')?.map((binding) => binding.node)).toEqual([type]);
-    expect(findBindings(j, outside, 'Random', 'type')).toBeUndefined();
-    expect(findBinding(j, inside, 'Random')?.node).toBe(value);
-    expect(findBinding(j, outside, 'Random')?.node).toBe(value);
+  it.each([
+    ['inside', 'type', 'type'],
+    ['outside', 'type', undefined],
+    ['inside', 'value', 'value'],
+    ['outside', 'value', 'value'],
+  ] as const)('should resolve %s references in the %s namespace', (location, namespace, expectedKind) => {
+    // Arrange
+    const root = j('const Random = factory; { interface Random {} inside(Random); } outside(Random);');
+    const call = root.find(j.CallExpression, { callee: { name: location } }).paths()[0];
+    const value = root.find(j.VariableDeclarator).nodes()[0].id;
+    const type = root.find(j.TSInterfaceDeclaration).nodes()[0].id;
+    const expected = expectedKind === 'type' ? [type] : expectedKind === 'value' ? [value] : undefined;
+
+    // Act
+    const bindings = findBindings(j, call, 'Random', namespace);
+
+    // Assert
+    expect(bindings?.map((binding) => binding.node)).toEqual(expected);
   });
 });
 
-describe('reserveName', () => {
-  it('should skip both existing identifiers and names reserved for earlier edits', () => {
-    const names = new Set(['result', 'result3']);
-    expect(reserveName(names, 'result')).toBe('result2');
-    expect(reserveName(names, 'result')).toBe('result4');
+describe('findBinding', () => {
+  it.each(['inside', 'outside'])('should resolve the value despite a block-local type at %s', (location) => {
+    // Arrange
+    const root = j('const Random = factory; { interface Random {} inside(Random); } outside(Random);');
+    const call = root.find(j.CallExpression, { callee: { name: location } }).paths()[0];
+    const value = root.find(j.VariableDeclarator).nodes()[0].id;
+
+    // Act
+    const binding = findBinding(j, call, 'Random');
+
+    // Assert
+    expect(binding?.node).toBe(value);
   });
 });

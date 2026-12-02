@@ -5,16 +5,23 @@ import { visibleNamedImport } from './imports.js';
 const j = jscodeshift.withParser('ts');
 
 describe('visibleNamedImport', () => {
-  it('should reuse an alias only when it resolves to the same value import at every call', () => {
+  it.each([
+    [['outside'], 'first'],
+    [['outside', 'shadowsFirst'], 'second'],
+    [['shadowsFirst', 'shadowsSecond'], undefined],
+  ] as const)('should reuse an alias visible at all of %j', (uses, expected) => {
+    // Arrange
     const root = j(`import { property as other } from 'elsewhere';
       import type { property as typeOnly } from 'fast-check';
       import { type property as inlineType, property as first, property as second } from 'fast-check';
-      use(); function one(first) { use(); } function two(second) { use(); }`);
+      outside(); function one(first) { shadowsFirst(); } function two(second) { shadowsSecond(); }`);
     const imports = root.find(j.ImportDeclaration);
-    const [outside, shadowsFirst, shadowsSecond] = root.find(j.CallExpression).paths();
+    const calls = uses.map((name) => root.find(j.CallExpression, { callee: { name } }).paths()[0]);
 
-    expect(visibleNamedImport(j, imports, 'fast-check', 'property', [outside])).toBe('first');
-    expect(visibleNamedImport(j, imports, 'fast-check', 'property', [outside, shadowsFirst])).toBe('second');
-    expect(visibleNamedImport(j, imports, 'fast-check', 'property', [shadowsFirst, shadowsSecond])).toBeUndefined();
+    // Act
+    const alias = visibleNamedImport(j, imports, 'fast-check', 'property', calls);
+
+    // Assert
+    expect(alias).toBe(expected);
   });
 });

@@ -1,15 +1,10 @@
 import type { API, ASTPath, FileInfo } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember } from '../ast.js';
+import { isNamedMember } from '../ast.js';
+import { isFunctionExpression, callbackStatements, resolveCallback, usesReceiver } from '../callbacks.js';
 import { findSingleConstBinding, referencesOf } from '../bindings.js';
-import { callbackStatements, resolveCallback, usesReceiver } from '../callbacks.js';
 import { isPropertyFactory } from '../fastCheck.js';
-import {
-  migratePluginCalls,
-  runnerPluginNames,
-  type Expression,
-  type PluginCall,
-  type PluginEdit,
-} from '../pluginMigration.js';
+import { migratePluginCalls, runnerPluginNames, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import type { Expression } from '../ast.js';
 
 const hookNames = ['beforeEach', 'afterEach', 'asyncBeforeEach', 'asyncAfterEach'];
 

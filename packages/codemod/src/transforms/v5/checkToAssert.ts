@@ -1,6 +1,8 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
-import { callResultPath, isNamedMember, isStatementInList, withComments } from '../ast.js';
-import { identifierNames, localConstBinding, referencesOf, reserveName, singleConstBinding } from '../bindings.js';
+import { isNamedMember, isStatementInList, withComments } from '../ast.js';
+import { callResultPath } from '../calls.js';
+import { localConstBinding, referencesOf, singleConstBinding } from '../bindings.js';
+import { reserveName, identifierNames } from '../names.js';
 import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
