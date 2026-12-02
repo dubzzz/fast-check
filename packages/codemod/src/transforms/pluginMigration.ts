@@ -10,6 +10,7 @@ import type {
 import { isStatementInList } from './ast.js';
 import type { Expression } from './ast.js';
 import { findBinding, constBinding, referencesOf } from './bindings.js';
+import { withComments } from './comments.js';
 import { reserveName, identifierNames } from './names.js';
 import { importedNameOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
 import { isSimpleOption, readOptions, setOptionsArgument } from './options.js';
@@ -280,7 +281,7 @@ export function planPluginCalls(
           statements.unshift(statement.node);
         }
         if (statement.node.comments?.length && statements.length && !keepSettings) {
-          statements[0].comments = statement.node.comments;
+          withComments(statements[0], statement.node);
         }
         // configureGlobal({}) also clears previous parameters. Keep it if there is nothing to install.
         if (statements.length) {
@@ -321,7 +322,7 @@ export function planPluginCalls(
   ${last.key}: ${last.value},
 };`;
               localOptions = j(template).find(j.ObjectExpression).nodes()[0];
-              localOptions.comments = object.comments;
+              withComments(localOptions, object);
             }
           }
         }

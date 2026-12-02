@@ -1,5 +1,6 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { isNamedProperty, withComments } from '../ast.js';
+import { isNamedProperty } from '../ast.js';
+import { withComments } from '../comments.js';
 import { isFunctionExpression } from '../ast.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import { isFastCheckMember } from '../fastCheck.js';

@@ -6,7 +6,6 @@ import type {
   Identifier,
   JSCodeshift,
   MemberExpression,
-  Node,
   ObjectProperty,
   SpreadElement,
 } from 'jscodeshift';
@@ -19,11 +18,6 @@ export function isNamedMember(j: JSCodeshift, node: unknown): node is MemberExpr
 
 export function isNamedProperty(j: JSCodeshift, node: unknown): node is ObjectProperty & { key: Identifier } {
   return j.ObjectProperty.check(node) && !node.computed && j.Identifier.check(node.key);
-}
-
-export function withComments<T extends Node>(replacement: T, original: Node): T {
-  replacement.comments = original.comments;
-  return replacement;
 }
 
 export function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {

@@ -1,5 +1,5 @@
 import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
-import { withComments } from './ast.js';
+import { withComments } from './comments.js';
 
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;

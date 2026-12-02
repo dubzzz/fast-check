@@ -1,5 +1,5 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { withComments } from '../ast.js';
+import { withComments } from '../comments.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {

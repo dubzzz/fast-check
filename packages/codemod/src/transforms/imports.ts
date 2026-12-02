@@ -1,5 +1,5 @@
 import type { ASTPath, Collection, ImportDeclaration, ImportSpecifier, JSCodeshift } from 'jscodeshift';
-import { withComments } from './ast.js';
+import { withComments } from './comments.js';
 import { findBinding } from './bindings.js';
 
 type ImportBinding = {

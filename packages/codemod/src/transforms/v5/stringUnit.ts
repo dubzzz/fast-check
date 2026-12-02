@@ -1,5 +1,5 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { withComments } from '../ast.js';
+import { withComments } from '../comments.js';
 import { importedName } from '../fastCheck.js';
 import { inspectOptions } from '../options.js';
 import { parseFile } from '../transformFile.js';
