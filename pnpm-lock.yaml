@@ -333,7 +333,7 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
       fast-check:
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../fast-check
       rolldown:
         specifier: ^1.3.4
