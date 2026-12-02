@@ -1,5 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { isNamedMember } from '../ast.js';
+import { callsInsideOut } from '../calls.js';
 import { findBinding, findBindings } from '../bindings.js';
 import { resolveImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
@@ -31,9 +32,7 @@ export default function transform(file: FileInfo, api: API): string {
 
   let changed = false;
 
-  // Rewrite inner draws before replacing the expression that contains them.
-  const calls = root.find(j.CallExpression).paths().reverse();
-  calls.forEach((path) => {
+  callsInsideOut(j, root).forEach((path) => {
     const { callee, arguments: args } = path.node;
     if (!isNamedMember(j, callee)) {
       return;

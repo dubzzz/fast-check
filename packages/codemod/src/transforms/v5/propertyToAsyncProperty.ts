@@ -1,5 +1,5 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
-import { awaitContext } from '../allowAwait.js';
+import { planAwait } from '../calls.js';
 import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import {
@@ -19,45 +19,47 @@ export default function transform(file: FileInfo, api: API): string {
   const properties = calls.filter((path) => namedFastCheckExport(j, path, path.node.callee) === 'property');
   const migrations: { property: ASTPath<CallExpression>; applyConsumers: (() => void)[] }[] = [];
 
-  function planConsumer(use: ASTPath): (() => void) | undefined {
-    const path = use.parent;
-    const call = path.node;
-    const name = j.CallExpression.check(call) ? namedFastCheckExport(j, path, call.callee) : undefined;
-    if (
-      !j.CallExpression.check(call) ||
-      call.optional ||
-      call.arguments[0] !== use.node ||
-      !name ||
-      !['assert', 'check', 'sample', 'statistics'].includes(name)
-    ) {
-      report(use.node, 'Cannot migrate a property that is exported or passed to an unknown consumer.');
-      return undefined;
-    }
-    if (name === 'sample' || name === 'statistics' || j.AwaitExpression.check(path.parent.node)) {
-      return () => {
-        // Sampling stays synchronous, and an existing await already observes the assertion.
-      };
-    }
-    const context = awaitContext(j, path, file.path);
-    if (!context) {
-      report(call, `Cannot make ${name}() asynchronous in this context; migrate its caller manually.`);
-      return undefined;
-    }
-    const parent = path.parent.node;
-    if (
-      (j.ReturnStatement.check(parent) && parent.argument === call) ||
-      (j.ArrowFunctionExpression.check(parent) && parent.body === call)
-    ) {
-      return () => {
-        // The async function or test runner already observes a directly returned promise.
-      };
-    }
-    return () => {
-      if (context.functionToMakeAsync) {
-        context.functionToMakeAsync.async = true;
+  function planConsumers(uses: ASTPath[]): (() => void)[] | undefined {
+    const edits: (() => void)[] = [];
+    let supported = true;
+    for (const use of uses) {
+      const path = use.parent;
+      const call = path.node;
+      const name =
+        j.CallExpression.check(call) && !call.optional && call.arguments[0] === use.node
+          ? namedFastCheckExport(j, path, call.callee)
+          : undefined;
+      // Sampling transforms handle their own awaits.
+      if (name === 'sample' || name === 'statistics') {
+        continue;
       }
-      path.replace(j.awaitExpression(call));
-    };
+      if (!isAssertionRunner(name)) {
+        report(use.node, 'Cannot migrate a property that is exported or passed to an unknown consumer.');
+        supported = false;
+        continue;
+      }
+      const parent = path.parent.node;
+      if (j.AwaitExpression.check(parent)) {
+        continue;
+      }
+      const awaitCall = planAwait(
+        j,
+        path,
+        file.path,
+        report,
+        `Cannot make ${name}() asynchronous in this context; migrate its caller manually.`,
+      );
+      if (!awaitCall) {
+        supported = false;
+        continue;
+      }
+      // An async function or test runner already observes a directly returned promise.
+      if (j.ReturnStatement.check(parent) || (j.ArrowFunctionExpression.check(parent) && parent.body === call)) {
+        continue;
+      }
+      edits.push(() => path.replace(awaitCall()));
+    }
+    return supported ? edits : undefined;
   }
 
   for (const property of properties) {
@@ -74,9 +76,9 @@ export default function transform(file: FileInfo, api: API): string {
       uses = [property];
     }
     // Do not edit any consumers until all uses of this property have been accepted.
-    const actions = uses.map(planConsumer);
-    if (actions.every((action) => action !== undefined)) {
-      migrations.push({ property, applyConsumers: actions });
+    const applyConsumers = planConsumers(uses);
+    if (applyConsumers) {
+      migrations.push({ property, applyConsumers });
     }
   }
 
