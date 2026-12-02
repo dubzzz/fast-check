@@ -1,4 +1,6 @@
 import type { API, FileInfo } from 'jscodeshift';
+import { isFunctionExpression, isNamedProperty } from '../ast.js';
+import { withComments } from '../comments.js';
 import { findBinding, memberName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -33,17 +35,11 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
     for (const prop of options.properties) {
-      if (
-        !j.ObjectProperty.check(prop) ||
-        prop.computed ||
-        !j.Identifier.check(prop.key) ||
-        prop.key.name !== 'randomType'
-      ) {
+      if (!isNamedProperty(j, prop) || prop.key.name !== 'randomType') {
         continue;
       }
       if (!j.StringLiteral.check(prop.value)) {
-        // Factory functions and imports produced by this transform need no migration.
-        if (j.FunctionExpression.check(prop.value) || j.ArrowFunctionExpression.check(prop.value)) {
+        if (isFunctionExpression(j, prop.value)) {
           continue;
         }
         if (j.Identifier.check(prop.value)) {
@@ -91,7 +87,7 @@ export default function transform(file: FileInfo, api: API): string {
         newFactories.set(factory, local);
       }
       changed = true;
-      prop.value = Object.assign(j.identifier(local), { comments: prop.value.comments });
+      prop.value = withComments(j.identifier(local), prop.value);
     }
   });
   for (const [factory, local] of newFactories) {

@@ -1,4 +1,5 @@
 import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifier } from 'jscodeshift';
+import { withComments } from '../comments.js';
 import { awaitContext } from '../allowAwait.js';
 import { findBinding, importedName, isReference, memberName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
@@ -157,8 +158,10 @@ export default function transform(file: FileInfo, api: API): string {
       }
     } else if (allMigrated) {
       local = binding.node.name === 'property' && !reserved.has('asyncProperty') ? 'asyncProperty' : binding.node.name;
-      const replacement = j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local));
-      replacement.comments = specifier.comments;
+      const replacement = withComments(
+        j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local)),
+        specifier,
+      );
       importEdits.push(() => {
         declaration.specifiers = declaration.specifiers.map((entry: ImportSpecifier) =>
           entry === specifier ? replacement : entry,

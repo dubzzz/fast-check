@@ -1,4 +1,5 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift } from 'jscodeshift';
+import { withComments } from '../comments.js';
 import { findBinding, memberName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -53,7 +54,7 @@ export default function transform(file: FileInfo, api: API): string {
           if ((j.Property.check(parent) || j.ObjectProperty.check(parent)) && parent.shorthand) {
             parent.shorthand = false;
           }
-          const renamed = Object.assign(j.identifier('property'), { comments: path.node.comments });
+          const renamed = withComments(j.identifier('property'), path.node);
           if (j.ExportSpecifier.check(parent)) {
             path.parent.replace(j.exportSpecifier.from({ ...parent, local: renamed }));
           } else {
@@ -63,8 +64,7 @@ export default function transform(file: FileInfo, api: API): string {
         local = j.identifier('property');
       }
       changed = true;
-      const renamed = j.importSpecifier(j.identifier('property'), local);
-      renamed.comments = specifier.comments;
+      const renamed = withComments(j.importSpecifier(j.identifier('property'), local), specifier);
       if ('importKind' in specifier) {
         Object.assign(renamed, { importKind: specifier.importKind });
       }

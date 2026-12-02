@@ -1,4 +1,5 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
+import { isNamedMember } from '../ast.js';
 import { findBinding, findBindings } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -40,7 +41,7 @@ export default function transform(file: FileInfo, api: API): string {
   const calls = root.find(j.CallExpression).paths().reverse();
   calls.forEach((path) => {
     const { callee, arguments: args } = path.node;
-    if (!j.MemberExpression.check(callee) || callee.computed || !j.Identifier.check(callee.property)) {
+    if (!isNamedMember(j, callee)) {
       return;
     }
     const rng = callee.object;

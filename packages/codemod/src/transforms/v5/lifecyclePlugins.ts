@@ -6,15 +6,17 @@ import type {
   FunctionDeclaration,
   FunctionExpression,
 } from 'jscodeshift';
+import { isFunctionExpression, isNamedMember } from '../ast.js';
 import { findBinding, isReference } from '../fastCheck.js';
-import { migratePluginCalls, type Expression, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import type { Expression } from '../ast.js';
 
 type Callback = ArrowFunctionExpression | FunctionExpression | FunctionDeclaration;
 const hookNames = ['beforeEach', 'afterEach', 'asyncBeforeEach', 'asyncAfterEach'];
 
 function callbackFor(site: PluginCall, expr: Expression): Callback | undefined {
   const { j } = site;
-  if (j.ArrowFunctionExpression.check(expr) || j.FunctionExpression.check(expr)) {
+  if (isFunctionExpression(j, expr)) {
     return expr;
   }
   if (!j.Identifier.check(expr)) {
@@ -26,7 +28,7 @@ function callbackFor(site: PluginCall, expr: Expression): Callback | undefined {
   }
   if (j.VariableDeclarator.check(declaration?.node) && declaration.parent.node.kind === 'const') {
     const init = declaration.node.init;
-    if (j.ArrowFunctionExpression.check(init) || j.FunctionExpression.check(init)) {
+    if (isFunctionExpression(j, init)) {
       return init;
     }
   }
@@ -78,6 +80,7 @@ function hookCallback(site: PluginCall, expr: Expression, asyncProperty: boolean
 }
 
 function globalHooks(site: PluginCall): PluginEdit | undefined {
+  const { j } = site;
   const remove = hookNames.filter((name) => site.options.has(name));
   if (!remove.length) {
     return undefined;
@@ -89,12 +92,11 @@ function globalHooks(site: PluginCall): PluginEdit | undefined {
     site.report('Resolve the conflicting synchronous and asynchronous global hooks before migrating.');
     return undefined;
   }
-  const localOverride = site
-    .j(site.path.scope.path)
-    .find(site.j.CallExpression)
+  const localOverride = j(site.path.scope.path)
+    .find(j.CallExpression)
     .some(({ node }) => {
       const member = node.callee;
-      if (!site.j.MemberExpression.check(member) || member.computed || !site.j.Identifier.check(member.property)) {
+      if (!isNamedMember(j, member)) {
         return false;
       }
       const hook = member.property.name;
@@ -115,7 +117,7 @@ function globalHooks(site: PluginCall): PluginEdit | undefined {
       return undefined;
     }
     const plugin = name.toLowerCase().includes('before') ? 'beforeEach' : 'afterEach';
-    plugins.push({ value: site.j.callExpression(site.member(plugin), [callback]) });
+    plugins.push({ value: j.callExpression(site.member(plugin), [callback]) });
   }
   return { remove, plugins };
 }
@@ -127,10 +129,7 @@ function localHookEdit(
   asyncProperty: boolean,
 ): { previous: 'first' | 'last' | 'never'; callback?: Expression } | undefined {
   const { j } = site;
-  if (
-    (!j.ArrowFunctionExpression.check(callback) && !j.FunctionExpression.check(callback)) ||
-    !callback.params.length
-  ) {
+  if (!isFunctionExpression(j, callback) || !callback.params.length) {
     return { previous: 'never', callback };
   }
   const [param] = callback.params;
@@ -238,9 +237,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   const hooks: { name: string; callback: Expression }[] = [];
   while (
     j.CallExpression.check(property) &&
-    j.MemberExpression.check(property.callee) &&
-    !property.callee.computed &&
-    j.Identifier.check(property.callee.property) &&
+    isNamedMember(j, property.callee) &&
     ['beforeEach', 'afterEach'].includes(property.callee.property.name)
   ) {
     const name = property.callee.property.name;

@@ -1,4 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
+import { isNamedProperty } from '../ast.js';
+import { withComments } from '../comments.js';
 import { findBinding } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -48,7 +50,7 @@ export default function transform(file: FileInfo, api: API): string {
     let hasStringUnit = false;
     let hasUnsupportedProperty = false;
     for (const entry of args[0].properties) {
-      if (!j.ObjectProperty.check(entry) || entry.computed || !j.Identifier.check(entry.key)) {
+      if (!isNamedProperty(j, entry)) {
         hasUnsupportedProperty = true;
         continue;
       }
@@ -80,9 +82,8 @@ export default function transform(file: FileInfo, api: API): string {
     } else {
       const unicode = isJson ? !property.value.value : property.value.value;
       const value = j.stringLiteral(unicode ? 'binary' : 'grapheme-ascii');
-      property.key = Object.assign(j.identifier('stringUnit'), { comments: property.key.comments });
-      value.comments = property.value.comments;
-      property.value = value;
+      property.key = withComments(j.identifier('stringUnit'), property.key);
+      property.value = withComments(value, property.value);
     }
     changed = true;
   });

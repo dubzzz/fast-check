@@ -1,5 +1,7 @@
 import { findBinding } from './fastCheck.js';
-import type { Expression, PluginCall, PluginEdit } from './pluginMigration.js';
+import { isFunctionExpression } from './ast.js';
+import type { PluginCall, PluginEdit } from './pluginMigration.js';
+import type { Expression } from './ast.js';
 
 export function reporting(site: PluginCall): PluginEdit | undefined {
   const { j, options, runner, report } = site;
@@ -15,7 +17,7 @@ export function reporting(site: PluginCall): PluginEdit | undefined {
       return undefined;
     }
     const callback = options.get(custom[0]);
-    if (custom.length && !j.ArrowFunctionExpression.check(callback) && !j.FunctionExpression.check(callback)) {
+    if (!isFunctionExpression(j, callback)) {
       return undefined;
     }
     return { remove, plugins: [] };
@@ -25,11 +27,7 @@ export function reporting(site: PluginCall): PluginEdit | undefined {
     return undefined;
   }
   const callback = options.get(custom[0]) as Expression;
-  if (
-    !j.Identifier.check(callback) &&
-    !j.ArrowFunctionExpression.check(callback) &&
-    !j.FunctionExpression.check(callback)
-  ) {
+  if (!j.Identifier.check(callback) && !isFunctionExpression(j, callback)) {
     report('Review the expression that supplies the custom reporter.');
     return undefined;
   }
@@ -37,8 +35,7 @@ export function reporting(site: PluginCall): PluginEdit | undefined {
   const init = j.VariableDeclarator.check(declaration?.node) ? declaration.node.init : undefined;
   const known = j.FunctionDeclaration.check(declaration?.node)
     ? declaration.node
-    : declaration?.parent.node.kind === 'const' &&
-        (j.FunctionExpression.check(init) || j.ArrowFunctionExpression.check(init))
+    : declaration?.parent.node.kind === 'const' && isFunctionExpression(j, init)
       ? init
       : callback;
   if (j.Identifier.check(known)) {
@@ -55,10 +52,7 @@ export function reporting(site: PluginCall): PluginEdit | undefined {
   let handler = callback;
   const mark = options.get('markInterruptAsFailure');
   if (mark && !(j.BooleanLiteral.check(mark) && !mark.value)) {
-    if (
-      !j.BooleanLiteral.check(mark) ||
-      (!j.FunctionExpression.check(callback) && !j.ArrowFunctionExpression.check(callback))
-    ) {
+    if (!j.BooleanLiteral.check(mark) || !isFunctionExpression(j, callback)) {
       return undefined;
     }
     const [details] = callback.params;

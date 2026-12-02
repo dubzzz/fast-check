@@ -1,4 +1,5 @@
 import type { ASTPath, Identifier, JSCodeshift } from 'jscodeshift';
+import { isNamedMember } from './ast.js';
 
 // Ignore syntactic names such as obj.property and the key in { property: value }.
 export function isReference(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
@@ -99,12 +100,7 @@ export function isFastCheckNamespace(j: JSCodeshift, path: ASTPath, node: unknow
 }
 
 export function memberName(j: JSCodeshift, path: ASTPath, member: unknown): string | undefined {
-  if (
-    j.MemberExpression.check(member) &&
-    !member.computed &&
-    j.Identifier.check(member.property) &&
-    isFastCheckNamespace(j, path, member.object)
-  ) {
+  if (isNamedMember(j, member) && isFastCheckNamespace(j, path, member.object)) {
     return member.property.name;
   }
 }
