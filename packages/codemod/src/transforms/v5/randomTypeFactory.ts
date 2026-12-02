@@ -1,6 +1,7 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { isFunctionExpression, isNamedProperty } from '../ast.js';
 import { withComments } from '../comments.js';
+import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import { findBinding, memberName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -14,16 +15,11 @@ const optionsIndex = new Map([
 const factories = ['congruential32', 'mersenne', 'xorshift128plus', 'xoroshiro128plus'];
 
 export default function transform(file: FileInfo, api: API): string {
-  let changed = false;
   const { j, root, report, print } = parseFile(file, api);
   const imports = root.find(j.ImportDeclaration);
+  const names = identifierNames(j, root);
+  let changed = false;
   const newFactories = new Map<string, string>();
-  const names = new Set(
-    root
-      .find(j.Identifier)
-      .nodes()
-      .map((node) => node.name),
-  );
 
   root.find(j.CallExpression).forEach((path) => {
     const index = optionsIndex.get(memberName(j, path, path.node.callee) ?? '');
@@ -81,9 +77,7 @@ export default function transform(file: FileInfo, api: API): string {
         );
       let local = j.Identifier.check(existing?.local) ? existing.local.name : newFactories.get(factory);
       if (!local) {
-        local = factory;
-        while (names.has(local)) local += 'Factory';
-        names.add(local);
+        local = reserveNameWithSuffix(names, factory, 'Factory');
         newFactories.set(factory, local);
       }
       changed = true;
