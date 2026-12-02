@@ -1,8 +1,6 @@
-import jscodeshift from 'jscodeshift';
+import { j, findCall } from './__test-helpers__/ast.js';
 import { describe, expect, it } from 'vitest';
-import { inspectOptions, isSimpleOption, readOptions } from './options.js';
-
-const j = jscodeshift.withParser('ts');
+import { inspectOptions, isSimpleOption, readOptions, setOptionsArgument } from './options.js';
 
 describe('inspectOptions', () => {
   it('should keep duplicate entries in source order', () => {
@@ -100,5 +98,41 @@ describe('isSimpleOption', () => {
 
     // Assert
     expect(simple).toBe(expected);
+  });
+});
+
+describe('setOptionsArgument', () => {
+  it.each([
+    ['run(input)', '{}', false, 1],
+    ['run(input, {})', '{}', true, 1],
+    ['run(input)', '{ seed: 1 }', true, 2],
+    ['run(input, 10)', '{ seed: 1 }', true, 2],
+  ])('should set %s options to %s', (source, replacement, expectedChanged, expectedLength) => {
+    // Arrange
+    const call = findCall(j(source)).node;
+    const options = j(`const options = ${replacement};`).find(j.ObjectExpression).nodes()[0];
+    const input = call.arguments[0];
+
+    // Act
+    const changed = setOptionsArgument(call, 1, options);
+
+    // Assert
+    expect(changed).toBe(expectedChanged);
+    expect(call.arguments).toHaveLength(expectedLength);
+    expect(call.arguments[0]).toBe(input);
+  });
+
+  it('should report no change when the same options object is already installed', () => {
+    // Arrange
+    const call = findCall(j('run(input, { seed: 1 })')).node;
+    const options = call.arguments[1];
+    if (!j.ObjectExpression.check(options)) throw new Error('Missing options');
+
+    // Act
+    const changed = setOptionsArgument(call, 1, options);
+
+    // Assert
+    expect(changed).toBe(false);
+    expect(call.arguments[1]).toBe(options);
   });
 });

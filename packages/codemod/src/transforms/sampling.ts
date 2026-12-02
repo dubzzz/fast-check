@@ -7,7 +7,7 @@ import type {
   ObjectProperty,
 } from 'jscodeshift';
 import { planAwait } from './calls.js';
-import { inputFactoryName, isPropertyFactory } from './fastCheck.js';
+import { constantInputFactoryName, isPropertyFactory } from './fastCheck.js';
 import { inspectOptions, setOptionsArgument } from './options.js';
 import type { Report } from './transformFile.js';
 
@@ -26,7 +26,7 @@ export function prepareSamplingCall(
   }
 
   const input = path.get('arguments', 0);
-  const factory = inputFactoryName(j, input, 'const');
+  const factory = constantInputFactoryName(j, input);
   if (factory !== undefined) {
     return { result, property: isPropertyFactory(factory) };
   }

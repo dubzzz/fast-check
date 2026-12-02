@@ -1,5 +1,6 @@
 import jscodeshift from 'jscodeshift';
 import { describe, expect, it } from 'vitest';
+import * as fc from 'fast-check';
 import { printSource } from './printSource.js';
 
 const j = jscodeshift.withParser('tsx');
@@ -15,6 +16,22 @@ describe('printSource', () => {
 
     // Assert
     expect(printed).toBe(source);
+  });
+
+  it('should preserve unchanged source bytes for arbitrary mixes of line endings', () => {
+    fc.assert(
+      fc.property(fc.array(fc.constantFrom('\n', '\r\n'), { minLength: 1, maxLength: 30 }), (endings) => {
+        // Arrange
+        const source = endings.map((eol, index) => `call${index}();${eol}`).join('');
+        const root = j(source);
+
+        // Act
+        const printed = printSource(root, source);
+
+        // Assert
+        expect(printed).toBe(source);
+      }),
+    );
   });
 
   it.each(['`first\nsecond`', "'first\\\nsecond'", '<p>first\nsecond</p>'])(

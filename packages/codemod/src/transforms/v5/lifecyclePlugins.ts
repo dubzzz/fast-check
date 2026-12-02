@@ -1,7 +1,8 @@
 import type { API, ASTPath, FileInfo } from 'jscodeshift';
 import { isNamedMember } from '../ast.js';
-import { isFunctionExpression, callbackStatements, resolveCallback, usesReceiver } from '../callbacks.js';
-import { findSingleConstBinding, referencesOf } from '../bindings.js';
+import { callbackStatements, resolveCallback, usesFunctionContext } from '../callbacks.js';
+import { isFunctionExpression } from '../ast.js';
+import { constBinding, findBinding, referencesOf } from '../bindings.js';
 import { isPropertyFactory } from '../fastCheck.js';
 import { migratePluginCalls, runnerPluginNames, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
@@ -16,13 +17,7 @@ function hookCallback(site: PluginCall, expr: Expression, asyncProperty: boolean
     site.report('Review the hook signature: property plugins do not receive the previous hook.');
     return undefined;
   }
-  if (
-    callback &&
-    (callback.params.length ||
-      callback.generator ||
-      usesReceiver(j, callback.body) ||
-      j(callback.body).find(j.Identifier, { name: 'arguments' }).size())
-  ) {
+  if (callback && (callback.params.length || callback.generator || usesFunctionContext(j, callback))) {
     site.report('Review the hook that uses arguments, a receiver or a generator.');
     return undefined;
   }
@@ -121,12 +116,12 @@ function localHookEdit(
   if (j(callback).find(j.JSXIdentifier, { name: param.name }).size()) {
     return unsupported();
   }
-  // Include the parameter declaration itself. Extra occurrences need review.
-  const count = j(callback).find(j.Identifier, { name: param.name }).size();
-  if (count === 1) {
+  const binding = j(callback).paths()[0].get('params', 0);
+  const references = referencesOf(j, binding);
+  if (references.length === 0) {
     return { previous: 'never', callback: { ...callback, params: [] } };
   }
-  if (count !== 2) {
+  if (references.length !== 1) {
     return unsupported();
   }
 
@@ -147,7 +142,7 @@ function localHookEdit(
       j.CallExpression.check(call) &&
       !call.arguments.length &&
       j.Identifier.check(call.callee) &&
-      call.callee.name === param.name
+      call.callee === references[0].node
     );
   });
   if (index < 0 || (index !== 0 && index !== statements.length - 1)) {
@@ -176,8 +171,12 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   let property = argument;
   let declarator: ASTPath | undefined;
   if (j.Identifier.check(argument)) {
-    const binding = findSingleConstBinding(j, site.path, argument.name);
-    if (!binding || !j.CallExpression.check(binding.parent.node.init)) {
+    const binding = constBinding(j, findBinding(j, site.path, argument.name)?.parent);
+    if (
+      !binding ||
+      binding.parent.parent.node.declarations.length !== 1 ||
+      !j.CallExpression.check(binding.parent.node.init)
+    ) {
       return undefined;
     }
     const declaration = binding.parent;

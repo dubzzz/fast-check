@@ -9,7 +9,7 @@ import type {
 } from 'jscodeshift';
 import { isStatementInList } from './ast.js';
 import type { Expression } from './ast.js';
-import { findBinding, findSingleConstBinding, referencesOf } from './bindings.js';
+import { findBinding, constBinding, referencesOf } from './bindings.js';
 import { reserveName, identifierNames } from './names.js';
 import { importedNameOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
 import { isSimpleOption, readOptions, setOptionsArgument } from './options.js';
@@ -71,8 +71,8 @@ function constantOptions(
   path: CallPath,
   name: string,
 ): { object: ASTPath<ObjectExpression>; sharedUses?: CallExpression[] } | undefined {
-  const binding = findSingleConstBinding(j, path, name);
-  if (!binding) {
+  const binding = constBinding(j, findBinding(j, path, name)?.parent);
+  if (!binding || binding.parent.parent.node.declarations.length !== 1) {
     return undefined;
   }
   const declaration = binding.parent;
@@ -111,11 +111,11 @@ function constantOptions(
   return { object, sharedUses };
 }
 
-export function migratePluginCalls(
+export function planPluginCalls(
   file: FileInfo,
   api: API,
   migrate: (site: PluginCall) => PluginEdit | undefined,
-): string {
+): () => string {
   const { j, root, report: reportAt, typescript, print } = parseFile(file, api);
   const calls = root
     .find(j.CallExpression)
@@ -124,7 +124,18 @@ export function migratePluginCalls(
   const globalCalls = calls.filter(({ runner }) => runner === 'configureGlobal');
   const hasCheck = calls.some(({ runner }) => runner === 'check');
   const hasReset = calls.some(({ runner }) => runner === 'resetConfigureGlobal');
-  const sites = [];
+  const sites: {
+    path: CallPath;
+    runner: Runner;
+    index: number;
+    object: ObjectExpression;
+    options: Map<string, Expression>;
+    member: PluginCall['member'];
+    edit: PluginEdit;
+    report: PluginCall['report'];
+    keepsGlobal: boolean;
+    constant: ReturnType<typeof constantOptions>;
+  }[] = [];
   const globalKeys = new Set<string>();
   const localKeys = new Set<string>();
   const namespace = reserveName(identifierNames(j, root), 'fc');
@@ -196,139 +207,151 @@ export function migratePluginCalls(
     }
   }
 
-  let changed = false;
-  for (const { path, runner, index, object, options, member, edit, report, keepsGlobal, constant } of sites) {
-    const global = runner === 'configureGlobal';
-    const otherKeys = global ? localKeys : globalKeys;
-    const otherSetup = [...edit.remove, ...(edit.conflicts ?? [])].some((key) => otherKeys.has(key));
-    if (otherSetup) {
-      report('Review the local override and global setup together: installed plugins accumulate.');
-      continue;
-    }
-    const statement = path.parent;
-    if (
-      global &&
-      (globalCalls.length !== 1 ||
-        hasReset ||
-        !j.ExpressionStatement.check(statement.node) ||
-        !j.Program.check(statement.parent.node))
-    ) {
-      report('Review this global configuration: plugins must be installed once.');
-      continue;
-    }
-    const existing = options.get('plugins');
-    if (existing && (global || !j.ArrayExpression.check(existing))) {
-      report('Review the existing plugin list before merging plugins.');
-      continue;
-    }
-    // Moving an option past a getter or function call can change the value it reads.
-    if ([...options].some(([key, value]) => key !== 'plugins' && !isSimpleOption(j, value))) {
-      report('Review the evaluation order of this options object.');
-      continue;
-    }
-    if (
-      existing &&
-      j.ArrayExpression.check(existing) &&
-      !isSimpleOption(j, existing) &&
-      [...options].some(([key, value]) => edit.remove.includes(key) && j.Identifier.check(value))
-    ) {
-      report('Review option evaluation alongside the existing plugin factories.');
-      continue;
-    }
-    const keys = [...options.keys()];
-    const retained = object.properties.filter((_, i) => {
-      if (keepsGlobal && i === 0) {
-        return true;
+  return () => {
+    let changed = false;
+    for (const { path, runner, index, object, options, member, edit, report, keepsGlobal, constant } of sites) {
+      const global = runner === 'configureGlobal';
+      const otherKeys = global ? localKeys : globalKeys;
+      const otherSetup = [...edit.remove, ...(edit.conflicts ?? [])].some((key) => otherKeys.has(key));
+      if (otherSetup) {
+        report('Review the local override and global setup together: installed plugins accumulate.');
+        continue;
       }
-      const key = keys[keepsGlobal ? i - 1 : i];
-      return !edit.remove.includes(key) && !(edit.parameters && key in edit.parameters);
-    });
-    // Avoid deleting comments attached to an option that disappears.
-    if (object.properties.some((prop) => !retained.includes(prop) && prop.comments?.length)) {
-      report('Review the commented options before migrating.');
-      continue;
-    }
-    if (edit.parameters) {
-      for (const [key, value] of Object.entries(edit.parameters))
-        retained.push(j.objectProperty(j.identifier(key), value));
-    }
-    if (constant && !constant.sharedUses) {
-      path.node.arguments[index] = object;
-      constant.object.parent.parent.prune();
-    }
-    edit.apply?.();
-    object.properties = retained;
-    if (global) {
-      const statements = edit.plugins.map(({ value, when }) => {
-        const install = j.expressionStatement(j.callExpression(member('installGlobalPlugin'), [value]));
-        return when ? j.ifStatement(when, j.blockStatement([install])) : install;
-      });
-      const keepSettings = retained.length > (keepsGlobal ? 1 : 0);
-      if (keepSettings) {
-        statements.unshift(statement.node);
+      const statement = path.parent;
+      if (
+        global &&
+        (globalCalls.length !== 1 ||
+          hasReset ||
+          !j.ExpressionStatement.check(statement.node) ||
+          !j.Program.check(statement.parent.node))
+      ) {
+        report('Review this global configuration: plugins must be installed once.');
+        continue;
       }
-      if (statement.node.comments?.length && statements.length && !keepSettings) {
-        statements[0].comments = statement.node.comments;
+      const existing = options.get('plugins');
+      if (existing && (global || !j.ArrayExpression.check(existing))) {
+        report('Review the existing plugin list before merging plugins.');
+        continue;
       }
-      // configureGlobal({}) also clears previous parameters. Keep it if there is nothing to install.
-      if (statements.length) {
-        statement.replace(...statements);
-      } else if (keepsGlobal && !statement.node.comments?.length) {
-        statement.prune();
+      // Moving an option past a getter or function call can change the value it reads.
+      if ([...options].some(([key, value]) => key !== 'plugins' && !isSimpleOption(j, value))) {
+        report('Review the evaluation order of this options object.');
+        continue;
       }
-    } else {
-      let localOptions = object;
-      if (edit.property) {
-        path.node.arguments[0] = edit.property;
+      if (
+        existing &&
+        j.ArrayExpression.check(existing) &&
+        !isSimpleOption(j, existing) &&
+        [...options].some(([key, value]) => edit.remove.includes(key) && j.Identifier.check(value))
+      ) {
+        report('Review option evaluation alongside the existing plugin factories.');
+        continue;
       }
-      if (edit.plugins.length) {
-        const array = j.ArrayExpression.check(existing) ? existing : j.arrayExpression([]);
-        const elements = edit.plugins.map(({ value, when }) =>
-          when
-            ? j.spreadElement(j.conditionalExpression(when, j.arrayExpression([value]), j.arrayExpression([])))
-            : value,
-        );
-        const before = array.elements.findIndex((item) => edit.insertBefore?.includes(pluginName(j, path, item) ?? ''));
-        array.elements.splice(before === -1 ? array.elements.length : before, 0, ...elements);
-        if (!existing) {
-          object.properties.push(j.objectProperty(j.identifier('plugins'), array));
+      const keys = [...options.keys()];
+      const retained = object.properties.filter((_, i) => {
+        if (keepsGlobal && i === 0) {
+          return true;
         }
-        if (edit.parameters?.noDefaultPlugins && object.properties.length === 2 && !constant?.sharedUses) {
-          // Give Recast adjacent property slots so it doesn't add blank lines around multiline values.
-          const [first, last] = object.properties;
-          if (
-            j.ObjectProperty.check(first) &&
-            j.ObjectProperty.check(last) &&
-            !first.comments?.length &&
-            !last.comments?.length
-          ) {
-            const template = j.template.statement`const options = {
+        const key = keys[keepsGlobal ? i - 1 : i];
+        return !edit.remove.includes(key) && !(edit.parameters && key in edit.parameters);
+      });
+      // Avoid deleting comments attached to an option that disappears.
+      if (object.properties.some((prop) => !retained.includes(prop) && prop.comments?.length)) {
+        report('Review the commented options before migrating.');
+        continue;
+      }
+      if (edit.parameters) {
+        for (const [key, value] of Object.entries(edit.parameters))
+          retained.push(j.objectProperty(j.identifier(key), value));
+      }
+      if (constant && !constant.sharedUses) {
+        path.node.arguments[index] = object;
+        constant.object.parent.parent.prune();
+      }
+      edit.apply?.();
+      object.properties = retained;
+      if (global) {
+        const statements = edit.plugins.map(({ value, when }) => {
+          const install = j.expressionStatement(j.callExpression(member('installGlobalPlugin'), [value]));
+          return when ? j.ifStatement(when, j.blockStatement([install])) : install;
+        });
+        const keepSettings = retained.length > (keepsGlobal ? 1 : 0);
+        if (keepSettings) {
+          statements.unshift(statement.node);
+        }
+        if (statement.node.comments?.length && statements.length && !keepSettings) {
+          statements[0].comments = statement.node.comments;
+        }
+        // configureGlobal({}) also clears previous parameters. Keep it if there is nothing to install.
+        if (statements.length) {
+          statement.replace(...statements);
+        } else if (keepsGlobal && !statement.node.comments?.length) {
+          statement.prune();
+        }
+      } else {
+        let localOptions = object;
+        if (edit.property) {
+          path.node.arguments[0] = edit.property;
+        }
+        if (edit.plugins.length) {
+          const array = j.ArrayExpression.check(existing) ? existing : j.arrayExpression([]);
+          const elements = edit.plugins.map(({ value, when }) =>
+            when
+              ? j.spreadElement(j.conditionalExpression(when, j.arrayExpression([value]), j.arrayExpression([])))
+              : value,
+          );
+          const before = array.elements.findIndex((item) =>
+            edit.insertBefore?.includes(pluginName(j, path, item) ?? ''),
+          );
+          array.elements.splice(before === -1 ? array.elements.length : before, 0, ...elements);
+          if (!existing) {
+            object.properties.push(j.objectProperty(j.identifier('plugins'), array));
+          }
+          if (edit.parameters?.noDefaultPlugins && object.properties.length === 2 && !constant?.sharedUses) {
+            // Give Recast adjacent property slots so it doesn't add blank lines around multiline values.
+            const [first, last] = object.properties;
+            if (
+              j.ObjectProperty.check(first) &&
+              j.ObjectProperty.check(last) &&
+              !first.comments?.length &&
+              !last.comments?.length
+            ) {
+              const template = j.template.statement`const options = {
   ${first.key}: ${first.value},
   ${last.key}: ${last.value},
 };`;
-            localOptions = j(template).find(j.ObjectExpression).nodes()[0];
-            localOptions.comments = object.comments;
+              localOptions = j(template).find(j.ObjectExpression).nodes()[0];
+              localOptions.comments = object.comments;
+            }
           }
         }
-      }
-      if (constant?.sharedUses) {
-        if (object.properties.length === 0) {
-          for (const use of constant.sharedUses) use.arguments.splice(index, 1);
-          constant.object.parent.parent.prune();
+        if (constant?.sharedUses) {
+          if (object.properties.length === 0) {
+            for (const use of constant.sharedUses) use.arguments.splice(index, 1);
+            constant.object.parent.parent.prune();
+          }
+        } else {
+          setOptionsArgument(path.node, index, localOptions);
         }
-      } else {
-        setOptionsArgument(path.node, index, localOptions);
       }
+      changed = true;
     }
-    changed = true;
-  }
 
-  // The reserved namespace can only appear in the tree if an applied edit uses it.
-  if (changed && root.find(j.Identifier, { name: namespace }).size()) {
-    const first = root.find(j.ImportDeclaration, { source: { value: 'fast-check' } }).paths()[0];
-    first.insertAfter(
-      j.importDeclaration([j.importNamespaceSpecifier(j.identifier(namespace))], j.stringLiteral('fast-check')),
-    );
-  }
-  return print(changed);
+    // The reserved namespace can only appear in the tree if an applied edit uses it.
+    if (changed && root.find(j.Identifier, { name: namespace }).size()) {
+      const first = root.find(j.ImportDeclaration, { source: { value: 'fast-check' } }).paths()[0];
+      first.insertAfter(
+        j.importDeclaration([j.importNamespaceSpecifier(j.identifier(namespace))], j.stringLiteral('fast-check')),
+      );
+    }
+    return print(changed);
+  };
+}
+
+export function migratePluginCalls(
+  file: FileInfo,
+  api: API,
+  migrate: (site: PluginCall) => PluginEdit | undefined,
+): string {
+  return planPluginCalls(file, api, migrate)();
 }

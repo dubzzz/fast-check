@@ -1,15 +1,13 @@
-import jscodeshift from 'jscodeshift';
+import { j, findCall } from './__test-helpers__/ast.js';
 import { describe, expect, it, vi } from 'vitest';
 import { callResultPath, callsInsideOut, planAwait } from './calls.js';
-
-const j = jscodeshift.withParser('ts');
 
 describe('planAwait', () => {
   it('should leave the tree untouched until the plan is applied', () => {
     // Arrange
     const source = "test('name', () => run());";
     const root = j(source);
-    const call = root.find(j.CallExpression, { callee: { name: 'run' } }).paths()[0];
+    const call = findCall(root, 'run');
     const report = vi.fn();
 
     // Act
@@ -30,7 +28,7 @@ describe('planAwait', () => {
   ])('should make the callback async when applying the plan for %s', (source) => {
     // Arrange
     const root = j(source);
-    const call = root.find(j.CallExpression, { callee: { name: 'run' } }).paths()[0];
+    const call = findCall(root, 'run');
     const callback = root.find(j.Function).nodes()[0];
     const body = callback.body;
     const report = vi.fn();
@@ -57,7 +55,7 @@ describe('planAwait', () => {
   ])('should await a call in an existing async context in %s containing %s', (filename, source) => {
     // Arrange
     const root = j(source);
-    const call = root.find(j.CallExpression, { callee: { name: 'run' } }).paths()[0];
+    const call = findCall(root, 'run');
     const report = vi.fn();
 
     // Act
@@ -88,7 +86,7 @@ describe('planAwait', () => {
   ])('should report the call without editing an unsupported context in %s containing %s', (filename, source) => {
     // Arrange
     const root = j(source);
-    const call = root.find(j.CallExpression, { callee: { name: 'run' } }).paths()[0];
+    const call = findCall(root, 'run');
     const report = vi.fn();
     const message = 'Cannot await run().';
 
@@ -126,7 +124,7 @@ describe('callResultPath', () => {
     ['await run();', true],
   ] as const)('should select the result of %s', (source, awaited) => {
     // Arrange
-    const call = j(source).find(j.CallExpression).paths()[0];
+    const call = findCall(j(source));
     const expected = awaited ? call.parent : call;
 
     // Act

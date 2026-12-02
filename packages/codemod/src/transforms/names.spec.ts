@@ -1,34 +1,70 @@
 import { describe, expect, it } from 'vitest';
-import { reserveName } from './names.js';
+import * as fc from 'fast-check';
+import { reserveName, reserveNameWithSuffix } from './names.js';
 
 describe('reserveName', () => {
   it.each([
-    [[], undefined, 'result'],
-    [['result', 'result3'], undefined, 'result2'],
-    [['result', 'result2', 'result3'], undefined, 'result4'],
-    [['result', 'result_'], '_', 'result__'],
-  ] as const)('should reserve an available name with %j already taken and suffix %s', (taken, suffix, expected) => {
+    [[], 'result'],
+    [['result', 'result3'], 'result2'],
+    [['result', 'result2', 'result3'], 'result4'],
+  ] as const)('should reserve an available name with %j already taken', (taken, expected) => {
     // Arrange
     const names = new Set<string>(taken);
 
     // Act
-    const name = reserveName(names, 'result', suffix);
+    const name = reserveName(names, 'result');
 
     // Assert
     expect(name).toBe(expected);
     expect(names).toEqual(new Set([...taken, expected]));
   });
 
-  it('should avoid a name reserved by an earlier edit', () => {
+  it('should reserve a fresh name and remember it across repeated edits', () => {
+    fc.assert(
+      fc.property(fc.string(), fc.array(fc.string()), fc.integer({ min: 1, max: 30 }), (base, taken, edits) => {
+        // Arrange
+        const names = new Set([...taken, base]);
+        const original = new Set(names);
+
+        // Act
+        const reserved = Array.from({ length: edits }, () => reserveName(names, base));
+
+        // Assert
+        expect(new Set(reserved).size).toBe(edits);
+        expect(reserved.every((name) => !original.has(name))).toBe(true);
+        expect(names).toEqual(new Set([...original, ...reserved]));
+      }),
+    );
+  });
+});
+
+describe('reserveNameWithSuffix', () => {
+  it('should extend the name until a suffix makes it available', () => {
     // Arrange
-    const names = new Set(['result', 'result3']);
-    const previous = reserveName(names, 'result');
+    const names = new Set(['result', 'resultFactory']);
 
     // Act
-    const name = reserveName(names, 'result');
+    const name = reserveNameWithSuffix(names, 'result', 'Factory');
 
     // Assert
-    expect(previous).toBe('result2');
-    expect(name).toBe('result4');
+    expect(name).toBe('resultFactoryFactory');
+    expect(names.has(name)).toBe(true);
+  });
+
+  it('should reserve a fresh name for any non-empty suffix', () => {
+    fc.assert(
+      fc.property(fc.string(), fc.string({ minLength: 1 }), fc.array(fc.string()), (base, suffix, taken) => {
+        // Arrange
+        const names = new Set([...taken, base, base + suffix]);
+        const original = new Set(names);
+
+        // Act
+        const name = reserveNameWithSuffix(names, base, suffix);
+
+        // Assert
+        expect(original.has(name)).toBe(false);
+        expect(names).toEqual(new Set([...original, name]));
+      }),
+    );
   });
 });

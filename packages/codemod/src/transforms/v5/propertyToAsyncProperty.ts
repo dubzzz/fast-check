@@ -1,10 +1,10 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { planAwait } from '../calls.js';
 import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
-import { reserveName, identifierNames } from '../names.js';
+import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import {
   importedName,
-  inputFactoryName,
+  initialInputFactoryName,
   isAssertionRunner,
   isFastCheckMember,
   isPropertyFactory,
@@ -88,7 +88,7 @@ export default function transform(file: FileInfo, api: API): string {
     if (!isAssertionRunner(name)) {
       continue;
     }
-    const origin = inputFactoryName(j, call.get('arguments', 0), 'any');
+    const origin = initialInputFactoryName(j, call.get('arguments', 0));
     if (!isPropertyFactory(origin)) {
       report(call.node, 'Cannot determine whether this assertion uses a synchronous fast-check property.');
     }
@@ -123,7 +123,7 @@ export default function transform(file: FileInfo, api: API): string {
       const replacement = renameImport(j, specifier.node, 'asyncProperty', j.identifier(local));
       importEdits.push(() => specifier.replace(replacement));
     } else {
-      local = reserveName(reserved, 'asyncProperty', 'ForProperty');
+      local = reserveNameWithSuffix(reserved, 'asyncProperty', 'ForProperty');
       const addition = j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local));
       importEdits.push(() => specifier.parent.get('specifiers').push(addition));
     }

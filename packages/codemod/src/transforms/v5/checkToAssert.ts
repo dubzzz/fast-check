@@ -1,7 +1,7 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { isNamedMember, isStatementInList, withComments } from '../ast.js';
 import { callResultPath } from '../calls.js';
-import { localConstBinding, referencesOf, singleConstBinding } from '../bindings.js';
+import { localConstBinding, referencesOf, renameReferences, constBinding } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
 import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
@@ -87,8 +87,8 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     const declarator = value.parent.node;
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;
-      const binding = singleConstBinding(j, value.parent);
-      if (!binding || !isStatementInList(j, statement)) {
+      const binding = constBinding(j, value.parent);
+      if (!binding || statement.node.declarations.length !== 1 || !isStatementInList(j, statement)) {
         report('Only standalone const declarations with a single result binding are supported.');
         continue;
       }
@@ -152,7 +152,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
       const collides = root.find(j.Identifier, { name: param.name }).some((ref) => !boundNodes.has(ref.node));
       const name = collides ? reserveName(names, param.name) : param.name;
       const [declaration, assertion] = statements(capture(name, false));
-      for (const ref of uses) ref.node.name = name;
+      renameReferences(j, uses, name);
       callback.params = [];
       path.replace(assertion.expression);
       assertion.expression = then.node;

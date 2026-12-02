@@ -1,8 +1,6 @@
-import jscodeshift from 'jscodeshift';
+import { j } from './__test-helpers__/ast.js';
 import { describe, expect, it } from 'vitest';
 import { testCallee } from './testCalls.js';
-
-const j = jscodeshift.withParser('ts');
 
 describe('testCallee', () => {
   it.each([

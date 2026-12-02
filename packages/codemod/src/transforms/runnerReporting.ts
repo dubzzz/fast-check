@@ -1,4 +1,5 @@
-import { isFunctionExpression, callbackStatements, resolveCallback, usesReceiver } from './callbacks.js';
+import { callbackStatements, resolveCallback, usesReceiver } from './callbacks.js';
+import { isFunctionExpression } from './ast.js';
 import type { PluginCall, PluginEdit } from './pluginMigration.js';
 import type { Expression } from './ast.js';
 

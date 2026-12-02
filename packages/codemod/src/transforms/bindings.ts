@@ -1,4 +1,5 @@
 import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
+import { withComments } from './ast.js';
 
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
@@ -55,16 +56,22 @@ export function findBindings(
   for (let p = path; p; p = p.parentPath) enclosing.add(p);
   for (let scope = path.scope; scope; scope = scope.parent) {
     const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
-    if (!Object.hasOwn(names, name)) {
-      continue;
+    const bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
+    // ast-types omits named class-expression bindings and TypeScript enums.
+    if (j.ClassExpression.check(scope.path.node) && scope.path.node.id?.name === name) {
+      bindings.push(scope.path.get('id'));
     }
-    const bindings: ASTPath[] = names[name];
+    j(scope.path)
+      .find(j.TSEnumDeclaration, { id: { name } })
+      .filter((declaration) => declaration.scope === scope)
+      .forEach((declaration) => bindings.push(declaration.get('id')));
     const regions = Map.groupBy(bindings, (binding) => bindingRegion(j, binding, scope.path));
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {
       const visible = regions.get(region);
       if (visible) {
-        return visible;
+        // A named function expression can be recorded more than once by ast-types.
+        return [...new Map(visible.map((binding) => [binding.node, binding])).values()];
       }
     }
   }
@@ -86,12 +93,34 @@ export function referencesOf(j: JSCodeshift, binding: ASTPath<Identifier>): ASTP
     .paths();
 }
 
-export function isConstDeclarator(j: JSCodeshift, path: ASTPath | undefined): path is ASTPath<VariableDeclarator> {
-  return (
-    j.VariableDeclarator.check(path?.node) &&
-    j.VariableDeclaration.check(path.parent.node) &&
-    path.parent.node.kind === 'const'
-  );
+// Replace identifier paths rather than changing shared shorthand/export nodes in place.
+export function renameReferences(j: JSCodeshift, references: readonly ASTPath<Identifier>[], name: string): void {
+  for (const path of references) {
+    if (path.node.name === name) continue;
+    const parent = path.parent.node;
+    if ((j.Property.check(parent) || j.ObjectProperty.check(parent)) && parent.shorthand) {
+      parent.shorthand = false;
+    }
+    const renamed = withComments(j.identifier(name), path.node);
+    if (j.ExportSpecifier.check(parent)) {
+      path.parent.replace(j.exportSpecifier.from({ ...parent, local: renamed }));
+    } else {
+      path.replace(renamed);
+    }
+  }
+}
+
+// The common primitive for a directly named const declaration. Constraints on the
+// statement (single declarator, export status, comments) belong to the migration.
+export function constBinding(j: JSCodeshift, declarator: ASTPath | undefined): ASTPath<Identifier> | undefined {
+  if (
+    j.VariableDeclarator.check(declarator?.node) &&
+    j.Identifier.check(declarator.node.id) &&
+    j.VariableDeclaration.check(declarator.parent.node) &&
+    declarator.parent.node.kind === 'const'
+  ) {
+    return declarator.get('id');
+  }
 }
 
 export function findFunctionOrConstDeclaration(
@@ -105,33 +134,19 @@ export function findFunctionOrConstDeclaration(
     return;
   }
   const declaration = binding.parent;
-  if (j.FunctionDeclaration.check(declaration.node) || isConstDeclarator(j, declaration)) {
+  if (j.FunctionDeclaration.check(declaration.node) || constBinding(j, declaration)) {
     return declaration.node;
   }
 }
 
-export function singleConstBinding(j: JSCodeshift, declarator: ASTPath | undefined): ASTPath<Identifier> | undefined {
-  if (
-    isConstDeclarator(j, declarator) &&
-    j.Identifier.check(declarator.node.id) &&
-    declarator.parent.node.declarations.length === 1
-  ) {
-    return declarator.get('id');
-  }
-}
-
-export function findSingleConstBinding(j: JSCodeshift, path: ASTPath, name: string): ASTPath<Identifier> | undefined {
-  return singleConstBinding(j, findBinding(j, path, name)?.parent);
-}
-
 export function localConstBinding(j: JSCodeshift, initializer: ASTPath): ASTPath<Identifier> | undefined {
   const declaration = initializer.parent;
+  const binding = constBinding(j, declaration);
   if (
-    isConstDeclarator(j, declaration) &&
+    binding &&
     declaration.node.init === initializer.node &&
-    j.Identifier.check(declaration.node.id) &&
     !j.ExportNamedDeclaration.check(declaration.parent.parent.node)
   ) {
-    return declaration.get('id');
+    return binding;
   }
 }

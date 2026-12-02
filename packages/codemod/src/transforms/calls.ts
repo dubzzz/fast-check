@@ -1,5 +1,5 @@
 import type { ASTPath, AwaitExpression, CallExpression, Collection, JSCodeshift } from 'jscodeshift';
-import { isFunctionExpression } from './callbacks.js';
+import { isFunctionExpression } from './ast.js';
 import { testCallee } from './testCalls.js';
 import type { Report } from './transformFile.js';
 

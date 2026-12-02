@@ -1,5 +1,7 @@
 import type {
   ASTPath,
+  ArrowFunctionExpression,
+  FunctionExpression,
   CallExpression,
   Identifier,
   JSCodeshift,
@@ -26,4 +28,11 @@ export function withComments<T extends Node>(replacement: T, original: Node): T 
 
 export function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
   return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
+}
+
+export function isFunctionExpression(
+  j: JSCodeshift,
+  node: unknown,
+): node is ArrowFunctionExpression | FunctionExpression {
+  return j.ArrowFunctionExpression.check(node) || j.FunctionExpression.check(node);
 }

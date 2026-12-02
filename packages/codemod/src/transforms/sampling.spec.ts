@@ -1,8 +1,6 @@
-import jscodeshift from 'jscodeshift';
+import { j, findCall } from './__test-helpers__/ast.js';
 import { describe, expect, it, vi } from 'vitest';
 import { applySamplingOptions, prepareSamplingCall, samplingOptions } from './sampling.js';
-
-const j = jscodeshift.withParser('ts');
 
 describe('samplingOptions', () => {
   it.each([
@@ -84,7 +82,7 @@ describe('prepareSamplingCall', () => {
   ] as const)('should identify the input in %s and report ambiguity', (source, expected) => {
     // Arrange
     const root = j(`import { property as make, integer } from 'fast-check'; ${source}`);
-    const call = root.find(j.CallExpression, { callee: { name: 'run' } }).paths()[0];
+    const call = findCall(root, 'run');
     const report = vi.fn();
     const message = 'If the sample input is a property, set noPredicateExecution to true.';
 
@@ -127,5 +125,27 @@ describe('prepareSamplingCall', () => {
     // Assert
     expect(sampling).toBeUndefined();
     expect(report.mock.calls).toEqual([[path.node, 'Cannot await sample() in this synchronous context.']]);
+  });
+});
+
+describe('prepareSamplingCall arbitrary-name heuristic', () => {
+  it.each([
+    ['arbValue', false],
+    ['valueArb', false],
+    ['ARB', false],
+    ['arbProperty', undefined],
+    ['propertyArb', undefined],
+    ['value', undefined],
+  ] as const)('should infer arbitrary input from %s only when unambiguous', (name, expected) => {
+    // Arrange
+    const call = findCall(j(`sample(${name});`));
+    const report = vi.fn();
+
+    // Act
+    const sample = prepareSamplingCall(j, call, 'test.ts', 'sample', report);
+
+    // Assert
+    expect(sample?.property).toBe(expected);
+    expect(report).toHaveBeenCalledTimes(expected === undefined ? 1 : 0);
   });
 });

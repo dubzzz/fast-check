@@ -1,8 +1,13 @@
-import jscodeshift from 'jscodeshift';
+import { j, findCall } from './__test-helpers__/ast.js';
 import { describe, expect, it } from 'vitest';
-import { importedName, importedNameOrRequire } from './fastCheck.js';
-
-const j = jscodeshift.withParser('ts');
+import {
+  importedName,
+  importedNameOrRequire,
+  constantInputFactoryName,
+  initialInputFactoryName,
+  isFastCheckNamespace,
+  isFastCheckMember,
+} from './fastCheck.js';
 
 describe('importedName', () => {
   it.each([
@@ -20,7 +25,7 @@ describe('importedName', () => {
     ['check();', undefined],
   ] as const)('should resolve the fast-check export in %s', (source, expected) => {
     // Arrange
-    const call = j(source).find(j.CallExpression).paths()[0];
+    const call = findCall(j(source));
 
     // Act
     const name = importedName(j, call, call.node.callee);
@@ -64,5 +69,69 @@ describe('importedNameOrRequire', () => {
 
     // Assert
     expect(name).toBe(expected);
+  });
+});
+
+describe.each([
+  ['constantInputFactoryName', constantInputFactoryName, undefined],
+  ['initialInputFactoryName', initialInputFactoryName, 'property'],
+] as const)('%s', (_name, factoryName, mutableExpected) => {
+  it.each([
+    ['use(fc.property());', 'property'],
+    ['const input = fc.property(); use(input);', 'property'],
+    ['let input = fc.property(); use(input);', mutableExpected],
+    ['var input = fc.property(); use(input);', mutableExpected],
+    ['const { input } = fc.property(); use(input);', undefined],
+    ['const [input] = fc.sample(arb); use(input);', undefined],
+    ['const input = fc.property(); function f(input) { use(input); }', undefined],
+    ['use(unknown);', undefined],
+  ] as const)('should resolve the input factory in %s', (source, expected) => {
+    // Arrange
+    const root = j(`import * as fc from 'fast-check'; ${source}`);
+    const input = findCall(root, 'use').get('arguments', 0);
+
+    // Act
+    const name = factoryName(j, input);
+
+    // Assert
+    expect(name).toBe(expected);
+  });
+});
+
+describe('isFastCheckNamespace', () => {
+  it.each([
+    ["import fc from 'fast-check';", true],
+    ["import * as fc from 'fast-check';", true],
+    ["import { property as fc } from 'fast-check';", false],
+    ["import type * as fc from 'fast-check';", false],
+    ["import fc from 'other';", false],
+  ] as const)('should identify namespace imports in %s', (declaration, expected) => {
+    // Arrange
+    const call = findCall(j(`${declaration} use(fc);`), 'use');
+
+    // Act
+    const namespace = isFastCheckNamespace(j, call, call.node.arguments[0]);
+
+    // Assert
+    expect(namespace).toBe(expected);
+  });
+});
+
+describe('isFastCheckMember', () => {
+  it.each([
+    ['fc.property', 'property', true],
+    ['fc.property', 'assert', false],
+    ['fc.property', undefined, true],
+    ["fc['property']", 'property', false],
+    ['other.property', 'property', false],
+  ] as const)('should identify %s as member %s', (expression, member, expected) => {
+    // Arrange
+    const call = findCall(j(`import * as fc from 'fast-check'; use(${expression});`), 'use');
+
+    // Act
+    const matched = isFastCheckMember(j, call, call.node.arguments[0], member);
+
+    // Assert
+    expect(matched).toBe(expected);
   });
 });

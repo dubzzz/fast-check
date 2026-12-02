@@ -1,7 +1,7 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { isNamedProperty, withComments } from '../ast.js';
-import { isFunctionExpression } from '../callbacks.js';
-import { reserveName, identifierNames } from '../names.js';
+import { isFunctionExpression } from '../ast.js';
+import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import { isFastCheckMember } from '../fastCheck.js';
 import { resolveImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
@@ -64,7 +64,7 @@ export default function transform(file: FileInfo, api: API): string {
       let local =
         visibleNamedImport(j, imports, generatorSource(factory), factory, [path]) ?? newFactories.get(factory);
       if (!local) {
-        local = reserveName(names, factory, 'Factory');
+        local = reserveNameWithSuffix(names, factory, 'Factory');
         newFactories.set(factory, local);
       }
       changed = true;

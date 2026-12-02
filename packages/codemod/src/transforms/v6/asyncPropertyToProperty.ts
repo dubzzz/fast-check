@@ -1,6 +1,5 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { withComments } from '../ast.js';
-import { isVariable, referencesOf } from '../bindings.js';
+import { isVariable, referencesOf, renameReferences } from '../bindings.js';
 import { isFastCheckMember } from '../fastCheck.js';
 import { namedImports, renameImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
@@ -22,18 +21,7 @@ export default function transform(file: FileInfo, api: API): string {
     let local = specifier.local;
     if (local?.name === 'asyncProperty' && !propertyInUse) {
       const references = referencesOf(j, path.get('local'));
-      references.forEach((path) => {
-        const parent = path.parent.node;
-        if ((j.Property.check(parent) || j.ObjectProperty.check(parent)) && parent.shorthand) {
-          parent.shorthand = false;
-        }
-        const renamed = withComments(j.identifier('property'), path.node);
-        if (j.ExportSpecifier.check(parent)) {
-          path.parent.replace(j.exportSpecifier.from({ ...parent, local: renamed }));
-        } else {
-          path.replace(renamed);
-        }
-      });
+      renameReferences(j, references, 'property');
       local = j.identifier('property');
     }
     changed = true;

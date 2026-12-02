@@ -1,6 +1,6 @@
 import type { ASTPath, Identifier, JSCodeshift, MemberExpression } from 'jscodeshift';
 import { isNamedMember } from './ast.js';
-import { findBinding, findBindings, isConstDeclarator } from './bindings.js';
+import { findBinding, findBindings, constBinding } from './bindings.js';
 import { resolveImport } from './imports.js';
 
 export function isFastCheckNamespace(j: JSCodeshift, path: ASTPath, node: unknown): node is Identifier {
@@ -39,17 +39,29 @@ export function isPropertyFactory(name: string | undefined): boolean {
   return name === 'property' || name === 'asyncProperty';
 }
 
-export function inputFactoryName(j: JSCodeshift, input: ASTPath, declarations: 'const' | 'any'): string | undefined {
-  const declaration = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name)?.parent : undefined;
-  const definition =
-    isConstDeclarator(j, declaration) || (declarations === 'any' && j.VariableDeclarator.check(declaration?.node))
-      ? declaration.get('init')
-      : input;
+function factoryName(j: JSCodeshift, definition: ASTPath): string | undefined {
   if (j.CallExpression.check(definition.node)) {
     return importedName(j, definition, definition.node.callee);
   }
 }
 
+// Sampling may rely only on a stable initializer.
+export function constantInputFactoryName(j: JSCodeshift, input: ASTPath): string | undefined {
+  const binding = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name) : undefined;
+  const declaration = binding?.name === 'id' ? binding.parent : undefined;
+  return factoryName(j, constBinding(j, declaration) ? declaration.get('init') : input);
+}
+
+// propertyToAsyncProperty only uses this to avoid adding a second await around an
+// already asynchronous factory, including one initially assigned to let or var.
+export function initialInputFactoryName(j: JSCodeshift, input: ASTPath): string | undefined {
+  const binding = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name) : undefined;
+  const declaration = binding?.name === 'id' ? binding.parent : undefined;
+  return factoryName(j, j.VariableDeclarator.check(declaration?.node) ? declaration.get('init') : input);
+}
+
+// Only plugin migrations support CommonJS today. The other transforms rename ES imports,
+// add ES imports, or emit namespace-qualified TypeScript types; recognizing require there alone is unsafe.
 export function importedNameOrRequire(j: JSCodeshift, path: ASTPath, node: unknown): string | undefined {
   const name = importedName(j, path, node);
   if (name) {
@@ -61,7 +73,7 @@ export function importedNameOrRequire(j: JSCodeshift, path: ASTPath, node: unkno
     return;
   }
   const declaration = findBinding(j, path, member.object.name)?.parent;
-  if (!isConstDeclarator(j, declaration) || !j.Identifier.check(declaration.node.id)) {
+  if (!constBinding(j, declaration)) {
     return;
   }
   const init = declaration.node.init;
