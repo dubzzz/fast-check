@@ -1,22 +1,12 @@
 import type { ASTPath, CallExpression, JSCodeshift, ObjectExpression } from 'jscodeshift';
-import { isNamedProperty, isConstIdentifierDeclarator } from './ast.js';
-import { findBinding } from './bindings.js';
-import { importedName } from './fastCheck.js';
+import { isNamedProperty } from './ast.js';
+import { constantInputFactoryName, isPropertyFactory } from './fastCheck.js';
 
 export function isPropertyInput(j: JSCodeshift, path: ASTPath<CallExpression>): boolean | undefined {
   const input = path.get('arguments', 0);
-  let definition = input;
-  if (j.Identifier.check(input.node)) {
-    const declaration = findBinding(j, input, input.node.name)?.parent;
-    if (isConstIdentifierDeclarator(j, declaration)) {
-      definition = declaration.get('init');
-    }
-  }
-  if (j.CallExpression.check(definition.node)) {
-    const factory = importedName(j, definition, definition.node.callee);
-    if (factory !== undefined) {
-      return factory === 'property' || factory === 'asyncProperty';
-    }
+  const factory = constantInputFactoryName(j, input);
+  if (factory !== undefined) {
+    return isPropertyFactory(factory);
   }
   if (j.Identifier.check(input.node) && /^arb|arb$/i.test(input.node.name) && !/prop/i.test(input.node.name)) {
     return false;

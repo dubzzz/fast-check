@@ -9,6 +9,7 @@ import type {
 } from 'jscodeshift';
 import { isFunctionExpression, isNamedMember, isConstIdentifierDeclarator } from '../ast.js';
 import { findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
+import { isPropertyFactory } from '../fastCheck.js';
 import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
 
@@ -247,7 +248,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
     return undefined;
   }
   const factory = site.importedName(property);
-  if (factory !== 'property' && factory !== 'asyncProperty') {
+  if (!isPropertyFactory(factory)) {
     return undefined;
   }
   const before: Expression[] = [];

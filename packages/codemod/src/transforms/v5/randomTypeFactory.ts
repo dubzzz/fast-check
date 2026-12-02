@@ -1,9 +1,9 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { isFunctionExpression, isNamedProperty } from '../ast.js';
+import { isNamedProperty, isFunctionExpression } from '../ast.js';
 import { withComments } from '../comments.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
-import { findBinding } from '../bindings.js';
-import { memberName } from '../fastCheck.js';
+import { isFastCheckMember } from '../fastCheck.js';
+import { resolveImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
 const optionsIndex = new Map([
@@ -14,6 +14,7 @@ const optionsIndex = new Map([
   ['statistics', 2],
 ]);
 const factories = ['congruential32', 'mersenne', 'xorshift128plus', 'xoroshiro128plus'];
+const generatorSource = (factory: string): string => 'pure-rand/generator/' + factory;
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
@@ -23,7 +24,11 @@ export default function transform(file: FileInfo, api: API): string {
   const newFactories = new Map<string, string>();
 
   root.find(j.CallExpression).forEach((path) => {
-    const index = optionsIndex.get(memberName(j, path, path.node.callee) ?? '');
+    const { callee } = path.node;
+    if (!isFastCheckMember(j, path, callee)) {
+      return;
+    }
+    const index = optionsIndex.get(callee.property.name);
     if (index === undefined) {
       return;
     }
@@ -39,21 +44,14 @@ export default function transform(file: FileInfo, api: API): string {
         if (isFunctionExpression(j, prop.value)) {
           continue;
         }
-        if (j.Identifier.check(prop.value)) {
-          const binding = findBinding(j, path, prop.value.name);
-          const specifier = binding?.parent.node;
-          const declaration = binding?.parent.parent.node;
-          if (
-            j.ImportSpecifier.check(specifier) &&
-            j.Identifier.check(specifier.imported) &&
-            j.ImportDeclaration.check(declaration) &&
-            declaration.importKind !== 'type' &&
-            (!('importKind' in specifier) || specifier.importKind !== 'type') &&
-            factories.includes(specifier.imported.name) &&
-            declaration.source.value === 'pure-rand/generator/' + specifier.imported.name
-          ) {
-            continue;
-          }
+        const binding = resolveImport(j, path, prop.value);
+        if (
+          binding?.namedExport &&
+          !binding.typeOnly &&
+          factories.includes(binding.namedExport) &&
+          binding.source === generatorSource(binding.namedExport)
+        ) {
+          continue;
         }
         report(prop, 'Cannot migrate dynamic randomType; ensure its value is a generator factory.');
         continue;
@@ -63,20 +61,8 @@ export default function transform(file: FileInfo, api: API): string {
         report(prop, `Cannot migrate unknown randomType '${prop.value.value}'; choose a generator factory manually.`);
         continue;
       }
-      const source = 'pure-rand/generator/' + factory;
-      const existing = imports
-        .nodes()
-        .filter((node) => node.source.value === source && node.importKind !== 'type')
-        .flatMap((node) => node.specifiers ?? [])
-        .find(
-          (spec) =>
-            j.ImportSpecifier.check(spec) &&
-            (!('importKind' in spec) || spec.importKind !== 'type') &&
-            spec.imported.name === factory &&
-            j.Identifier.check(spec.local) &&
-            findBinding(j, path, spec.local.name)?.parent.node === spec,
-        );
-      let local = j.Identifier.check(existing?.local) ? existing.local.name : newFactories.get(factory);
+      let local =
+        visibleNamedImport(j, imports, generatorSource(factory), factory, [path]) ?? newFactories.get(factory);
       if (!local) {
         local = reserveNameWithSuffix(names, factory, 'Factory');
         newFactories.set(factory, local);
@@ -85,9 +71,10 @@ export default function transform(file: FileInfo, api: API): string {
       prop.value = withComments(j.identifier(local), prop.value);
     }
   });
+  const firstImport = imports.at(0);
   for (const [factory, local] of newFactories) {
     const spec = j.importSpecifier(j.identifier(factory), local === factory ? null : j.identifier(local));
-    imports.at(0).insertBefore(j.importDeclaration([spec], j.stringLiteral('pure-rand/generator/' + factory)));
+    firstImport.insertBefore(j.importDeclaration([spec], j.stringLiteral(generatorSource(factory))));
   }
   return print(changed);
 }

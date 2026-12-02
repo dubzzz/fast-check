@@ -1,37 +1,11 @@
-import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
+import type { API, FileInfo } from 'jscodeshift';
 import { isNamedProperty } from '../ast.js';
 import { withComments } from '../comments.js';
-import { findBinding } from '../bindings.js';
+import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
-  function arbitraryName(path: ASTPath<CallExpression>): string | undefined {
-    const { callee } = path.node;
-    const member = j.MemberExpression.check(callee) && !callee.computed ? callee : undefined;
-    const receiver = member ? member.object : callee;
-    if (!j.Identifier.check(receiver)) {
-      return;
-    }
-
-    const binding = findBinding(j, path, receiver.name);
-    const specifier = binding?.parent.node;
-    const declaration = binding?.parent.parent.node;
-    if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') {
-      return;
-    }
-    if (!member && j.ImportSpecifier.check(specifier) && j.Identifier.check(specifier.imported)) {
-      return specifier.imported.name;
-    }
-    if (
-      member &&
-      j.Identifier.check(member.property) &&
-      (j.ImportNamespaceSpecifier.check(specifier) || j.ImportDefaultSpecifier.check(specifier))
-    ) {
-      return member.property.name;
-    }
-  }
-
   let changed = false;
 
   root.find(j.CallExpression).forEach((path) => {
@@ -40,7 +14,7 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
 
-    const name = arbitraryName(path);
+    const name = importedName(j, path, path.node.callee);
     const isJson = name === 'json' || name === 'jsonValue';
     if (!isJson && name !== 'object' && name !== 'anything') {
       return;

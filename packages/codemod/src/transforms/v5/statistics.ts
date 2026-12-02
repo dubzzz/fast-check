@@ -10,7 +10,7 @@ import type {
 import { isFunctionExpression } from '../ast.js';
 import { allowAwait } from '../allowAwait.js';
 import { findFunctionOrConstDeclaration } from '../bindings.js';
-import { memberName } from '../fastCheck.js';
+import { isFastCheckMember } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
 import { parseFile } from '../transformFile.js';
 
@@ -51,7 +51,7 @@ export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
     const { callee, arguments: args } = path.node;
-    if (memberName(j, path, callee) !== 'statistics' || !j.MemberExpression.check(callee)) {
+    if (!isFastCheckMember(j, path, callee, 'statistics')) {
       continue;
     }
     // An already consumed statistics result can be a v5 call.

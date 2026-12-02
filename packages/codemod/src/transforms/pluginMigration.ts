@@ -8,12 +8,12 @@ import type {
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember, isStatementInList, isConstIdentifierDeclarator } from './ast.js';
+import { isFunctionExpression, isStatementInList, isConstIdentifierDeclarator } from './ast.js';
 import type { Expression } from './ast.js';
 import { withComments } from './comments.js';
 import { reserveName, identifierNames } from './names.js';
-import { findBinding, findBindings, referencesOf } from './bindings.js';
-import { importedName as fastCheckName, isFastCheckNamespace } from './fastCheck.js';
+import { findBinding, referencesOf } from './bindings.js';
+import { importedNameOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
 import { parseFile } from './transformFile.js';
 
 type CallPath = ASTPath<CallExpression>;
@@ -42,34 +42,6 @@ export interface PluginCall {
   member: (name: string) => Expression;
   importedName: (call: CallExpression) => string | undefined;
   report: (message: string) => void;
-}
-
-function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): string | undefined {
-  const name = fastCheckName(j, path, call.callee);
-  if (name) {
-    return name;
-  }
-  // Also recognize const fc = require('fast-check').
-  const member = call.callee;
-  if (!isNamedMember(j, member) || !j.Identifier.check(member.object)) {
-    return;
-  }
-  const declaration = findBinding(j, path, member.object.name)?.parent;
-  if (!isConstIdentifierDeclarator(j, declaration)) {
-    return;
-  }
-  const init = declaration.node.init;
-  if (
-    j.CallExpression.check(init) &&
-    j.Identifier.check(init.callee) &&
-    init.callee.name === 'require' &&
-    !findBindings(j, declaration, 'require') &&
-    init.arguments.length === 1 &&
-    j.StringLiteral.check(init.arguments[0]) &&
-    init.arguments[0].value === 'fast-check'
-  ) {
-    return member.property.name;
-  }
 }
 
 function isExpression(j: JSCodeshift, node: unknown): node is Expression {
@@ -151,8 +123,8 @@ function constantOptions(
     if (!j.CallExpression.check(use.node) || use.node.arguments.length !== 2 || use.node.arguments[1] !== ref.node) {
       return undefined;
     }
-    const runner = runnerName(j, use, use.node);
-    if (runner !== 'assert' && runner !== 'check') {
+    const runner = importedNameOrRequire(j, use, use.node.callee);
+    if (!isAssertionRunner(runner)) {
       return undefined;
     }
     sharedUses.push(use.node);
@@ -167,9 +139,9 @@ export function migratePluginCalls(
 ): string {
   const { j, root, report: reportAt, typescript, print } = parseFile(file, api);
   const calls = root.find(j.CallExpression).paths();
-  const globalCalls = calls.filter((path) => runnerName(j, path, path.node) === 'configureGlobal');
-  const hasCheck = calls.some((path) => runnerName(j, path, path.node) === 'check');
-  const hasReset = calls.some((path) => runnerName(j, path, path.node) === 'resetConfigureGlobal');
+  const globalCalls = calls.filter((path) => importedNameOrRequire(j, path, path.node.callee) === 'configureGlobal');
+  const hasCheck = calls.some((path) => importedNameOrRequire(j, path, path.node.callee) === 'check');
+  const hasReset = calls.some((path) => importedNameOrRequire(j, path, path.node.callee) === 'resetConfigureGlobal');
   const sites = [];
   const globalKeys = new Set<string>();
   const localKeys = new Set<string>();
@@ -177,8 +149,8 @@ export function migratePluginCalls(
   const namespace = reserveName(identifierNames(j, root), 'fc');
 
   for (const path of calls) {
-    const runner = runnerName(j, path, path.node);
-    if (runner !== 'configureGlobal' && runner !== 'check' && runner !== 'assert') {
+    const runner = importedNameOrRequire(j, path, path.node.callee);
+    if (runner !== 'configureGlobal' && !isAssertionRunner(runner)) {
       continue;
     }
     const index = runner === 'configureGlobal' ? 0 : 1;
@@ -201,7 +173,7 @@ export function migratePluginCalls(
       first?.type === 'SpreadElement' &&
       first.argument.type === 'CallExpression' &&
       first.argument.arguments.length === 0 &&
-      runnerName(j, path, first.argument) === 'readConfigureGlobal';
+      importedNameOrRequire(j, path, first.argument.callee) === 'readConfigureGlobal';
     const options = readOptions(j, keepsGlobal ? object.properties.slice(1) : object.properties);
     if (!options) {
       continue;
@@ -229,15 +201,11 @@ export function migratePluginCalls(
       call: path.node,
       hasCheck,
       typescript,
-      typeNamespace: !receiver
-        ? namespace
-        : j.Identifier.check(receiver) && isFastCheckNamespace(j, path, receiver)
-          ? receiver.name
-          : undefined,
+      typeNamespace: !receiver ? namespace : isFastCheckNamespace(j, path, receiver) ? receiver.name : undefined,
       path,
       options,
       member,
-      importedName: (call) => runnerName(j, path, call),
+      importedName: (call) => importedNameOrRequire(j, path, call.callee),
       report,
     });
     const keys = runner === 'configureGlobal' ? globalKeys : localKeys;
