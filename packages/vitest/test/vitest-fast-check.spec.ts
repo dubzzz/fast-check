@@ -213,6 +213,10 @@ describe.each<DescribeOptions>([
             'beforeEach AA',
             'beforeEach BB',
             'predicate 1',
+            'afterEach BB',
+            'afterEach AA',
+            'afterEach B',
+            'afterEach A',
             // Second run
             'beforeEach A',
             'beforeEach B',
@@ -247,10 +251,6 @@ describe.each<DescribeOptions>([
             'beforeEach AA',
             'beforeEach BB',
             'predicate 4',
-            'afterEach BB',
-            'afterEach AA',
-            'afterEach B',
-            'afterEach A',
             'clean-up beforeEach BB',
             'clean-up beforeEach AA',
             'clean-up beforeEach B',
@@ -265,6 +265,44 @@ describe.each<DescribeOptions>([
             'clean-up beforeEach B',
             'clean-up beforeEach A',
           ]);
+        });
+      });
+
+      // Act
+      const out = await runSpec(specDirectory);
+
+      // Assert
+      expectPass(out);
+    });
+
+    it.concurrent(`should isolate state across runs using afterEach and support afterEach without beforeEach`, async () => {
+      // Arrange
+      const specDirectory = await writeToFile(runnerName, () => {
+        let activeCount = 0;
+        // @ts-expect-error - No type specified, but expected
+        const afterOnlyOrder = [];
+        describeVi('isolated', () => {
+          beforeEachVi(() => {
+            activeCount += 1;
+          });
+          afterEachVi(() => {
+            activeCount = 0;
+          });
+          runner.prop([fc.integer()], { numRuns: 3 })('resets state between runs', () => {
+            expectVi(activeCount).toBe(1);
+          });
+        });
+        describeVi('afterEach only', () => {
+          afterEachVi(() => {
+            afterOnlyOrder.push('after');
+          });
+          runner.prop([fc.integer()], { numRuns: 3 })('runs afterEach once per run', () => {
+            afterOnlyOrder.push('run');
+          });
+        });
+        afterAllVi(() => {
+          // @ts-expect-error - No type specified, but expected
+          expectVi(afterOnlyOrder).toEqual(['run', 'after', 'run', 'after', 'run', 'after']);
         });
       });
 
