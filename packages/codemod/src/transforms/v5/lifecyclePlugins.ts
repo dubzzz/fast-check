@@ -10,7 +10,7 @@ import type {
 import { isFunctionExpression, isNamedMember, isConstIdentifierDeclarator } from '../ast.js';
 import { findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
 import { isPropertyFactory } from '../fastCheck.js';
-import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import { migratePluginCalls, runnerPluginNames, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
 
 type Callback = ArrowFunctionExpression | FunctionExpression | FunctionDeclaration;
@@ -315,20 +315,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
           declarator.get('init').replace(base);
         }
       : undefined,
-    insertBefore: (item) => {
-      const plugin =
-        j.SpreadElement.check(item) &&
-        j.ConditionalExpression.check(item.argument) &&
-        j.ArrayExpression.check(item.argument.consequent)
-          ? item.argument.consequent.elements[0]
-          : item;
-      return (
-        j.CallExpression.check(plugin) &&
-        ['ignoreEqualValues', 'skipEqualValues', 'interruptAfterTimeLimit', 'unbiased', 'timeout'].includes(
-          site.namedFastCheckExport(plugin) ?? '',
-        )
-      );
-    },
+    insertBefore: runnerPluginNames,
   };
 }
 
