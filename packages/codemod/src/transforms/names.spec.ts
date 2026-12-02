@@ -19,21 +19,26 @@ describe('reserveName', () => {
     expect(names).toEqual(new Set([...taken, expected]));
   });
 
-  it('should reserve a fresh name and remember it across repeated edits', () => {
-    fc.assert(
-      fc.property(fc.string(), fc.array(fc.string()), fc.integer({ min: 1, max: 30 }), (base, taken, edits) => {
-        // Arrange
-        const names = new Set([...taken, base]);
-        const original = new Set(names);
+  it('should reserve a fresh name and remember it across repeated edits', async () => {
+    await fc.assert(
+      fc.property(
+        fc.string(),
+        fc.array(fc.string()),
+        fc.array(fc.constant(null), { minLength: 1, size: 'small' }).map((edits) => edits.length),
+        (base, taken, edits) => {
+          // Arrange
+          const names = new Set([...taken, base]);
+          const original = new Set(names);
 
-        // Act
-        const reserved = Array.from({ length: edits }, () => reserveName(names, base));
+          // Act
+          const reserved = Array.from({ length: edits }, () => reserveName(names, base));
 
-        // Assert
-        expect(new Set(reserved).size).toBe(edits);
-        expect(reserved.every((name) => !original.has(name))).toBe(true);
-        expect(names).toEqual(new Set([...original, ...reserved]));
-      }),
+          // Assert
+          expect(new Set(reserved).size).toBe(edits);
+          expect(reserved.every((name) => !original.has(name))).toBe(true);
+          expect(names).toEqual(new Set([...original, ...reserved]));
+        },
+      ),
     );
   });
 });
@@ -51,8 +56,8 @@ describe('reserveNameWithSuffix', () => {
     expect(names.has(name)).toBe(true);
   });
 
-  it('should reserve a fresh name for any non-empty suffix', () => {
-    fc.assert(
+  it('should reserve a fresh name for any non-empty suffix', async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string({ minLength: 1 }), fc.array(fc.string()), (base, suffix, taken) => {
         // Arrange
         const names = new Set([...taken, base, base + suffix]);

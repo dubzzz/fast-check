@@ -46,6 +46,27 @@ function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): ASTPat
   return scope;
 }
 
+// These transforms preserve enum declarations. Cache all names per scope so
+// repeated reference lookups do not traverse the same subtree again.
+const enumBindingsByScope = new WeakMap<ASTPath['scope'], Map<string, ASTPath[]>>();
+
+function enumBindings(j: JSCodeshift, scope: ASTPath['scope']): Map<string, ASTPath[]> {
+  const cached = enumBindingsByScope.get(scope);
+  if (cached) return cached;
+  const bindings = new Map<string, ASTPath[]>();
+  j(scope.path)
+    .find(j.TSEnumDeclaration)
+    .forEach((declaration) => {
+      if (declaration.scope !== scope || !j.Identifier.check(declaration.node.id)) return;
+      const name = declaration.node.id.name;
+      const ids = bindings.get(name) ?? [];
+      ids.push(declaration.get('id'));
+      bindings.set(name, ids);
+    });
+  enumBindingsByScope.set(scope, bindings);
+  return bindings;
+}
+
 export function findBindings(
   j: JSCodeshift,
   path: ASTPath,
@@ -61,10 +82,7 @@ export function findBindings(
     if (j.ClassExpression.check(scope.path.node) && scope.path.node.id?.name === name) {
       bindings.push(scope.path.get('id'));
     }
-    j(scope.path)
-      .find(j.TSEnumDeclaration, { id: { name } })
-      .filter((declaration) => declaration.scope === scope)
-      .forEach((declaration) => bindings.push(declaration.get('id')));
+    bindings.push(...(enumBindings(j, scope).get(name) ?? []));
     const regions = Map.groupBy(bindings, (binding) => bindingRegion(j, binding, scope.path));
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {

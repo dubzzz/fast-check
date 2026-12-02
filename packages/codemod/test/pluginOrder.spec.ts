@@ -21,9 +21,8 @@ describe('runnerPlugins followed by lifecyclePlugins', () => {
       const source = runnerPlugins(file, api);
       const migrated = lifecyclePlugins({ ...file, source }, api);
 
-      const plugins = j(migrated).find(j.ArrayExpression).nodes()[0];
-
       // Assert
+      const plugins = j(migrated).find(j.ArrayExpression).nodes()[0];
       expect(plugins.elements).toMatchObject([
         { type: 'Identifier', name: 'custom' },
         { type: 'CallExpression', callee: { property: { name: 'beforeEach' } } },

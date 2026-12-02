@@ -1,7 +1,6 @@
 import type { API, ASTPath, FileInfo } from 'jscodeshift';
-import { isNamedMember } from '../ast.js';
+import { isNamedMember, isFunctionExpression } from '../ast.js';
 import { callbackStatements, resolveCallback, usesFunctionContext } from '../callbacks.js';
-import { isFunctionExpression } from '../ast.js';
 import { constBinding, findBinding, referencesOf } from '../bindings.js';
 import { isPropertyFactory } from '../fastCheck.js';
 import { migratePluginCalls, runnerPluginNames, type PluginCall, type PluginEdit } from '../pluginMigration.js';

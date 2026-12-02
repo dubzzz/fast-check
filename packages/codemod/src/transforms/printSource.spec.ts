@@ -18,8 +18,8 @@ describe('printSource', () => {
     expect(printed).toBe(source);
   });
 
-  it('should preserve unchanged source bytes for arbitrary mixes of line endings', () => {
-    fc.assert(
+  it('should preserve unchanged source bytes for arbitrary mixes of line endings', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom('\n', '\r\n'), { minLength: 1, maxLength: 30 }), (endings) => {
         // Arrange
         const source = endings.map((eol, index) => `call${index}();${eol}`).join('');

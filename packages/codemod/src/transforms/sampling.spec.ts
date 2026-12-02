@@ -126,9 +126,7 @@ describe('prepareSamplingCall', () => {
     expect(sampling).toBeUndefined();
     expect(report.mock.calls).toEqual([[path.node, 'Cannot await sample() in this synchronous context.']]);
   });
-});
 
-describe('prepareSamplingCall arbitrary-name heuristic', () => {
   it.each([
     ['arbValue', false],
     ['valueArb', false],

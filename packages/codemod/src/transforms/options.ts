@@ -1,7 +1,6 @@
 import type { CallExpression, JSCodeshift, ObjectExpression, ObjectProperty } from 'jscodeshift';
-import { isNamedProperty } from './ast.js';
+import { isNamedProperty, isFunctionExpression } from './ast.js';
 import type { Expression } from './ast.js';
-import { isFunctionExpression } from './ast.js';
 
 // Inspect property nodes without normalizing syntax: sampling and stringUnit edit those nodes in place.
 // Keep duplicates for callers to diagnose and leave string keys, methods, getters and spreads for review.

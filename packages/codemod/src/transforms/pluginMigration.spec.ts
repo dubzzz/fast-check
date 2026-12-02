@@ -3,18 +3,6 @@ import type { PluginCall, PluginEdit } from './pluginMigration.js';
 import { migratePluginCalls, planPluginCalls } from './pluginMigration.js';
 import { j, makeApi } from './__test-helpers__/ast.js';
 
-// Helpers
-function removeTimeout(site: PluginCall): PluginEdit | undefined {
-  if (!site.options.has('timeout')) return undefined;
-  return { remove: ['timeout'], plugins: [], shareLocalOptions: true };
-}
-
-function timeoutPlugin(site: PluginCall): PluginEdit | undefined {
-  const value = site.options.get('timeout');
-  if (!value) return undefined;
-  return { remove: ['timeout'], plugins: [{ value: j.callExpression(site.member('timeout'), [value]) }] };
-}
-
 describe('planPluginCalls', () => {
   it('should defer tree changes and migration callbacks until the plan is applied', () => {
     // Arrange
@@ -169,3 +157,15 @@ describe('migratePluginCalls', () => {
     expect(api.report).not.toHaveBeenCalled();
   });
 });
+
+// Helpers
+function removeTimeout(site: PluginCall): PluginEdit | undefined {
+  if (!site.options.has('timeout')) return undefined;
+  return { remove: ['timeout'], plugins: [], shareLocalOptions: true };
+}
+
+function timeoutPlugin(site: PluginCall): PluginEdit | undefined {
+  const value = site.options.get('timeout');
+  if (!value) return undefined;
+  return { remove: ['timeout'], plugins: [{ value: j.callExpression(site.member('timeout'), [value]) }] };
+}

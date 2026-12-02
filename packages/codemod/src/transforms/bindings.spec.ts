@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { findCall, j } from './__test-helpers__/ast.js';
 import {
   findBinding,
@@ -68,6 +68,27 @@ describe('constBinding', () => {
 });
 
 describe('findBindings', () => {
+  it.each(['value', 'type'] as const)('should reuse enum scans across names in the %s namespace', (namespace) => {
+    // Arrange
+    const root = j('enum First { A } enum Second { B } use(First, Second);');
+    const call = findCall(root, 'use');
+    const declarations = root.find(j.TSEnumDeclaration).nodes();
+    const observedJ = Object.assign(vi.fn(j), j);
+
+    // Act
+    const first = findBindings(observedJ, call, 'First', namespace);
+    const second = findBindings(observedJ, call, 'Second', namespace);
+    const missing = findBindings(observedJ, call, 'Missing', namespace);
+    const repeated = findBindings(observedJ, call, 'First', namespace);
+
+    // Assert
+    expect(first?.map((binding) => binding.node)).toEqual([declarations[0].id]);
+    expect(second?.map((binding) => binding.node)).toEqual([declarations[1].id]);
+    expect(missing).toBeUndefined();
+    expect(repeated).toEqual(first);
+    expect(observedJ).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['inside', 'type', 'type'],
     ['outside', 'type', undefined],
@@ -88,6 +109,56 @@ describe('findBindings', () => {
     // Assert
     expect(bindings?.map((binding) => binding.node)).toEqual(expected);
   });
+  it.each([
+    [
+      'const x = outer; switch (value) { case 0: const x = inner; break; case 1: use(x); }',
+      'VariableDeclarator',
+      'inner',
+    ],
+    ['const x = outer; for (let x = inner; condition;) { use(x); }', 'VariableDeclarator', 'inner'],
+    ['const x = outer; for (const x of values) { use(x); }', 'VariableDeclarator', undefined],
+    ['const x = outer; for (const x of values) {} use(x);', 'VariableDeclarator', 'outer'],
+    ['const x = outer; try {} catch (x) { use(x); }', 'CatchClause', undefined],
+    ['{ var x = inner; } use(x);', 'VariableDeclarator', 'inner'],
+    ['const x = outer; { function x() {} use(x); }', 'FunctionDeclaration', undefined],
+    ['const x = outer; { class x {} use(x); }', 'ClassDeclaration', undefined],
+    ['const x = outer; const D = class x { method() { use(x); } };', 'ClassExpression', undefined],
+    ['const x = outer; const D = class x { method(x) { use(x); } };', 'ClassMethod', undefined],
+    ['const x = outer; { enum x { A } use(x); }', 'TSEnumDeclaration', undefined],
+    ['const x = outer; { enum x { A } } use(x);', 'VariableDeclarator', 'outer'],
+    ['const x = outer; const f = function x() { use(x); };', 'FunctionExpression', undefined],
+    [
+      'function x(value: string): void; function x(value: number): void; function x(value: unknown) {} use(x);',
+      'FunctionDeclaration',
+      undefined,
+    ],
+  ] as const)('should resolve the closest declaration in %s', (source, parentType, initializer) => {
+    // Arrange
+    const call = findCall(j(source), 'use');
+
+    // Act
+    const bindings = findBindings(j, call, 'x');
+    const binding = findBinding(j, call, 'x');
+
+    // Assert
+    expect(bindings).toHaveLength(1);
+    expect(binding?.parent.node.type).toBe(parentType);
+    expect(binding?.parent.node.init?.name).toBe(initializer);
+  });
+
+  it.each(['var x; var x; use(x);', 'function f() { var x; var x; use(x); }'])(
+    'should leave ambiguous declarations unresolved in %s',
+    (source) => {
+      // Arrange
+      const call = findCall(j(source), 'use');
+
+      // Act
+      const binding = findBinding(j, call, 'x');
+
+      // Assert
+      expect(binding).toBeUndefined();
+    },
+  );
 });
 
 describe('findBinding', () => {
@@ -140,59 +211,6 @@ describe('isVariable', () => {
     // Assert
     expect(variable).toBe(expected);
   });
-});
-
-describe('findBindings scope boundaries', () => {
-  it.each([
-    [
-      'const x = outer; switch (value) { case 0: const x = inner; break; case 1: use(x); }',
-      'VariableDeclarator',
-      'inner',
-    ],
-    ['const x = outer; for (let x = inner; condition;) { use(x); }', 'VariableDeclarator', 'inner'],
-    ['const x = outer; for (const x of values) { use(x); }', 'VariableDeclarator', undefined],
-    ['const x = outer; for (const x of values) {} use(x);', 'VariableDeclarator', 'outer'],
-    ['const x = outer; try {} catch (x) { use(x); }', 'CatchClause', undefined],
-    ['{ var x = inner; } use(x);', 'VariableDeclarator', 'inner'],
-    ['const x = outer; { function x() {} use(x); }', 'FunctionDeclaration', undefined],
-    ['const x = outer; { class x {} use(x); }', 'ClassDeclaration', undefined],
-    ['const x = outer; const D = class x { method() { use(x); } };', 'ClassExpression', undefined],
-    ['const x = outer; const D = class x { method(x) { use(x); } };', 'ClassMethod', undefined],
-    ['const x = outer; { enum x { A } use(x); }', 'TSEnumDeclaration', undefined],
-    ['const x = outer; { enum x { A } } use(x);', 'VariableDeclarator', 'outer'],
-    ['const x = outer; const f = function x() { use(x); };', 'FunctionExpression', undefined],
-    [
-      'function x(value: string): void; function x(value: number): void; function x(value: unknown) {} use(x);',
-      'FunctionDeclaration',
-      undefined,
-    ],
-  ] as const)('should resolve the closest declaration in %s', (source, parentType, initializer) => {
-    // Arrange
-    const call = findCall(j(source), 'use');
-
-    // Act
-    const bindings = findBindings(j, call, 'x');
-    const binding = findBinding(j, call, 'x');
-
-    // Assert
-    expect(bindings).toHaveLength(1);
-    expect(binding?.parent.node.type).toBe(parentType);
-    expect(binding?.parent.node.init?.name).toBe(initializer);
-  });
-
-  it.each(['var x; var x; use(x);', 'function f() { var x; var x; use(x); }'])(
-    'should leave ambiguous declarations unresolved in %s',
-    (source) => {
-      // Arrange
-      const call = findCall(j(source), 'use');
-
-      // Act
-      const binding = findBinding(j, call, 'x');
-
-      // Assert
-      expect(binding).toBeUndefined();
-    },
-  );
 });
 
 describe('renameReferences', () => {
