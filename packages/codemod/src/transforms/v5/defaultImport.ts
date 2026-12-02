@@ -1,11 +1,8 @@
-import { printSource } from '../printSource.js';
 import type { API, FileInfo } from 'jscodeshift';
-import { reportUnsupported } from '../reportUnsupported.js';
+import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  const parser = /\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx';
-  const j = api.jscodeshift.withParser(parser);
-  const root = j(file.source);
+  const { j, root, report, print } = parseFile(file, api);
   let changed = false;
 
   root.find(j.ImportDeclaration, { source: { value: 'fast-check' } }).forEach((path) => {
@@ -16,7 +13,7 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
     if ('attributes' in node && Array.isArray(node.attributes) && node.attributes.length !== 0) {
-      reportUnsupported(api, node, 'Cannot migrate a fast-check default import with attributes; migrate it manually.');
+      report(node, 'Cannot migrate a fast-check default import with attributes; migrate it manually.');
       return;
     }
 
@@ -31,5 +28,5 @@ export default function transform(file: FileInfo, api: API): string {
     changed = true;
   });
 
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

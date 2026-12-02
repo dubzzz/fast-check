@@ -1,12 +1,9 @@
-import { printSource } from '../printSource.js';
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { findBinding } from '../fastCheck.js';
-import { parseSource } from '../parseSource.js';
-import { reportUnsupported } from '../reportUnsupported.js';
+import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report, print } = parseFile(file, api);
   function arbitraryName(path: ASTPath<CallExpression>): string | undefined {
     const { callee } = path.node;
     const member = j.MemberExpression.check(callee) && !callee.computed ? callee : undefined;
@@ -60,7 +57,7 @@ export default function transform(file: FileInfo, api: API): string {
       }
       if (entry.key.name === flag) {
         if (property) {
-          reportUnsupported(api, entry, `Cannot migrate duplicate ${flag} flags; resolve the options manually.`);
+          report(entry, `Cannot migrate duplicate ${flag} flags; resolve the options manually.`);
           return;
         }
         property = entry;
@@ -70,15 +67,11 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
     if (hasUnsupportedProperty) {
-      reportUnsupported(
-        api,
-        property,
-        `Cannot migrate ${flag} in an options object containing spreads or unsupported property keys.`,
-      );
+      report(property, `Cannot migrate ${flag} in an options object containing spreads or unsupported property keys.`);
       return;
     }
     if (!j.BooleanLiteral.check(property.value)) {
-      reportUnsupported(api, property, `Cannot migrate non-literal ${flag}; replace it with stringUnit manually.`);
+      report(property, `Cannot migrate non-literal ${flag}; replace it with stringUnit manually.`);
       return;
     }
 
@@ -94,5 +87,5 @@ export default function transform(file: FileInfo, api: API): string {
     changed = true;
   });
 
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

@@ -1,8 +1,6 @@
-import { printSource } from '../printSource.js';
 import type { API, FileInfo } from 'jscodeshift';
 import { findBinding, memberName } from '../fastCheck.js';
-import { reportUnsupported } from '../reportUnsupported.js';
-import { parseSource } from '../parseSource.js';
+import { parseFile } from '../transformFile.js';
 
 const optionsIndex = new Map([
   ['configureGlobal', 0],
@@ -15,8 +13,7 @@ const factories = ['congruential32', 'mersenne', 'xorshift128plus', 'xoroshiro12
 
 export default function transform(file: FileInfo, api: API): string {
   let changed = false;
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report, print } = parseFile(file, api);
   const imports = root.find(j.ImportDeclaration);
   const newFactories = new Map<string, string>();
   const names = new Set(
@@ -65,16 +62,12 @@ export default function transform(file: FileInfo, api: API): string {
             continue;
           }
         }
-        reportUnsupported(api, prop, 'Cannot migrate dynamic randomType; ensure its value is a generator factory.');
+        report(prop, 'Cannot migrate dynamic randomType; ensure its value is a generator factory.');
         continue;
       }
       const factory = prop.value.value === 'congruential' ? 'congruential32' : prop.value.value;
       if (!factories.includes(factory)) {
-        reportUnsupported(
-          api,
-          prop,
-          `Cannot migrate unknown randomType '${prop.value.value}'; choose a generator factory manually.`,
-        );
+        report(prop, `Cannot migrate unknown randomType '${prop.value.value}'; choose a generator factory manually.`);
         continue;
       }
       const source = 'pure-rand/generator/' + factory;
@@ -101,12 +94,9 @@ export default function transform(file: FileInfo, api: API): string {
       prop.value = Object.assign(j.identifier(local), { comments: prop.value.comments });
     }
   });
-  if (!changed) {
-    return file.source;
-  }
   for (const [factory, local] of newFactories) {
     const spec = j.importSpecifier(j.identifier(factory), local === factory ? null : j.identifier(local));
     imports.at(0).insertBefore(j.importDeclaration([spec], j.stringLiteral('pure-rand/generator/' + factory)));
   }
-  return printSource(root, file.source);
+  return print(changed);
 }
