@@ -641,11 +641,14 @@ jobs:
     needs: check_publish_fc
     if: needs.check_publish_fc.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
+    permissions: &publish_package_permissions
       contents: write
       id-token: write
       attestations: write
-    steps:
+    env:
+      PACKAGE: fast-check
+      RELEASE_TAG: ${{needs.check_publish_fc.outputs.tag}}
+    steps: &publish_package_steps
       # These are false positives - attestations ensure artifact integrity
       # setup-node actions in publish jobs followed by gh-release for attestation uploads
       - name: Using Node v26.x
@@ -663,34 +666,38 @@ jobs:
         with:
           name: bundles
           path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=fast-check-$(tar -xzOf packages/fast-check/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/fast-check/package.tgz "packages/fast-check/$TGZ_NAME"
-      - name: Publish fast-check
+      - name: Prepare release tarball
+        shell: bash
+        run: |
+          package_dir="packages/$PACKAGE"
+          version=$(tar -xzOf "$package_dir/package.tgz" package/package.json | jq -er '.version')
+          tarball="$package_dir/$PACKAGE-$version.tgz"
+          mv "$package_dir/package.tgz" "$tarball"
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+      - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
           PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/fast-check/$TGZ_NAME"
+        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/$TARBALL"
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         id: attest
         with:
-          subject-path: packages/fast-check/${{env.TGZ_NAME}}
+          subject-path: ${{env.TARBALL}}
       - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/fast-check/$TGZ_NAME.sigstore.json"
+        run: mv "$BUNDLE_PATH" "$TARBALL.sigstore.json"
         env:
           BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
       - name: Update GitHub Release
         uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
         with:
-          tag_name: ${{needs.check_publish_fc.outputs.tag}}
+          tag_name: ${{env.RELEASE_TAG}}
           draft: false
           append_body: true
           fail_on_unmatched_files: true
           overwrite_files: false
           files: |
-            packages/fast-check/${{env.TGZ_NAME}}
-            packages/fast-check/${{env.TGZ_NAME}}.sigstore.json
+            ${{env.TARBALL}}
+            ${{env.TARBALL}}.sigstore.json
           body: |
 
             [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
@@ -715,57 +722,11 @@ jobs:
     needs: check_publish_ava
     if: needs.check_publish_ava.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=ava-$(tar -xzOf packages/ava/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/ava/package.tgz "packages/ava/$TGZ_NAME"
-      - name: Publish @fast-check/ava
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/ava/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/ava/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/ava/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_ava.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/ava/${{env.TGZ_NAME}}
-            packages/ava/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: ava
+      RELEASE_TAG: ${{needs.check_publish_ava.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_codemod:
     name: Check publish @fast-check/codemod
     needs: check_any_package
@@ -787,57 +748,11 @@ jobs:
     needs: check_publish_codemod
     if: needs.check_publish_codemod.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=codemod-$(tar -xzOf packages/codemod/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/codemod/package.tgz "packages/codemod/$TGZ_NAME"
-      - name: Publish @fast-check/codemod
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/codemod/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/codemod/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/codemod/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_codemod.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/codemod/${{env.TGZ_NAME}}
-            packages/codemod/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: codemod
+      RELEASE_TAG: ${{needs.check_publish_codemod.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_jest:
     name: Check publish @fast-check/jest
     needs: check_any_package
@@ -859,57 +774,11 @@ jobs:
     needs: check_publish_jest
     if: needs.check_publish_jest.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=jest-$(tar -xzOf packages/jest/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/jest/package.tgz "packages/jest/$TGZ_NAME"
-      - name: Publish @fast-check/jest
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/jest/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/jest/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/jest/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_jest.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/jest/${{env.TGZ_NAME}}
-            packages/jest/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: jest
+      RELEASE_TAG: ${{needs.check_publish_jest.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_packaged:
     name: Check publish @fast-check/packaged
     needs: check_any_package
@@ -931,57 +800,11 @@ jobs:
     needs: check_publish_packaged
     if: needs.check_publish_packaged.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=packaged-$(tar -xzOf packages/packaged/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/packaged/package.tgz "packages/packaged/$TGZ_NAME"
-      - name: Publish @fast-check/packaged
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/packaged/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/packaged/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/packaged/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_packaged.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/packaged/${{env.TGZ_NAME}}
-            packages/packaged/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: packaged
+      RELEASE_TAG: ${{needs.check_publish_packaged.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_poisoning:
     name: Check publish @fast-check/poisoning
     needs: check_any_package
@@ -1003,57 +826,11 @@ jobs:
     needs: check_publish_poisoning
     if: needs.check_publish_poisoning.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=poisoning-$(tar -xzOf packages/poisoning/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/poisoning/package.tgz "packages/poisoning/$TGZ_NAME"
-      - name: Publish @fast-check/poisoning
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/poisoning/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/poisoning/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/poisoning/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_poisoning.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/poisoning/${{env.TGZ_NAME}}
-            packages/poisoning/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: poisoning
+      RELEASE_TAG: ${{needs.check_publish_poisoning.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_vitest:
     name: Check publish @fast-check/vitest
     needs: check_any_package
@@ -1075,57 +852,11 @@ jobs:
     needs: check_publish_vitest
     if: needs.check_publish_vitest.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=vitest-$(tar -xzOf packages/vitest/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/vitest/package.tgz "packages/vitest/$TGZ_NAME"
-      - name: Publish @fast-check/vitest
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/vitest/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/vitest/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/vitest/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_vitest.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/vitest/${{env.TGZ_NAME}}
-            packages/vitest/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: vitest
+      RELEASE_TAG: ${{needs.check_publish_vitest.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_worker:
     name: Check publish @fast-check/worker
     needs: check_any_package
@@ -1147,54 +878,8 @@ jobs:
     needs: check_publish_worker
     if: needs.check_publish_worker.outputs.tag != ''
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Using Node v26.x
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning]
-        with:
-          node-version: '26.x'
-          registry-url: 'https://registry.npmjs.org'
-          check-latest: true
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: latest
-      - name: Download production packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: bundles
-          path: packages/
-      - name: Set package filename
-        run: echo "TGZ_NAME=worker-$(tar -xzOf packages/worker/package.tgz package/package.json | jq -r '.version').tgz" >> $GITHUB_ENV
-      - name: Rename package for publication
-        run: mv packages/worker/package.tgz "packages/worker/$TGZ_NAME"
-      - name: Publish @fast-check/worker
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          PUBLISH_TAG: ${{github.ref == 'refs/heads/main' && 'latest' || startsWith(github.ref, 'refs/heads/next-') && 'next' || 'legacy'}}
-        run: cd .. && pnpm stage publish --no-git-checks --access public --tag "$PUBLISH_TAG" "$GITHUB_WORKSPACE/packages/worker/$TGZ_NAME"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        id: attest
-        with:
-          subject-path: packages/worker/${{env.TGZ_NAME}}
-      - name: Rename attestation bundle
-        run: mv "$BUNDLE_PATH" "packages/worker/$TGZ_NAME.sigstore.json"
-        env:
-          BUNDLE_PATH: ${{steps.attest.outputs.bundle-path}}
-      - name: Update GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3
-        with:
-          tag_name: ${{needs.check_publish_worker.outputs.tag}}
-          draft: false
-          append_body: true
-          fail_on_unmatched_files: true
-          overwrite_files: false
-          files: |
-            packages/worker/${{env.TGZ_NAME}}
-            packages/worker/${{env.TGZ_NAME}}.sigstore.json
-          body: |
-
-            [View attestation](${{steps.attest.outputs.attestation-url}}) • [Documentation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: worker
+      RELEASE_TAG: ${{needs.check_publish_worker.outputs.tag}}
+    steps: *publish_package_steps
