@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { findCall, j } from './__test-helpers__/ast.js';
 import { findBinding, findBindings, localConstBinding, referencesOf, renameReferences } from './bindings.js';
 
@@ -30,6 +30,27 @@ describe('referencesOf', () => {
 });
 
 describe('findBindings', () => {
+  it.each(['value', 'type'] as const)('should reuse enum scans across names in the %s namespace', (namespace) => {
+    // Arrange
+    const root = j('enum First { A } enum Second { B } use(First, Second);');
+    const call = findCall(root, 'use');
+    const declarations = root.find(j.TSEnumDeclaration).nodes();
+    const observedJ = Object.assign(vi.fn(j), j);
+
+    // Act
+    const first = findBindings(observedJ, call, 'First', namespace);
+    const second = findBindings(observedJ, call, 'Second', namespace);
+    const missing = findBindings(observedJ, call, 'Missing', namespace);
+    const repeated = findBindings(observedJ, call, 'First', namespace);
+
+    // Assert
+    expect(first?.map((binding) => binding.node)).toEqual([declarations[0].id]);
+    expect(second?.map((binding) => binding.node)).toEqual([declarations[1].id]);
+    expect(missing).toBeUndefined();
+    expect(repeated).toEqual(first);
+    expect(observedJ).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     { location: 'inside', namespace: 'type', expectedKind: 'type' },
     { location: 'outside', namespace: 'type', expectedKind: undefined },
@@ -84,8 +105,20 @@ describe('findBindings', () => {
     },
     { source: 'const x = outer; { class x {} use(x); }', parentType: 'ClassDeclaration', initializer: undefined },
     {
+      source: 'const x = outer; const D = class x { method() { use(x); } };',
+      parentType: 'ClassExpression',
+      initializer: undefined,
+    },
+    {
       source: 'const x = outer; const D = class x { method(x) { use(x); } };',
       parentType: 'ClassMethod',
+      initializer: undefined,
+    },
+    { source: 'const x = outer; { enum x { A } use(x); }', parentType: 'TSEnumDeclaration', initializer: undefined },
+    { source: 'const x = outer; { enum x { A } } use(x);', parentType: 'VariableDeclarator', initializer: 'outer' },
+    {
+      source: 'const x = outer; const f = function x() { use(x); };',
+      parentType: 'FunctionExpression',
       initializer: undefined,
     },
     {
