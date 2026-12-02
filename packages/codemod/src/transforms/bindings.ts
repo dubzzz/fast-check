@@ -92,8 +92,13 @@ export function findFunctionOrConstDeclaration(
   path: ASTPath,
   identifier: Identifier,
 ): FunctionDeclaration | VariableDeclarator | undefined {
-  const declaration = findBinding(j, path, identifier.name)?.parent;
-  if (declaration && (j.FunctionDeclaration.check(declaration.node) || isConstIdentifierDeclarator(j, declaration))) {
+  const binding = findBinding(j, path, identifier.name);
+  // A parameter and the function's own name can have the same parent declaration.
+  if (binding?.name !== 'id') {
+    return;
+  }
+  const declaration = binding.parent;
+  if (j.FunctionDeclaration.check(declaration.node) || isConstIdentifierDeclarator(j, declaration)) {
     return declaration.node;
   }
 }
