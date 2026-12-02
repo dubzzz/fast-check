@@ -1,7 +1,7 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { isNamedProperty } from '../ast.js';
 import { withComments } from '../comments.js';
 import { namedFastCheckExport } from '../fastCheck.js';
+import { inspectOptions } from '../options.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
@@ -20,29 +20,16 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
     const flag = isJson ? 'noUnicodeString' : 'withUnicodeString';
-    let property;
-    let hasStringUnit = false;
-    let hasUnsupportedProperty = false;
-    for (const entry of args[0].properties) {
-      if (!isNamedProperty(j, entry)) {
-        hasUnsupportedProperty = true;
-        continue;
-      }
-      if (entry.key.name === 'stringUnit') {
-        hasStringUnit = true;
-      }
-      if (entry.key.name === flag) {
-        if (property) {
-          report(entry, `Cannot migrate duplicate ${flag} flags; resolve the options manually.`);
-          return;
-        }
-        property = entry;
-      }
+    const { named, hasUnsupportedProperties } = inspectOptions(j, args[0]);
+    const [property, duplicate] = named.get(flag) ?? [];
+    if (duplicate) {
+      report(duplicate, `Cannot migrate duplicate ${flag} flags; resolve the options manually.`);
+      return;
     }
     if (!property) {
       return;
     }
-    if (hasUnsupportedProperty) {
+    if (hasUnsupportedProperties) {
       report(property, `Cannot migrate ${flag} in an options object containing spreads or unsupported property keys.`);
       return;
     }
@@ -51,7 +38,7 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
 
-    if (hasStringUnit) {
+    if (named.has('stringUnit')) {
       args[0].properties = args[0].properties.filter((entry) => entry !== property);
     } else {
       const unicode = isJson ? !property.value.value : property.value.value;

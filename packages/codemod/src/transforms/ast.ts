@@ -13,6 +13,10 @@ import type {
 
 export type Expression = Exclude<CallExpression['arguments'][number], SpreadElement>;
 
+export function isExpression(j: JSCodeshift, node: unknown): node is Expression {
+  return j.Expression.check(node);
+}
+
 export function isNamedMember(j: JSCodeshift, node: unknown): node is MemberExpression & { property: Identifier } {
   return j.MemberExpression.check(node) && !node.computed && j.Identifier.check(node.property);
 }
