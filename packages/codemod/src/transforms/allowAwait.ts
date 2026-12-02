@@ -1,6 +1,6 @@
 import type { ASTPath, Function, JSCodeshift } from 'jscodeshift';
 import { isFunctionExpression, isNamedMember } from './ast.js';
-import { findBindings } from './fastCheck.js';
+import { findBindings } from './bindings.js';
 
 function isTestApi(j: JSCodeshift, path: ASTPath, node: unknown, names: string[]): boolean {
   if (!j.Identifier.check(node)) {

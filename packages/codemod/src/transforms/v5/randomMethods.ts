@@ -1,6 +1,6 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { isNamedMember } from '../ast.js';
-import { findBinding, findBindings } from '../fastCheck.js';
+import { findBinding, findBindings } from '../bindings.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {

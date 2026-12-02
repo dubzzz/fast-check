@@ -1,14 +1,15 @@
 import type { ASTPath, CallExpression, JSCodeshift, ObjectExpression } from 'jscodeshift';
 import { isNamedProperty } from './ast.js';
-import { findBinding, importedName } from './fastCheck.js';
+import { constBinding, findBinding } from './bindings.js';
+import { importedName } from './fastCheck.js';
 
 export function isPropertyInput(j: JSCodeshift, path: ASTPath<CallExpression>): boolean | undefined {
   const input = path.get('arguments', 0);
   let definition = input;
   if (j.Identifier.check(input.node)) {
-    const binding = findBinding(j, input, input.node.name)?.parent;
-    if (j.VariableDeclarator.check(binding?.node) && binding.parent.node.kind === 'const') {
-      definition = binding.get('init');
+    const declaration = findBinding(j, input, input.node.name)?.parent;
+    if (constBinding(j, declaration)) {
+      definition = declaration.get('init');
     }
   }
   if (j.CallExpression.check(definition.node)) {

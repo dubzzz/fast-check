@@ -1,8 +1,9 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { isNamedMember, isStatementInList } from '../ast.js';
 import { withComments } from '../comments.js';
+import { localConstBinding, referencesOf, constBinding } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
-import { findBinding, importedName, isReference } from '../fastCheck.js';
+import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
 type Usage = 'await' | 'promise' | 'sync' | 'unknown';
@@ -32,33 +33,14 @@ export default function transform(file: FileInfo, api: API): string {
   const names = identifierNames(j, root);
   let changed = false;
 
-  function references(binding: Identifier) {
-    return root
-      .find(j.Identifier, { name: binding.name })
-      .filter(
-        (ref) => ref.node !== binding && isReference(j, ref) && findBinding(j, ref, binding.name)?.node === binding,
-      )
-      .paths();
-  }
-  function bindingUses(binding: Identifier, seen = new Set<Identifier>()): Usage[] {
-    if (seen.has(binding)) {
+  function bindingUses(binding: ASTPath<Identifier>, seen = new Set<Identifier>()): Usage[] {
+    if (seen.has(binding.node)) {
       return ['unknown'];
     }
-    seen.add(binding);
-    return references(binding).flatMap((ref) => {
-      const declarator = ref.parent.node;
-      const declaration = ref.parent.parent;
-      if (
-        j.VariableDeclarator.check(declarator) &&
-        declarator.init === ref.node &&
-        j.Identifier.check(declarator.id) &&
-        j.VariableDeclaration.check(declaration.node) &&
-        declaration.node.kind === 'const' &&
-        !j.ExportNamedDeclaration.check(declaration.parent.node)
-      ) {
-        return bindingUses(declarator.id, seen);
-      }
-      return [classifyUse(j, ref)];
+    seen.add(binding.node);
+    return referencesOf(j, binding).flatMap((ref) => {
+      const alias = localConstBinding(j, ref);
+      return alias ? bindingUses(alias, seen) : [classifyUse(j, ref)];
     });
   }
   function statements(source: string) {
@@ -105,18 +87,13 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     const declarator = value.parent.node;
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;
-      if (
-        !j.Identifier.check(declarator.id) ||
-        !j.VariableDeclaration.check(statement.node) ||
-        statement.node.kind !== 'const' ||
-        statement.node.declarations.length !== 1 ||
-        !isStatementInList(j, statement)
-      ) {
+      const binding = constBinding(j, value.parent);
+      if (!binding || statement.node.declarations.length !== 1 || !isStatementInList(j, statement)) {
         report('Only standalone const declarations with a single result binding are supported.');
         continue;
       }
       if (!awaited) {
-        const uses = bindingUses(declarator.id);
+        const uses = bindingUses(binding);
         const promise = uses.includes('promise');
         const sync = uses.includes('sync');
         if ((promise && sync) || uses.includes('unknown') || (!promise && !sync)) {
@@ -135,12 +112,12 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
           ]);
           replaceStatement(statement, [
             declaration,
-            j.variableDeclaration('const', [j.variableDeclarator(declarator.id, pending)]),
+            j.variableDeclaration('const', [j.variableDeclarator(binding.node, pending)]),
           ]);
           continue;
         }
       }
-      replaceStatement(statement, capture(declarator.id.name, awaited));
+      replaceStatement(statement, capture(binding.node.name, awaited));
       continue;
     }
 
@@ -170,7 +147,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
         continue;
       }
       const param = callback.params[0];
-      const uses = references(param);
+      const uses = referencesOf(j, then.get('arguments', 0, 'params', 0));
       const boundNodes = new Set([param, ...uses.map((ref) => ref.node)]);
       const collides = root.find(j.Identifier, { name: param.name }).some((ref) => !boundNodes.has(ref.node));
       const name = collides ? reserveName(names, param.name) : param.name;

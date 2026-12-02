@@ -2,7 +2,8 @@ import type { API, FileInfo } from 'jscodeshift';
 import { isFunctionExpression, isNamedProperty } from '../ast.js';
 import { withComments } from '../comments.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
-import { findBinding, memberName } from '../fastCheck.js';
+import { findBinding } from '../bindings.js';
+import { memberName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
 const optionsIndex = new Map([

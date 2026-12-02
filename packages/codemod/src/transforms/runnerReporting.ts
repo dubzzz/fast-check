@@ -1,4 +1,4 @@
-import { findBinding } from './fastCheck.js';
+import { findFunctionOrConstDeclaration } from './bindings.js';
 import { isFunctionExpression } from './ast.js';
 import type { PluginCall, PluginEdit } from './pluginMigration.js';
 import type { Expression } from './ast.js';
@@ -31,12 +31,11 @@ export function reporting(site: PluginCall): PluginEdit | undefined {
     report('Review the expression that supplies the custom reporter.');
     return undefined;
   }
-  const declaration = j.Identifier.check(callback) ? findBinding(j, site.path, callback.name)?.parent : undefined;
-  const init = j.VariableDeclarator.check(declaration?.node) ? declaration.node.init : undefined;
-  const known = j.FunctionDeclaration.check(declaration?.node)
-    ? declaration.node
-    : declaration?.parent.node.kind === 'const' && isFunctionExpression(j, init)
-      ? init
+  const declaration = j.Identifier.check(callback) ? findFunctionOrConstDeclaration(j, site.path, callback) : undefined;
+  const known = j.FunctionDeclaration.check(declaration)
+    ? declaration
+    : isFunctionExpression(j, declaration?.init)
+      ? declaration.init
       : callback;
   if (j.Identifier.check(known)) {
     report('Review the reporter reference: it may change or resolve to undefined.');
