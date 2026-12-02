@@ -1,5 +1,5 @@
 import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
-import { isConstIdentifierDeclarator, isReference } from './ast.js';
+import { isConstIdentifierDeclarator, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
 // ast-types groups block and loop declarations into the surrounding function or program.
@@ -65,7 +65,7 @@ export function referencesOf(j: JSCodeshift, binding: ASTPath<Identifier>): ASTP
   return j(binding.scope.path)
     .find(j.Identifier, { name })
     .filter(
-      (ref) => ref.node !== binding.node && isReference(j, ref) && findBinding(j, ref, name)?.node === binding.node,
+      (ref) => ref.node !== binding.node && isVariable(j, ref) && findBinding(j, ref, name)?.node === binding.node,
     )
     .paths();
 }

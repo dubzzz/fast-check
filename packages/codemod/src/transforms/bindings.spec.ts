@@ -12,6 +12,7 @@ describe('referencesOf', () => {
     { source: 'use(prop);', expected: [['CallExpression', 0]] },
     { source: 'const object = { prop: 1 };', expected: [] },
     { source: 'object.prop;', expected: [] },
+    { source: "export { prop } from 'elsewhere';", expected: [] },
     { source: '{ const prop = other; use(prop); }', expected: [] },
     { source: 'for (const prop of others) use(prop);', expected: [] },
     { source: 'function inner(prop) { return prop; }', expected: [] },
