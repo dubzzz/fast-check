@@ -11,14 +11,19 @@ export default function transform(file: FileInfo, api: API): string {
     const { callee } = path.node;
     const member = j.MemberExpression.check(callee) && !callee.computed ? callee : undefined;
     const receiver = member ? member.object : callee;
-    if (!j.Identifier.check(receiver)) return;
+    if (!j.Identifier.check(receiver)) {
+      return;
+    }
 
     const binding = findBinding(j, path, receiver.name);
     const specifier = binding?.parent.node;
     const declaration = binding?.parent.parent.node;
-    if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') return;
-    if (!member && j.ImportSpecifier.check(specifier) && j.Identifier.check(specifier.imported))
+    if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') {
+      return;
+    }
+    if (!member && j.ImportSpecifier.check(specifier) && j.Identifier.check(specifier.imported)) {
       return specifier.imported.name;
+    }
     if (
       member &&
       j.Identifier.check(member.property) &&
@@ -32,11 +37,15 @@ export default function transform(file: FileInfo, api: API): string {
 
   root.find(j.CallExpression).forEach((path) => {
     const args = path.node.arguments;
-    if (args.length !== 1 || !j.ObjectExpression.check(args[0])) return;
+    if (args.length !== 1 || !j.ObjectExpression.check(args[0])) {
+      return;
+    }
 
     const name = arbitraryName(path);
     const isJson = name === 'json' || name === 'jsonValue';
-    if (!isJson && name !== 'object' && name !== 'anything') return;
+    if (!isJson && name !== 'object' && name !== 'anything') {
+      return;
+    }
     const flag = isJson ? 'noUnicodeString' : 'withUnicodeString';
     let property;
     let hasStringUnit = false;
@@ -46,7 +55,9 @@ export default function transform(file: FileInfo, api: API): string {
         hasUnsupportedProperty = true;
         continue;
       }
-      if (entry.key.name === 'stringUnit') hasStringUnit = true;
+      if (entry.key.name === 'stringUnit') {
+        hasStringUnit = true;
+      }
       if (entry.key.name === flag) {
         if (property) {
           reportUnsupported(api, entry, `Cannot migrate duplicate ${flag} flags; resolve the options manually.`);
@@ -55,7 +66,9 @@ export default function transform(file: FileInfo, api: API): string {
         property = entry;
       }
     }
-    if (!property) return;
+    if (!property) {
+      return;
+    }
     if (hasUnsupportedProperty) {
       reportUnsupported(
         api,

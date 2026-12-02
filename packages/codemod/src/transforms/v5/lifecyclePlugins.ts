@@ -14,13 +14,21 @@ const hookNames = ['beforeEach', 'afterEach', 'asyncBeforeEach', 'asyncAfterEach
 
 function callbackFor(site: PluginCall, expr: Expression): Callback | undefined {
   const { j } = site;
-  if (j.ArrowFunctionExpression.check(expr) || j.FunctionExpression.check(expr)) return expr;
-  if (!j.Identifier.check(expr)) return undefined;
+  if (j.ArrowFunctionExpression.check(expr) || j.FunctionExpression.check(expr)) {
+    return expr;
+  }
+  if (!j.Identifier.check(expr)) {
+    return undefined;
+  }
   const declaration = findBinding(j, site.path, expr.name)?.parent;
-  if (j.FunctionDeclaration.check(declaration?.node)) return declaration.node;
+  if (j.FunctionDeclaration.check(declaration?.node)) {
+    return declaration.node;
+  }
   if (j.VariableDeclarator.check(declaration?.node) && declaration.parent.node.kind === 'const') {
     const init = declaration.node.init;
-    if (j.ArrowFunctionExpression.check(init) || j.FunctionExpression.check(init)) return init;
+    if (j.ArrowFunctionExpression.check(init) || j.FunctionExpression.check(init)) {
+      return init;
+    }
   }
   return undefined;
 }
@@ -71,7 +79,9 @@ function hookCallback(site: PluginCall, expr: Expression, asyncProperty: boolean
 
 function globalHooks(site: PluginCall): PluginEdit | undefined {
   const remove = hookNames.filter((name) => site.options.has(name));
-  if (!remove.length) return undefined;
+  if (!remove.length) {
+    return undefined;
+  }
   if (
     (remove.includes('beforeEach') && remove.includes('asyncBeforeEach')) ||
     (remove.includes('afterEach') && remove.includes('asyncAfterEach'))
@@ -84,8 +94,9 @@ function globalHooks(site: PluginCall): PluginEdit | undefined {
     .find(site.j.CallExpression)
     .some(({ node }) => {
       const member = node.callee;
-      if (!site.j.MemberExpression.check(member) || member.computed || !site.j.Identifier.check(member.property))
+      if (!site.j.MemberExpression.check(member) || member.computed || !site.j.Identifier.check(member.property)) {
         return false;
+      }
       const hook = member.property.name;
       // A matching local hook may override the global one, even on a separately declared property.
       return (
@@ -100,7 +111,9 @@ function globalHooks(site: PluginCall): PluginEdit | undefined {
   const plugins: PluginEdit['plugins'] = [];
   for (const name of remove) {
     const callback = hookCallback(site, site.options.get(name) as Expression, name.startsWith('async'));
-    if (!callback) return undefined;
+    if (!callback) {
+      return undefined;
+    }
     const plugin = name.toLowerCase().includes('before') ? 'beforeEach' : 'afterEach';
     plugins.push({ value: site.j.callExpression(site.member(plugin), [callback]) });
   }
@@ -114,30 +127,45 @@ function localHookEdit(
   asyncProperty: boolean,
 ): { previous: 'first' | 'last' | 'never'; callback?: Expression } | undefined {
   const { j } = site;
-  if ((!j.ArrowFunctionExpression.check(callback) && !j.FunctionExpression.check(callback)) || !callback.params.length)
+  if (
+    (!j.ArrowFunctionExpression.check(callback) && !j.FunctionExpression.check(callback)) ||
+    !callback.params.length
+  ) {
     return { previous: 'never', callback };
+  }
   const [param] = callback.params;
   if (
     callback.params.length !== 1 ||
     !j.Identifier.check(param) ||
     callback.generator ||
     (callback.async && !asyncProperty)
-  )
+  ) {
     return undefined;
-  if (j(callback).find(j.JSXIdentifier, { name: param.name }).size()) return undefined;
+  }
+  if (j(callback).find(j.JSXIdentifier, { name: param.name }).size()) {
+    return undefined;
+  }
   // Include the parameter declaration itself. Extra occurrences need review.
   const count = j(callback).find(j.Identifier, { name: param.name }).size();
-  if (count === 1) return { previous: 'never', callback: { ...callback, params: [] } };
-  if (count !== 2) return undefined;
+  if (count === 1) {
+    return { previous: 'never', callback: { ...callback, params: [] } };
+  }
+  if (count !== 2) {
+    return undefined;
+  }
 
   const body = callback.body;
   const statements = j.BlockStatement.check(body) ? body.body : [j.returnStatement(body)];
   const index = statements.findIndex((statement) => {
     const returns = j.ReturnStatement.check(statement);
-    if (!returns && !j.ExpressionStatement.check(statement)) return false;
+    if (!returns && !j.ExpressionStatement.check(statement)) {
+      return false;
+    }
     const expr = returns ? statement.argument : statement.expression;
     const awaited = j.AwaitExpression.check(expr);
-    if (asyncProperty && !returns && !awaited) return false;
+    if (asyncProperty && !returns && !awaited) {
+      return false;
+    }
     const call = awaited ? expr.argument : expr;
     return (
       j.CallExpression.check(call) &&
@@ -146,12 +174,20 @@ function localHookEdit(
       call.callee.name === param.name
     );
   });
-  if (index < 0 || (index !== 0 && index !== statements.length - 1)) return undefined;
-  if (statements.length === 1) return { previous: 'first' };
-  if (!j.BlockStatement.check(body) || (index === 0 && j.ReturnStatement.check(statements[0]))) return undefined;
+  if (index < 0 || (index !== 0 && index !== statements.length - 1)) {
+    return undefined;
+  }
+  if (statements.length === 1) {
+    return { previous: 'first' };
+  }
+  if (!j.BlockStatement.check(body) || (index === 0 && j.ReturnStatement.check(statements[0]))) {
+    return undefined;
+  }
   const rest = statements.filter((_, i) => i !== index);
   // An early return could bypass a trailing previous().
-  if (index && rest.some((s) => j.ReturnStatement.check(s) || j(s).find(j.ReturnStatement).size())) return undefined;
+  if (index && rest.some((s) => j.ReturnStatement.check(s) || j(s).find(j.ReturnStatement).size())) {
+    return undefined;
+  }
   return {
     previous: index === 0 ? 'first' : 'last',
     callback: { ...callback, params: [], body: { ...body, body: rest } },
@@ -172,8 +208,9 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
       declaration.parent.node.kind !== 'const' ||
       declaration.parent.node.declarations.length !== 1 ||
       !j.CallExpression.check(declaration.node.init)
-    )
+    ) {
       return undefined;
+    }
     const statement = declaration.parent;
     const next = statement.parentPath.get(Number(statement.name) + 1);
     if (
@@ -192,8 +229,9 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
             isReference(j, ref) &&
             findBinding(j, ref, ref.node.name)?.parent?.node === declaration.node,
         )
-    )
+    ) {
       return undefined;
+    }
     declarator = declaration;
     property = declaration.node.init;
   }
@@ -219,9 +257,13 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
     hooks.push({ name, callback });
     property = property.callee.object;
   }
-  if (!hooks.length || !j.CallExpression.check(property)) return undefined;
+  if (!hooks.length || !j.CallExpression.check(property)) {
+    return undefined;
+  }
   const factory = site.importedName(property);
-  if (factory !== 'property' && factory !== 'asyncProperty') return undefined;
+  if (factory !== 'property' && factory !== 'asyncProperty') {
+    return undefined;
+  }
   const before: Expression[] = [];
   const after: Expression[] = [];
   const conflicts: string[] = [];
@@ -234,12 +276,19 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
       return undefined;
     }
     const chain = name === 'beforeEach' ? before : after;
-    if (edit.previous === 'never') chain.length = 0;
+    if (edit.previous === 'never') {
+      chain.length = 0;
+    }
     if (edit.callback) {
       const value = hookCallback(site, edit.callback, asyncProperty);
-      if (!value) return undefined;
-      if (edit.previous === 'last') chain.unshift(value);
-      else chain.push(value);
+      if (!value) {
+        return undefined;
+      }
+      if (edit.previous === 'last') {
+        chain.unshift(value);
+      } else {
+        chain.push(value);
+      }
     }
   }
 
@@ -256,8 +305,9 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
           j.BlockStatement.check(fn.body) &&
           !fn.body.directives?.length &&
           fn.body.body.every((s) => j.ExpressionStatement.check(s))
-        )
+        ) {
           return fn.body.body;
+        }
         const call = j.callExpression(fn, []);
         return [j.expressionStatement(asyncProperty ? j.awaitExpression(call) : call)];
       });

@@ -12,7 +12,9 @@ export default function transform(file: FileInfo, api: API): string {
   const root = parseSource(j, file.source);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
     const { callee, arguments: args } = path.node;
-    if (importedName(j, path, callee) !== 'sample') continue;
+    if (importedName(j, path, callee) !== 'sample') {
+      continue;
+    }
     const awaited = j.AwaitExpression.check(path.parent.node);
     if (!awaited && !allowAwait(j, path, file.path)) {
       reportUnsupported(api, path.node, 'Cannot await sample() in this synchronous context.');
@@ -27,11 +29,17 @@ export default function transform(file: FileInfo, api: API): string {
       path.replace(j.awaitExpression(path.node));
       changed = true;
     }
-    if (args.length > 2) continue;
+    if (args.length > 2) {
+      continue;
+    }
     const options = samplingOptions(j, params);
-    if (!options) continue;
+    if (!options) {
+      continue;
+    }
     const { opts, keys } = options;
-    if (keys.includes('logger')) continue;
+    if (keys.includes('logger')) {
+      continue;
+    }
     if (property) {
       opts.properties.push(j.objectProperty(j.identifier('noPredicateExecution'), j.booleanLiteral(true)));
       changed = true;
@@ -44,6 +52,8 @@ export default function transform(file: FileInfo, api: API): string {
       changed = true;
     }
   }
-  if (!changed) return file.source;
+  if (!changed) {
+    return file.source;
+  }
   return printSource(root, file.source);
 }

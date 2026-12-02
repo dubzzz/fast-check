@@ -28,20 +28,27 @@ export default function transform(file: FileInfo, api: API): string {
 
   root.find(j.CallExpression).forEach((path) => {
     const index = optionsIndex.get(memberName(j, path, path.node.callee) ?? '');
-    if (index === undefined) return;
+    if (index === undefined) {
+      return;
+    }
     const options = path.node.arguments[index];
-    if (!j.ObjectExpression.check(options)) return;
+    if (!j.ObjectExpression.check(options)) {
+      return;
+    }
     for (const prop of options.properties) {
       if (
         !j.ObjectProperty.check(prop) ||
         prop.computed ||
         !j.Identifier.check(prop.key) ||
         prop.key.name !== 'randomType'
-      )
+      ) {
         continue;
+      }
       if (!j.StringLiteral.check(prop.value)) {
         // Factory functions and imports produced by this transform need no migration.
-        if (j.FunctionExpression.check(prop.value) || j.ArrowFunctionExpression.check(prop.value)) continue;
+        if (j.FunctionExpression.check(prop.value) || j.ArrowFunctionExpression.check(prop.value)) {
+          continue;
+        }
         if (j.Identifier.check(prop.value)) {
           const binding = findBinding(j, path, prop.value.name);
           const specifier = binding?.parent.node;
@@ -54,8 +61,9 @@ export default function transform(file: FileInfo, api: API): string {
             (!('importKind' in specifier) || specifier.importKind !== 'type') &&
             factories.includes(specifier.imported.name) &&
             declaration.source.value === 'pure-rand/generator/' + specifier.imported.name
-          )
+          ) {
             continue;
+          }
         }
         reportUnsupported(api, prop, 'Cannot migrate dynamic randomType; ensure its value is a generator factory.');
         continue;
@@ -93,7 +101,9 @@ export default function transform(file: FileInfo, api: API): string {
       prop.value = Object.assign(j.identifier(local), { comments: prop.value.comments });
     }
   });
-  if (!changed) return file.source;
+  if (!changed) {
+    return file.source;
+  }
   for (const [factory, local] of newFactories) {
     const spec = j.importSpecifier(j.identifier(factory), local === factory ? null : j.identifier(local));
     imports.at(0).insertBefore(j.importDeclaration([spec], j.stringLiteral('pure-rand/generator/' + factory)));
