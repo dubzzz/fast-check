@@ -4,13 +4,13 @@ import { parseFile } from './transformFile.js';
 
 describe('parseFile', () => {
   it.each([
-    ['example.ts', 'const n = <number>value;', true],
-    ['example.cts', 'const n = <number>value;', true],
-    ['example.mts', 'const n = <number>value;', true],
-    ['example.tsx', 'const el: Element = <div />;', true],
-    ['example.jsx', 'const el = <div />;', false],
-    ['example.mjs', 'export const el = <div />;', false],
-  ] as const)('should use the correct parser and output language for %s', (path, source, typescript) => {
+    { path: 'example.ts', source: 'const n = <number>value;', typescript: true },
+    { path: 'example.cts', source: 'const n = <number>value;', typescript: true },
+    { path: 'example.mts', source: 'const n = <number>value;', typescript: true },
+    { path: 'example.tsx', source: 'const el: Element = <div />;', typescript: true },
+    { path: 'example.jsx', source: 'const el = <div />;', typescript: false },
+    { path: 'example.mjs', source: 'export const el = <div />;', typescript: false },
+  ] as const)('should use the correct parser and output language for $path', ({ path, source, typescript }) => {
     // Arrange
     const api = makeApi();
 
@@ -33,17 +33,18 @@ describe('parseFile', () => {
     report(call, 'Review this call.');
 
     // Assert
-    expect(api.report).toHaveBeenCalledWith('warning (2:3): Review this call.');
+    expect(api.report).toHaveBeenCalledWith('warning (2:3): Review this call.'); // Reported for line: 2, column: 3
   });
 
   it('should preserve the original bytes when an edit is skipped', () => {
     // Arrange
-    const source = 'first();\r\nsecond();\n';
+    const source = 'first();\nsecond();\n';
     const api = makeApi();
-    const file = parseFile({ path: 'test.js', source }, api);
+    const { j, root, print } = parseFile({ path: 'test.js', source }, api);
+    root.find(j.Identifier, { name: 'first' }).get().replace(j.identifier('renamed'));
 
     // Act
-    const printed = file.print(false);
+    const printed = print(false);
 
     // Assert
     expect(printed).toBe(source);

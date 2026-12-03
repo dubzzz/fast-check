@@ -6,10 +6,10 @@ import { printSource } from './printSource.js';
 
 describe.each(['\n', '\r\n'])('parseSource with %j endings', (eol) => {
   it.each([
-    ['inside', 'value', 2],
-    ['outside', 'value', 1],
-    ['outside', 'recovered', 3],
-  ] as const)('should bind %s use of %s to the declaration on line %i', (callee, name, line) => {
+    { callee: 'inside', name: 'value', line: 2 },
+    { callee: 'outside', name: 'value', line: 1 },
+    { callee: 'outside', name: 'recovered', line: 3 },
+  ] as const)('should bind $callee use of $name to the declaration on line $line', ({ callee, name, line }) => {
     // Arrange
     const source = catchSource(eol);
 

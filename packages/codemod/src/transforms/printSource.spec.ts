@@ -20,7 +20,7 @@ describe('printSource', () => {
 
   it('should preserve unchanged source bytes for arbitrary mixes of line endings', async () => {
     await fc.assert(
-      fc.property(fc.array(fc.constantFrom('\n', '\r\n'), { minLength: 1, maxLength: 30 }), (endings) => {
+      fc.property(fc.array(fc.constantFrom('\n', '\r\n'), { minLength: 1 }), (endings) => {
         // Arrange
         const source = endings.map((eol, index) => `call${index}();${eol}`).join('');
         const root = j(source);
