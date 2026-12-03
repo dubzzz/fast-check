@@ -1,20 +1,13 @@
 import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifier } from 'jscodeshift';
 import { withComments } from '../comments.js';
 import { awaitContext } from '../allowAwait.js';
-import { findBinding, importedName, isReference, memberName } from '../fastCheck.js';
+import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
+import { importedName, memberName } from '../fastCheck.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
-  const references = (binding: ASTPath<Identifier>): ASTPath<Identifier>[] =>
-    root
-      .find(j.Identifier, { name: binding.node.name })
-      .filter(
-        (ref) =>
-          ref.node !== binding.node && isReference(j, ref) && findBinding(j, ref, ref.node.name)?.node === binding.node,
-      )
-      .paths();
   const calls = root.find(j.CallExpression).paths();
   const properties = calls.filter((path) => importedName(j, path, path.node.callee) === 'property');
   const migrations: { property: ASTPath<CallExpression>; applyConsumers: (() => void)[] }[] = [];
@@ -64,18 +57,12 @@ export default function transform(file: FileInfo, api: API): string {
     const parent = property.parent;
     let uses: ASTPath[];
     if (j.VariableDeclarator.check(parent.node) && parent.node.init === property.node) {
-      const declaration = parent.parent;
-      if (
-        !j.Identifier.check(parent.node.id) ||
-        parent.node.id.typeAnnotation ||
-        !j.VariableDeclaration.check(declaration.node) ||
-        declaration.node.kind !== 'const' ||
-        j.ExportNamedDeclaration.check(declaration.parent.node)
-      ) {
+      const binding = localConstBinding(j, property);
+      if (!binding || binding.node.typeAnnotation) {
         report(property.node, 'Cannot migrate an exported, mutable or explicitly typed property binding.');
         continue;
       }
-      uses = references(parent.get('id'));
+      uses = referencesOf(j, binding);
     } else {
       uses = [property];
     }
@@ -128,7 +115,7 @@ export default function transform(file: FileInfo, api: API): string {
   for (const [specifier, group] of named) {
     const binding = group.binding;
     const declaration = binding.parent.parent.node;
-    const refs = references(binding);
+    const refs = referencesOf(j, binding);
     const allMigrated = refs.every((ref) => group.calls.some((call) => call.node.callee === ref.node));
     const existing = root
       .find(j.ImportSpecifier, { imported: { name: 'asyncProperty' } })
@@ -188,7 +175,7 @@ export default function transform(file: FileInfo, api: API): string {
     if (!j.Identifier.check(path.node.local) || importedName(j, path, path.node.local) !== 'property') {
       return;
     }
-    for (const ref of references(path.get('local'))) {
+    for (const ref of referencesOf(j, path.get('local'))) {
       if (j.CallExpression.check(ref.parent.node) && ref.parent.node.callee === ref.node) {
         continue;
       }

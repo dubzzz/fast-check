@@ -1,7 +1,7 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { isNamedProperty } from '../ast.js';
 import { withComments } from '../comments.js';
-import { findBinding } from '../fastCheck.js';
+import { findBinding } from '../bindings.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {

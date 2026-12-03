@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findBinding } from './fastCheck.js';
+import { findBinding } from './bindings.js';
 import { j, findCall } from './__test-helpers__/ast.js';
 import { parseSource } from './parseSource.js';
 import { printSource } from './printSource.js';

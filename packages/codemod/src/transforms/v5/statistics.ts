@@ -9,7 +9,8 @@ import type {
 } from 'jscodeshift';
 import { isFunctionExpression } from '../ast.js';
 import { allowAwait } from '../allowAwait.js';
-import { findBinding, memberName } from '../fastCheck.js';
+import { findFunctionOrConstDeclaration } from '../bindings.js';
+import { memberName } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
 import { parseFile } from '../transformFile.js';
 
@@ -24,11 +25,7 @@ function canMoveLogger(
   if (!j.Identifier.check(log)) {
     return false;
   }
-  const binding = findBinding(j, path, log.name)?.parent;
-  return (
-    j.FunctionDeclaration.check(binding?.node) ||
-    (j.VariableDeclarator.check(binding?.node) && binding.parent.node.kind === 'const')
-  );
+  return findFunctionOrConstDeclaration(j, path, log) !== undefined;
 }
 
 function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {

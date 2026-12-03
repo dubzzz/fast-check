@@ -5,9 +5,10 @@ import type {
   FileInfo,
   FunctionDeclaration,
   FunctionExpression,
+  Identifier,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember } from '../ast.js';
-import { findBinding, isReference } from '../fastCheck.js';
+import { isFunctionExpression, isNamedMember, isConstIdentifierDeclarator } from '../ast.js';
+import { findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
 import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
 
@@ -22,15 +23,12 @@ function callbackFor(site: PluginCall, expr: Expression): Callback | undefined {
   if (!j.Identifier.check(expr)) {
     return undefined;
   }
-  const declaration = findBinding(j, site.path, expr.name)?.parent;
-  if (j.FunctionDeclaration.check(declaration?.node)) {
-    return declaration.node;
+  const declaration = findFunctionOrConstDeclaration(j, site.path, expr);
+  if (j.FunctionDeclaration.check(declaration)) {
+    return declaration;
   }
-  if (j.VariableDeclarator.check(declaration?.node) && declaration.parent.node.kind === 'const') {
-    const init = declaration.node.init;
-    if (isFunctionExpression(j, init)) {
-      return init;
-    }
+  if (isFunctionExpression(j, declaration?.init)) {
+    return declaration.init;
   }
   return undefined;
 }
@@ -200,16 +198,15 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   let declarator: ASTPath | undefined;
   if (j.Identifier.check(argument)) {
     const declaration = findBinding(j, site.path, argument.name)?.parent;
-    // Moving the hooks is safe for a single-use const in the same scope, with no intervening statements.
     if (
-      !declaration ||
-      !j.VariableDeclarator.check(declaration.node) ||
-      declaration.parent.node.kind !== 'const' ||
+      !isConstIdentifierDeclarator(j, declaration) ||
       declaration.parent.node.declarations.length !== 1 ||
       !j.CallExpression.check(declaration.node.init)
     ) {
       return undefined;
     }
+    const binding: ASTPath<Identifier> = declaration.get('id');
+    // Moving hooks must preserve evaluation order and every other use of the property.
     const statement = declaration.parent;
     const next = statement.parentPath.get(Number(statement.name) + 1);
     if (
@@ -219,15 +216,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
           .find(j.CallExpression)
           .some((p) => p.node === call)) ||
       declaration.scope !== site.path.scope ||
-      j(declaration.scope.path)
-        .find(j.Identifier, { name: argument.name })
-        .some(
-          (ref) =>
-            ref.node !== argument &&
-            ref.node !== declaration.node.id &&
-            isReference(j, ref) &&
-            findBinding(j, ref, ref.node.name)?.parent?.node === declaration.node,
-        )
+      referencesOf(j, binding).some((ref) => ref.node !== argument)
     ) {
       return undefined;
     }

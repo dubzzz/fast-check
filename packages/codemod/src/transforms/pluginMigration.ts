@@ -4,20 +4,16 @@ import type {
   ArrayExpression,
   CallExpression,
   FileInfo,
+  Identifier,
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember, isStatementInList } from './ast.js';
+import { isFunctionExpression, isNamedMember, isStatementInList, isConstIdentifierDeclarator } from './ast.js';
 import type { Expression } from './ast.js';
 import { withComments } from './comments.js';
 import { reserveName, identifierNames } from './names.js';
-import {
-  findBinding,
-  findBindings,
-  importedName as fastCheckName,
-  isFastCheckNamespace,
-  isReference,
-} from './fastCheck.js';
+import { findBinding, findBindings, referencesOf } from './bindings.js';
+import { importedName as fastCheckName, isFastCheckNamespace } from './fastCheck.js';
 import { parseFile } from './transformFile.js';
 
 type CallPath = ASTPath<CallExpression>;
@@ -59,11 +55,7 @@ function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): strin
     return;
   }
   const declaration = findBinding(j, path, member.object.name)?.parent;
-  if (
-    !j.VariableDeclarator.check(declaration?.node) ||
-    declaration.parent.node.kind !== 'const' ||
-    !j.Identifier.check(declaration.node.id)
-  ) {
+  if (!isConstIdentifierDeclarator(j, declaration)) {
     return;
   }
   const init = declaration.node.init;
@@ -129,14 +121,11 @@ function constantOptions(
   name: string,
 ): { object: ASTPath<ObjectExpression>; sharedUses?: CallExpression[] } | undefined {
   const declaration = findBinding(j, path, name)?.parent;
-  if (
-    !declaration ||
-    !j.VariableDeclarator.check(declaration.node) ||
-    declaration.parent.node.kind !== 'const' ||
-    declaration.parent.node.declarations.length !== 1 ||
-    declaration.parent.node.comments?.length ||
-    !isStatementInList(j, declaration.parent)
-  ) {
+  if (!isConstIdentifierDeclarator(j, declaration) || declaration.parent.node.declarations.length !== 1) {
+    return undefined;
+  }
+  const binding: ASTPath<Identifier> = declaration.get('id');
+  if (declaration.parent.node.comments?.length || !isStatementInList(j, declaration.parent)) {
     return undefined;
   }
   const init = declaration.node.init;
@@ -149,26 +138,17 @@ function constantOptions(
     return undefined;
   }
   const object = declaration.get('init');
-  const binding = declaration.node.id;
-  const references = j(declaration.scope.path)
-    .find(j.Identifier, { name })
-    .paths()
-    .filter((ref) => ref.node !== binding && isReference(j, ref) && findBinding(j, ref, name)?.node === binding);
+  const references = referencesOf(j, binding);
   if (references.length === 1) {
     return { object };
   }
-  if (declaration.node.id.type !== 'Identifier' || declaration.node.id.typeAnnotation) {
+  if (binding.node.typeAnnotation) {
     return undefined;
   }
   const sharedUses: CallExpression[] = [];
   for (const ref of references) {
     const use = ref.parent;
-    if (
-      !j.CallExpression.check(use.node) ||
-      use.node.arguments.length !== 2 ||
-      use.node.arguments[1] !== ref.node ||
-      findBinding(j, ref, name)?.parent?.node !== declaration.node
-    ) {
+    if (!j.CallExpression.check(use.node) || use.node.arguments.length !== 2 || use.node.arguments[1] !== ref.node) {
       return undefined;
     }
     const runner = runnerName(j, use, use.node);
