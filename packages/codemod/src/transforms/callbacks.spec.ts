@@ -1,6 +1,6 @@
-import { j, findCall } from './__test-helpers__/ast.js';
+import { j } from './__test-helpers__/ast.js';
 import { describe, expect, it } from 'vitest';
-import { callbackStatements, resolveCallback, usesReceiver, usesFunctionContext } from './callbacks.js';
+import { callbackStatements, resolveCallback, usesReceiver } from './callbacks.js';
 
 describe('resolveCallback', () => {
   it.each([
@@ -70,25 +70,5 @@ describe('callbackStatements', () => {
 
     // Assert
     expect(statements).toBe(body);
-  });
-});
-
-describe('usesFunctionContext', () => {
-  it.each([
-    { source: 'function () { use(this); }', expected: true },
-    { source: 'function () { use(arguments); }', expected: true },
-    { source: 'function () { use(() => arguments); }', expected: true },
-    { source: 'function () { use(() => this); }', expected: true },
-    { source: '() => value', expected: false },
-  ])('should detect context belonging to $source', ({ source, expected }) => {
-    // Arrange
-    const callback = findCall(j(`use(${source});`), 'use').node.arguments[0];
-    if (!j.Function.check(callback)) throw new Error('Missing callback');
-
-    // Act
-    const usesContext = usesFunctionContext(j, callback);
-
-    // Assert
-    expect(usesContext).toBe(expected);
   });
 });

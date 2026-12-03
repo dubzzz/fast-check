@@ -32,10 +32,6 @@ export function usesReceiver(j: JSCodeshift, node: ASTNode): boolean {
   return j(node).find(j.ThisExpression).size() > 0 || j(node).find(j.Super).size() > 0;
 }
 
-export function usesFunctionContext(j: JSCodeshift, node: ASTNode): boolean {
-  return usesReceiver(j, node) || j(node).find(j.Identifier, { name: 'arguments' }).size() > 0;
-}
-
 export function callbackStatements(j: JSCodeshift, body: Callback['body']): BlockStatement['body'] {
   return j.BlockStatement.check(body) ? body.body : [j.returnStatement(body)];
 }

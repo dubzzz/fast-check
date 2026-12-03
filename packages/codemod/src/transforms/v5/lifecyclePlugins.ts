@@ -1,12 +1,17 @@
-import type { API, ASTPath, FileInfo, Identifier } from 'jscodeshift';
+import type { API, ASTNode, ASTPath, FileInfo, Identifier, JSCodeshift } from 'jscodeshift';
 import { isNamedMember, isFunctionExpression, isConstIdentifierDeclarator } from '../ast.js';
-import { callbackStatements, resolveCallback, usesFunctionContext } from '../callbacks.js';
+import { callbackStatements, resolveCallback, usesReceiver } from '../callbacks.js';
 import { findBinding, referencesOf } from '../bindings.js';
 import { isPropertyFactory } from '../fastCheck.js';
 import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
 
 const hookNames = ['beforeEach', 'afterEach', 'asyncBeforeEach', 'asyncAfterEach'];
+
+// Whether the hook reads its receiver or its arguments, which the plugin hook does not keep.
+function usesFunctionContext(j: JSCodeshift, node: ASTNode): boolean {
+  return usesReceiver(j, node) || j(node).find(j.Identifier, { name: 'arguments' }).size() > 0;
+}
 
 function hookCallback(site: PluginCall, expr: Expression, asyncProperty: boolean): Expression | undefined {
   const { j } = site;
