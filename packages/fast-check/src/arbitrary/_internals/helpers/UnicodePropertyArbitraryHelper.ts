@@ -6,9 +6,9 @@ import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
 
 function getPropertySpec(astNode: ResolvedUnicodeProperty): string {
   if (astNode.binary || astNode.shorthand) {
-    return astNode.canonicalValue;
+    return astNode.value;
   }
-  return `${astNode.canonicalName}=${astNode.canonicalValue}`;
+  return `${astNode.name}=${astNode.value}`;
 }
 
 export function appendRangesForRegex(regex: RegExp, from: number, to: number, ranges: GraphemeRange[]): void {

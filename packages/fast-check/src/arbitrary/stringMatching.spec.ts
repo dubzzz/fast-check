@@ -41,6 +41,16 @@ describe('stringMatching (integration)', () => {
       await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
     },
   );
+
+  it.each`
+    regex
+    ${/^\p{Script=Vithkuqi}+$/u}
+    ${/^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u}
+  `('should only produce correct values for the regex $regex relying on recent Unicode scripts', async ({ regex }) => {
+    const arb = stringMatching(regex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && regex.test(value);
+    await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
+  });
 });
 
 // Helpers
