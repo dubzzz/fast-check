@@ -21,24 +21,19 @@ describe('reserveName', () => {
 
   it('should reserve a fresh name and remember it across repeated edits', async () => {
     await fc.assert(
-      fc.property(
-        fc.string(),
-        fc.array(fc.string()),
-        fc.array(fc.constant(null), { minLength: 1 }).map((edits) => edits.length),
-        (base, taken, edits) => {
-          // Arrange
-          const names = new Set([...taken, base]);
-          const original = new Set(names);
+      fc.property(fc.string(), fc.array(fc.string()), fc.integer({ min: 1, max: 10 }), (base, taken, edits) => {
+        // Arrange
+        const names = new Set([...taken, base]);
+        const original = new Set(names);
 
-          // Act
-          const reserved = Array.from({ length: edits }, () => reserveName(names, base));
+        // Act
+        const reserved = Array.from({ length: edits }, () => reserveName(names, base));
 
-          // Assert
-          expect(new Set(reserved).size).toBe(edits);
-          expect(reserved.every((name) => !original.has(name))).toBe(true);
-          expect(names).toEqual(new Set([...original, ...reserved]));
-        },
-      ),
+        // Assert
+        expect(new Set(reserved).size).toBe(edits);
+        expect(reserved.every((name) => !original.has(name))).toBe(true);
+        expect(names).toEqual(new Set([...original, ...reserved]));
+      }),
     );
   });
 });
