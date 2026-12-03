@@ -1,8 +1,18 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
-import { uniqueArray } from './uniqueArray.js';
+import { uniqueArrayFromSetBuilder } from './uniqueArray.js';
+import type { Value } from '../check/arbitrary/definition/Value.js';
+import { SameValueZeroSet } from './_internals/helpers/SameValueZeroSet.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { DepthIdentifier } from './_internals/helpers/DepthContext.js';
 import { arrayToSetMapper, arrayToSetUnmapper } from './_internals/mappers/ArrayToSet.js';
+
+function setValueExtractor<T>(entry: Value<T>): T {
+  return entry.value_;
+}
+
+function setSetBuilder<T>(): SameValueZeroSet<Value<T>, T> {
+  return new SameValueZeroSet(setValueExtractor);
+}
 
 /**
  * Constraints to be applied on {@link set}
@@ -56,11 +66,10 @@ export type SetConstraints = {
  * @public
  */
 export function set<T>(arb: Arbitrary<T>, constraints: Readonly<SetConstraints> = {}): Arbitrary<Set<T>> {
-  return uniqueArray(arb, {
+  return uniqueArrayFromSetBuilder<T>(arb, setSetBuilder, {
     minLength: constraints.minLength,
     maxLength: constraints.maxLength,
     size: constraints.size,
     depthIdentifier: constraints.depthIdentifier,
-    comparator: 'SameValueZero',
   }).map(arrayToSetMapper, arrayToSetUnmapper);
 }

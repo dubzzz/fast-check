@@ -225,6 +225,26 @@ export function uniqueArray<T, U>(
   arb: Arbitrary<T>,
   constraints: Readonly<UniqueArrayConstraints<T, U>> = {},
 ): Arbitrary<T[]> {
+  return uniqueArrayFromSetBuilder(arb, buildUniqueArraySetBuilder(constraints), constraints);
+}
+
+/**
+ * For arrays of unique values coming from `arb`, uniqueness being checked by the sets built by `setBuilder`
+ *
+ * Contrary to {@link uniqueArray}, it does not reference all the implementations of sets.
+ * Callers knowing upfront the set they need can use it to let bundlers drop the others.
+ *
+ * @param arb - Arbitrary used to generate the values inside the array
+ * @param setBuilder - Builder of the sets used to check for uniqueness
+ * @param constraints - Constraints to apply when building instances
+ *
+ * @internal
+ */
+export function uniqueArrayFromSetBuilder<T>(
+  arb: Arbitrary<T>,
+  setBuilder: CustomSetBuilder<Value<T>>,
+  constraints: Readonly<UniqueArraySharedConstraints>,
+): Arbitrary<T[]> {
   const minLength = constraints.minLength !== undefined ? constraints.minLength : 0;
   const maxLength = constraints.maxLength !== undefined ? constraints.maxLength : MaxLengthUpperBound;
   const maxGeneratedLength = maxGeneratedLengthFromSizeForArbitrary(
@@ -235,7 +255,6 @@ export function uniqueArray<T, U>(
   );
   const depthIdentifier = constraints.depthIdentifier;
   const depthBias = depthBiasFromSizeForArbitrary(constraints.size, constraints.maxLength !== undefined);
-  const setBuilder = buildUniqueArraySetBuilder(constraints);
 
   const arrayArb = new ArrayArbitrary<T>(
     arb,

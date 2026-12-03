@@ -1,12 +1,18 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { tuple } from './tuple.js';
-import { uniqueArray } from './uniqueArray.js';
+import { uniqueArrayFromSetBuilder } from './uniqueArray.js';
+import type { Value } from '../check/arbitrary/definition/Value.js';
+import { SameValueZeroSet } from './_internals/helpers/SameValueZeroSet.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { arrayToMapMapper, arrayToMapUnmapper } from './_internals/mappers/ArrayToMap.js';
 import type { DepthIdentifier } from './_internals/helpers/DepthContext.js';
 
-function mapKeyExtractor<K, V>(entry: [K, V]): K {
-  return entry[0];
+function mapKeyExtractor<K, V>(entry: Value<[K, V]>): K {
+  return entry.value_[0];
+}
+
+function mapSetBuilder<K, V>(): SameValueZeroSet<Value<[K, V]>, K> {
+  return new SameValueZeroSet(mapKeyExtractor);
 }
 
 /**
@@ -58,12 +64,10 @@ export function map<K, V>(
   valueArb: Arbitrary<V>,
   constraints: Readonly<MapConstraints> = {},
 ): Arbitrary<Map<K, V>> {
-  return uniqueArray(tuple(keyArb, valueArb), {
+  return uniqueArrayFromSetBuilder<[K, V]>(tuple(keyArb, valueArb), mapSetBuilder, {
     minLength: constraints.minKeys,
     maxLength: constraints.maxKeys,
     size: constraints.size,
-    selector: mapKeyExtractor,
     depthIdentifier: constraints.depthIdentifier,
-    comparator: 'SameValueZero',
   }).map(arrayToMapMapper, arrayToMapUnmapper);
 }

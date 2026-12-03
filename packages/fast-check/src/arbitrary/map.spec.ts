@@ -3,11 +3,17 @@ import { nil } from '../utils/iterator.js';
 import * as fc from 'fast-check';
 import type { MapConstraints } from './map.js';
 import { map } from './map.js';
+import { constantFrom } from './constantFrom.js';
+import { nat } from './nat.js';
+import { tuple } from './tuple.js';
+import { uniqueArray } from './uniqueArray.js';
+import { arrayToMapMapper, arrayToMapUnmapper } from './_internals/mappers/ArrayToMap.js';
 
 import { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../check/arbitrary/definition/Value.js';
 import type { Random } from '../random/generator/Random.js';
 import {
+  assertGenerateEquivalentTo,
   assertProduceSameValueGivenSameSeed,
   assertProduceCorrectValues,
   assertProduceValuesShrinkableWithoutContext,
@@ -72,6 +78,23 @@ describe('map (integration)', () => {
 
   it('should produce values seen as shrinkable without any context (if underlyings do)', async () => {
     await assertProduceValuesShrinkableWithoutContext(mapBuilder, { extraParameters });
+  });
+
+  it('should generate the same values as uniqueArray relying on SameValueZero for keys', async () => {
+    // -0, 0 and NaN are the keys for which comparators differ
+    const keyArb = constantFrom(-0, 0, Number.NaN, 1, 2, 3, 4, 5);
+    const valueArb = nat();
+    await assertGenerateEquivalentTo(
+      (extra: Extra) => map(keyArb, valueArb, extra.constraints),
+      (extra: Extra) =>
+        uniqueArray(tuple(keyArb, valueArb), {
+          minLength: extra.constraints?.minKeys,
+          maxLength: extra.constraints?.maxKeys,
+          selector: (entry) => entry[0],
+          comparator: 'SameValueZero',
+        }).map(arrayToMapMapper, arrayToMapUnmapper),
+      { extraParameters, isEqualContext: (c1, c2) => expect(c1).toEqual(c2) },
+    );
   });
 });
 

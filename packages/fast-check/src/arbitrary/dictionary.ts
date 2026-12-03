@@ -1,6 +1,8 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { tuple } from './tuple.js';
-import { uniqueArray } from './uniqueArray.js';
+import { uniqueArrayFromSetBuilder } from './uniqueArray.js';
+import type { Value } from '../check/arbitrary/definition/Value.js';
+import { SameValueSet } from './_internals/helpers/SameValueSet.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import {
   keyValuePairsToObjectMapper,
@@ -10,8 +12,12 @@ import { constant } from './constant.js';
 import { boolean } from './boolean.js';
 import type { DepthIdentifier } from './_internals/helpers/DepthContext.js';
 
-function dictionaryKeyExtractor<K extends PropertyKey>(entry: [K, unknown]): K {
-  return entry[0];
+function dictionaryKeyExtractor<K extends PropertyKey>(entry: Value<[K, unknown]>): K {
+  return entry.value_[0];
+}
+
+function dictionarySetBuilder<K extends PropertyKey, V>(): SameValueSet<Value<[K, V]>, K> {
+  return new SameValueSet(dictionaryKeyExtractor);
 }
 
 /**
@@ -89,11 +95,10 @@ export function dictionary<K extends PropertyKey, V>(
 ): Arbitrary<Record<K, V>> {
   const noNullPrototype = !!constraints.noNullPrototype;
   return tuple(
-    uniqueArray(tuple(keyArb, valueArb), {
+    uniqueArrayFromSetBuilder<[K, V]>(tuple(keyArb, valueArb), dictionarySetBuilder, {
       minLength: constraints.minKeys,
       maxLength: constraints.maxKeys,
       size: constraints.size,
-      selector: dictionaryKeyExtractor,
       depthIdentifier: constraints.depthIdentifier,
     }),
     noNullPrototype ? constant(false) : boolean(),

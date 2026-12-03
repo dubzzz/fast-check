@@ -3,11 +3,22 @@ import { nil } from '../utils/iterator.js';
 import * as fc from 'fast-check';
 import type { DictionaryConstraints } from './dictionary.js';
 import { dictionary } from './dictionary.js';
+import { boolean } from './boolean.js';
+import { constant } from './constant.js';
+import { constantFrom } from './constantFrom.js';
+import { nat } from './nat.js';
+import { tuple } from './tuple.js';
+import { uniqueArray } from './uniqueArray.js';
+import {
+  keyValuePairsToObjectMapper,
+  keyValuePairsToObjectUnmapper,
+} from './_internals/mappers/KeyValuePairsToObject.js';
 
 import { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../check/arbitrary/definition/Value.js';
 import type { Random } from '../random/generator/Random.js';
 import {
+  assertGenerateEquivalentTo,
   assertProduceSameValueGivenSameSeed,
   assertProduceCorrectValues,
   assertProduceValuesShrinkableWithoutContext,
@@ -85,6 +96,26 @@ describe('dictionary (integration)', () => {
 
   it('should produce values seen as shrinkable without any context (if underlyings do)', async () => {
     await assertProduceValuesShrinkableWithoutContext(dictionaryBuilder, { extraParameters });
+  });
+
+  it('should generate the same values as uniqueArray relying on SameValue for keys', async () => {
+    // -0 and 0 are the keys for which comparators differ
+    const keyArb = constantFrom<PropertyKey>(-0, 0, 'a', 'b', 'c', 'd', 'e', 'f');
+    const valueArb = nat();
+    await assertGenerateEquivalentTo(
+      (extra: Extra) => dictionary(keyArb, valueArb, extra.constraints),
+      (extra: Extra) =>
+        tuple(
+          uniqueArray(tuple(keyArb, valueArb), {
+            minLength: extra.constraints?.minKeys,
+            maxLength: extra.constraints?.maxKeys,
+            selector: (entry) => entry[0],
+            comparator: 'SameValue',
+          }),
+          extra.constraints?.noNullPrototype ? constant(false) : boolean(),
+        ).map(keyValuePairsToObjectMapper, keyValuePairsToObjectUnmapper),
+      { extraParameters, isEqualContext: (c1, c2) => expect(c1).toEqual(c2) },
+    );
   });
 });
 

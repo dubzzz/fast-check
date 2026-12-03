@@ -4,8 +4,11 @@ import type { SetConstraints } from './set.js';
 import { set } from './set.js';
 import { nat } from './nat.js';
 import { constantFrom } from './constantFrom.js';
+import { uniqueArray } from './uniqueArray.js';
+import { arrayToSetMapper, arrayToSetUnmapper } from './_internals/mappers/ArrayToSet.js';
 
 import {
+  assertGenerateEquivalentTo,
   assertProduceCorrectValues,
   assertProduceSameValueGivenSameSeed,
   assertProduceValuesShrinkableWithoutContext,
@@ -60,6 +63,17 @@ describe('set (integration)', () => {
         const zeroCount = Array.from(s).filter((v) => v === 0).length; // "===" includes 0 and -0
         return zeroCount <= 1;
       },
+    );
+  });
+
+  it('should generate the same values as uniqueArray relying on SameValueZero', async () => {
+    // -0, 0 and NaN are the values for which comparators differ
+    const arb = constantFrom(-0, 0, Number.NaN, 1, 2, 3, 4, 5);
+    await assertGenerateEquivalentTo(
+      (extra: Extra) => set(arb, extra),
+      (extra: Extra) =>
+        uniqueArray(arb, { ...extra, comparator: 'SameValueZero' }).map(arrayToSetMapper, arrayToSetUnmapper),
+      { extraParameters, isEqualContext: (c1, c2) => expect(c1).toEqual(c2) },
     );
   });
 });
