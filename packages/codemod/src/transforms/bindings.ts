@@ -1,4 +1,5 @@
 import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
+import { isNamedConstDeclarator } from './ast.js';
 import { withComments } from './comments.js';
 
 // Ignore syntactic names such as obj.property and the key in { property: value }.
@@ -136,38 +137,24 @@ export function renameReferences(j: JSCodeshift, references: readonly ASTPath<Id
   }
 }
 
-// The common primitive for a directly named const declaration. Constraints on the
-// statement (single declarator, export status, comments) belong to the migration.
-export function constBinding(j: JSCodeshift, declarator: ASTPath | undefined): ASTPath<Identifier> | undefined {
-  if (
-    j.VariableDeclarator.check(declarator?.node) &&
-    j.Identifier.check(declarator.node.id) &&
-    j.VariableDeclaration.check(declarator.parent.node) &&
-    declarator.parent.node.kind === 'const'
-  ) {
-    return declarator.get('id');
-  }
-}
-
 export function findFunctionOrConstDeclaration(
   j: JSCodeshift,
   path: ASTPath,
   identifier: Identifier,
 ): FunctionDeclaration | VariableDeclarator | undefined {
   const declaration = findBinding(j, path, identifier.name)?.parent;
-  if (declaration && (j.FunctionDeclaration.check(declaration.node) || constBinding(j, declaration))) {
+  if (declaration && (j.FunctionDeclaration.check(declaration.node) || isNamedConstDeclarator(j, declaration))) {
     return declaration.node;
   }
 }
 
 export function localConstBinding(j: JSCodeshift, initializer: ASTPath): ASTPath<Identifier> | undefined {
   const declaration = initializer.parent;
-  const binding = constBinding(j, declaration);
   if (
-    binding &&
+    isNamedConstDeclarator(j, declaration) &&
     declaration.node.init === initializer.node &&
     !j.ExportNamedDeclaration.check(declaration.parent.parent.node)
   ) {
-    return binding;
+    return declaration.get('id');
   }
 }

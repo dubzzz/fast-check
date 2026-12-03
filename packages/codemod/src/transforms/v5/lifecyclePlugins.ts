@@ -5,9 +5,10 @@ import type {
   FileInfo,
   FunctionDeclaration,
   FunctionExpression,
+  Identifier,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember } from '../ast.js';
-import { constBinding, findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
+import { isFunctionExpression, isNamedMember, isNamedConstDeclarator } from '../ast.js';
+import { findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
 import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
 
@@ -196,15 +197,15 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   let property = argument;
   let declarator: ASTPath | undefined;
   if (j.Identifier.check(argument)) {
-    const binding = constBinding(j, findBinding(j, site.path, argument.name)?.parent);
+    const declaration = findBinding(j, site.path, argument.name)?.parent;
     if (
-      !binding ||
-      binding.parent.parent.node.declarations.length !== 1 ||
-      !j.CallExpression.check(binding.parent.node.init)
+      !isNamedConstDeclarator(j, declaration) ||
+      declaration.parent.node.declarations.length !== 1 ||
+      !j.CallExpression.check(declaration.node.init)
     ) {
       return undefined;
     }
-    const declaration = binding.parent;
+    const binding: ASTPath<Identifier> = declaration.get('id');
     // Moving hooks must preserve evaluation order and every other use of the property.
     const statement = declaration.parent;
     const next = statement.parentPath.get(Number(statement.name) + 1);

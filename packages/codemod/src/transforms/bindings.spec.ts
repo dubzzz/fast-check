@@ -4,7 +4,6 @@ import {
   findBinding,
   findBindings,
   localConstBinding,
-  constBinding,
   isVariable,
   referencesOf,
   renameReferences,
@@ -35,36 +34,6 @@ describe('referencesOf', () => {
     // Assert
     expect(references.map((ref) => [ref.parent.node.type, ref.name])).toEqual(expected);
   });
-});
-
-describe('constBinding', () => {
-  it('should return the identifier of a direct const declarator', () => {
-    // Arrange
-    const root = j('const value = 1; use(value);');
-    const call = root.find(j.CallExpression).paths()[0];
-    const identifier = root.find(j.VariableDeclarator).nodes()[0].id;
-
-    // Act
-    const binding = constBinding(j, findBinding(j, call, 'value')?.parent);
-
-    // Assert
-    expect(binding?.node).toBe(identifier);
-  });
-
-  it.each(['const { value } = object;', 'const [value] = array;', 'let value = 1;', 'var value = 1;', ''])(
-    'should reject a name without a direct const declarator in %s',
-    (declaration) => {
-      // Arrange
-      const root = j(`${declaration} use(value);`);
-      const call = root.find(j.CallExpression).paths()[0];
-
-      // Act
-      const binding = constBinding(j, findBinding(j, call, 'value')?.parent);
-
-      // Assert
-      expect(binding).toBeUndefined();
-    },
-  );
 });
 
 describe('findBindings', () => {

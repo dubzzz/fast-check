@@ -8,6 +8,7 @@ import type {
   MemberExpression,
   ObjectProperty,
   SpreadElement,
+  VariableDeclarator,
 } from 'jscodeshift';
 
 export type Expression = Exclude<CallExpression['arguments'][number], SpreadElement>;
@@ -22,6 +23,20 @@ export function isNamedProperty(j: JSCodeshift, node: unknown): node is ObjectPr
 
 export function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
   return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
+}
+
+// The declarator of a directly named const, as in `const name = value`. Constraints on the statement
+// (single declarator, export status, comments) belong to the caller.
+export function isNamedConstDeclarator(
+  j: JSCodeshift,
+  path: ASTPath | undefined,
+): path is ASTPath<VariableDeclarator & { id: Identifier }> {
+  return (
+    j.VariableDeclarator.check(path?.node) &&
+    j.Identifier.check(path.node.id) &&
+    j.VariableDeclaration.check(path.parent.node) &&
+    path.parent.node.kind === 'const'
+  );
 }
 
 export function isFunctionExpression(

@@ -1,7 +1,7 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
-import { isNamedMember, isStatementInList } from '../ast.js';
+import { isNamedMember, isStatementInList, isNamedConstDeclarator } from '../ast.js';
 import { withComments } from '../comments.js';
-import { localConstBinding, referencesOf, constBinding } from '../bindings.js';
+import { localConstBinding, referencesOf } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
 import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
@@ -87,11 +87,15 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     const declarator = value.parent.node;
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;
-      const binding = constBinding(j, value.parent);
-      if (!binding || statement.node.declarations.length !== 1 || !isStatementInList(j, statement)) {
+      if (
+        !isNamedConstDeclarator(j, value.parent) ||
+        statement.node.declarations.length !== 1 ||
+        !isStatementInList(j, statement)
+      ) {
         report('Only standalone const declarations with a single result binding are supported.');
         continue;
       }
+      const binding: ASTPath<Identifier> = value.parent.get('id');
       if (!awaited) {
         const uses = bindingUses(binding);
         const promise = uses.includes('promise');
