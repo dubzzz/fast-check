@@ -31,9 +31,6 @@ export type { JsonSharedConstraints, JsonValue };
 export function jsonValue(constraints: Readonly<JsonSharedConstraints> = {}): Arbitrary<JsonValue> {
   const stringArbitrary = string({ unit: constraints.stringUnit });
   const { key, values, depthSize, maxDepth } = jsonConstraintsBuilder(stringArbitrary, constraints);
-  // Same values as `anything(jsonConstraintsBuilder(stringArbitrary, constraints))`, but without relying
-  // on `anything` so that bundles do not get the code of the features of `anything` not needed by JSON values
-  // (sets, maps, typed arrays, sparse arrays, boxed values...)
   const depthIdentifier = createDepthIdentifier();
   const baseArb = oneof(...values) as Arbitrary<JsonValue>;
   return letrec<{ value: JsonValue; key: string; array: JsonArray; object: JsonObject }>((tie) => ({
