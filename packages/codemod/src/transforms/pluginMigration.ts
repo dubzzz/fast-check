@@ -8,7 +8,7 @@ import type {
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember, isStatementInList, isNamedConstDeclarator } from './ast.js';
+import { isFunctionExpression, isNamedMember, isStatementInList, isConstIdentifierDeclarator } from './ast.js';
 import type { Expression } from './ast.js';
 import { withComments } from './comments.js';
 import { reserveName, identifierNames } from './names.js';
@@ -55,7 +55,7 @@ function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): strin
     return;
   }
   const declaration = findBinding(j, path, member.object.name)?.parent;
-  if (!isNamedConstDeclarator(j, declaration)) {
+  if (!isConstIdentifierDeclarator(j, declaration)) {
     return;
   }
   const init = declaration.node.init;
@@ -121,7 +121,7 @@ function constantOptions(
   name: string,
 ): { object: ASTPath<ObjectExpression>; sharedUses?: CallExpression[] } | undefined {
   const declaration = findBinding(j, path, name)?.parent;
-  if (!isNamedConstDeclarator(j, declaration) || declaration.parent.node.declarations.length !== 1) {
+  if (!isConstIdentifierDeclarator(j, declaration) || declaration.parent.node.declarations.length !== 1) {
     return undefined;
   }
   const binding: ASTPath<Identifier> = declaration.get('id');

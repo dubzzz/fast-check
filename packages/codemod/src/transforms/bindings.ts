@@ -1,5 +1,5 @@
 import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
-import { isNamedConstDeclarator } from './ast.js';
+import { isConstIdentifierDeclarator } from './ast.js';
 import { withComments } from './comments.js';
 
 // Ignore syntactic names such as obj.property and the key in { property: value }.
@@ -143,7 +143,7 @@ export function findFunctionOrConstDeclaration(
   identifier: Identifier,
 ): FunctionDeclaration | VariableDeclarator | undefined {
   const declaration = findBinding(j, path, identifier.name)?.parent;
-  if (declaration && (j.FunctionDeclaration.check(declaration.node) || isNamedConstDeclarator(j, declaration))) {
+  if (declaration && (j.FunctionDeclaration.check(declaration.node) || isConstIdentifierDeclarator(j, declaration))) {
     return declaration.node;
   }
 }
@@ -151,7 +151,7 @@ export function findFunctionOrConstDeclaration(
 export function localConstBinding(j: JSCodeshift, initializer: ASTPath): ASTPath<Identifier> | undefined {
   const declaration = initializer.parent;
   if (
-    isNamedConstDeclarator(j, declaration) &&
+    isConstIdentifierDeclarator(j, declaration) &&
     declaration.node.init === initializer.node &&
     !j.ExportNamedDeclaration.check(declaration.parent.parent.node)
   ) {

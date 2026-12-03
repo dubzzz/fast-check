@@ -1,5 +1,5 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
-import { isNamedMember, isStatementInList, isNamedConstDeclarator } from '../ast.js';
+import { isNamedMember, isStatementInList, isConstIdentifierDeclarator } from '../ast.js';
 import { withComments } from '../comments.js';
 import { localConstBinding, referencesOf } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
@@ -88,7 +88,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;
       if (
-        !isNamedConstDeclarator(j, value.parent) ||
+        !isConstIdentifierDeclarator(j, value.parent) ||
         statement.node.declarations.length !== 1 ||
         !isStatementInList(j, statement)
       ) {

@@ -25,9 +25,10 @@ export function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
   return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
 }
 
-// The declarator of a directly named const, as in `const name = value`. Constraints on the statement
+// A const declarator whose left side is a plain identifier, as in `const name = value`, so that `value` is the
+// value of `name`. Destructuring, as in `const { name } = value`, is rejected. Constraints on the statement
 // (single declarator, export status, comments) belong to the caller.
-export function isNamedConstDeclarator(
+export function isConstIdentifierDeclarator(
   j: JSCodeshift,
   path: ASTPath | undefined,
 ): path is ASTPath<VariableDeclarator & { id: Identifier }> {

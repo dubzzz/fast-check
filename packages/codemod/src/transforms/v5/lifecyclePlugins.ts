@@ -7,7 +7,7 @@ import type {
   FunctionExpression,
   Identifier,
 } from 'jscodeshift';
-import { isFunctionExpression, isNamedMember, isNamedConstDeclarator } from '../ast.js';
+import { isFunctionExpression, isNamedMember, isConstIdentifierDeclarator } from '../ast.js';
 import { findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
 import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
@@ -199,7 +199,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   if (j.Identifier.check(argument)) {
     const declaration = findBinding(j, site.path, argument.name)?.parent;
     if (
-      !isNamedConstDeclarator(j, declaration) ||
+      !isConstIdentifierDeclarator(j, declaration) ||
       declaration.parent.node.declarations.length !== 1 ||
       !j.CallExpression.check(declaration.node.init)
     ) {

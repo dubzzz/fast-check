@@ -1,5 +1,5 @@
 import type { ASTPath, CallExpression, JSCodeshift, ObjectExpression } from 'jscodeshift';
-import { isNamedProperty, isNamedConstDeclarator } from './ast.js';
+import { isNamedProperty, isConstIdentifierDeclarator } from './ast.js';
 import { findBinding } from './bindings.js';
 import { importedName } from './fastCheck.js';
 
@@ -8,7 +8,7 @@ export function isPropertyInput(j: JSCodeshift, path: ASTPath<CallExpression>): 
   let definition = input;
   if (j.Identifier.check(input.node)) {
     const declaration = findBinding(j, input, input.node.name)?.parent;
-    if (isNamedConstDeclarator(j, declaration)) {
+    if (isConstIdentifierDeclarator(j, declaration)) {
       definition = declaration.get('init');
     }
   }
