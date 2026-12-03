@@ -1,16 +1,22 @@
-import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
+import type { API, ASTPath, CallExpression, FileInfo, JSCodeshift } from 'jscodeshift';
 import { planAwait } from '../calls.js';
 import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
-import {
-  namedFastCheckExport,
-  initialInputNamedFactory,
-  isAssertionRunner,
-  isNamedFastCheckMember,
-  isPropertyFactory,
-} from '../fastCheck.js';
+import { namedFastCheckExport, isAssertionRunner, isNamedFastCheckMember, isPropertyFactory } from '../fastCheck.js';
 import { namedImports, renameImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
+
+// The fast-check export that builds the input of an assertion. An assertion is reported when its input does not come
+// from a property factory, and the lookup also reads the initializer of a let or var: `let p = fc.asyncProperty(...)`
+// already gives an async property to the assertion.
+function initialInputNamedFactory(j: JSCodeshift, input: ASTPath): string | undefined {
+  const binding = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name) : undefined;
+  const declaration = binding?.name === 'id' ? binding.parent : undefined;
+  const definition = j.VariableDeclarator.check(declaration?.node) ? declaration.get('init') : input;
+  if (j.CallExpression.check(definition.node)) {
+    return namedFastCheckExport(j, definition, definition.node.callee);
+  }
+}
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
