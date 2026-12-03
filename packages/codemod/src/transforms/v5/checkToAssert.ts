@@ -1,7 +1,7 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { isNamedMember, isStatementInList, isConstIdentifierDeclarator } from '../ast.js';
 import { withComments } from '../comments.js';
-import { localConstBinding, referencesOf } from '../bindings.js';
+import { localConstBinding, referencesOf, renameReferences } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
 import { importedName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
@@ -156,7 +156,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
       const collides = root.find(j.Identifier, { name: param.name }).some((ref) => !boundNodes.has(ref.node));
       const name = collides ? reserveName(names, param.name) : param.name;
       const [declaration, assertion] = statements(capture(name, false));
-      for (const ref of uses) ref.node.name = name;
+      renameReferences(j, uses, name);
       callback.params = [];
       path.replace(assertion.expression);
       assertion.expression = then.node;
