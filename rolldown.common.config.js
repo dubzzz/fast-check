@@ -30,6 +30,8 @@ export default function buildConfigFor(pkg, dirname, replacementsFor) {
         const relativeFilePathWithTsExtension = chunkInfo.facadeModuleId.substring(cwdAndInputDirLength);
         return `${relativeFilePathWithTsExtension.replace(/\.ts$/, '')}.js`;
       },
+      // JSDoc is already shipped in .d.ts files, no need to duplicate it in .js ones
+      comments: { legal: true, annotation: true, jsdoc: false },
     },
     external: /^[^./]/, // as recommended by https://rolldown.rs/reference/InputOptions.external#avoid-node-modules-for-npm-packages
     treeshake: {
