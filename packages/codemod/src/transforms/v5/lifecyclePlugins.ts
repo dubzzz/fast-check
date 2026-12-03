@@ -247,7 +247,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   if (!hooks.length || !j.CallExpression.check(property)) {
     return undefined;
   }
-  const factory = site.importedName(property);
+  const factory = site.namedFastCheckExport(property);
   if (!isPropertyFactory(factory)) {
     return undefined;
   }
@@ -325,7 +325,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
       return (
         j.CallExpression.check(plugin) &&
         ['ignoreEqualValues', 'skipEqualValues', 'interruptAfterTimeLimit', 'unbiased', 'timeout'].includes(
-          site.importedName(plugin) ?? '',
+          site.namedFastCheckExport(plugin) ?? '',
         )
       );
     },

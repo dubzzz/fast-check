@@ -13,7 +13,7 @@ import type { Expression } from './ast.js';
 import { withComments } from './comments.js';
 import { reserveName, identifierNames } from './names.js';
 import { findBinding, referencesOf } from './bindings.js';
-import { importedNameOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
+import { namedFastCheckExportOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
 import { parseFile } from './transformFile.js';
 
 type CallPath = ASTPath<CallExpression>;
@@ -40,7 +40,7 @@ export interface PluginCall {
   path: CallPath;
   options: ReadonlyMap<string, Expression>;
   member: (name: string) => Expression;
-  importedName: (call: CallExpression) => string | undefined;
+  namedFastCheckExport: (call: CallExpression) => string | undefined;
   report: (message: string) => void;
 }
 
@@ -123,7 +123,7 @@ function constantOptions(
     if (!j.CallExpression.check(use.node) || use.node.arguments.length !== 2 || use.node.arguments[1] !== ref.node) {
       return undefined;
     }
-    const runner = importedNameOrRequire(j, use, use.node.callee);
+    const runner = namedFastCheckExportOrRequire(j, use, use.node.callee);
     if (!isAssertionRunner(runner)) {
       return undefined;
     }
@@ -139,9 +139,13 @@ export function migratePluginCalls(
 ): string {
   const { j, root, report: reportAt, typescript, print } = parseFile(file, api);
   const calls = root.find(j.CallExpression).paths();
-  const globalCalls = calls.filter((path) => importedNameOrRequire(j, path, path.node.callee) === 'configureGlobal');
-  const hasCheck = calls.some((path) => importedNameOrRequire(j, path, path.node.callee) === 'check');
-  const hasReset = calls.some((path) => importedNameOrRequire(j, path, path.node.callee) === 'resetConfigureGlobal');
+  const globalCalls = calls.filter(
+    (path) => namedFastCheckExportOrRequire(j, path, path.node.callee) === 'configureGlobal',
+  );
+  const hasCheck = calls.some((path) => namedFastCheckExportOrRequire(j, path, path.node.callee) === 'check');
+  const hasReset = calls.some(
+    (path) => namedFastCheckExportOrRequire(j, path, path.node.callee) === 'resetConfigureGlobal',
+  );
   const sites = [];
   const globalKeys = new Set<string>();
   const localKeys = new Set<string>();
@@ -149,7 +153,7 @@ export function migratePluginCalls(
   const namespace = reserveName(identifierNames(j, root), 'fc');
 
   for (const path of calls) {
-    const runner = importedNameOrRequire(j, path, path.node.callee);
+    const runner = namedFastCheckExportOrRequire(j, path, path.node.callee);
     if (runner !== 'configureGlobal' && !isAssertionRunner(runner)) {
       continue;
     }
@@ -173,7 +177,7 @@ export function migratePluginCalls(
       first?.type === 'SpreadElement' &&
       first.argument.type === 'CallExpression' &&
       first.argument.arguments.length === 0 &&
-      importedNameOrRequire(j, path, first.argument.callee) === 'readConfigureGlobal';
+      namedFastCheckExportOrRequire(j, path, first.argument.callee) === 'readConfigureGlobal';
     const options = readOptions(j, keepsGlobal ? object.properties.slice(1) : object.properties);
     if (!options) {
       continue;
@@ -205,7 +209,7 @@ export function migratePluginCalls(
       path,
       options,
       member,
-      importedName: (call) => importedNameOrRequire(j, path, call.callee),
+      namedFastCheckExport: (call) => namedFastCheckExportOrRequire(j, path, call.callee),
       report,
     });
     const keys = runner === 'configureGlobal' ? globalKeys : localKeys;

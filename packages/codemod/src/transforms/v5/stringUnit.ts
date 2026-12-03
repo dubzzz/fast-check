@@ -1,7 +1,7 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { isNamedProperty } from '../ast.js';
 import { withComments } from '../comments.js';
-import { importedName } from '../fastCheck.js';
+import { namedFastCheckExport } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
@@ -14,7 +14,7 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
 
-    const name = importedName(j, path, path.node.callee);
+    const name = namedFastCheckExport(j, path, path.node.callee);
     const isJson = name === 'json' || name === 'jsonValue';
     if (!isJson && name !== 'object' && name !== 'anything') {
       return;

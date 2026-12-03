@@ -1,10 +1,10 @@
 import type { ASTPath, CallExpression, JSCodeshift, ObjectExpression } from 'jscodeshift';
 import { isNamedProperty } from './ast.js';
-import { constantInputFactoryName, isPropertyFactory } from './fastCheck.js';
+import { constantInputNamedFactory, isPropertyFactory } from './fastCheck.js';
 
 export function isPropertyInput(j: JSCodeshift, path: ASTPath<CallExpression>): boolean | undefined {
   const input = path.get('arguments', 0);
-  const factory = constantInputFactoryName(j, input);
+  const factory = constantInputNamedFactory(j, input);
   if (factory !== undefined) {
     return isPropertyFactory(factory);
   }

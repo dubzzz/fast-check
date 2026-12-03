@@ -3,8 +3,8 @@ import { awaitContext } from '../allowAwait.js';
 import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import {
-  importedName,
-  initialInputFactoryName,
+  namedFastCheckExport,
+  initialInputNamedFactory,
   isAssertionRunner,
   isNamedFastCheckMember,
   isPropertyFactory,
@@ -16,13 +16,13 @@ export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
   const imports = root.find(j.ImportDeclaration);
   const calls = root.find(j.CallExpression).paths();
-  const properties = calls.filter((path) => importedName(j, path, path.node.callee) === 'property');
+  const properties = calls.filter((path) => namedFastCheckExport(j, path, path.node.callee) === 'property');
   const migrations: { property: ASTPath<CallExpression>; applyConsumers: (() => void)[] }[] = [];
 
   function planConsumer(use: ASTPath): (() => void) | undefined {
     const path = use.parent;
     const call = path.node;
-    const name = j.CallExpression.check(call) ? importedName(j, path, call.callee) : undefined;
+    const name = j.CallExpression.check(call) ? namedFastCheckExport(j, path, call.callee) : undefined;
     if (
       !j.CallExpression.check(call) ||
       call.optional ||
@@ -82,11 +82,11 @@ export default function transform(file: FileInfo, api: API): string {
 
   // Report assertions whose property cannot be traced, but leave existing async properties alone.
   for (const call of calls) {
-    const name = importedName(j, call, call.node.callee);
+    const name = namedFastCheckExport(j, call, call.node.callee);
     if (!isAssertionRunner(name)) {
       continue;
     }
-    const origin = initialInputFactoryName(j, call.get('arguments', 0));
+    const origin = initialInputNamedFactory(j, call.get('arguments', 0));
     if (!isPropertyFactory(origin)) {
       report(call.node, 'Cannot determine whether this assertion uses a synchronous fast-check property.');
     }
@@ -143,7 +143,7 @@ export default function transform(file: FileInfo, api: API): string {
     }
   });
   namedImports(j, imports, 'fast-check', 'property').forEach((path) => {
-    if (importedName(j, path, path.node.local) === 'property') {
+    if (namedFastCheckExport(j, path, path.node.local) === 'property') {
       referencesOf(j, path.get('local')).forEach(reportDetachedFactory);
     }
   });

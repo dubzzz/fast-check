@@ -1,6 +1,6 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { allowAwait } from '../allowAwait.js';
-import { importedName } from '../fastCheck.js';
+import { namedFastCheckExport } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
 import { parseFile } from '../transformFile.js';
 
@@ -9,7 +9,7 @@ export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
     const { callee, arguments: args } = path.node;
-    if (importedName(j, path, callee) !== 'sample') {
+    if (namedFastCheckExport(j, path, callee) !== 'sample') {
       continue;
     }
     const awaited = j.AwaitExpression.check(path.parent.node);
