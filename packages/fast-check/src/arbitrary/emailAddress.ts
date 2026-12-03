@@ -1,7 +1,7 @@
 import { array } from './array.js';
 import { getOrCreateLowerAlphaNumericArbitrary } from './_internals/builders/CharacterRangeArbitraryBuilder.js';
 import { domain } from './domain.js';
-import { string } from './string.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
 import { tuple } from './tuple.js';
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
@@ -72,8 +72,7 @@ export function emailAddress(constraints: Readonly<EmailAddressConstraints> = {}
     // - `string({unit:atextArb,...})` cannot produce values having more than 64 characters
     // - `array(...)` cannot produce more than 32 values
     array(
-      string({
-        unit: atextArb,
+      stringFromUnit(atextArb, {
         minLength: 1,
         maxLength: 64,
         size: constraints.size,

@@ -10,7 +10,8 @@ import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
 import { oneof } from './oneof.js';
-import { string } from './string.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
+import { asciiGraphemeStringUnit } from './_internals/StringUnitArbitrary.js';
 import { tuple } from './tuple.js';
 
 /**
@@ -48,7 +49,7 @@ const spaceCharsSet = new Set(spaceChars);
 const terminatorCharsSet = new Set(terminatorChars);
 const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
 
-const defaultChar = () => string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 });
+const defaultChar = () => stringFromUnit(asciiGraphemeStringUnit(), { minLength: 1, maxLength: 1 });
 
 function raiseUnsupportedASTNode(astNode: never): Error {
   return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
@@ -109,20 +110,19 @@ function toMatchingArbitrary(
       const node = toMatchingArbitrary(astNode.expression, constraints, flags);
       switch (astNode.quantifier.kind) {
         case '*': {
-          return string({ ...constraints, unit: node });
+          return stringFromUnit(node, constraints);
         }
         case '+': {
-          return string({ ...constraints, minLength: 1, unit: node });
+          return stringFromUnit(node, { ...constraints, minLength: 1 });
         }
         case '?': {
-          return string({ ...constraints, minLength: 0, maxLength: 1, unit: node });
+          return stringFromUnit(node, { ...constraints, minLength: 0, maxLength: 1 });
         }
         case 'Range': {
-          return string({
+          return stringFromUnit(node, {
             ...constraints,
             minLength: astNode.quantifier.from,
             maxLength: astNode.quantifier.to,
-            unit: node,
           });
         }
         default: {
@@ -208,7 +208,7 @@ function toMatchingArbitrary(
           if (astNode.kind === '^') {
             return oneof(
               constant(''),
-              tuple(string({ unit: defaultChar() }), constantFrom(...newLineChars)).map(
+              tuple(stringFromUnit(defaultChar(), {}), constantFrom(...newLineChars)).map(
                 (t) => `${t[0]}${t[1]}`,
                 (value) => {
                   if (typeof value !== 'string' || value.length === 0) throw new Error('Invalid type');
@@ -219,7 +219,7 @@ function toMatchingArbitrary(
           } else {
             return oneof(
               constant(''),
-              tuple(constantFrom(...newLineChars), string({ unit: defaultChar() })).map(
+              tuple(constantFrom(...newLineChars), stringFromUnit(defaultChar(), {})).map(
                 (t) => `${t[0]}${t[1]}`,
                 (value) => {
                   if (typeof value !== 'string' || value.length === 0) throw new Error('Invalid type');

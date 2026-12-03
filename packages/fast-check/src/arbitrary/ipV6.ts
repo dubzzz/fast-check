@@ -1,7 +1,7 @@
 import { array } from './array.js';
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { oneof } from './oneof.js';
-import { string } from './string.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
 import { tuple } from './tuple.js';
 import { ipV4 } from './ipV4.js';
 import {
@@ -81,7 +81,7 @@ export function ipV6(): Arbitrary<string> {
   // Any size-based arbitrary called within the implementation of ipV6 has
   // to be called with size:'max' in order to prevent any behaviour change
   // related to global settings on size. ipV6 is fully independent of size
-  const h16Arb = string({ unit: hexa(), minLength: 1, maxLength: 4, size: 'max' });
+  const h16Arb = stringFromUnit(hexa(), { minLength: 1, maxLength: 4, size: 'max' });
   const ls32Arb = oneof(tuple(h16Arb, h16Arb).map(h16sTol32Mapper, h16sTol32Unmapper), ipV4());
   return oneof(
     tuple(array(h16Arb, { minLength: 6, maxLength: 6, size: 'max' }), ls32Arb).map(

@@ -1,7 +1,8 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { oneof } from '../../oneof.js';
 import { mapToConstant } from '../../mapToConstant.js';
-import { string } from '../../string.js';
+import { stringFromUnit } from './StringFromUnitArbitraryBuilder.js';
+import { binaryStringUnit } from '../StringUnitArbitrary.js';
 
 const lowerCaseMapper = { num: 26, build: (v: number) => String.fromCharCode(v + 0x61) };
 
@@ -22,7 +23,10 @@ function percentCharArbUnmapper(value: unknown): string {
 }
 
 const percentCharArb = () =>
-  string({ unit: 'binary', minLength: 1, maxLength: 1 }).map(percentCharArbMapper, percentCharArbUnmapper);
+  stringFromUnit(binaryStringUnit('full'), { minLength: 1, maxLength: 1 }).map(
+    percentCharArbMapper,
+    percentCharArbUnmapper,
+  );
 
 let lowerAlphaArbitrary: Arbitrary<string> | undefined = undefined;
 

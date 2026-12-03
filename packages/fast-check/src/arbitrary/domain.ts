@@ -4,7 +4,7 @@ import {
   getOrCreateLowerAlphaNumericArbitrary,
 } from './_internals/builders/CharacterRangeArbitraryBuilder.js';
 import { option } from './option.js';
-import { string } from './string.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
 import { tuple } from './tuple.js';
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { filterInvalidSubdomainLabel } from './_internals/helpers/InvalidSubdomainLabelFiIter.js';
@@ -44,7 +44,7 @@ function subdomainLabel(size: Size) {
   //    restriction on the first character is relaxed to allow either a letter or a digit. Host software MUST support this more liberal syntax."
   return tuple(
     alphaNumericArb,
-    option(tuple(string({ unit: alphaNumericHyphenArb, size, maxLength: 61 }), alphaNumericArb)),
+    option(tuple(stringFromUnit(alphaNumericHyphenArb, { size, maxLength: 61 }), alphaNumericArb)),
   )
     .map(toSubdomainLabelMapper, toSubdomainLabelUnmapper)
     .filter(filterInvalidSubdomainLabel);
@@ -112,7 +112,7 @@ export function domain(constraints: Readonly<DomainConstraints> = {}): Arbitrary
   // our current implementation does not follow this list and generate a fully randomized suffix
   // which is probably not in this list (probability would be low)
   const lowerAlphaArb = getOrCreateLowerAlphaArbitrary();
-  const publicSuffixArb = string({ unit: lowerAlphaArb, minLength: 2, maxLength: 63, size: resolvedSizeMinusOne });
+  const publicSuffixArb = stringFromUnit(lowerAlphaArb, { minLength: 2, maxLength: 63, size: resolvedSizeMinusOne });
   return (
     // labels have between 1 and 63 characters
     // domains are made of dot-separated labels and have up to 255 characters so that are made of up-to 128 labels

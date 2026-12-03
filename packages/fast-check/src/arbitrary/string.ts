@@ -1,10 +1,7 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
-import type { ArrayConstraintsInternal } from './array.js';
-import { array } from './array.js';
 import type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
-import { createSlicesForString } from './_internals/helpers/SlicesForStringBuilder.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
-import { patternsToStringMapper, patternsToStringUnmapperFor } from './_internals/mappers/PatternsToString.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
 export type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
 
 /**
@@ -65,9 +62,5 @@ function extractUnitArbitrary(constraints: Readonly<Pick<StringConstraints, 'uni
  * @public
  */
 export function string(constraints: Readonly<StringConstraints> = {}): Arbitrary<string> {
-  const charArbitrary = extractUnitArbitrary(constraints);
-  const unmapper = patternsToStringUnmapperFor(charArbitrary, constraints);
-  const experimentalCustomSlices = createSlicesForString(charArbitrary, constraints);
-  const enrichedConstraints: ArrayConstraintsInternal<string> = { ...constraints, experimentalCustomSlices };
-  return array(charArbitrary, enrichedConstraints).map(patternsToStringMapper, unmapper);
+  return stringFromUnit(extractUnitArbitrary(constraints), constraints);
 }

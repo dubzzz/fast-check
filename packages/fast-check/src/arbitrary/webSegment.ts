@@ -1,6 +1,6 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { getOrCreateAlphaNumericPercentArbitrary } from './_internals/builders/CharacterRangeArbitraryBuilder.js';
-import { string } from './string.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 
 /**
@@ -31,5 +31,5 @@ export interface WebSegmentConstraints {
 export function webSegment(constraints: Readonly<WebSegmentConstraints> = {}): Arbitrary<string> {
   // pchar         = unreserved / pct-encoded / sub-delims / ":" / "@"
   // segment       = *pchar
-  return string({ unit: getOrCreateAlphaNumericPercentArbitrary("-._~!$&'()*+,;=:@"), size: constraints.size });
+  return stringFromUnit(getOrCreateAlphaNumericPercentArbitrary("-._~!$&'()*+,;=:@"), { size: constraints.size });
 }

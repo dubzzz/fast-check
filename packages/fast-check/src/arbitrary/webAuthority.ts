@@ -8,12 +8,12 @@ import { ipV6 } from './ipV6.js';
 import { nat } from './nat.js';
 import { oneof } from './oneof.js';
 import { option } from './option.js';
-import { string } from './string.js';
+import { stringFromUnit } from './_internals/builders/StringFromUnitArbitraryBuilder.js';
 import { tuple } from './tuple.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 
 function hostUserInfo(size: SizeForArbitrary): Arbitrary<string> {
-  return string({ unit: getOrCreateAlphaNumericPercentArbitrary("-._~!$&'()*+,;=:"), size });
+  return stringFromUnit(getOrCreateAlphaNumericPercentArbitrary("-._~!$&'()*+,;=:"), { size });
 }
 
 function userHostPortMapper([u, h, p]: [string | null, string, number | null]): string {
