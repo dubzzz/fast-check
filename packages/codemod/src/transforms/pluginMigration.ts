@@ -10,6 +10,7 @@ import type {
 import { isFunctionExpression, isNamedMember, isStatementInList } from './ast.js';
 import type { Expression } from './ast.js';
 import { withComments } from './comments.js';
+import { reserveName, identifierNames } from './names.js';
 import {
   findBinding,
   findBindings,
@@ -193,8 +194,7 @@ export function migratePluginCalls(
   const globalKeys = new Set<string>();
   const localKeys = new Set<string>();
   let needsNamespace = false;
-  let namespace = 'fc';
-  for (let suffix = 2; root.find(j.Identifier, { name: namespace }).size() !== 0; ++suffix) namespace = 'fc' + suffix;
+  const namespace = reserveName(identifierNames(j, root), 'fc');
 
   for (const path of calls) {
     const runner = runnerName(j, path, path.node);

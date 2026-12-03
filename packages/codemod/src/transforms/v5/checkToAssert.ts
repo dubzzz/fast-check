@@ -1,6 +1,7 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { isNamedMember, isStatementInList } from '../ast.js';
 import { withComments } from '../comments.js';
+import { reserveName, identifierNames } from '../names.js';
 import { findBinding, importedName, isReference } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
@@ -28,19 +29,9 @@ function classifyUse(j: JSCodeshift, path: ASTPath): Usage {
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, report: reportAt, typescript: typed, print } = parseFile(file, api);
+  const names = identifierNames(j, root);
   let changed = false;
-  const names = new Set(
-    root
-      .find(j.Identifier)
-      .nodes()
-      .map((node) => node.name),
-  );
-  function freshName(base: string): string {
-    let name = base;
-    for (let suffix = 2; names.has(name); ++suffix) name = base + suffix;
-    names.add(name);
-    return name;
-  }
+
   function references(binding: Identifier) {
     return root
       .find(j.Identifier, { name: binding.name })
@@ -101,7 +92,7 @@ export default function transform(file: FileInfo, api: API): string {
     const type = (annotation: string) => (typed ? annotation : '');
     const detailsType = `${namespace}.RunDetails<ReturnType<typeof ${property.name}.generate>['value']>`;
     const capture = (name: string, awaited: boolean) => {
-      const result = freshName('result');
+      const result = reserveName(names, 'result');
       return `let ${name}${type('!: ' + detailsType)};
 ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
   noDefaultPlugins: true,
@@ -137,7 +128,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
           continue;
         }
         if (promise) {
-          const name = freshName('runDetails');
+          const name = reserveName(names, 'runDetails');
           const [declaration, assertion] = statements(capture(name, false));
           const pending = j.callExpression(j.memberExpression(assertion.expression, j.identifier('then')), [
             j.arrowFunctionExpression([], j.identifier(name)),
@@ -182,7 +173,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
       const uses = references(param);
       const boundNodes = new Set([param, ...uses.map((ref) => ref.node)]);
       const collides = root.find(j.Identifier, { name: param.name }).some((ref) => !boundNodes.has(ref.node));
-      const name = collides ? freshName(param.name) : param.name;
+      const name = collides ? reserveName(names, param.name) : param.name;
       const [declaration, assertion] = statements(capture(name, false));
       for (const ref of uses) ref.node.name = name;
       callback.params = [];
@@ -193,9 +184,9 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     }
 
     if (j.ReturnStatement.check(path.parent.node) && isStatementInList(j, path.parent)) {
-      const out = freshName('out');
-      const execution = freshName('execution');
-      const result = freshName('result');
+      const out = reserveName(names, 'out');
+      const execution = reserveName(names, 'execution');
+      const result = reserveName(names, 'result');
       replaceStatement(
         path.parent,
         `let ${out}${type('!: ' + namespace + '.RunDetails<unknown>')};

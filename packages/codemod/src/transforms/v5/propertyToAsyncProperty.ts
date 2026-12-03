@@ -2,6 +2,7 @@ import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifie
 import { withComments } from '../comments.js';
 import { awaitContext } from '../allowAwait.js';
 import { findBinding, importedName, isReference, memberName } from '../fastCheck.js';
+import { reserveNameWithSuffix, identifierNames } from '../names.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
@@ -123,12 +124,7 @@ export default function transform(file: FileInfo, api: API): string {
 
   // Keep imports needed by unsupported uses; choose aliases that cannot capture shadowed bindings.
   const importEdits: (() => void)[] = [];
-  const reserved = new Set(
-    root
-      .find(j.Identifier)
-      .nodes()
-      .map((node) => node.name),
-  );
+  const reserved = identifierNames(j, root);
   for (const [specifier, group] of named) {
     const binding = group.binding;
     const declaration = binding.parent.parent.node;
@@ -158,6 +154,7 @@ export default function transform(file: FileInfo, api: API): string {
       }
     } else if (allMigrated) {
       local = binding.node.name === 'property' && !reserved.has('asyncProperty') ? 'asyncProperty' : binding.node.name;
+      reserved.add(local);
       const replacement = withComments(
         j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local)),
         specifier,
@@ -168,12 +165,10 @@ export default function transform(file: FileInfo, api: API): string {
         );
       });
     } else {
-      local = 'asyncProperty';
-      while (reserved.has(local)) local += 'ForProperty';
+      local = reserveNameWithSuffix(reserved, 'asyncProperty', 'ForProperty');
       const addition = j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local));
       importEdits.push(() => declaration.specifiers.push(addition));
     }
-    reserved.add(local);
     importEdits.push(() => {
       for (const call of group.calls) call.node.callee = j.identifier(local);
     });
