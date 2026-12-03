@@ -1,6 +1,7 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
 import { isNamedMember, isStatementInList, isConstIdentifierDeclarator } from '../ast.js';
 import { withComments } from '../comments.js';
+import { callResultPath } from '../calls.js';
 import { localConstBinding, referencesOf, renameReferences } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
 import { namedFastCheckExport } from '../fastCheck.js';
@@ -82,8 +83,8 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
 });`;
     };
 
-    const awaited = j.AwaitExpression.check(path.parent.node);
-    const value = awaited ? path.parent : path;
+    const value = callResultPath(j, path);
+    const awaited = value !== path;
     const declarator = value.parent.node;
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;

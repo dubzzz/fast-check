@@ -8,7 +8,7 @@ import type {
   JSCodeshift,
 } from 'jscodeshift';
 import { isFunctionExpression, isIdentifierParameter } from '../ast.js';
-import { allowAwait } from '../allowAwait.js';
+import { callsInsideOut, planAwait } from '../calls.js';
 import { findBinding, findFunctionOrConstDeclaration } from '../bindings.js';
 import { isNamedFastCheckMember } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
@@ -55,7 +55,7 @@ function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {
 export default function transform(file: FileInfo, api: API): string {
   let changed = false;
   const { j, root, report, print } = parseFile(file, api);
-  for (const path of root.find(j.CallExpression).paths().reverse()) {
+  for (const path of callsInsideOut(j, root)) {
     const { callee, arguments: args } = path.node;
     if (!isNamedFastCheckMember(j, path, callee, 'statistics')) {
       continue;
@@ -67,8 +67,8 @@ export default function transform(file: FileInfo, api: API): string {
     if (args.length > 3) {
       continue;
     }
-    if (!allowAwait(j, path, file.path)) {
-      report(path.node, 'Cannot await statistics() in this synchronous context.');
+    const result = planAwait(j, path, file.path, report, 'Cannot await statistics() in this synchronous context.')?.();
+    if (!result) {
       continue;
     }
     const property = isPropertyInput(j, path);
@@ -86,7 +86,6 @@ export default function transform(file: FileInfo, api: API): string {
     const logger = options?.opts.properties[options.keys.indexOf('logger')];
     const log = j.ObjectProperty.check(logger) ? logger.value : undefined;
     changed = true;
-    const result = j.awaitExpression(path.node);
     if (!options || (log && !canMoveLogger(j, path, log))) {
       report(path.node, 'Review statistics options and pass the result and original logger to logStatistics.');
       if (property) {
