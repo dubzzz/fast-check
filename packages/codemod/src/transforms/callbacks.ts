@@ -6,6 +6,7 @@ import type {
   FunctionDeclaration,
   FunctionExpression,
   JSCodeshift,
+  Node,
 } from 'jscodeshift';
 import { isFunctionExpression } from './ast.js';
 import { findFunctionOrConstDeclaration } from './bindings.js';
@@ -28,8 +29,23 @@ export function resolveCallback(j: JSCodeshift, path: ASTPath, expression: unkno
   }
 }
 
+// Whether `path` sees the receiver and the arguments of the function `root`. A nested ordinary function has its own,
+// while an arrow function sees those of the function around it.
+export function sharesFunctionContext(j: JSCodeshift, path: ASTPath<Node>, root: ASTNode): boolean {
+  for (let parent = path.parent; parent && parent.node !== root; parent = parent.parent) {
+    if (j.Function.check(parent.node) && !j.ArrowFunctionExpression.check(parent.node)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function usesReceiver(j: JSCodeshift, node: ASTNode): boolean {
-  return j(node).find(j.ThisExpression).size() > 0 || j(node).find(j.Super).size() > 0;
+  return j(node)
+    .find(j.Node)
+    .some(
+      (path) => (j.ThisExpression.check(path.node) || j.Super.check(path.node)) && sharesFunctionContext(j, path, node),
+    );
 }
 
 export function callbackStatements(j: JSCodeshift, body: Callback['body']): BlockStatement['body'] {

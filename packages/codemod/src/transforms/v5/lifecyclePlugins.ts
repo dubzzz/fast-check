@@ -1,7 +1,7 @@
 import type { API, ASTNode, ASTPath, FileInfo, Identifier, JSCodeshift } from 'jscodeshift';
-import { isNamedMember, isFunctionExpression, isConstIdentifierDeclarator } from '../ast.js';
-import { callbackStatements, resolveCallback, usesReceiver } from '../callbacks.js';
-import { findBinding, referencesOf } from '../bindings.js';
+import { isNamedMember, isFunctionExpression, isConstIdentifierDeclarator, isVariable } from '../ast.js';
+import { callbackStatements, resolveCallback, sharesFunctionContext, usesReceiver } from '../callbacks.js';
+import { findBinding, findBindings, referencesOf } from '../bindings.js';
 import { isPropertyFactory } from '../fastCheck.js';
 import { migratePluginCalls, runnerPluginNames, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
@@ -9,8 +9,14 @@ import type { Expression } from '../ast.js';
 const hookNames = ['beforeEach', 'afterEach', 'asyncBeforeEach', 'asyncAfterEach'];
 
 // Whether the hook reads its receiver or its arguments, which the plugin hook does not keep.
+// A property named `arguments` and a local binding named `arguments` are not the arguments of the hook.
 function usesFunctionContext(j: JSCodeshift, node: ASTNode): boolean {
-  return usesReceiver(j, node) || j(node).find(j.Identifier, { name: 'arguments' }).size() > 0;
+  if (usesReceiver(j, node)) {
+    return true;
+  }
+  return j(node)
+    .find(j.Identifier, { name: 'arguments' })
+    .some((path) => isVariable(j, path) && sharesFunctionContext(j, path, node) && !findBindings(j, path, 'arguments'));
 }
 
 function hookCallback(site: PluginCall, expr: Expression, asyncProperty: boolean): Expression | undefined {
@@ -120,12 +126,12 @@ function localHookEdit(
   if (j(callback).find(j.JSXIdentifier, { name: param.name }).size()) {
     return unsupported();
   }
-  // Include the parameter declaration itself. Extra occurrences need review.
-  const count = j(callback).find(j.Identifier, { name: param.name }).size();
-  if (count === 1) {
+  const binding = j(callback).paths()[0].get('params', 0);
+  const references = referencesOf(j, binding);
+  if (references.length === 0) {
     return { previous: 'never', callback: { ...callback, params: [] } };
   }
-  if (count !== 2) {
+  if (references.length !== 1) {
     return unsupported();
   }
 
@@ -146,7 +152,7 @@ function localHookEdit(
       j.CallExpression.check(call) &&
       !call.arguments.length &&
       j.Identifier.check(call.callee) &&
-      call.callee.name === param.name
+      call.callee === references[0].node
     );
   });
   if (index < 0 || (index !== 0 && index !== statements.length - 1)) {
