@@ -6,10 +6,13 @@ import { printSource } from './printSource.js';
 
 describe.each(['\n', '\r\n'])('parseSource with %j endings', (eol) => {
   it.each([
+    // inside() runs in a catch nested in the one whose parameter declares value on line 2
     { callee: 'inside', name: 'value', line: 2 },
+    // outside() runs after both catches, where value is the const of line 1
     { callee: 'outside', name: 'value', line: 1 },
+    // A var declared in a catch block belongs to the enclosing scope, so outside() sees the one of line 3
     { callee: 'outside', name: 'recovered', line: 3 },
-  ] as const)('should bind $callee use of $name to the declaration on line $line', ({ callee, name, line }) => {
+  ] as const)('should bind $name used in $callee() to the declaration on line $line', ({ callee, name, line }) => {
     // Arrange
     const source = catchSource(eol);
 
@@ -38,10 +41,10 @@ describe.each(['\n', '\r\n'])('parseSource with %j endings', (eol) => {
 // Helpers
 function catchSource(eol: string): string {
   return [
-    'const value = outer;',
-    'try {} catch ({ message: value }) {',
-    '  try {} catch { var recovered = value; inside(value); }',
-    '}',
-    'outside(value, recovered);',
+    'const value = outer;', // line 1
+    'try {} catch ({ message: value }) {', // line 2
+    '  try {} catch { var recovered = value; inside(value); }', // line 3
+    '}', // line 4
+    'outside(value, recovered);', // line 5
   ].join(eol);
 }
