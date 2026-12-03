@@ -9,11 +9,17 @@ import type {
   JSCodeshift,
 } from 'jscodeshift';
 import { callsInsideOut } from '../calls.js';
-import { isFunctionExpression, isIdentifierParameter } from '../ast.js';
+import { isFunctionExpression } from '../ast.js';
 import { findBinding, findFunctionOrConstDeclaration } from '../bindings.js';
 import { isNamedFastCheckMember } from '../fastCheck.js';
 import { applySamplingOptions, prepareSamplingCall, samplingOptions } from '../sampling.js';
 import { parseFile, type Report } from '../transformFile.js';
+
+// A parameter that is a plain identifier, as in `function f(logger)`, so that `logger` holds the argument as passed.
+// Destructured parameters, rest parameters and parameters with a default value are rejected.
+function isIdentifierParameter(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
+  return path.parentPath?.name === 'params' && j.Function.check(path.parent.node);
+}
 
 // A logger is a function or undefined, and v4 and logStatistics both fall back to console.log on undefined: the
 // reference only has to keep its value until logStatistics reads it, once the statistics are awaited.

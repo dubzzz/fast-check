@@ -51,12 +51,6 @@ export function isFunctionExpression(
   return j.ArrowFunctionExpression.check(node) || j.FunctionExpression.check(node);
 }
 
-// A parameter that is a plain identifier, as in `function f(name)`, so that `name` holds the argument as passed.
-// Destructured parameters and parameters with a default value are rejected.
-export function isIdentifierParameter(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
-  return path.parentPath?.name === 'params' && j.Function.check(path.parent.node);
-}
-
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
   if (
