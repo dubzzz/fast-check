@@ -25,7 +25,7 @@ describe('planAwait', () => {
     "test('name', function () { run(); });",
     "test.each(cases)('name', (value) => run(value));",
     "test.each(cases)('name', function (value) { run(value); });",
-  ])('should make the callback async when applying the plan for %s', (source) => {
+  ])('should make the test callback async when applying the plan for %s', (source) => {
     // Arrange
     const root = j(source);
     const call = findCall(root, 'run');
@@ -51,7 +51,7 @@ describe('planAwait', () => {
     { filename: 'module.cjs', source: 'async function f() { run(); }' },
     { filename: 'module.cts', source: 'const f = async () => run();' },
     { filename: 'module.ts', source: 'class C { async method() { run(); } }' },
-    { filename: 'module.ts', source: "test('name', async (): Promise<void> => { run(); });" },
+    { filename: 'module.ts', source: 'use(async (): Promise<void> => { run(); });' },
   ])('should await a call in an existing async context in $filename containing $source', ({ filename, source }) => {
     // Arrange
     const root = j(source);
@@ -77,12 +77,6 @@ describe('planAwait', () => {
     { filename: 'module.ts', source: 'class C { value = run(); }' },
     { filename: 'module.ts', source: 'class C { static { run(); } }' },
     { filename: 'module.ts', source: 'namespace N { run(); }' },
-    { filename: 'module.ts', source: "test('done callback', (done) => run());" },
-    { filename: 'module.ts', source: "test.skipIf(condition)('done callback', (done) => run());" },
-    { filename: 'module.ts', source: "test('typed callback', (): void => { run(); });" },
-    { filename: 'module.ts', source: "test('generator callback', function* () { run(); });" },
-    { filename: 'module.ts', source: "test(() => run(), 'wrong argument');" },
-    { filename: 'module.ts', source: "function f(test) { test('local test', () => run()); }" },
   ])(
     'should report the call without editing an unsupported context in $filename containing $source',
     ({ filename, source }) => {
@@ -101,6 +95,30 @@ describe('planAwait', () => {
       expect(root.toSource()).toBe(source);
     },
   );
+
+  it.each([
+    "use('not a test', () => run());",
+    "test('done callback', (done) => run());",
+    "test.skipIf(condition)('done callback', (done) => run());",
+    "test('typed callback', (): void => { run(); });",
+    "test('generator callback', function* () { run(); });",
+    "test(() => run(), 'wrong argument');",
+    "function f(test) { test('local test', () => run()); }",
+  ])('should report the call without editing a synchronous callback that cannot be made async in %s', (source) => {
+    // Arrange
+    const root = j(source);
+    const call = findCall(root, 'run');
+    const report = vi.fn();
+    const message = 'Cannot await run().';
+
+    // Act
+    const apply = planAwait(j, call, 'test.ts', report, message);
+
+    // Assert
+    expect(apply).toBeUndefined();
+    expect(report.mock.calls).toEqual([[call.node, message]]);
+    expect(root.toSource()).toBe(source);
+  });
 });
 
 describe('callsInsideOut', () => {

@@ -12,7 +12,10 @@ export function callResultPath(j: JSCodeshift, call: ASTPath<CallExpression>): A
   return j.AwaitExpression.check(call.parent.node) ? call.parent : call;
 }
 
-// Applying the plan builds the await expression and makes the enclosing test callback async if needed.
+// Where the call can be awaited does not depend on the enclosing function being a test: an async function or the top
+// level of an ES module can await, a synchronous function, a class body, a namespace or a CommonJS top level cannot.
+// The one exception is a synchronous `it` or `test` callback, which can be made async because the runner awaits it.
+// Applying the plan builds the await expression and makes that test callback async if needed.
 export function planAwait(
   j: JSCodeshift,
   path: ASTPath<CallExpression>,
