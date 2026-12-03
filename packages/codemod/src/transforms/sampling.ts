@@ -1,4 +1,5 @@
 import type { ASTPath, CallExpression, JSCodeshift, ObjectExpression } from 'jscodeshift';
+import { isNamedProperty } from './ast.js';
 import { findBinding, importedName } from './fastCheck.js';
 
 export function isPropertyInput(j: JSCodeshift, path: ASTPath<CallExpression>): boolean | undefined {
@@ -31,9 +32,7 @@ export function samplingOptions(
   const opts = j.ObjectExpression.check(params)
     ? params
     : j.objectExpression(params ? [j.objectProperty(j.identifier('numRuns'), params)] : []);
-  const keys = opts.properties.map((p) =>
-    j.ObjectProperty.check(p) && !p.computed && j.Identifier.check(p.key) ? p.key.name : undefined,
-  );
+  const keys = opts.properties.map((p) => (isNamedProperty(j, p) ? p.key.name : undefined));
   if (keys.includes(undefined) || new Set(keys).size !== keys.length || keys.includes('noPredicateExecution')) {
     return;
   }

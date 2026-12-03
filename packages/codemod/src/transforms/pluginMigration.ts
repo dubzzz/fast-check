@@ -3,11 +3,13 @@ import type {
   ASTPath,
   ArrayExpression,
   CallExpression,
-  SpreadElement,
   FileInfo,
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
+import { isFunctionExpression, isNamedMember, isStatementInList } from './ast.js';
+import type { Expression } from './ast.js';
+import { withComments } from './comments.js';
 import {
   findBinding,
   findBindings,
@@ -16,8 +18,6 @@ import {
   isReference,
 } from './fastCheck.js';
 import { parseFile } from './transformFile.js';
-
-export type Expression = Exclude<CallExpression['arguments'][number], SpreadElement>;
 
 type CallPath = ASTPath<CallExpression>;
 type Runner = 'assert' | 'check' | 'configureGlobal';
@@ -54,12 +54,7 @@ function runnerName(j: JSCodeshift, path: CallPath, call: CallExpression): strin
   }
   // Also recognize const fc = require('fast-check').
   const member = call.callee;
-  if (
-    !j.MemberExpression.check(member) ||
-    member.computed ||
-    !j.Identifier.check(member.property) ||
-    !j.Identifier.check(member.object)
-  ) {
+  if (!isNamedMember(j, member) || !j.Identifier.check(member.object)) {
     return;
   }
   const declaration = findBinding(j, path, member.object.name)?.parent;
@@ -121,8 +116,7 @@ function isSimple(j: JSCodeshift, value: Expression): boolean {
   return (
     j.Literal.check(value) ||
     j.Identifier.check(value) ||
-    j.FunctionExpression.check(value) ||
-    j.ArrowFunctionExpression.check(value) ||
+    isFunctionExpression(j, value) ||
     (j.ArrayExpression.check(value) && value.elements.every((item) => isExpression(j, item) && isSimple(j, item)))
   );
 }
@@ -140,7 +134,7 @@ function constantOptions(
     declaration.parent.node.kind !== 'const' ||
     declaration.parent.node.declarations.length !== 1 ||
     declaration.parent.node.comments?.length ||
-    !['Program', 'BlockStatement'].includes(declaration.parent.parent.node.type)
+    !isStatementInList(j, declaration.parent)
   ) {
     return undefined;
   }
@@ -346,7 +340,7 @@ export function migratePluginCalls(
         statements.unshift(statement.node);
       }
       if (statement.node.comments?.length && statements.length && !keepSettings) {
-        statements[0].comments = statement.node.comments;
+        withComments(statements[0], statement.node);
       }
       // configureGlobal({}) also clears previous parameters. Keep it if there is nothing to install.
       if (statements.length) {
@@ -385,7 +379,7 @@ export function migratePluginCalls(
   ${last.key}: ${last.value},
 };`;
             localOptions = j(template).find(j.ObjectExpression).nodes()[0];
-            localOptions.comments = object.comments;
+            withComments(localOptions, object);
           }
         }
       }

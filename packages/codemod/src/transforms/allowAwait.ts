@@ -1,4 +1,5 @@
 import type { ASTPath, Function, JSCodeshift } from 'jscodeshift';
+import { isFunctionExpression, isNamedMember } from './ast.js';
 import { findBindings } from './fastCheck.js';
 
 function isTestApi(j: JSCodeshift, path: ASTPath, node: unknown, names: string[]): boolean {
@@ -30,12 +31,7 @@ function testCallee(j: JSCodeshift, path: ASTPath, node: unknown): { parameteriz
     : j.TaggedTemplateExpression.check(node)
       ? node.tag
       : undefined;
-  if (
-    j.MemberExpression.check(callee) &&
-    !callee.computed &&
-    j.Identifier.check(callee.property) &&
-    ['each', 'skipIf', 'runIf'].includes(callee.property.name)
-  ) {
+  if (isNamedMember(j, callee) && ['each', 'skipIf', 'runIf'].includes(callee.property.name)) {
     const test = testCallee(j, path, callee.object);
     if (test) {
       return { parameterized: test.parameterized || callee.property.name === 'each' };
@@ -62,7 +58,7 @@ export function awaitContext(
       const test = parent.parent.node;
       const callee = j.CallExpression.check(test) ? testCallee(j, parent, test.callee) : undefined;
       if (
-        !(j.ArrowFunctionExpression.check(node) || j.FunctionExpression.check(node)) ||
+        !isFunctionExpression(j, node) ||
         !callee ||
         (!callee.parameterized && node.params.length) ||
         node.returnType ||

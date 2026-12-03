@@ -1,4 +1,5 @@
 import type { API, FileInfo } from 'jscodeshift';
+import { withComments } from '../comments.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
@@ -17,8 +18,7 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
 
-    const namespace = j.importNamespaceSpecifier(defaultSpecifier.local);
-    namespace.comments = defaultSpecifier.comments;
+    const namespace = withComments(j.importNamespaceSpecifier(defaultSpecifier.local), defaultSpecifier);
     const remainingSpecifiers = specifiers.filter((specifier) => specifier !== defaultSpecifier);
     if (remainingSpecifiers.length !== 0) {
       // Namespace and named imports cannot share a declaration.

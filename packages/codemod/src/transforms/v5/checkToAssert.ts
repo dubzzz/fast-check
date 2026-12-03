@@ -1,10 +1,8 @@
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
+import { isNamedMember, isStatementInList } from '../ast.js';
+import { withComments } from '../comments.js';
 import { findBinding, importedName, isReference } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
-
-function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
-  return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
-}
 
 type Usage = 'await' | 'promise' | 'sync' | 'unknown';
 
@@ -77,7 +75,7 @@ export default function transform(file: FileInfo, api: API): string {
   }
   function replaceStatement(path: ASTPath<Statement>, source: string | Statement[]) {
     const replacement = typeof source === 'string' ? statements(source) : source;
-    replacement[0].comments = path.node.comments;
+    withComments(replacement[0], path.node);
     path.replace(...replacement);
     changed = true;
   }
@@ -158,11 +156,9 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
     const member = path.parent.node;
     const then = path.parent.parent;
     if (
-      j.MemberExpression.check(member) &&
+      isNamedMember(j, member) &&
       member.object === path.node &&
-      !member.computed &&
       !member.optional &&
-      j.Identifier.check(member.property) &&
       member.property.name === 'then' &&
       j.CallExpression.check(then.node) &&
       then.node.callee === member &&
@@ -192,9 +188,7 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
       callback.params = [];
       path.replace(assertion.expression);
       assertion.expression = then.node;
-      declaration.comments = statement.node.comments;
-      statement.replace(declaration, assertion);
-      changed = true;
+      replaceStatement(statement, [declaration, assertion]);
       continue;
     }
 

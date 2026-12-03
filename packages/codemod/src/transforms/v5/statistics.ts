@@ -7,6 +7,7 @@ import type {
   Identifier,
   JSCodeshift,
 } from 'jscodeshift';
+import { isFunctionExpression } from '../ast.js';
 import { allowAwait } from '../allowAwait.js';
 import { findBinding, memberName } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
@@ -17,7 +18,7 @@ function canMoveLogger(
   path: ASTPath,
   log: unknown,
 ): log is Identifier | FunctionExpression | ArrowFunctionExpression {
-  if (j.ArrowFunctionExpression.check(log) || j.FunctionExpression.check(log)) {
+  if (isFunctionExpression(j, log)) {
     return true;
   }
   if (!j.Identifier.check(log)) {

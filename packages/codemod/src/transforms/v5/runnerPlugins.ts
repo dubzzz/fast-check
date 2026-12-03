@@ -1,5 +1,6 @@
 import type { API, FileInfo } from 'jscodeshift';
-import { migratePluginCalls, type Expression, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import type { Expression } from '../ast.js';
 import { reporting } from '../runnerReporting.js';
 
 function runnerPlugins(site: PluginCall): PluginEdit | undefined {
