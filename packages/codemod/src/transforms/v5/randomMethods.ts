@@ -1,6 +1,7 @@
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { isNamedMember } from '../ast.js';
 import { findBinding, findBindings } from '../bindings.js';
+import { resolveImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
@@ -11,11 +12,11 @@ export default function transform(file: FileInfo, api: API): string {
     if (!binding) {
       return false;
     }
-    const annotation = binding.node.typeAnnotation?.typeAnnotation;
-    if (!j.TSTypeReference.check(annotation)) {
+    const annotation = binding.node.typeAnnotation;
+    if (!j.TSTypeAnnotation.check(annotation) || !j.TSTypeReference.check(annotation.typeAnnotation)) {
       return false;
     }
-    const type = annotation.typeName;
+    const type = annotation.typeAnnotation.typeName;
     const qualified = j.TSQualifiedName.check(type);
     if (qualified && (!j.Identifier.check(type.right) || type.right.name !== 'Random')) {
       return false;
@@ -24,15 +25,8 @@ export default function transform(file: FileInfo, api: API): string {
     if (!j.Identifier.check(imported) || findBindings(j, binding, imported.name, 'type')) {
       return false;
     }
-    const specifierPath = findBinding(j, binding, imported.name)?.parent;
-    const declaration = specifierPath?.parent.node;
-    if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') {
-      return false;
-    }
-    const specifier = specifierPath.node;
-    return qualified
-      ? j.ImportNamespaceSpecifier.check(specifier) || j.ImportDefaultSpecifier.check(specifier)
-      : j.ImportSpecifier.check(specifier) && specifier.imported.name === 'Random';
+    const origin = resolveImport(j, binding, imported);
+    return origin?.source === 'fast-check' && origin.namedExport === (qualified ? undefined : 'Random');
   }
 
   let changed = false;

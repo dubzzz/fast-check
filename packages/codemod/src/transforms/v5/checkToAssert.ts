@@ -3,7 +3,7 @@ import { isNamedMember, isStatementInList, isConstIdentifierDeclarator } from '.
 import { withComments } from '../comments.js';
 import { localConstBinding, referencesOf, renameReferences } from '../bindings.js';
 import { reserveName, identifierNames } from '../names.js';
-import { importedName } from '../fastCheck.js';
+import { namedFastCheckExport } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
 
 type Usage = 'await' | 'promise' | 'sync' | 'unknown';
@@ -55,7 +55,7 @@ export default function transform(file: FileInfo, api: API): string {
 
   for (const path of root.find(j.CallExpression).paths()) {
     const { callee, arguments: args } = path.node;
-    if (importedName(j, path, callee) !== 'check') {
+    if (namedFastCheckExport(j, path, callee) !== 'check') {
       continue;
     }
     const report = (message: string) => reportAt(path.node, message);

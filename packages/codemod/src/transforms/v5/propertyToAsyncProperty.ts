@@ -1,21 +1,28 @@
-import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifier } from 'jscodeshift';
-import { withComments } from '../comments.js';
+import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { awaitContext } from '../allowAwait.js';
 import { findBinding, localConstBinding, referencesOf } from '../bindings.js';
-import { importedName, memberName } from '../fastCheck.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
+import {
+  namedFastCheckExport,
+  initialInputNamedFactory,
+  isAssertionRunner,
+  isNamedFastCheckMember,
+  isPropertyFactory,
+} from '../fastCheck.js';
+import { namedImports, renameImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, report, print } = parseFile(file, api);
+  const imports = root.find(j.ImportDeclaration);
   const calls = root.find(j.CallExpression).paths();
-  const properties = calls.filter((path) => importedName(j, path, path.node.callee) === 'property');
+  const properties = calls.filter((path) => namedFastCheckExport(j, path, path.node.callee) === 'property');
   const migrations: { property: ASTPath<CallExpression>; applyConsumers: (() => void)[] }[] = [];
 
   function planConsumer(use: ASTPath): (() => void) | undefined {
     const path = use.parent;
     const call = path.node;
-    const name = j.CallExpression.check(call) ? importedName(j, path, call.callee) : undefined;
+    const name = j.CallExpression.check(call) ? namedFastCheckExport(j, path, call.callee) : undefined;
     if (
       !j.CallExpression.check(call) ||
       call.optional ||
@@ -75,111 +82,69 @@ export default function transform(file: FileInfo, api: API): string {
 
   // Report assertions whose property cannot be traced, but leave existing async properties alone.
   for (const call of calls) {
-    const name = importedName(j, call, call.node.callee);
-    if (name !== 'assert' && name !== 'check') {
+    const name = namedFastCheckExport(j, call, call.node.callee);
+    if (!isAssertionRunner(name)) {
       continue;
     }
-    let input = call.get('arguments', 0);
-    if (j.Identifier.check(input.node)) {
-      const binding = findBinding(j, input, input.node.name);
-      if (j.VariableDeclarator.check(binding?.parent.node)) {
-        input = binding.parent.get('init');
-      }
-    }
-    const origin = j.CallExpression.check(input.node) ? importedName(j, input, input.node.callee) : undefined;
-    if (origin !== 'property' && origin !== 'asyncProperty') {
+    const origin = initialInputNamedFactory(j, call.get('arguments', 0));
+    if (!isPropertyFactory(origin)) {
       report(call.node, 'Cannot determine whether this assertion uses a synchronous fast-check property.');
     }
   }
 
-  const named = new Map<ImportSpecifier, { binding: ASTPath<Identifier>; calls: ASTPath<CallExpression>[] }>();
-  for (const { property } of migrations) {
-    if (!j.Identifier.check(property.node.callee)) {
-      continue;
-    }
-    const binding = findBinding(j, property, property.node.callee.name);
+  const named = Map.groupBy(migrations, ({ property }) => {
+    const { callee } = property.node;
+    return j.Identifier.check(callee) ? findBinding(j, property, callee.name) : undefined;
+  });
+
+  // Unsupported uses still need the old import. A replacement alias must be visible at every migrated call.
+  const importEdits: (() => void)[] = [];
+  const reserved = identifierNames(j, root);
+  for (const [binding, group] of named) {
     if (!binding || !j.ImportSpecifier.check(binding.parent.node)) {
       continue;
     }
-    let group = named.get(binding.parent.node);
-    if (!group) {
-      group = { binding, calls: [] };
-      named.set(binding.parent.node, group);
-    }
-    group.calls.push(property);
-  }
-
-  // Keep imports needed by unsupported uses; choose aliases that cannot capture shadowed bindings.
-  const importEdits: (() => void)[] = [];
-  const reserved = identifierNames(j, root);
-  for (const [specifier, group] of named) {
-    const binding = group.binding;
-    const declaration = binding.parent.parent.node;
+    const specifier = binding.parent;
+    const calls = group.map(({ property }) => property);
     const refs = referencesOf(j, binding);
-    const allMigrated = refs.every((ref) => group.calls.some((call) => call.node.callee === ref.node));
-    const existing = root
-      .find(j.ImportSpecifier, { imported: { name: 'asyncProperty' } })
-      .paths()
-      .find((path) => {
-        const local = path.node.local;
-        return (
-          j.Identifier.check(local) &&
-          group.calls.every(
-            (call) =>
-              importedName(j, call, local) === 'asyncProperty' &&
-              findBinding(j, call, local.name)?.parent.node === path.node,
-          )
-        );
-      });
+    const allMigrated = refs.every((ref) => calls.some((call) => call.node.callee === ref.node));
+    const existing = visibleNamedImport(j, imports, 'fast-check', 'asyncProperty', calls);
     let local: string;
-    if (existing && j.Identifier.check(existing.node.local)) {
-      local = existing.node.local.name;
+    if (existing !== undefined) {
+      local = existing;
       if (allMigrated) {
-        importEdits.push(() => {
-          declaration.specifiers = declaration.specifiers.filter((entry: ImportSpecifier) => entry !== specifier);
-        });
+        importEdits.push(() => specifier.prune());
       }
     } else if (allMigrated) {
       local = binding.node.name === 'property' && !reserved.has('asyncProperty') ? 'asyncProperty' : binding.node.name;
       reserved.add(local);
-      const replacement = withComments(
-        j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local)),
-        specifier,
-      );
-      importEdits.push(() => {
-        declaration.specifiers = declaration.specifiers.map((entry: ImportSpecifier) =>
-          entry === specifier ? replacement : entry,
-        );
-      });
+      const replacement = renameImport(j, specifier.node, 'asyncProperty', j.identifier(local));
+      importEdits.push(() => specifier.replace(replacement));
     } else {
       local = reserveNameWithSuffix(reserved, 'asyncProperty', 'ForProperty');
       const addition = j.importSpecifier(j.identifier('asyncProperty'), j.identifier(local));
-      importEdits.push(() => declaration.specifiers.push(addition));
+      importEdits.push(() => specifier.parent.get('specifiers').push(addition));
     }
     importEdits.push(() => {
-      for (const call of group.calls) call.node.callee = j.identifier(local);
+      for (const call of calls) call.node.callee = j.identifier(local);
     });
   }
 
   // References to the factory itself also escape analysis (for example, passing fc.property as a callback).
-  root.find(j.MemberExpression).forEach((path) => {
-    if (memberName(j, path, path.node) !== 'property') {
-      return;
-    }
+  function reportDetachedFactory(path: ASTPath): void {
     if (j.CallExpression.check(path.parent.node) && path.parent.node.callee === path.node) {
       return;
     }
     report(path.node, 'Cannot migrate a property factory passed around without a direct call.');
-  });
-  root.find(j.ImportSpecifier, { imported: { name: 'property' } }).forEach((path) => {
-    if (!j.Identifier.check(path.node.local) || importedName(j, path, path.node.local) !== 'property') {
-      return;
+  }
+  root.find(j.MemberExpression).forEach((path) => {
+    if (isNamedFastCheckMember(j, path, path.node, 'property')) {
+      reportDetachedFactory(path);
     }
-    for (const ref of referencesOf(j, path.get('local'))) {
-      if (j.CallExpression.check(ref.parent.node) && ref.parent.node.callee === ref.node) {
-        continue;
-      }
-      report(ref.node, 'Cannot migrate a property factory passed around without a direct call.');
+  });
+  namedImports(j, imports, 'fast-check', 'property').forEach((path) => {
+    if (namedFastCheckExport(j, path, path.node.local) === 'property') {
+      referencesOf(j, path.get('local')).forEach(reportDetachedFactory);
     }
   });
 
