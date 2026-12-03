@@ -34,13 +34,24 @@ function namespaceExports(j: JSCodeshift, declaration: ASTPath<TSModuleDeclarati
   return key;
 }
 
+// What a declare namespace or declare module declares is exported, with or without the export keyword.
+function isAmbient(j: JSCodeshift, declaration: ASTPath): boolean {
+  for (let p = declaration; p; p = p.parent) {
+    if (j.TSModuleDeclaration.check(p.node) && p.node.declare) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // ast-types groups block, loop and namespace declarations into the surrounding function or program.
 function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): Region {
   let functionScoped = false;
   for (let child = binding, p = binding.parent; p && p !== scope; child = p, p = p.parent) {
     if (j.TSModuleBlock.check(p.node)) {
       // A namespace body is a function scope: even its var declarations stay inside
-      return j.ExportNamedDeclaration.check(child.node) ? namespaceExports(j, p.parent) : p;
+      const exported = j.ExportNamedDeclaration.check(child.node) || isAmbient(j, p.parent);
+      return exported ? namespaceExports(j, p.parent) : p;
     }
     if (functionScoped) {
       continue;
