@@ -13,20 +13,53 @@ import {
  * It can be used to regenerate the compact data whenever ranges have to be updated.
  */
 function encodeGraphemeRanges(ranges: GraphemeRange[]): string {
-  const chunks: string[] = [];
-  let previousEnd = -1;
-  for (const range of ranges) {
-    const start = range[0];
-    const startChunk = (start - previousEnd - 1).toString(36);
-    if (range.length === 1) {
-      chunks.push(startChunk);
-      previousEnd = start;
-    } else {
-      chunks.push(`${startChunk}.${(range[1] - start).toString(36)}`);
-      previousEnd = range[1];
+  // From ranges to trits: each number is written as its bijective base-2 digits (1 and 2) followed by a 0
+  const trits: number[] = [];
+  const pushNumber = (value: number) => {
+    if (!Number.isInteger(value) || value < 0) {
+      throw new Error(`Unable to encode ${value}, ranges must be sorted, disjoint and non-adjacent`);
     }
+    const digits: number[] = [];
+    for (let remaining = value; remaining !== 0; remaining = (remaining - digits[0]) / 2) {
+      digits.unshift(2 - (remaining % 2));
+    }
+    trits.push(...digits, 0);
+  };
+  let previousEnd = 0;
+  for (const range of ranges) {
+    pushNumber(range[0] - previousEnd - 2);
+    pushNumber(rangeEnd(range) - range[0]);
+    previousEnd = rangeEnd(range);
   }
-  return chunks.join(',');
+  // From trits to characters: 4 trits per character, or 5 whenever the fifth one is a 2 and the four first ones are
+  // small enough (the decoder reads the trits of charCode % 92 + 80, ie. a value in [81, 171])
+  let encoded = '';
+  for (let index = 0; index < trits.length;) {
+    // Missing trits are filled with 1s: they never close any number, so they are ignored by the decoder
+    const [t0 = 1, t1 = 1, t2 = 1, t3 = 1, t4] = trits.slice(index, index + 5);
+    const lowTrits = t0 + 3 * t1 + 9 * t2 + 27 * t3;
+    const hasFifthTrit = lowTrits <= 9 && t4 === 2;
+    index += hasFifthTrit ? 5 : 4;
+    const charCode = (hasFifthTrit ? 162 : 81) + lowTrits - 80; // in [1, 91]
+    encoded += String.fromCharCode(charCode < 35 ? charCode + 92 : charCode); // skipping space, !, " and \
+  }
+  return encoded;
+}
+
+/**
+ * Arbitrary producing sorted, disjoint and non-adjacent ranges, the first one starting at 2 or above
+ */
+function encodableRangesArbitrary(): fc.Arbitrary<GraphemeRange[]> {
+  return fc.array(fc.tuple(fc.nat({ max: 0x10ffff }), fc.nat({ max: 0x10ffff }))).map((rawRanges) => {
+    const ranges: GraphemeRange[] = [];
+    let previousEnd = 0;
+    for (const [gap, length] of rawRanges) {
+      const start = previousEnd + 2 + gap;
+      ranges.push(length === 0 ? [start] : [start, start + length]);
+      previousEnd = start + length;
+    }
+    return ranges;
+  });
 }
 
 function rangeEnd(range: GraphemeRange): number {
@@ -62,34 +95,30 @@ function* codePointsOf(ranges: GraphemeRange[]): Generator<number> {
 }
 
 describe('decodeGraphemeRanges', () => {
-  it('should decode back any encoded sorted and disjoint ranges', () => {
-    fc.assert(
-      fc.property(
-        fc.array(
-          fc.tuple(fc.nat({ max: 0x1000 }), fc.option(fc.integer({ min: 1, max: 0x1000 }), { nil: undefined })),
-          {
-            minLength: 1,
-          },
-        ),
-        (rawRanges) => {
-          // Arrange
-          const ranges: GraphemeRange[] = [];
-          let previousEnd = -1;
-          for (const [gap, length] of rawRanges) {
-            const start = previousEnd + 1 + gap;
-            const range: GraphemeRange = length === undefined ? [start] : [start, start + length];
-            ranges.push(range);
-            previousEnd = rangeEnd(range);
-          }
-          const encoded = encodeGraphemeRanges(ranges);
+  it('should decode back any encoded sorted, disjoint and non-adjacent ranges', async () => {
+    await fc.assert(
+      fc.property(encodableRangesArbitrary(), (ranges) => {
+        // Arrange
+        const encoded = encodeGraphemeRanges(ranges);
 
-          // Act
-          const decoded = decodeGraphemeRanges(encoded);
+        // Act
+        const decoded = decodeGraphemeRanges(encoded);
 
-          // Assert
-          expect(decoded).toEqual(ranges);
-        },
-      ),
+        // Assert
+        expect(decoded).toEqual(ranges);
+      }),
+    );
+  });
+
+  it('should be fed with printable characters requiring no escaping', async () => {
+    await fc.assert(
+      fc.property(encodableRangesArbitrary(), (ranges) => {
+        // Arrange / Act
+        const encoded = encodeGraphemeRanges(ranges);
+
+        // Assert
+        expect(encoded).toMatch(/^[#-[\]-~]*$/); // all printable characters except space, !, " and \
+      }),
     );
   });
 });
