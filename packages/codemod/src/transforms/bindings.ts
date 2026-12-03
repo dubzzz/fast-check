@@ -1,12 +1,75 @@
-import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
+import type {
+  ASTPath,
+  FunctionDeclaration,
+  Identifier,
+  JSCodeshift,
+  TSModuleBlock,
+  TSModuleDeclaration,
+  VariableDeclarator,
+} from 'jscodeshift';
 import { isConstIdentifierDeclarator, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
-// ast-types groups block and loop declarations into the surrounding function or program.
-function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): ASTPath {
-  for (let p = binding.parent; p && p !== scope; p = p.parent) {
+// A region is the block, namespace body or scope path a declaration is visible in, or the key that every body of
+// the same namespace shares for the members they export.
+type Region = object;
+
+const namespaceExportsByContainer = new WeakMap<Region, Map<string, Region>>();
+
+// TypeScript merges the bodies of a namespace declared several times in the same region: what one body exports is
+// visible in all of them, but not outside the namespace.
+function namespaceExports(j: JSCodeshift, declaration: ASTPath<TSModuleDeclaration>): Region {
+  const { id } = declaration.node;
+  const name = j.Identifier.check(id) ? id.name : j.StringLiteral.check(id) ? `'${id.value}'` : undefined;
+  if (name === undefined) {
+    return declaration;
+  }
+  // namespace A.B nests the declaration of B in the one of A, and is equivalent to A exporting B
+  const container = j.TSModuleDeclaration.check(declaration.parent.node)
+    ? namespaceExports(j, declaration.parent)
+    : bindingRegion(j, declaration, declaration.scope.path);
+  const keys = namespaceExportsByContainer.get(container) ?? new Map<string, Region>();
+  namespaceExportsByContainer.set(container, keys);
+  const key = keys.get(name) ?? {};
+  keys.set(name, key);
+  return key;
+}
+
+// What a declare namespace or declare module declares is exported, with or without the export keyword, unless its
+// body holds an export declaration such as export {}.
+function isImplicitlyExported(j: JSCodeshift, body: ASTPath<TSModuleBlock>): boolean {
+  const hasExportDeclaration = body.node.body.some(
+    (statement) =>
+      (j.ExportNamedDeclaration.check(statement) && !statement.declaration) ||
+      j.ExportAllDeclaration.check(statement) ||
+      j.TSExportAssignment.check(statement),
+  );
+  if (hasExportDeclaration) {
+    return false;
+  }
+  for (let p = body.parent; p; p = p.parent) {
+    if (j.TSModuleDeclaration.check(p.node) && p.node.declare) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// ast-types groups block, loop and namespace declarations into the surrounding function or program.
+function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): Region {
+  let functionScoped = false;
+  for (let child = binding, p = binding.parent; p && p !== scope; child = p, p = p.parent) {
+    if (j.TSModuleBlock.check(p.node)) {
+      // A namespace body is a function scope: even its var declarations stay inside
+      const exported = j.ExportNamedDeclaration.check(child.node) || isImplicitlyExported(j, p);
+      return exported ? namespaceExports(j, p.parent) : p;
+    }
+    if (functionScoped) {
+      continue;
+    }
     if (j.VariableDeclaration.check(p.node) && p.node.kind === 'var') {
-      return scope;
+      functionScoped = true;
+      continue;
     }
     if (
       j.BlockStatement.check(p.node) ||
@@ -23,32 +86,55 @@ function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): ASTPat
   return scope;
 }
 
+// These transforms preserve enum declarations. Cache all names per scope so
+// repeated reference lookups do not traverse the same subtree again.
+const enumBindingsByScope = new WeakMap<ASTPath['scope'], Map<string, ASTPath[]>>();
+
+function enumBindings(j: JSCodeshift, scope: ASTPath['scope']): Map<string, ASTPath[]> {
+  const cached = enumBindingsByScope.get(scope);
+  if (cached) return cached;
+  const bindings = new Map<string, ASTPath[]>();
+  j(scope.path)
+    .find(j.TSEnumDeclaration)
+    .forEach((declaration) => {
+      if (declaration.scope !== scope || !j.Identifier.check(declaration.node.id)) return;
+      const name = declaration.node.id.name;
+      const ids = bindings.get(name) ?? [];
+      ids.push(declaration.get('id'));
+      bindings.set(name, ids);
+    });
+  enumBindingsByScope.set(scope, bindings);
+  return bindings;
+}
+
 export function findBindings(
   j: JSCodeshift,
   path: ASTPath,
   name: string,
   namespace: 'value' | 'type' = 'value',
 ): ASTPath[] | undefined {
-  const enclosing = new Set<ASTPath>();
-  for (let p = path; p; p = p.parentPath) enclosing.add(p);
+  const enclosing = new Set<Region>();
+  for (let p = path; p; p = p.parentPath) {
+    enclosing.add(p);
+    if (j.TSModuleDeclaration.check(p.value)) {
+      enclosing.add(namespaceExports(j, p as ASTPath<TSModuleDeclaration>));
+    }
+  }
   for (let scope = path.scope; scope; scope = scope.parent) {
     const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
-    if (!Object.hasOwn(names, name)) {
-      continue;
+    const bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
+    // ast-types omits named class-expression bindings and TypeScript enums.
+    if (j.ClassExpression.check(scope.path.node) && scope.path.node.id?.name === name) {
+      bindings.push(scope.path.get('id'));
     }
-    const bindings: ASTPath[] = names[name];
-    const regions = new Map<ASTPath, ASTPath[]>();
-    for (const binding of bindings) {
-      const region = bindingRegion(j, binding, scope.path);
-      const group = regions.get(region) ?? [];
-      group.push(binding);
-      regions.set(region, group);
-    }
+    bindings.push(...(enumBindings(j, scope).get(name) ?? []));
+    const regions = Map.groupBy(bindings, (binding) => bindingRegion(j, binding, scope.path));
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {
       const visible = regions.get(region);
       if (visible) {
-        return visible;
+        // A named function expression can be recorded more than once by ast-types.
+        return [...new Map(visible.map((binding) => [binding.node, binding])).values()];
       }
     }
   }

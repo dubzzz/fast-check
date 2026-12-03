@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { j } from './__test-helpers__/ast.js';
-import { isConstIdentifierDeclarator, isVariable } from './ast.js';
+import { isConstIdentifierDeclarator, isIdentifierParameter, isVariable } from './ast.js';
 
 describe('isConstIdentifierDeclarator', () => {
   it.each([
@@ -27,6 +27,30 @@ describe('isConstIdentifierDeclarator', () => {
 
     // Assert
     expect(accepted).toBe(false);
+  });
+});
+
+describe('isIdentifierParameter', () => {
+  it.each([
+    { source: 'function f(x) {}', expected: true },
+    { source: 'const f = function (x: number) {};', expected: true },
+    { source: 'const f = (x) => x;', expected: true },
+    { source: 'class C { m(x) {} }', expected: true },
+    { source: 'function f(x = 1) {}', expected: false },
+    { source: 'function f({ x }) {}', expected: false },
+    { source: 'function f(...x) {}', expected: false },
+    { source: 'function x() {}', expected: false },
+    { source: 'const x = 1;', expected: false },
+    { source: 'try {} catch (x) {}', expected: false },
+  ])('should tell whether x is a plain parameter in $source', ({ source, expected }) => {
+    // Arrange
+    const identifier = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
+
+    // Act
+    const parameter = isIdentifierParameter(j, identifier);
+
+    // Assert
+    expect(parameter).toBe(expected);
   });
 });
 

@@ -7,9 +7,9 @@ import type {
   Identifier,
   JSCodeshift,
 } from 'jscodeshift';
-import { isFunctionExpression } from '../ast.js';
+import { isFunctionExpression, isIdentifierParameter } from '../ast.js';
 import { allowAwait } from '../allowAwait.js';
-import { findFunctionOrConstDeclaration } from '../bindings.js';
+import { findBinding, findFunctionOrConstDeclaration } from '../bindings.js';
 import { isNamedFastCheckMember } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
 import { parseFile } from '../transformFile.js';
@@ -25,7 +25,13 @@ function canMoveLogger(
   if (!j.Identifier.check(log)) {
     return false;
   }
-  return findFunctionOrConstDeclaration(j, path, log) !== undefined;
+  // A logger is a function or undefined, and v4 and logStatistics both fall back to console.log on undefined: the
+  // reference only has to keep its value until logStatistics reads it, once the statistics are awaited.
+  const binding = findBinding(j, path, log.name);
+  return (
+    findFunctionOrConstDeclaration(j, path, log) !== undefined ||
+    (binding !== undefined && isIdentifierParameter(j, binding))
+  );
 }
 
 function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {

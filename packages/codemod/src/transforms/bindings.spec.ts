@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { findCall, j } from './__test-helpers__/ast.js';
 import { findBinding, findBindings, localConstBinding, referencesOf, renameReferences } from './bindings.js';
 
@@ -31,6 +31,27 @@ describe('referencesOf', () => {
 });
 
 describe('findBindings', () => {
+  it.each(['value', 'type'] as const)('should reuse enum scans across names in the %s namespace', (namespace) => {
+    // Arrange
+    const root = j('enum First { A } enum Second { B } use(First, Second);');
+    const call = findCall(root, 'use');
+    const declarations = root.find(j.TSEnumDeclaration).nodes();
+    const observedJ = Object.assign(vi.fn(j), j);
+
+    // Act
+    const first = findBindings(observedJ, call, 'First', namespace);
+    const second = findBindings(observedJ, call, 'Second', namespace);
+    const missing = findBindings(observedJ, call, 'Missing', namespace);
+    const repeated = findBindings(observedJ, call, 'First', namespace);
+
+    // Assert
+    expect(first?.map((binding) => binding.node)).toEqual([declarations[0].id]);
+    expect(second?.map((binding) => binding.node)).toEqual([declarations[1].id]);
+    expect(missing).toBeUndefined();
+    expect(repeated).toEqual(first);
+    expect(observedJ).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     { location: 'inside', namespace: 'type', expectedKind: 'type' },
     { location: 'outside', namespace: 'type', expectedKind: undefined },
@@ -85,8 +106,100 @@ describe('findBindings', () => {
     },
     { source: 'const x = outer; { class x {} use(x); }', parentType: 'ClassDeclaration', initializer: undefined },
     {
+      source: 'const x = outer; const D = class x { method() { use(x); } };',
+      parentType: 'ClassExpression',
+      initializer: undefined,
+    },
+    {
       source: 'const x = outer; const D = class x { method(x) { use(x); } };',
       parentType: 'ClassMethod',
+      initializer: undefined,
+    },
+    { source: 'const x = outer; { enum x { A } use(x); }', parentType: 'TSEnumDeclaration', initializer: undefined },
+    { source: 'const x = outer; { enum x { A } } use(x);', parentType: 'VariableDeclarator', initializer: 'outer' },
+    {
+      source: 'const x = outer; namespace N { export enum x { A } use(x); }',
+      parentType: 'TSEnumDeclaration',
+      initializer: undefined,
+    },
+    {
+      source: 'const x = outer; namespace N { export enum x { A } } use(x);',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; namespace N { export const x = inner; } use(x);',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; namespace N { { var x = inner; } use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      // The bodies of a namespace share what they export, not their other declarations
+      source: 'const x = outer; namespace N { export const x = inner; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source: 'const x = outer; namespace N { const x = inner; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; namespace N { export const x = inner; } namespace M { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      // namespace A.B is equivalent to A exporting B
+      source:
+        'const x = outer; namespace A { export namespace B { export const x = inner; } } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source:
+        'const x = outer; namespace A.B { export const x = inner; } namespace A { export namespace B { use(x); } }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source: 'const x = outer; namespace A { export const x = inner; } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source: 'const x = outer; namespace A { namespace B { export const x = inner; } } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      // What a declare namespace declares is exported
+      source: 'const x = outer; declare namespace N { const x: number; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: undefined,
+    },
+    {
+      source: 'const x = outer; declare namespace A { namespace B { const x: number; } } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: undefined,
+    },
+    {
+      source: 'const x = outer; declare namespace N { const x: number; } use(x);',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; declare namespace N { const x: number; export {}; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; const f = function x() { use(x); };',
+      parentType: 'FunctionExpression',
       initializer: undefined,
     },
     {
