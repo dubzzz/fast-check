@@ -6,7 +6,7 @@ import type {
   TSModuleDeclaration,
   VariableDeclarator,
 } from 'jscodeshift';
-import { isConstIdentifierDeclarator, isReference } from './ast.js';
+import { isConstIdentifierDeclarator, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
 // A region is the block, namespace body or scope path a declaration is visible in, or the key that every body of
@@ -140,7 +140,7 @@ export function referencesOf(j: JSCodeshift, binding: ASTPath<Identifier>): ASTP
   return j(binding.scope.path)
     .find(j.Identifier, { name })
     .filter(
-      (ref) => ref.node !== binding.node && isReference(j, ref) && findBinding(j, ref, name)?.node === binding.node,
+      (ref) => ref.node !== binding.node && isVariable(j, ref) && findBinding(j, ref, name)?.node === binding.node,
     )
     .paths();
 }
