@@ -117,6 +117,26 @@ describe('findBindings', () => {
     { source: 'const x = outer; { enum x { A } use(x); }', parentType: 'TSEnumDeclaration', initializer: undefined },
     { source: 'const x = outer; { enum x { A } } use(x);', parentType: 'VariableDeclarator', initializer: 'outer' },
     {
+      source: 'const x = outer; namespace N { export enum x { A } use(x); }',
+      parentType: 'TSEnumDeclaration',
+      initializer: undefined,
+    },
+    {
+      source: 'const x = outer; namespace N { export enum x { A } } use(x);',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; namespace N { export const x = inner; } use(x);',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; namespace N { { var x = inner; } use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
       source: 'const x = outer; const f = function x() { use(x); };',
       parentType: 'FunctionExpression',
       initializer: undefined,

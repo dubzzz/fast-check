@@ -2,11 +2,19 @@ import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDec
 import { isConstIdentifierDeclarator, isReference } from './ast.js';
 import { withComments } from './comments.js';
 
-// ast-types groups block and loop declarations into the surrounding function or program.
+// ast-types groups block, loop and namespace declarations into the surrounding function or program.
 function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): ASTPath {
+  let functionScoped = false;
   for (let p = binding.parent; p && p !== scope; p = p.parent) {
+    if (j.TSModuleBlock.check(p.node)) {
+      return p; // a namespace body is a function scope: even its var declarations stay inside
+    }
+    if (functionScoped) {
+      continue;
+    }
     if (j.VariableDeclaration.check(p.node) && p.node.kind === 'var') {
-      return scope;
+      functionScoped = true;
+      continue;
     }
     if (
       j.BlockStatement.check(p.node) ||
