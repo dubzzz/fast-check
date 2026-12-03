@@ -9,12 +9,21 @@ function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
     j.ImportSpecifier.check(parent) ||
     j.ImportDefaultSpecifier.check(parent) ||
     j.ImportNamespaceSpecifier.check(parent)
-  )
+  ) {
     return path.name === 'local';
-  if (j.ExportSpecifier.check(parent)) return path.name === 'local' && !path.parent.parent.node.source;
-  if ((path.name === 'key' || path.name === 'property') && !parent.computed) return false;
-  if (j.TSQualifiedName.check(parent) && path.name === 'right') return false;
-  if (path.name === 'label') return false;
+  }
+  if (j.ExportSpecifier.check(parent)) {
+    return path.name === 'local' && !path.parent.parent.node.source;
+  }
+  if ((path.name === 'key' || path.name === 'property') && !parent.computed) {
+    return false;
+  }
+  if (j.TSQualifiedName.check(parent) && path.name === 'right') {
+    return false;
+  }
+  if (path.name === 'label') {
+    return false;
+  }
   return true;
 }
 
@@ -33,7 +42,9 @@ export default function transform(file: FileInfo, api: API): string {
   });
   root.find(j.ImportDeclaration, { source: { value: 'fast-check' } }).forEach(({ node }) => {
     node.specifiers = node.specifiers?.map((specifier) => {
-      if (!j.ImportSpecifier.check(specifier) || specifier.imported.name !== 'asyncProperty') return specifier;
+      if (!j.ImportSpecifier.check(specifier) || specifier.imported.name !== 'asyncProperty') {
+        return specifier;
+      }
       let local = specifier.local;
       if (local?.name === 'asyncProperty' && !propertyInUse) {
         const references = root
@@ -41,19 +52,24 @@ export default function transform(file: FileInfo, api: API): string {
           .filter((path) => isVariable(j, path) && findBinding(j, path, 'asyncProperty')?.parent.node === specifier);
         references.forEach((path) => {
           const parent = path.parent.node;
-          if ((j.Property.check(parent) || j.ObjectProperty.check(parent)) && parent.shorthand)
+          if ((j.Property.check(parent) || j.ObjectProperty.check(parent)) && parent.shorthand) {
             parent.shorthand = false;
+          }
           const renamed = Object.assign(j.identifier('property'), { comments: path.node.comments });
-          if (j.ExportSpecifier.check(parent))
+          if (j.ExportSpecifier.check(parent)) {
             path.parent.replace(j.exportSpecifier.from({ ...parent, local: renamed }));
-          else path.replace(renamed);
+          } else {
+            path.replace(renamed);
+          }
         });
         local = j.identifier('property');
       }
       changed = true;
       const renamed = j.importSpecifier(j.identifier('property'), local);
       renamed.comments = specifier.comments;
-      if ('importKind' in specifier) Object.assign(renamed, { importKind: specifier.importKind });
+      if ('importKind' in specifier) {
+        Object.assign(renamed, { importKind: specifier.importKind });
+      }
       return renamed;
     });
   });

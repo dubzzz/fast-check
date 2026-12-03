@@ -12,15 +12,21 @@ type Usage = 'await' | 'promise' | 'sync' | 'unknown';
 
 function classifyUse(j: JSCodeshift, path: ASTPath): Usage {
   const parent = path.parent.node;
-  if (j.AwaitExpression.check(parent)) return 'await';
-  if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) return 'unknown';
+  if (j.AwaitExpression.check(parent)) {
+    return 'await';
+  }
+  if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) {
+    return 'unknown';
+  }
   const name =
     !parent.computed && j.Identifier.check(parent.property)
       ? parent.property.name
       : parent.computed && j.StringLiteral.check(parent.property)
         ? parent.property.value
         : undefined;
-  if (name === undefined) return 'unknown';
+  if (name === undefined) {
+    return 'unknown';
+  }
   return ['then', 'catch', 'finally'].includes(name) ? 'promise' : 'sync';
 }
 
@@ -50,7 +56,9 @@ export default function transform(file: FileInfo, api: API): string {
       .paths();
   }
   function bindingUses(binding: Identifier, seen = new Set<Identifier>()): Usage[] {
-    if (seen.has(binding)) return ['unknown'];
+    if (seen.has(binding)) {
+      return ['unknown'];
+    }
     seen.add(binding);
     return references(binding).flatMap((ref) => {
       const declarator = ref.parent.node;
@@ -80,7 +88,9 @@ export default function transform(file: FileInfo, api: API): string {
 
   for (const path of root.find(j.CallExpression).paths()) {
     const { callee, arguments: args } = path.node;
-    if (importedName(j, path, callee) !== 'check') continue;
+    if (importedName(j, path, callee) !== 'check') {
+      continue;
+    }
     const report = (message: string) => reportUnsupported(api, path.node, message);
     const property = args[0];
     if (
