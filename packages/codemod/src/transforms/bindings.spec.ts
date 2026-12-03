@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findCall, j } from './__test-helpers__/ast.js';
-import {
-  findBinding,
-  findBindings,
-  localConstBinding,
-  isVariable,
-  referencesOf,
-  renameReferences,
-} from './bindings.js';
+import { findBinding, findBindings, localConstBinding, referencesOf, renameReferences } from './bindings.js';
 
 describe('referencesOf', () => {
   // Each reference is given as [type of its parent node, where it sits in that parent], 0 being the first call argument
@@ -141,43 +134,6 @@ describe('findBinding', () => {
 
     // Assert
     expect(binding?.node).toBe(value);
-  });
-});
-
-describe('isVariable', () => {
-  it.each([
-    { source: "import { x as local } from 'module';", field: 'imported', expected: false },
-    { source: "import { remote as x } from 'module';", field: 'local', expected: true },
-    { source: "import x from 'module';", field: 'local', expected: true },
-    { source: "import * as x from 'module';", field: 'local', expected: true },
-    { source: 'const x = 1; export { x as remote };', field: 'local', expected: true },
-    { source: "export { x as remote } from 'module';", field: 'local', expected: false },
-    { source: 'const local = 1; export { local as x };', field: 'exported', expected: false },
-    { source: 'object.x;', field: 'property', expected: false },
-    { source: 'object[x];', field: 'property', expected: true },
-    { source: 'const object = { x: value };', field: 'key', expected: false },
-    { source: 'const object = { [x]: value };', field: 'key', expected: true },
-    { source: 'const object = { x };', field: 'value', expected: true },
-    { source: 'class C { x = 1; }', field: 'key', expected: false },
-    { source: 'class C { [x] = 1; }', field: 'key', expected: true },
-    { source: 'interface T { x: string; }', field: 'key', expected: false },
-    { source: 'interface T { x(): void; }', field: 'key', expected: false },
-    { source: 'type T = Namespace.x;', field: 'right', expected: false },
-    { source: 'type T = x.Member;', field: 'left', expected: true },
-    { source: 'x: while (true) { break x; }', field: 'label', expected: false },
-  ] as const)('should classify $source at $field', ({ source, field, expected }) => {
-    // Arrange
-    const root = j(source);
-    const identifier = root
-      .find(j.Identifier, { name: 'x' })
-      .paths()
-      .find((path) => path.name === field)!;
-
-    // Act
-    const variable = isVariable(j, identifier);
-
-    // Assert
-    expect(variable).toBe(expected);
   });
 });
 

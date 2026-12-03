@@ -1,8 +1,9 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { withComments } from '../comments.js';
-import { findBinding, isVariable, renameReferences } from '../bindings.js';
+import { findBinding, renameReferences } from '../bindings.js';
 import { memberName } from '../fastCheck.js';
 import { parseFile } from '../transformFile.js';
+import { isVariable } from '../ast.js';
 
 export default function transform(file: FileInfo, api: API): string {
   const { j, root, print } = parseFile(file, api);
