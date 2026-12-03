@@ -37,13 +37,18 @@ export interface JsonSharedConstraints {
 }
 
 /**
+ * `ObjectConstraints` derived from a `JsonSharedConstraints`
+ */
+export type JsonObjectConstraints = Required<Pick<ObjectConstraints, 'key' | 'values'>> &
+  Pick<ObjectConstraints, 'depthSize' | 'maxDepth'>;
+
+/**
  * Derive `ObjectConstraints` from a `JsonSharedConstraints`
  */
-
 export function jsonConstraintsBuilder(
   stringArbitrary: Arbitrary<string>,
   constraints: Readonly<JsonSharedConstraints>,
-): ObjectConstraints {
+): JsonObjectConstraints {
   const { depthSize, maxDepth } = constraints;
   const key = stringArbitrary;
   const values = [

@@ -1,8 +1,17 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { string } from './string.js';
-import type { JsonSharedConstraints, JsonValue } from './_internals/helpers/JsonConstraintsBuilder.js';
+import type {
+  JsonArray,
+  JsonObject,
+  JsonSharedConstraints,
+  JsonValue,
+} from './_internals/helpers/JsonConstraintsBuilder.js';
 import { jsonConstraintsBuilder } from './_internals/helpers/JsonConstraintsBuilder.js';
-import { anything } from './anything.js';
+import { array } from './array.js';
+import { dictionary } from './dictionary.js';
+import { letrec } from './letrec.js';
+import { oneof } from './oneof.js';
+import { createDepthIdentifier } from './_internals/helpers/DepthContext.js';
 
 export type { JsonSharedConstraints, JsonValue };
 
@@ -21,5 +30,16 @@ export type { JsonSharedConstraints, JsonValue };
  */
 export function jsonValue(constraints: Readonly<JsonSharedConstraints> = {}): Arbitrary<JsonValue> {
   const stringArbitrary = string({ unit: constraints.stringUnit });
-  return anything(jsonConstraintsBuilder(stringArbitrary, constraints)) as Arbitrary<JsonValue>;
+  const { key, values, depthSize, maxDepth } = jsonConstraintsBuilder(stringArbitrary, constraints);
+  // Same values as `anything(jsonConstraintsBuilder(stringArbitrary, constraints))`, but without relying
+  // on `anything` so that bundles do not get the code of the features of `anything` not needed by JSON values
+  // (sets, maps, typed arrays, sparse arrays, boxed values...)
+  const depthIdentifier = createDepthIdentifier();
+  const baseArb = oneof(...values) as Arbitrary<JsonValue>;
+  return letrec<{ value: JsonValue; key: string; array: JsonArray; object: JsonObject }>((tie) => ({
+    value: oneof({ maxDepth, depthSize, depthIdentifier }, baseArb, tie('array'), tie('object')),
+    key,
+    array: array(tie('value'), { depthIdentifier }),
+    object: dictionary(tie('key'), tie('value'), { noNullPrototype: true, depthIdentifier }),
+  })).value;
 }
