@@ -4,7 +4,6 @@ import {
   namedFastCheckExport,
   namedFastCheckExportOrRequire,
   constantInputNamedFactory,
-  initialInputNamedFactory,
   isFastCheckNamespace,
   isNamedFastCheckMember,
 } from './fastCheck.js';
@@ -73,16 +72,13 @@ describe('namedFastCheckExportOrRequire', () => {
   });
 });
 
-describe.each([
-  { name: 'constantInputNamedFactory', namedFactory: constantInputNamedFactory, mutableExpected: undefined },
-  { name: 'initialInputNamedFactory', namedFactory: initialInputNamedFactory, mutableExpected: 'property' },
-] as const)('$name', ({ namedFactory, mutableExpected }) => {
+describe('constantInputNamedFactory', () => {
   it.each([
     { source: 'use(fc.property());', expected: 'property' },
     { source: "use(fc['property']());", expected: undefined },
     { source: 'const input = fc.property(); use(input);', expected: 'property' },
-    { source: 'let input = fc.property(); use(input);', expected: mutableExpected },
-    { source: 'var input = fc.property(); use(input);', expected: mutableExpected },
+    { source: 'let input = fc.property(); use(input);', expected: undefined },
+    { source: 'var input = fc.property(); use(input);', expected: undefined },
     { source: 'const { input } = fc.property(); use(input);', expected: undefined },
     { source: 'const [input] = fc.property(); use(input);', expected: undefined },
     { source: 'const input = fc.property(); function f(input) { use(input); }', expected: undefined },
@@ -93,7 +89,7 @@ describe.each([
     const input = findCall(root, 'use').get('arguments', 0);
 
     // Act
-    const name = namedFactory(j, input);
+    const name = constantInputNamedFactory(j, input);
 
     // Assert
     expect(name).toBe(expected);

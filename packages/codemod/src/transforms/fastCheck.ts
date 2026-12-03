@@ -46,27 +46,15 @@ export function isPropertyFactory(name: string | undefined): boolean {
   return name === 'property' || name === 'asyncProperty';
 }
 
-function namedFactory(j: JSCodeshift, definition: ASTPath): string | undefined {
-  if (j.CallExpression.check(definition.node)) {
-    return namedFastCheckExport(j, definition, definition.node.callee);
-  }
-}
-
 // The fast-check export that builds the input, as `property` for `const input = fc.property(...)`.
 // Sampling may rely only on a stable initializer.
 export function constantInputNamedFactory(j: JSCodeshift, input: ASTPath): string | undefined {
   const binding = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name) : undefined;
   const declaration = binding?.name === 'id' ? binding.parent : undefined;
-  return namedFactory(j, isConstIdentifierDeclarator(j, declaration) ? declaration.get('init') : input);
-}
-
-// Like constantInputNamedFactory, but also reads the initializer of a let or var.
-// propertyToAsyncProperty only uses this to avoid adding a second await around an
-// already asynchronous factory, including one initially assigned to let or var.
-export function initialInputNamedFactory(j: JSCodeshift, input: ASTPath): string | undefined {
-  const binding = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name) : undefined;
-  const declaration = binding?.name === 'id' ? binding.parent : undefined;
-  return namedFactory(j, j.VariableDeclarator.check(declaration?.node) ? declaration.get('init') : input);
+  const definition = isConstIdentifierDeclarator(j, declaration) ? declaration.get('init') : input;
+  if (j.CallExpression.check(definition.node)) {
+    return namedFastCheckExport(j, definition, definition.node.callee);
+  }
 }
 
 // Like namedFastCheckExport, but also resolves `fc.check` for `const fc = require('fast-check')`.
