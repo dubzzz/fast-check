@@ -137,6 +137,22 @@ describe('findBindings', () => {
       initializer: 'inner',
     },
     {
+      // The bodies of a namespace share what they export, not their other declarations
+      source: 'const x = outer; namespace N { export const x = inner; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source: 'const x = outer; namespace N { const x = inner; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; namespace N { export const x = inner; } namespace M { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
       source: 'const x = outer; const f = function x() { use(x); };',
       parentType: 'FunctionExpression',
       initializer: undefined,
