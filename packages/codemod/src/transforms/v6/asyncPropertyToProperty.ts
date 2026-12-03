@@ -1,6 +1,6 @@
 import type { API, FileInfo } from 'jscodeshift';
 import { referencesOf, renameReferences } from '../bindings.js';
-import { isFastCheckMember } from '../fastCheck.js';
+import { isNamedFastCheckMember } from '../fastCheck.js';
 import { namedImports, renameImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 import { isVariable } from '../ast.js';
@@ -11,7 +11,7 @@ export default function transform(file: FileInfo, api: API): string {
   const propertyInUse = root.find(j.Identifier, { name: 'property' }).some((path) => isVariable(j, path));
 
   root.find(j.MemberExpression).forEach((path) => {
-    if (isFastCheckMember(j, path, path.node, 'asyncProperty')) {
+    if (isNamedFastCheckMember(j, path, path.node, 'asyncProperty')) {
       path.node.property.name = 'property';
       changed = true;
     }

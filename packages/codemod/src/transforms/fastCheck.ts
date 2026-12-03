@@ -8,7 +8,9 @@ export function isFastCheckNamespace(j: JSCodeshift, path: ASTPath, node: unknow
   return binding?.source === 'fast-check' && !binding.typeOnly && binding.namedExport === undefined;
 }
 
-export function isFastCheckMember(
+// A fast-check member written with a dot, as in `fc.property`. Computed access, as in `fc['property']`, is not
+// matched: the transforms read and rewrite the property as an identifier.
+export function isNamedFastCheckMember(
   j: JSCodeshift,
   path: ASTPath,
   node: unknown,
@@ -22,7 +24,7 @@ export function isFastCheckMember(
 }
 
 export function importedName(j: JSCodeshift, path: ASTPath, node: unknown): string | undefined {
-  if (isFastCheckMember(j, path, node)) {
+  if (isNamedFastCheckMember(j, path, node)) {
     return node.property.name;
   }
   const binding = resolveImport(j, path, node);

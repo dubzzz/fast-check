@@ -6,7 +6,7 @@ import {
   constantInputFactoryName,
   initialInputFactoryName,
   isFastCheckNamespace,
-  isFastCheckMember,
+  isNamedFastCheckMember,
 } from './fastCheck.js';
 
 describe('importedName', () => {
@@ -117,21 +117,24 @@ describe('isFastCheckNamespace', () => {
   });
 });
 
-describe('isFastCheckMember', () => {
+describe('isNamedFastCheckMember', () => {
   it.each([
     { expression: 'fc.property', member: 'property', expected: true },
     { expression: 'fc.property', member: 'assert', expected: false },
     { expression: 'fc.property', member: undefined, expected: true },
     { expression: "fc['property']", member: 'property', expected: false },
     { expression: 'other.property', member: 'property', expected: false },
-  ] as const)('should identify $expression as member $member', ({ expression, member, expected }) => {
-    // Arrange
-    const call = findCall(j(`import * as fc from 'fast-check'; use(${expression});`), 'use');
+  ] as const)(
+    'should tell whether $expression is the fast-check member $member written with a dot',
+    ({ expression, member, expected }) => {
+      // Arrange
+      const call = findCall(j(`import * as fc from 'fast-check'; use(${expression});`), 'use');
 
-    // Act
-    const matched = isFastCheckMember(j, call, call.node.arguments[0], member);
+      // Act
+      const matched = isNamedFastCheckMember(j, call, call.node.arguments[0], member);
 
-    // Assert
-    expect(matched).toBe(expected);
-  });
+      // Assert
+      expect(matched).toBe(expected);
+    },
+  );
 });

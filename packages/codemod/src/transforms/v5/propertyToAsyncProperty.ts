@@ -6,7 +6,7 @@ import {
   importedName,
   initialInputFactoryName,
   isAssertionRunner,
-  isFastCheckMember,
+  isNamedFastCheckMember,
   isPropertyFactory,
 } from '../fastCheck.js';
 import { namedImports, renameImport, visibleNamedImport } from '../imports.js';
@@ -138,7 +138,7 @@ export default function transform(file: FileInfo, api: API): string {
     report(path.node, 'Cannot migrate a property factory passed around without a direct call.');
   }
   root.find(j.MemberExpression).forEach((path) => {
-    if (isFastCheckMember(j, path, path.node, 'property')) {
+    if (isNamedFastCheckMember(j, path, path.node, 'property')) {
       reportDetachedFactory(path);
     }
   });

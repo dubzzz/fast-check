@@ -2,7 +2,7 @@ import type { API, FileInfo } from 'jscodeshift';
 import { isNamedProperty, isFunctionExpression } from '../ast.js';
 import { withComments } from '../comments.js';
 import { reserveNameWithSuffix, identifierNames } from '../names.js';
-import { isFastCheckMember } from '../fastCheck.js';
+import { isNamedFastCheckMember } from '../fastCheck.js';
 import { resolveImport, visibleNamedImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
@@ -25,7 +25,7 @@ export default function transform(file: FileInfo, api: API): string {
 
   root.find(j.CallExpression).forEach((path) => {
     const { callee } = path.node;
-    if (!isFastCheckMember(j, path, callee)) {
+    if (!isNamedFastCheckMember(j, path, callee)) {
       return;
     }
     const index = optionsIndex.get(callee.property.name);
