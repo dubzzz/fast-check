@@ -3,6 +3,7 @@ import type {
   FunctionDeclaration,
   Identifier,
   JSCodeshift,
+  TSModuleBlock,
   TSModuleDeclaration,
   VariableDeclarator,
 } from 'jscodeshift';
@@ -34,9 +35,19 @@ function namespaceExports(j: JSCodeshift, declaration: ASTPath<TSModuleDeclarati
   return key;
 }
 
-// What a declare namespace or declare module declares is exported, with or without the export keyword.
-function isAmbient(j: JSCodeshift, declaration: ASTPath): boolean {
-  for (let p = declaration; p; p = p.parent) {
+// What a declare namespace or declare module declares is exported, with or without the export keyword, unless its
+// body holds an export declaration such as export {}.
+function isImplicitlyExported(j: JSCodeshift, body: ASTPath<TSModuleBlock>): boolean {
+  const hasExportDeclaration = body.node.body.some(
+    (statement) =>
+      (j.ExportNamedDeclaration.check(statement) && !statement.declaration) ||
+      j.ExportAllDeclaration.check(statement) ||
+      j.TSExportAssignment.check(statement),
+  );
+  if (hasExportDeclaration) {
+    return false;
+  }
+  for (let p = body.parent; p; p = p.parent) {
     if (j.TSModuleDeclaration.check(p.node) && p.node.declare) {
       return true;
     }
@@ -50,7 +61,7 @@ function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): Region
   for (let child = binding, p = binding.parent; p && p !== scope; child = p, p = p.parent) {
     if (j.TSModuleBlock.check(p.node)) {
       // A namespace body is a function scope: even its var declarations stay inside
-      const exported = j.ExportNamedDeclaration.check(child.node) || isAmbient(j, p.parent);
+      const exported = j.ExportNamedDeclaration.check(child.node) || isImplicitlyExported(j, p);
       return exported ? namespaceExports(j, p.parent) : p;
     }
     if (functionScoped) {

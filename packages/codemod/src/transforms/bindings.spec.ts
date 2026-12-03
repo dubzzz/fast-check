@@ -193,6 +193,11 @@ describe('findBindings', () => {
       initializer: 'outer',
     },
     {
+      source: 'const x = outer; declare namespace N { const x: number; export {}; } namespace N { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
       source: 'const x = outer; const f = function x() { use(x); };',
       parentType: 'FunctionExpression',
       initializer: undefined,
