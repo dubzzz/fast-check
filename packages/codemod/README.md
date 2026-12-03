@@ -18,6 +18,8 @@ Add `--dry --print` to preview changes without writing files. Commit your work b
 
 Patterns that require manual migration are left unchanged and reported with their file, line, column and an explanation. These warnings do not fail the codemod.
 
+Transforms that add `await` inside a synchronous test callback make that callback `async`. They recognize tests declared with Vitest, Jest, Mocha, Jasmine, Bun, `node:test`, `Deno.test` and `@std/testing/bdd`, through globals or imports. A callback that takes a `done` parameter is reported instead.
+
 ## Transforms
 
 ### Migrate to v5

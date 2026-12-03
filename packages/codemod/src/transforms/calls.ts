@@ -1,6 +1,5 @@
 import type { ASTPath, AwaitExpression, CallExpression, Collection, JSCodeshift } from 'jscodeshift';
-import { isFunctionExpression } from './ast.js';
-import { testCallee } from './testCalls.js';
+import { runnerAwaitsCallback } from './testCalls.js';
 import type { Report } from './transformFile.js';
 
 // Visit children first because replacing a parent invalidates paths to its original children.
@@ -14,7 +13,8 @@ export function callResultPath(j: JSCodeshift, call: ASTPath<CallExpression>): A
 
 // Where the call can be awaited does not depend on the enclosing function being a test: an async function or the top
 // level of an ES module can await, a synchronous function, a class body, a namespace or a CommonJS top level cannot.
-// The one exception is a synchronous `it` or `test` callback, which can be made async because the runner awaits it.
+// The one exception is a synchronous test callback, such as the one of `it` or `test`, which can be made async because
+// the test runner awaits it.
 // Applying the plan builds the await expression and makes that test callback async if needed.
 export function planAwait(
   j: JSCodeshift,
@@ -36,18 +36,7 @@ export function planAwait(
       if (node.async) {
         return awaited;
       }
-      const test = parent.parent.node;
-      if (
-        !isFunctionExpression(j, node) ||
-        node.returnType ||
-        node.generator ||
-        !j.CallExpression.check(test) ||
-        test.arguments[1] !== node
-      ) {
-        break;
-      }
-      const callee = testCallee(j, parent, test.callee);
-      if (!callee || (!callee.parameterized && node.params.length)) {
+      if (node.returnType || node.generator || !runnerAwaitsCallback(j, parent)) {
         break;
       }
       return () => {
