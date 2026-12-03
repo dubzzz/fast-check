@@ -2,18 +2,21 @@ import type {
   API,
   ASTPath,
   ArrowFunctionExpression,
+  CallExpression,
   FileInfo,
   FunctionExpression,
   Identifier,
   JSCodeshift,
 } from 'jscodeshift';
+import { callsInsideOut } from '../calls.js';
 import { isFunctionExpression, isIdentifierParameter } from '../ast.js';
-import { callsInsideOut, planAwait } from '../calls.js';
 import { findBinding, findFunctionOrConstDeclaration } from '../bindings.js';
 import { isNamedFastCheckMember } from '../fastCheck.js';
-import { isPropertyInput, samplingOptions } from '../sampling.js';
-import { parseFile } from '../transformFile.js';
+import { applySamplingOptions, prepareSamplingCall, samplingOptions } from '../sampling.js';
+import { parseFile, type Report } from '../transformFile.js';
 
+// A logger is a function or undefined, and v4 and logStatistics both fall back to console.log on undefined: the
+// reference only has to keep its value until logStatistics reads it, once the statistics are awaited.
 function canMoveLogger(
   j: JSCodeshift,
   path: ASTPath,
@@ -25,8 +28,6 @@ function canMoveLogger(
   if (!j.Identifier.check(log)) {
     return false;
   }
-  // A logger is a function or undefined, and v4 and logStatistics both fall back to console.log on undefined: the
-  // reference only has to keep its value until logStatistics reads it, once the statistics are awaited.
   const binding = findBinding(j, path, log.name);
   return (
     findFunctionOrConstDeclaration(j, path, log) !== undefined ||
@@ -34,78 +35,66 @@ function canMoveLogger(
   );
 }
 
-function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {
-  if (!j.ArrowFunctionExpression.check(classifier) || classifier.params.length !== 1) {
-    return false;
+function migrateClassifier(j: JSCodeshift, call: CallExpression, report: Report): void {
+  const classifier = call.arguments[1];
+  if (j.ArrowFunctionExpression.check(classifier) && classifier.params.length === 1) {
+    const [arg] = classifier.params;
+    if (j.ArrayPattern.check(arg) && !arg.typeAnnotation && arg.elements.every((e) => j.Identifier.check(e))) {
+      classifier.params = arg.elements;
+      return;
+    }
+    if (j.Identifier.check(arg) && !arg.typeAnnotation) {
+      classifier.params = [j.restElement(arg)];
+      return;
+    }
   }
-  const arg = classifier.params[0];
-  if ('typeAnnotation' in arg && arg.typeAnnotation) {
-    return false;
-  }
-  if (j.ArrayPattern.check(arg) && arg.elements.every((e) => j.Identifier.check(e))) {
-    classifier.params = arg.elements.filter((e) => j.Identifier.check(e));
-  } else if (j.Identifier.check(arg)) {
-    classifier.params = [j.restElement(arg)];
-  } else {
-    return false;
-  }
-  return true;
+  report(call, 'Adapt the property classifier to receive separate arguments.');
 }
 
 export default function transform(file: FileInfo, api: API): string {
-  let changed = false;
   const { j, root, report, print } = parseFile(file, api);
+  function readStatisticsOptions(path: ASTPath<CallExpression>, property: boolean | undefined) {
+    const options = samplingOptions(j, path.node.arguments[2]);
+    const log = options?.logger?.value;
+    if (options && (!log || canMoveLogger(j, path, log))) {
+      return { ...options, log };
+    }
+
+    report(path.node, 'Review statistics options and pass the result and original logger to logStatistics.');
+    if (property) {
+      report(path.node, 'Set noPredicateExecution to true in the statistics options.');
+    }
+  }
+
+  let changed = false;
   for (const path of callsInsideOut(j, root)) {
     const { callee, arguments: args } = path.node;
     if (!isNamedFastCheckMember(j, path, callee, 'statistics')) {
       continue;
     }
     // An already consumed statistics result can be a v5 call.
-    if (!j.ExpressionStatement.check(path.parent.node) || args.length < 2) {
+    if (!j.ExpressionStatement.check(path.parent.node) || args.length < 2 || args.length > 3) {
       continue;
     }
-    if (args.length > 3) {
+    const sampling = prepareSamplingCall(j, path, file.path, 'statistics', report);
+    if (!sampling) {
       continue;
     }
-    const result = planAwait(j, path, file.path, report, 'Cannot await statistics() in this synchronous context.')?.();
-    if (!result) {
-      continue;
-    }
-    const property = isPropertyInput(j, path);
-    if (property === undefined) {
-      report(
-        path.node,
-        'If the input is a property, set noPredicateExecution to true and adapt the classifier to receive separate arguments.',
-      );
-    }
-    if (property && !migrateClassifier(j, args[1])) {
-      report(path.node, 'Adapt the property classifier to receive separate arguments.');
-    }
-    const params = args[2];
-    const options = samplingOptions(j, params);
-    const logger = options?.opts.properties[options.keys.indexOf('logger')];
-    const log = j.ObjectProperty.check(logger) ? logger.value : undefined;
     changed = true;
-    if (!options || (log && !canMoveLogger(j, path, log))) {
-      report(path.node, 'Review statistics options and pass the result and original logger to logStatistics.');
-      if (property) {
-        report(path.node, 'Set noPredicateExecution to true in the statistics options.');
-      }
+    const { result, property } = sampling;
+    if (property) {
+      migrateClassifier(j, path.node, report);
+    }
+    const options = readStatisticsOptions(path, property);
+    if (!options) {
       path.replace(result);
       continue;
     }
-    const { opts, keys } = options;
+    const { object, logger, log } = options;
     if (logger) {
-      opts.properties.splice(keys.indexOf('logger'), 1);
+      object.properties.splice(object.properties.indexOf(logger), 1);
     }
-    if (property) {
-      opts.properties.push(j.objectProperty(j.identifier('noPredicateExecution'), j.booleanLiteral(true)));
-    }
-    if (opts.properties.length) {
-      args[2] = opts;
-    } else if (params) {
-      args.splice(2, 1);
-    }
+    applySamplingOptions(j, path.node, 2, object, property);
     path.replace(
       j.callExpression(
         j.memberExpression(callee.object, j.identifier('logStatistics')),

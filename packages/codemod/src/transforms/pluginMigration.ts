@@ -8,12 +8,13 @@ import type {
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
-import { isFunctionExpression, isStatementInList, isConstIdentifierDeclarator } from './ast.js';
+import { isStatementInList, isConstIdentifierDeclarator } from './ast.js';
 import type { Expression } from './ast.js';
 import { withComments } from './comments.js';
 import { reserveName, identifierNames } from './names.js';
 import { findBinding, referencesOf } from './bindings.js';
 import { namedFastCheckExportOrRequire, isAssertionRunner, isFastCheckNamespace } from './fastCheck.js';
+import { isSimpleOption, readOptions, setOptionsArgument } from './options.js';
 import { parseFile } from './transformFile.js';
 
 type CallPath = ASTPath<CallExpression>;
@@ -42,48 +43,6 @@ export interface PluginCall {
   member: (name: string) => Expression;
   namedFastCheckExport: (call: CallExpression) => string | undefined;
   report: (message: string) => void;
-}
-
-function isExpression(j: JSCodeshift, node: unknown): node is Expression {
-  return j.Expression.check(node);
-}
-
-function readOptions(j: JSCodeshift, properties: ObjectExpression['properties']): Map<string, Expression> | undefined {
-  const options = new Map<string, Expression>();
-  for (const prop of properties) {
-    let value: Expression;
-    if (prop.type === 'ObjectMethod' && prop.kind === 'method' && !prop.computed) {
-      const fn = j.functionExpression(null, prop.params, prop.body, prop.generator);
-      fn.async = prop.async;
-      fn.returnType = prop.returnType;
-      fn.typeParameters = prop.typeParameters;
-      value = fn;
-    } else if (
-      (prop.type === 'ObjectProperty' || prop.type === 'Property') &&
-      !prop.computed &&
-      (!('kind' in prop) || prop.kind === 'init') &&
-      isExpression(j, prop.value)
-    ) {
-      value = prop.value;
-    } else {
-      return undefined;
-    }
-    const key = prop.key.type === 'Identifier' ? prop.key.name : 'value' in prop.key ? prop.key.value : undefined;
-    if (typeof key !== 'string' || options.has(key)) {
-      return undefined;
-    }
-    options.set(key, value);
-  }
-  return options;
-}
-
-function isSimple(j: JSCodeshift, value: Expression): boolean {
-  return (
-    j.Literal.check(value) ||
-    j.Identifier.check(value) ||
-    isFunctionExpression(j, value) ||
-    (j.ArrayExpression.check(value) && value.elements.every((item) => isExpression(j, item) && isSimple(j, item)))
-  );
 }
 
 // Only rewrite literal constants whose complete set of uses is known.
@@ -246,14 +205,14 @@ export function migratePluginCalls(
       continue;
     }
     // Moving an option past a getter or function call can change the value it reads.
-    if ([...options].some(([key, value]) => key !== 'plugins' && !isSimple(j, value))) {
+    if ([...options].some(([key, value]) => key !== 'plugins' && !isSimpleOption(j, value))) {
       report('Review the evaluation order of this options object.');
       continue;
     }
     if (
       existing &&
       j.ArrayExpression.check(existing) &&
-      !isSimple(j, existing) &&
+      !isSimpleOption(j, existing) &&
       [...options].some(([key, value]) => edit.remove.includes(key) && j.Identifier.check(value))
     ) {
       report('Review option evaluation alongside the existing plugin factories.');
@@ -340,10 +299,8 @@ export function migratePluginCalls(
           for (const use of constant.sharedUses) use.arguments.splice(index, 1);
           constant.object.parent.parent.prune();
         }
-      } else if (object.properties.length) {
-        path.node.arguments[index] = localOptions;
       } else {
-        path.node.arguments.splice(index, 1);
+        setOptionsArgument(path.node, index, localOptions);
       }
     }
     needsNamespace ||= !receiver && edit.plugins.length > 0;
