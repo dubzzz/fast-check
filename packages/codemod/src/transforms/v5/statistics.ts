@@ -1,4 +1,3 @@
-import { printSource } from '../printSource.js';
 import type {
   API,
   ASTPath,
@@ -8,11 +7,10 @@ import type {
   Identifier,
   JSCodeshift,
 } from 'jscodeshift';
-import { reportUnsupported } from '../reportUnsupported.js';
 import { allowAwait } from '../allowAwait.js';
 import { findBinding, memberName } from '../fastCheck.js';
 import { isPropertyInput, samplingOptions } from '../sampling.js';
-import { parseSource } from '../parseSource.js';
+import { parseFile } from '../transformFile.js';
 
 function canMoveLogger(
   j: JSCodeshift,
@@ -52,8 +50,7 @@ function migrateClassifier(j: JSCodeshift, classifier: unknown): boolean {
 
 export default function transform(file: FileInfo, api: API): string {
   let changed = false;
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report, print } = parseFile(file, api);
   for (const path of root.find(j.CallExpression).paths().reverse()) {
     const { callee, arguments: args } = path.node;
     if (memberName(j, path, callee) !== 'statistics' || !j.MemberExpression.check(callee)) {
@@ -67,19 +64,18 @@ export default function transform(file: FileInfo, api: API): string {
       continue;
     }
     if (!allowAwait(j, path, file.path)) {
-      reportUnsupported(api, path.node, 'Cannot await statistics() in this synchronous context.');
+      report(path.node, 'Cannot await statistics() in this synchronous context.');
       continue;
     }
     const property = isPropertyInput(j, path);
     if (property === undefined) {
-      reportUnsupported(
-        api,
+      report(
         path.node,
         'If the input is a property, set noPredicateExecution to true and adapt the classifier to receive separate arguments.',
       );
     }
     if (property && !migrateClassifier(j, args[1])) {
-      reportUnsupported(api, path.node, 'Adapt the property classifier to receive separate arguments.');
+      report(path.node, 'Adapt the property classifier to receive separate arguments.');
     }
     const params = args[2];
     const options = samplingOptions(j, params);
@@ -88,13 +84,9 @@ export default function transform(file: FileInfo, api: API): string {
     changed = true;
     const result = j.awaitExpression(path.node);
     if (!options || (log && !canMoveLogger(j, path, log))) {
-      reportUnsupported(
-        api,
-        path.node,
-        'Review statistics options and pass the result and original logger to logStatistics.',
-      );
+      report(path.node, 'Review statistics options and pass the result and original logger to logStatistics.');
       if (property) {
-        reportUnsupported(api, path.node, 'Set noPredicateExecution to true in the statistics options.');
+        report(path.node, 'Set noPredicateExecution to true in the statistics options.');
       }
       path.replace(result);
       continue;
@@ -118,8 +110,5 @@ export default function transform(file: FileInfo, api: API): string {
       ),
     );
   }
-  if (!changed) {
-    return file.source;
-  }
-  return printSource(root, file.source);
+  return print(changed);
 }

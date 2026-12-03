@@ -1,4 +1,3 @@
-import { printSource } from './printSource.js';
 import type {
   API,
   ASTPath,
@@ -16,8 +15,7 @@ import {
   isFastCheckNamespace,
   isReference,
 } from './fastCheck.js';
-import { reportUnsupported } from './reportUnsupported.js';
-import { parseSource } from './parseSource.js';
+import { parseFile } from './transformFile.js';
 
 export type Expression = Exclude<CallExpression['arguments'][number], SpreadElement>;
 
@@ -192,8 +190,7 @@ export function migratePluginCalls(
   api: API,
   migrate: (site: PluginCall) => PluginEdit | undefined,
 ): string {
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report: reportAt, typescript, print } = parseFile(file, api);
   const calls = root.find(j.CallExpression).paths();
   const globalCalls = calls.filter((path) => runnerName(j, path, path.node) === 'configureGlobal');
   const hasCheck = calls.some((path) => runnerName(j, path, path.node) === 'check');
@@ -251,13 +248,13 @@ export function migratePluginCalls(
       }
     }
     const member = (name: string) => j.memberExpression(receiver ?? j.identifier(namespace), j.identifier(name));
-    const report = (message: string) => reportUnsupported(api, path.node, message);
+    const report = (message: string) => reportAt(path.node, message);
     const edit = migrate({
       j,
       runner,
       call: path.node,
       hasCheck,
-      typescript: /\.[cm]?tsx?$/.test(file.path),
+      typescript,
       typeNamespace: !receiver
         ? namespace
         : j.Identifier.check(receiver) && isFastCheckNamespace(j, path, receiver)
@@ -413,5 +410,5 @@ export function migratePluginCalls(
       j.importDeclaration([j.importNamespaceSpecifier(j.identifier(namespace))], j.stringLiteral('fast-check')),
     );
   }
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

@@ -1,12 +1,9 @@
-import { printSource } from '../printSource.js';
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { findBinding, findBindings } from '../fastCheck.js';
-import { reportUnsupported } from '../reportUnsupported.js';
-import { parseSource } from '../parseSource.js';
+import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report, print } = parseFile(file, api);
   const expression = j.template.expression;
   function isFastCheckRandom(path: ASTPath<CallExpression>, name: string): boolean {
     const binding = findBinding(j, path, name);
@@ -60,15 +57,11 @@ export default function transform(file: FileInfo, api: API): string {
       return;
     }
     if (path.node.type !== 'CallExpression' || callee.type !== 'MemberExpression') {
-      reportUnsupported(
-        api,
-        path.node,
-        `Cannot migrate optional Random.${method}() calls; preserve short-circuiting manually.`,
-      );
+      report(path.node, `Cannot migrate optional Random.${method}() calls; preserve short-circuiting manually.`);
       return;
     }
     if (method === 'next' ? args.length !== 1 || !j.Expression.check(args[0]) : args.length !== 0) {
-      reportUnsupported(api, path.node, `Cannot migrate Random.${method}() with these arguments.`);
+      report(path.node, `Cannot migrate Random.${method}() with these arguments.`);
       return;
     }
 
@@ -92,5 +85,5 @@ export default function transform(file: FileInfo, api: API): string {
     changed = true;
   });
 
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

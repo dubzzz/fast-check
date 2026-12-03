@@ -1,7 +1,6 @@
-import { printSource } from '../printSource.js';
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift } from 'jscodeshift';
 import { findBinding, memberName } from '../fastCheck.js';
-import { parseSource } from '../parseSource.js';
+import { parseFile } from '../transformFile.js';
 
 function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
@@ -28,8 +27,7 @@ function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
 }
 
 export default function transform(file: FileInfo, api: API): string {
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, print } = parseFile(file, api);
   let changed = false;
   const propertyInUse = root.find(j.Identifier, { name: 'property' }).some((path) => isVariable(j, path));
 
@@ -73,5 +71,5 @@ export default function transform(file: FileInfo, api: API): string {
       return renamed;
     });
   });
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

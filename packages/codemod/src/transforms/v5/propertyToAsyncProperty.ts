@@ -1,13 +1,10 @@
-import { printSource } from '../printSource.js';
 import type { API, ASTPath, CallExpression, FileInfo, Identifier, ImportSpecifier } from 'jscodeshift';
 import { awaitContext } from '../allowAwait.js';
 import { findBinding, importedName, isReference, memberName } from '../fastCheck.js';
-import { reportUnsupported } from '../reportUnsupported.js';
-import { parseSource } from '../parseSource.js';
+import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report, print } = parseFile(file, api);
   const references = (binding: ASTPath<Identifier>): ASTPath<Identifier>[] =>
     root
       .find(j.Identifier, { name: binding.node.name })
@@ -31,7 +28,7 @@ export default function transform(file: FileInfo, api: API): string {
       !name ||
       !['assert', 'check', 'sample', 'statistics'].includes(name)
     ) {
-      reportUnsupported(api, use.node, 'Cannot migrate a property that is exported or passed to an unknown consumer.');
+      report(use.node, 'Cannot migrate a property that is exported or passed to an unknown consumer.');
       return undefined;
     }
     if (name === 'sample' || name === 'statistics' || j.AwaitExpression.check(path.parent.node)) {
@@ -41,7 +38,7 @@ export default function transform(file: FileInfo, api: API): string {
     }
     const context = awaitContext(j, path, file.path);
     if (!context) {
-      reportUnsupported(api, call, `Cannot make ${name}() asynchronous in this context; migrate its caller manually.`);
+      report(call, `Cannot make ${name}() asynchronous in this context; migrate its caller manually.`);
       return undefined;
     }
     const parent = path.parent.node;
@@ -73,11 +70,7 @@ export default function transform(file: FileInfo, api: API): string {
         declaration.node.kind !== 'const' ||
         j.ExportNamedDeclaration.check(declaration.parent.node)
       ) {
-        reportUnsupported(
-          api,
-          property.node,
-          'Cannot migrate an exported, mutable or explicitly typed property binding.',
-        );
+        report(property.node, 'Cannot migrate an exported, mutable or explicitly typed property binding.');
         continue;
       }
       uses = references(parent.get('id'));
@@ -106,11 +99,7 @@ export default function transform(file: FileInfo, api: API): string {
     }
     const origin = j.CallExpression.check(input.node) ? importedName(j, input, input.node.callee) : undefined;
     if (origin !== 'property' && origin !== 'asyncProperty') {
-      reportUnsupported(
-        api,
-        call.node,
-        'Cannot determine whether this assertion uses a synchronous fast-check property.',
-      );
+      report(call.node, 'Cannot determine whether this assertion uses a synchronous fast-check property.');
     }
   }
 
@@ -195,7 +184,7 @@ export default function transform(file: FileInfo, api: API): string {
     if (j.CallExpression.check(path.parent.node) && path.parent.node.callee === path.node) {
       return;
     }
-    reportUnsupported(api, path.node, 'Cannot migrate a property factory passed around without a direct call.');
+    report(path.node, 'Cannot migrate a property factory passed around without a direct call.');
   });
   root.find(j.ImportSpecifier, { imported: { name: 'property' } }).forEach((path) => {
     if (!j.Identifier.check(path.node.local) || importedName(j, path, path.node.local) !== 'property') {
@@ -205,13 +194,10 @@ export default function transform(file: FileInfo, api: API): string {
       if (j.CallExpression.check(ref.parent.node) && ref.parent.node.callee === ref.node) {
         continue;
       }
-      reportUnsupported(api, ref.node, 'Cannot migrate a property factory passed around without a direct call.');
+      report(ref.node, 'Cannot migrate a property factory passed around without a direct call.');
     }
   });
 
-  if (!migrations.length) {
-    return file.source;
-  }
   for (const edit of importEdits) edit();
   for (const { property, applyConsumers } of migrations) {
     if (j.MemberExpression.check(property.node.callee)) {
@@ -219,5 +205,5 @@ export default function transform(file: FileInfo, api: API): string {
     }
     for (const apply of applyConsumers) apply();
   }
-  return printSource(root, file.source);
+  return print(migrations.length > 0);
 }
