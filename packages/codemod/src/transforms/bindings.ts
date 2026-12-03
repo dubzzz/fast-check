@@ -1,4 +1,11 @@
-import type { ASTPath, FunctionDeclaration, Identifier, JSCodeshift, VariableDeclarator } from 'jscodeshift';
+import type {
+  ASTPath,
+  FunctionDeclaration,
+  Identifier,
+  JSCodeshift,
+  TSModuleDeclaration,
+  VariableDeclarator,
+} from 'jscodeshift';
 import { isConstIdentifierDeclarator, isReference } from './ast.js';
 import { withComments } from './comments.js';
 
@@ -10,25 +17,18 @@ const namespaceExportsByContainer = new WeakMap<Region, Map<string, Region>>();
 
 // TypeScript merges the bodies of a namespace declared several times in the same region: what one body exports is
 // visible in all of them, but not outside the namespace.
-function namespaceExports(j: JSCodeshift, body: ASTPath): Region {
-  const segments: string[] = [];
-  let declaration = body.parent;
-  for (;;) {
-    const id = declaration.node.id;
-    const segment = j.Identifier.check(id) ? id.name : j.StringLiteral.check(id) ? `'${id.value}'` : undefined;
-    if (segment === undefined) {
-      return body;
-    }
-    segments.unshift(segment);
-    if (!j.TSModuleDeclaration.check(declaration.parent.node)) {
-      break;
-    }
-    declaration = declaration.parent; // namespace A.B nests the declaration of B in the one of A
+function namespaceExports(j: JSCodeshift, declaration: ASTPath<TSModuleDeclaration>): Region {
+  const { id } = declaration.node;
+  const name = j.Identifier.check(id) ? id.name : j.StringLiteral.check(id) ? `'${id.value}'` : undefined;
+  if (name === undefined) {
+    return declaration;
   }
-  const container = bindingRegion(j, declaration, declaration.scope.path);
+  // namespace A.B nests the declaration of B in the one of A, and is equivalent to A exporting B
+  const container = j.TSModuleDeclaration.check(declaration.parent.node)
+    ? namespaceExports(j, declaration.parent)
+    : bindingRegion(j, declaration, declaration.scope.path);
   const keys = namespaceExportsByContainer.get(container) ?? new Map<string, Region>();
   namespaceExportsByContainer.set(container, keys);
-  const name = segments.join('.');
   const key = keys.get(name) ?? {};
   keys.set(name, key);
   return key;
@@ -40,7 +40,7 @@ function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): Region
   for (let child = binding, p = binding.parent; p && p !== scope; child = p, p = p.parent) {
     if (j.TSModuleBlock.check(p.node)) {
       // A namespace body is a function scope: even its var declarations stay inside
-      return j.ExportNamedDeclaration.check(child.node) ? namespaceExports(j, p) : p;
+      return j.ExportNamedDeclaration.check(child.node) ? namespaceExports(j, p.parent) : p;
     }
     if (functionScoped) {
       continue;
@@ -94,8 +94,8 @@ export function findBindings(
   const enclosing = new Set<Region>();
   for (let p = path; p; p = p.parentPath) {
     enclosing.add(p);
-    if (j.TSModuleBlock.check(p.value)) {
-      enclosing.add(namespaceExports(j, p));
+    if (j.TSModuleDeclaration.check(p.value)) {
+      enclosing.add(namespaceExports(j, p as ASTPath<TSModuleDeclaration>));
     }
   }
   for (let scope = path.scope; scope; scope = scope.parent) {

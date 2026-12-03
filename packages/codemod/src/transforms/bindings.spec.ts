@@ -153,6 +153,29 @@ describe('findBindings', () => {
       initializer: 'outer',
     },
     {
+      // namespace A.B is equivalent to A exporting B
+      source:
+        'const x = outer; namespace A { export namespace B { export const x = inner; } } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source:
+        'const x = outer; namespace A.B { export const x = inner; } namespace A { export namespace B { use(x); } }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source: 'const x = outer; namespace A { export const x = inner; } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'inner',
+    },
+    {
+      source: 'const x = outer; namespace A { namespace B { export const x = inner; } } namespace A.B { use(x); }',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
       source: 'const x = outer; const f = function x() { use(x); };',
       parentType: 'FunctionExpression',
       initializer: undefined,
