@@ -2,4 +2,4 @@
 '@fast-check/codemod': patch
 ---
 
-♻️(codemod) Split plugin migration into plan and apply
+♻️(codemod) Share the runner plugin order between plugin migrations

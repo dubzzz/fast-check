@@ -1,34 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PluginCall, PluginEdit } from './pluginMigration.js';
-import { migratePluginCalls, planPluginCalls } from './pluginMigration.js';
+import { migratePluginCalls } from './pluginMigration.js';
 import { j, makeApi } from './__test-helpers__/ast.js';
-
-describe('planPluginCalls', () => {
-  it('should defer tree changes and migration callbacks until the plan is applied', () => {
-    // Arrange
-    const source = "import * as fc from 'fast-check'; fc.assert(prop, { timeout: 1 });";
-    const api = makeApi();
-    const applied = vi.fn();
-    const snapshots: string[] = [];
-    const migrate = vi.fn((site: PluginCall): PluginEdit => {
-      snapshots.push(j(site.path.scope.path).toSource());
-      return { remove: ['timeout'], plugins: [], apply: applied };
-    });
-
-    // Act
-    const apply = planPluginCalls({ path: 'test.ts', source }, api, migrate);
-    const callsBeforeApplying = applied.mock.calls.length;
-    const plannedSource = j(migrate.mock.calls[0][0].path.scope.path).toSource();
-    const printed = apply();
-
-    // Assert
-    expect(callsBeforeApplying).toBe(0);
-    expect(plannedSource).toBe(snapshots[0]);
-    expect(applied).toHaveBeenCalledOnce();
-    expect(printed).toBe("import * as fc from 'fast-check'; fc.assert(prop);");
-    expect(api.report).not.toHaveBeenCalled();
-  });
-});
 
 describe('migratePluginCalls', () => {
   it.each([
@@ -137,6 +110,32 @@ describe('migratePluginCalls', () => {
     // Assert
     expect(namespace).toBe('fc2');
     expect(plugin.callee).toMatchObject({ object: { name: namespace }, property: { name: 'timeout' } });
+    expect(api.report).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { plugin: 'fc.timeout(1)', expected: ['custom', 'fc.beforeEach(hook)', 'fc.timeout(1)'] },
+    {
+      plugin: '...(limit !== void 0 ? [fc.timeout(limit)] : [])',
+      expected: ['custom', 'fc.beforeEach(hook)', '...(limit !== void 0 ? [fc.timeout(limit)] : [])'],
+    },
+    { plugin: 'other.timeout(1)', expected: ['custom', 'other.timeout(1)', 'fc.beforeEach(hook)'] },
+  ])('should insert plugins before the listed fast-check plugins in $plugin', ({ plugin, expected }) => {
+    // Arrange
+    const source = `import * as fc from 'fast-check'; fc.assert(prop, { plugins: [custom, ${plugin}] });`;
+    const api = makeApi();
+    const migrate = (site: PluginCall): PluginEdit => ({
+      remove: [],
+      plugins: [{ value: j.callExpression(site.member('beforeEach'), [j.identifier('hook')]) }],
+      insertBefore: ['timeout'],
+    });
+
+    // Act
+    const result = migratePluginCalls({ path: 'test.ts', source }, api, migrate);
+    const plugins = j(result).find(j.ArrayExpression).nodes()[0];
+
+    // Assert
+    expect(plugins.elements.map((element) => element && j(element).toSource())).toEqual(expected);
     expect(api.report).not.toHaveBeenCalled();
   });
 
