@@ -1,9 +1,3 @@
-/**
- * Token for a Unicode property escape, following the format of regexp-tree's AST.
- *
- * Contrary to regexp-tree, it does not resolve names and values into canonical ones:
- * aliases (eg.: `L` for `Letter`, `sc` for `Script`) are left to the JS engine, which already knows all of them.
- */
 export type ResolvedUnicodeProperty = {
   type: 'UnicodeProperty';
   name: string;
