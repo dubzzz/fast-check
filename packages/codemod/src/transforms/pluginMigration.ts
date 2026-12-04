@@ -17,6 +17,15 @@ import { namedFastCheckExportOrRequire, isAssertionRunner, isFastCheckNamespace 
 import { isSimpleOption, readOptions, setOptionsArgument } from './options.js';
 import { parseFile } from './transformFile.js';
 
+// v4 applies these runner wrappers in order, around the property's own lifecycle hooks.
+export const runnerPluginNames: readonly string[] = [
+  'ignoreEqualValues',
+  'skipEqualValues',
+  'interruptAfterTimeLimit',
+  'unbiased',
+  'timeout',
+];
+
 type CallPath = ASTPath<CallExpression>;
 type Runner = 'assert' | 'check' | 'configureGlobal';
 
@@ -28,7 +37,7 @@ export interface PluginEdit {
   parameters?: Record<string, Expression>;
   property?: Expression;
   apply?: () => void;
-  insertBefore?: (plugin: NonNullable<ArrayExpression['elements'][number]>) => boolean;
+  insertBefore?: readonly string[];
 }
 
 export interface PluginCall {
@@ -43,6 +52,20 @@ export interface PluginCall {
   member: (name: string) => Expression;
   namedFastCheckExport: (call: CallExpression) => string | undefined;
   report: (message: string) => void;
+}
+
+// The fast-check plugin built by an element of a plugin list. Conditional plugins are emitted as a spread of a
+// conditional array.
+function pluginName(j: JSCodeshift, path: CallPath, element: ArrayExpression['elements'][number]): string | undefined {
+  const plugin =
+    j.SpreadElement.check(element) &&
+    j.ConditionalExpression.check(element.argument) &&
+    j.ArrayExpression.check(element.argument.consequent)
+      ? element.argument.consequent.elements[0]
+      : element;
+  if (j.CallExpression.check(plugin)) {
+    return namedFastCheckExportOrRequire(j, path, plugin.callee);
+  }
 }
 
 // Only rewrite literal constants whose complete set of uses is known.
@@ -271,7 +294,7 @@ export function migratePluginCalls(
             ? j.spreadElement(j.conditionalExpression(when, j.arrayExpression([value]), j.arrayExpression([])))
             : value,
         );
-        const before = array.elements.findIndex((item) => item !== null && edit.insertBefore?.(item));
+        const before = array.elements.findIndex((item) => edit.insertBefore?.includes(pluginName(j, path, item) ?? ''));
         array.elements.splice(before === -1 ? array.elements.length : before, 0, ...elements);
         if (!existing) {
           object.properties.push(j.objectProperty(j.identifier('plugins'), array));
