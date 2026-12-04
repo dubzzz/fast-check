@@ -205,6 +205,22 @@ describe('findBindings', () => {
       initializer: 'outer',
     },
     {
+      // A default value does not see what the body declares
+      source: 'const x = outer; const f = (value = use(x)) => { var x = inner; };',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; const f = function x(value = use(x)) {};',
+      parentType: 'FunctionExpression',
+      initializer: undefined,
+    },
+    {
+      source: 'const x = outer; const f = (x, value = use(x)) => { var x = inner; };',
+      parentType: 'ArrowFunctionExpression',
+      initializer: undefined,
+    },
+    {
       source: 'const x = outer; const f = function x() { use(x); };',
       parentType: 'FunctionExpression',
       initializer: undefined,

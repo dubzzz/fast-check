@@ -7,7 +7,7 @@ import type {
   TSModuleDeclaration,
   VariableDeclarator,
 } from 'jscodeshift';
-import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isVariable } from './ast.js';
+import { functionHeadPart, isConstIdentifierDeclarator, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
 // A region is the block, namespace body or scope path a declaration is visible in, or the key that every body of
@@ -107,6 +107,16 @@ function enumBindings(j: JSCodeshift, scope: ASTPath['scope']): Map<string, ASTP
   return bindings;
 }
 
+// Whether `binding` is declared in the body of the function at `owner`, rather than in its head.
+function isInBody(owner: ASTPath, binding: ASTPath): boolean {
+  for (let p = binding; p.parentPath; p = p.parentPath) {
+    if (p.parentPath.value === owner.value) {
+      return p.name === 'body';
+    }
+  }
+  return false;
+}
+
 export function findBindings(
   j: JSCodeshift,
   path: ASTPath,
@@ -114,28 +124,33 @@ export function findBindings(
   namespace: 'value' | 'type' = 'value',
 ): ASTPath[] | undefined {
   const enclosing = new Set<Region>();
-  // The scopes of the methods whose key holds the path: their parameters and their body are not visible from it.
-  const methods = new Set<ASTPath['scope']>();
+  // The scopes of the functions whose head holds the path, which ast-types extends to their head.
+  const outside = new Set<ASTPath['scope']>();
+  const parameters = new Set<ASTPath['scope']>();
   for (let p = path; p; p = p.parentPath) {
     enclosing.add(p);
-    if (isEvaluatedOutsideFunction(j, p)) {
-      methods.add(p.parentPath.scope);
+    const head = functionHeadPart(j, p);
+    if (head) {
+      (head === 'outside' ? outside : parameters).add(p.parentPath.scope);
     }
     if (j.TSModuleDeclaration.check(p.value)) {
       enclosing.add(namespaceExports(j, p as ASTPath<TSModuleDeclaration>));
     }
   }
   for (let scope = path.scope; scope; scope = scope.parent) {
-    if (methods.has(scope)) {
+    if (outside.has(scope)) {
       continue;
     }
     const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
-    const bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
+    let bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
     // ast-types omits named class-expression bindings and TypeScript enums.
     if (j.ClassExpression.check(scope.path.node) && scope.path.node.id?.name === name) {
       bindings.push(scope.path.get('id'));
     }
     bindings.push(...(enumBindings(j, scope).get(name) ?? []));
+    if (parameters.has(scope)) {
+      bindings = bindings.filter((binding) => !isInBody(scope.path, binding));
+    }
     const regions = Map.groupBy(bindings, (binding) => bindingRegion(j, binding, scope.path));
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {
