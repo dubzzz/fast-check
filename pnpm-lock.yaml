@@ -193,8 +193,8 @@ importers:
   .:
     devDependencies:
       '@atproto/api':
-        specifier: ^0.32.11
-        version: 0.32.11
+        specifier: ^0.33.0
+        version: 0.33.0
       '@changesets/cli':
         specifier: ^3.1.0
         version: 3.1.0
@@ -720,8 +720,8 @@ packages:
     peerDependencies:
       ajv: '>=8'
 
-  '@atproto/api@0.32.11':
-    resolution: {integrity: sha512-6WzZiVmq3VwJMWdZ5gcuWAv6JBUXSDezcyIquF0Dlw2C4JKplh8Uf5swjclP0T3ohWkC44uKviSwEv4U7K05nQ==}
+  '@atproto/api@0.33.0':
+    resolution: {integrity: sha512-kiOQNeOIhczsWJEBpezCmnhvcQPHjvjKxtV2UH0h7JEljcdbZzKYpbeI8QSz5cw9F3NEpn7J+BuO2AM6SkvkuA==}
     engines: {node: '>=22'}
 
   '@atproto/common-web@0.5.21':
@@ -10950,7 +10950,7 @@ snapshots:
       jsonpointer: 5.0.1
       leven: 3.1.0
 
-  '@atproto/api@0.32.11':
+  '@atproto/api@0.33.0':
     dependencies:
       '@atproto/common-web': 0.5.21
       '@atproto/lexicon': 0.7.23
