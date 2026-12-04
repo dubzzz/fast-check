@@ -57,6 +57,12 @@ export function isIdentifierParameter(j: JSCodeshift, path: ASTPath<Identifier>)
   return path.parentPath?.name === 'params' && j.Function.check(path.parent.node);
 }
 
+// The key and the decorators of a method run in the code around the method, with its scope and its receiver, though
+// ast-types files them under the scope of the method.
+export function isEvaluatedOutsideFunction(j: JSCodeshift, path: ASTPath<unknown>): boolean {
+  return (path.name === 'key' || path.name === 'decorators') && j.Function.check(path.parentPath?.value);
+}
+
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
   if (

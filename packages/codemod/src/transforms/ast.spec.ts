@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { j } from './__test-helpers__/ast.js';
-import { isConstIdentifierDeclarator, isIdentifierParameter, isVariable } from './ast.js';
+import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isIdentifierParameter, isVariable } from './ast.js';
 
 describe('isConstIdentifierDeclarator', () => {
   it.each([
@@ -51,6 +51,30 @@ describe('isIdentifierParameter', () => {
 
     // Assert
     expect(parameter).toBe(expected);
+  });
+});
+
+describe('isEvaluatedOutsideFunction', () => {
+  it.each([
+    { source: '({ [x]() {} });', expected: true },
+    { source: 'class C { [x]() {} }', expected: true },
+    { source: 'class C { @x method() {} }', expected: true },
+    { source: '({ method(x) {} });', expected: false },
+    { source: '({ method(value = x) {} });', expected: false },
+    { source: '({ method() { x; } });', expected: false },
+    { source: '(function () { x; });', expected: false },
+  ])('should tell whether x is evaluated outside the function that holds it in $source', ({ source, expected }) => {
+    // Arrange
+    let child = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
+    while (!j.Function.check(child.parentPath.value)) {
+      child = child.parentPath;
+    }
+
+    // Act
+    const outside = isEvaluatedOutsideFunction(j, child);
+
+    // Assert
+    expect(outside).toBe(expected);
   });
 });
 

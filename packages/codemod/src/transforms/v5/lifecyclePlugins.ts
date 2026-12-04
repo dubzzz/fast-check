@@ -127,6 +127,10 @@ function localHookEdit(
     return unsupported();
   }
   const binding = j(callback).paths()[0].get('params', 0);
+  // Declared again in the body, as in `var previous`, the parameter has no reference of its own to follow.
+  if (findBinding(j, binding, param.name)?.node !== param) {
+    return unsupported();
+  }
   const references = referencesOf(j, binding);
   if (references.length === 0) {
     return { previous: 'never', callback: { ...callback, params: [] } };

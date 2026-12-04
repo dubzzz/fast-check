@@ -35,6 +35,9 @@ describe('sharesFunctionContext', () => {
     { source: 'function () { use(function () { marker; }); }', expected: false },
     { source: 'function () { use({ method() { marker; } }); }', expected: false },
     { source: 'function () { use(class { method() { marker; } }); }', expected: false },
+    { source: 'function () { use({ method(value = marker) {} }); }', expected: false },
+    { source: 'function () { use({ [marker]() {} }); }', expected: true },
+    { source: 'function () { use(class { [marker]() {} }); }', expected: true },
   ] as const)('should tell whether marker sees the context of the callback in $source', ({ source, expected }) => {
     // Arrange
     const root = j(`use(${source});`);
@@ -57,6 +60,7 @@ describe('usesReceiver', () => {
     { expression: '() => this', expected: true },
     { expression: 'function () { return this; }', expected: false },
     { expression: '({ method() { return super.method(); } })', expected: false },
+    { expression: '({ [this.key]() {} })', expected: true },
   ] as const)('should detect receiver use in $expression', ({ expression, expected }) => {
     // Arrange
     const callback = j(`class B extends A { method() { use(() => ${expression}); } }`)
