@@ -15,7 +15,7 @@ describe('tokenizeRegex', () => {
   });
 
   describe('unicode regex', () => {
-    it.each(RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode))(
+    it.each(RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.unsupportedByRegexpTree))(
       'should properly tokenize the regex $regex in unicode mode',
       ({ regex }) => {
         const unicodeRegex = new RegExp(regex, 'u');
