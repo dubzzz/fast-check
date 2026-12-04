@@ -1,23 +1,48 @@
-import type { GraphemeRange } from '../data/GraphemeRanges.js';
+import type { GraphemeRange } from "../data/GraphemeRanges.js";
 
-export type GraphemeRangeEntry = { num: number; build: (idInGroup: number) => string };
+export type GraphemeRangeEntry = {
+  num: number;
+  build: (idInGroup: number) => string;
+};
 
 /**
  * Convert a range into an entry for mapToConstant
+ *
+ * Building entries has to be as cheap as possible: we build thousands of them the first time string units get requested
+ * and most of them will never be asked for any value. As such strings are only computed on demand, no matter the
+ * shape of the range.
  */
-export function convertGraphemeRangeToMapToConstantEntry(range: GraphemeRange): GraphemeRangeEntry {
-  if (range.length === 1) {
-    const codePointString = String.fromCodePoint(range[0]);
-    return { num: 1, build: () => codePointString };
-  }
+export function convertGraphemeRangeToMapToConstantEntry(
+  range: GraphemeRange,
+): GraphemeRangeEntry {
   const rangeStart = range[0];
-  return { num: range[1] - range[0] + 1, build: (idInGroup) => String.fromCodePoint(rangeStart + idInGroup) };
+  return {
+    num: range.length === 1 ? 1 : range[1] - rangeStart + 1,
+    build: (idInGroup) => String.fromCodePoint(rangeStart + idInGroup),
+  };
+}
+
+/**
+ * Convert a range into an entry for mapToConstant producing the NFD form of the code points of the range
+ */
+export function convertGraphemeRangeToNfdMapToConstantEntry(
+  range: GraphemeRange,
+): GraphemeRangeEntry {
+  const rangeStart = range[0];
+  return {
+    num: range.length === 1 ? 1 : range[1] - rangeStart + 1,
+    build: (idInGroup) =>
+      String.fromCodePoint(rangeStart + idInGroup).normalize("NFD"),
+  };
 }
 
 /**
  * Ranges have to be ordered and non-overlapping
  */
-export function intersectGraphemeRanges(rangesA: GraphemeRange[], rangesB: GraphemeRange[]): GraphemeRange[] {
+export function intersectGraphemeRanges(
+  rangesA: GraphemeRange[],
+  rangesB: GraphemeRange[],
+): GraphemeRange[] {
   const mergedRanges: GraphemeRange[] = [];
   let cursorA = 0;
   let cursorB = 0;
@@ -49,7 +74,10 @@ export function intersectGraphemeRanges(rangesA: GraphemeRange[], rangesB: Graph
       const max = Math.min(rangeAMax, rangeBMax);
       if (mergedRanges.length >= 1) {
         const lastMergedRange = mergedRanges[mergedRanges.length - 1];
-        const lastMergedRangeMax = lastMergedRange.length === 1 ? lastMergedRange[0] : lastMergedRange[1];
+        const lastMergedRangeMax =
+          lastMergedRange.length === 1
+            ? lastMergedRange[0]
+            : lastMergedRange[1];
         if (lastMergedRangeMax + 1 === min) {
           min = lastMergedRange[0];
           mergedRanges.pop();

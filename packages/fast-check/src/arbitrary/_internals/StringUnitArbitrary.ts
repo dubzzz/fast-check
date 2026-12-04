@@ -1,62 +1,77 @@
-import type { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
-import { mapToConstant } from '../mapToConstant.js';
-import { nat } from '../nat.js';
-import type { GraphemeRange } from './data/GraphemeRanges.js';
+import type { Arbitrary } from "../../check/arbitrary/definition/Arbitrary.js";
+import { mapToConstant } from "../mapToConstant.js";
+import { nat } from "../nat.js";
+import type { GraphemeRange } from "./data/GraphemeRanges.js";
 import {
   asciiAlphabetRanges,
   autonomousDecomposableGraphemeRanges,
   autonomousGraphemeRanges,
   fullAlphabetRanges,
-} from './data/GraphemeRanges.js';
-import type { GraphemeRangeEntry } from './helpers/GraphemeRangesHelpers.js';
-import { convertGraphemeRangeToMapToConstantEntry, intersectGraphemeRanges } from './helpers/GraphemeRangesHelpers.js';
-import { indexToCodePointRangesUnmapperFor } from './mappers/IndexToCodePointRanges.js';
-import { indexToMappedConstantMapperFor } from './mappers/IndexToMappedConstant.js';
+} from "./data/GraphemeRanges.js";
+import type { GraphemeRangeEntry } from "./helpers/GraphemeRangesHelpers.js";
+import {
+  convertGraphemeRangeToMapToConstantEntry,
+  convertGraphemeRangeToNfdMapToConstantEntry,
+  intersectGraphemeRanges,
+} from "./helpers/GraphemeRangesHelpers.js";
+import { indexToCodePointRangesUnmapperFor } from "./mappers/IndexToCodePointRanges.js";
+import { indexToMappedConstantMapperFor } from "./mappers/IndexToMappedConstant.js";
 
-type StringUnitType = 'grapheme' | 'composite' | 'binary';
-type StringUnitAlphabet = 'full' | 'ascii';
+type StringUnitType = "grapheme" | "composite" | "binary";
+type StringUnitAlphabet = "full" | "ascii";
 type StringUnitMapKey = `${StringUnitType}:${StringUnitAlphabet}`;
 
 /**
  * Caching all already instanciated variations of stringUnit
  */
-const registeredStringUnitInstancesMap: Partial<Record<StringUnitMapKey, Arbitrary<string>>> = Object.create(null);
+const registeredStringUnitInstancesMap: Partial<
+  Record<StringUnitMapKey, Arbitrary<string>>
+> = Object.create(null);
 
 function getAlphabetRanges(alphabet: StringUnitAlphabet): GraphemeRange[] {
   switch (alphabet) {
-    case 'full':
+    case "full":
       return fullAlphabetRanges;
-    case 'ascii':
+    case "ascii":
       return asciiAlphabetRanges;
   }
 }
 
-function getOrCreateStringUnitInstance(type: StringUnitType, alphabet: StringUnitAlphabet): Arbitrary<string> {
+function getOrCreateStringUnitInstance(
+  type: StringUnitType,
+  alphabet: StringUnitAlphabet,
+): Arbitrary<string> {
   const key: StringUnitMapKey = `${type}:${alphabet}`;
   const registered = registeredStringUnitInstancesMap[key];
   if (registered !== undefined) {
     return registered;
   }
   const alphabetRanges = getAlphabetRanges(alphabet);
-  const ranges = type === 'binary' ? alphabetRanges : intersectGraphemeRanges(alphabetRanges, autonomousGraphemeRanges);
+  const ranges =
+    type === "binary"
+      ? alphabetRanges
+      : intersectGraphemeRanges(alphabetRanges, autonomousGraphemeRanges);
   const entries: GraphemeRangeEntry[] = [];
-  for (const range of ranges) {
-    entries.push(convertGraphemeRangeToMapToConstantEntry(range));
+  for (let index = 0; index !== ranges.length; ++index) {
+    entries.push(convertGraphemeRangeToMapToConstantEntry(ranges[index]));
   }
-  if (type === 'grapheme') {
-    const decomposedRanges = intersectGraphemeRanges(alphabetRanges, autonomousDecomposableGraphemeRanges);
-    for (const range of decomposedRanges) {
-      const rawEntry = convertGraphemeRangeToMapToConstantEntry(range);
-      entries.push({
-        num: rawEntry.num,
-        build: (idInGroup) => rawEntry.build(idInGroup).normalize('NFD'),
-      });
+  if (type === "grapheme") {
+    const decomposedRanges = intersectGraphemeRanges(
+      alphabetRanges,
+      autonomousDecomposableGraphemeRanges,
+    );
+    for (let index = 0; index !== decomposedRanges.length; ++index) {
+      entries.push(
+        convertGraphemeRangeToNfdMapToConstantEntry(decomposedRanges[index]),
+      );
     }
   }
   const stringUnitInstance =
-    type === 'grapheme'
+    type === "grapheme"
       ? mapToConstant(...entries)
-      : nat({ max: entries.reduce((acc, entry) => acc + entry.num, 0) - 1 }).map(
+      : nat({
+          max: entries.reduce((acc, entry) => acc + entry.num, 0) - 1,
+        }).map(
           indexToMappedConstantMapperFor(entries),
           indexToCodePointRangesUnmapperFor(ranges),
         );
@@ -64,6 +79,9 @@ function getOrCreateStringUnitInstance(type: StringUnitType, alphabet: StringUni
   return stringUnitInstance;
 }
 
-export function stringUnit(type: StringUnitType, alphabet: StringUnitAlphabet): Arbitrary<string> {
+export function stringUnit(
+  type: StringUnitType,
+  alphabet: StringUnitAlphabet,
+): Arbitrary<string> {
   return getOrCreateStringUnitInstance(type, alphabet);
 }
