@@ -1,8 +1,5 @@
-const safeInt32Array = Int32Array;
-
 let crc32Table: Int32Array | undefined = undefined;
 function buildCrc32Table(): Int32Array {
-  // CRC-32 is linear (table[a ^ b] = table[a] ^ table[b]): compute the entries at powers of two, XOR them for the others
   const table = new safeInt32Array(256);
   let c = 0xedb88320; // table[128]
   for (let i = 128; i !== 0; i >>>= 1) {
