@@ -7,9 +7,6 @@ export type ResolvedUnicodeProperty = {
   binary: boolean;
 };
 
-/**
- * Check whether the JS engine accepts `\p{propertySpec}` within a unicode regex
- */
 function isSupportedUnicodeProperty(propertySpec: string): boolean {
   try {
     new RegExp(`\\p{${propertySpec}}`, 'u');
