@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { j } from './__test-helpers__/ast.js';
-import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isIdentifierParameter, isVariable } from './ast.js';
+import { functionHeadPart, isConstIdentifierDeclarator, isIdentifierParameter, isVariable } from './ast.js';
 
 describe('isConstIdentifierDeclarator', () => {
   it.each([
@@ -54,27 +54,28 @@ describe('isIdentifierParameter', () => {
   });
 });
 
-describe('isEvaluatedOutsideFunction', () => {
+describe('functionHeadPart', () => {
   it.each([
-    { source: '({ [x]() {} });', expected: true },
-    { source: 'class C { [x]() {} }', expected: true },
-    { source: 'class C { @x method() {} }', expected: true },
-    { source: '({ method(x) {} });', expected: false },
-    { source: '({ method(value = x) {} });', expected: false },
-    { source: '({ method() { x; } });', expected: false },
-    { source: '(function () { x; });', expected: false },
-  ])('should tell whether x is evaluated outside the function that holds it in $source', ({ source, expected }) => {
+    { source: '({ [x]() {} });', expected: 'outside' },
+    { source: 'class C { [x]() {} }', expected: 'outside' },
+    { source: 'class C { @x method() {} }', expected: 'outside' },
+    { source: '({ method(x) {} });', expected: 'parameters' },
+    { source: '(function (value = x) {});', expected: 'parameters' },
+    { source: '({ method() { x; } });', expected: undefined },
+    { source: '({ [x]: value });', expected: undefined },
+    { source: '@x class C {}', expected: undefined },
+  ] as const)('should find the part of a function head that holds x in $source', ({ source, expected }) => {
     // Arrange
-    let child = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
-    while (!j.Function.check(child.parentPath.value)) {
-      child = child.parentPath;
-    }
+    const x = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
 
     // Act
-    const outside = isEvaluatedOutsideFunction(j, child);
+    let head: ReturnType<typeof functionHeadPart>;
+    for (let p = x; p && !head; p = p.parentPath) {
+      head = functionHeadPart(j, p);
+    }
 
     // Assert
-    expect(outside).toBe(expected);
+    expect(head).toBe(expected);
   });
 });
 
