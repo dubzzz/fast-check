@@ -42,7 +42,11 @@ const crc32TableRef = [
    0x24b4a3a6, 0xbad03605, 0xcdd70693, 0x54de5729, 0x23d967bf, 0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94, 
    0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d, 
  ];
-if ([...buildCrc32Table()].some((e, i) => e !== crc32TableRef[i])) {
+const crc32TableBuilt = buildCrc32Table();
+if (
+  crc32TableBuilt.length !== crc32TableRef.length ||
+  [...crc32TableBuilt].some((e, i) => (e | 0) !== (crc32TableRef[i] | 0))
+) {
   throw new Error('boom');
 }
 
