@@ -10,23 +10,29 @@ export const fullAlphabetRanges: GraphemeRange[] = [
 /**
  * Decode ranges of code points stored in a compact form
  *
- * Each range is described by two numbers: the distance between its start and the end of the previous range, minus 2
- * (ranges being sorted, disjoint and non-adjacent; the first range being considered to follow a range ending at 0),
- * then the distance between its end and its start (0 for single code point ranges like `[0x5be]`).
+ * Each range is described by two numbers: its gap, the distance between its start and the end of the previous range
+ * minus 2 (ranges being sorted, disjoint and non-adjacent; the first range being considered to follow a range ending
+ * at 0), and its length, the distance between its end and its start (0 for single code point ranges like `[0x5be]`).
  *
- * Numbers are written as a stream of trits (digits in base 3): the bijective base-2 digits of the number (trits 1 and 2,
- * most significant first) followed by a closing 0. Each character of the string carries the next 4 or 5 trits: the
- * base-3 digits of `charCode % 92 + 80` (always in [81, 171]), least significant first, except for a leading 1.
- * The `% 92` maps the 91 printable characters other than space, `!`, `"` and `\` onto [1, 91], so that the string
- * never requires any escaping.
+ * The description of a range ends by a character of code `32 + 16 * (gap % 4) + (length % 16)`, always in [32, 95]:
+ * its four lowest bits hold `length % 16` and the other ones `(gap % 4) + 2`, the 2 that has been removed from the
+ * gap. Whenever needed, it is preceded by the digits of `floor(gap / 4)` and by the digits of
+ * `floor(length / 16)`, most significant first. They are respectively written in bijective base 21, with characters
+ * of code 96 to 116 for digits 1 to 21, and in bijective base 10, with characters of code 117 to 126 for digits 1 to 10.
+ *
+ * The format has been designed to be compact (plain printable ASCII characters, around 1.9 characters per range)
+ * while being fast to decode even if the code only runs once and never gets optimized by the engine: one character
+ * read followed by a few bitwise or arithmetic operations per character.
  *
  * The encoder producing this compact form can be found in the tests attached to this file.
  *
  * @param encoded - The compact form of the ranges
  * @param ranges - Internal state, not meant to be passed: declared as parameters to keep the minified code small
  * @param previous - Internal state, not meant to be passed
- * @param value - Internal state, not meant to be passed
- * @param isLength - Internal state, not meant to be passed
+ * @param gap - Internal state, not meant to be passed
+ * @param length - Internal state, not meant to be passed
+ * @param index - Internal state, not meant to be passed
+ * @param code - Internal state, not meant to be passed
  *
  * @internal
  */
@@ -34,46 +40,53 @@ export const decodeGraphemeRanges = (
   encoded: string,
   ranges: GraphemeRange[] = [],
   previous = 0,
-  value = 0,
-  isLength = 0,
+  gap = 0,
+  length = 0,
+  index = -1,
+  code = 0,
 ): GraphemeRange[] => {
-  for (const char of encoded) {
-    for (let trits = (char.charCodeAt(0) % 92) + 80; trits > 1; trits = (trits / 3) | 0) {
-      if (trits % 3) {
-        // Next bijective base-2 digit of the current number
-        value += value + (trits % 3);
-      } else {
-        // End of the current number
-        if ((isLength ^= 1)) {
-          previous += value + 2; // previous now refers to the start of the range
-        } else {
-          ranges.push(value ? [previous, (previous += value)] : [previous]);
-        }
-        value = 0;
-      }
+  // charCodeAt returns NaN when reading past the end of the string: it stops the loop
+  while ((code = encoded.charCodeAt(++index))) {
+    if (code < 96) {
+      // Last character of the range
+      previous += gap * 4 + (code >> 4); // previous now refers to the start of the range
+      length = length * 16 + (code & 15);
+      ranges.push(length ? [previous, (previous += length)] : [previous]);
+      gap = length = 0;
+    } else if (code < 117) {
+      gap = gap * 21 + code - 95;
+    } else {
+      length = length * 10 + code - 116;
     }
   }
   return ranges;
 };
 
+let cachedAutonomousGraphemeRanges: GraphemeRange[] | undefined;
+let cachedAutonomousDecomposableGraphemeRanges: GraphemeRange[] | undefined;
+
 /**
  * Ranges of Graphemes safe to be combined together without any risks to interract between each others.
  * 779 ranges, gathering 31828 code-points over the 34931 being declared by http://unicode.org/Public/UNIDATA/UnicodeData.txt on the 17th of August 2024
  *
- * Stored in a compact form to reduce the size of the bundles, see {@link decodeGraphemeRanges}
+ * Stored in a compact form to reduce the size of the bundles, see {@link decodeGraphemeRanges}.
+ * Only decoded the first time they are requested, then always the same instance is returned.
  */
-export const autonomousGraphemeRanges: GraphemeRange[] = /*#__PURE__*/ decodeGraphemeRanges(
-  "QLw)0zG24jj/ie@V*;BMy5:2:Lbf`sNi}smv@nG(82'8gy&jSnHLsv41$>q*iCouw+Bx$K$sGJmNpC8BgHijgAWTizjFUi*u}gAWzf:waumpI&9@Wz@c2Ih;;z$|{L8z@Xn8i2L7pzp^::=+LytG1(oLzj9mh{im$<CoLzb>I$f|b&#Y@sysiz}/}'<+yd:K$}8;)7||;#G`@.a@^m{_sm&(;j/e]|(%k*f>D(..'tGB|w|p~u'F+x}Aj@[)()&E%:_iAsi&siJ]|OIsi&MrH=m}Ng}1P>Ls$mtM~CCJ/9OF|)C~<A/Lrm}-Kr&m@(nmQ(Y1}rv5&F/L=EuNBvm}<JAPL$sj0$#$J<>*LAjPO=-uGhvv1'.[@+)(jD5:gMg}(]Rw/tOIgbM:%z$0}0s){F9>(>Q(-i,N0#$t-G|(aG*~r5_dJj$OL'KIIIIIII(#Q&m3@E+F5FJm}j1n;2B1ePbG|?)I*>MPn)}*QQ&*6=PC16A|Qi1(|1j/(+Nr^r*(8%@$'im<*1+<mk*F%njE+y,L?<dv;9s1#wz|AgQ=27{r^+&|B+l/:&KIIk;E'yA/@P,m(GP|Hn/3C<0Ar.adfU6';Pt/ne)&|jm5(eM%id)w|P#Oq}l/:=90h/8mCzIhnDJNr'L>LjFcPBt)vH=D(/$&ks6rMAJb2'41}P}1l2&C|Ajj3A08Zz@9Zz(vMPCLA&/;y3%'Gl^5ycAe2||>)Czr)qNr(j-&1gPK'o4B&KCu)|)C>/&0nK#FBFJik$*&EF?MF+?Bmkm25Oz3cgM}*(LA'B}m|&n-1A?;GOu;n{.BtvyJ/>B&'kwwy|Mok*Jyra&a,LC8skbJwe%Iz?AwD1L({{nu`>%W|'Q/t21_=n*A|&AAMAw2F'k*&#AB/FCBvt/1F<vGLB-Bkw+k,?||fjUj,~#}M&gM';4y}*+(C@Bj5CFCs$<H}d2'>AJ>(;*JfC<wm<y%jnumM5C'{?dDJB$N8?2F45?M/Q@L+,1,-+vt)-|s<66#,P(56#MEuQ@&1s1l6u1+;KBA8zt#vG*AN+t2$zD/')i-@QHbjMG}3I%G-wVz%*?Zth4ij*-C),Fv>>Cumy%3-;3Jk6nmMh6A~nJO&O#t)<I31/A;|N'0#D$3zMz`g&.^u(si&89kiroeG,{,k&5mN'+}VW'P,O0l)GO},}H1uA&{*j6CAk|}93j-imPMJ%fO.2hs*&,uim|+,#2&-O>)}8v``1%]li]o``]]`{8zy^1%#qr(0k&M}-iE;;$OIzG1161m0Bk|>hn}5<6$BNj|s0qH$AQlkV?|Jjjm}*(Og&613/Jgt'KLW'J&Cus$,ZPC#})MyENPb)y)PjlF-fL,)8W3GwO%HkC32(P}QDy5Esr(2Qy",
-);
+export const getAutonomousGraphemeRanges = (): GraphemeRange[] =>
+  (cachedAutonomousGraphemeRanges ??= decodeGraphemeRanges(
+    'fyNg,w{!`eW5V u#uw/`~Ev%w12j0 00au*Uc)a@v-d/z$`P`10u_0u-fy(a@bv:a&uGPa @`Nu(` *`u.cv)mw5@c0`Iu<W1u5& C@bPb!"uW`EQu5&!!!fC `I2 b8"u%&!$@c0bA[`@aG1u5&!$@f1"uQa@%B#A !ABKd0du$a7"u&/@e201Y`IH"u&)$@fA!Y!c("v(0c R)uY`u!uG( 6fIPav_ aW`\\h! $u\' ) a04 a)3fuWu:  #7v#dP4k\'%,hv*cuVS@A`B\\aP)vW ` v?atxX#6 #v8#v0#6 #>w(#x2`u,uI`y55xu<yH`uAbu"Aau!b<"bwCfXI`9`:`)`y8`Dv1 `x%au>g vI4avKuY`:wH`wFiI`9`=tvNc\'uJa*u]bw\'dv7dNwK`vJ:a@d#%!@`uu/nu{U5v557   u.w4.-5u"2(*`u)`w bQu:,v@n|KxuVe*duuw#u?vu\'A`v, ` w7`AbuFa&&&&&&&&gy-gu9y(auwUew9`?y%zT`v*y-y#avOv~ bnhx1jqq{v=wFavu+cv^Pau?x?5`uvZ`! $d_"#u&`#Y`w7aw1e;d\\v%`uXdPgv^b<*Vu(v(dB\'Yu>wA A40 d_`$aU55a&&w+{R`PY`0ees0cplvv]z9h6aT` u\'$ !!{,bv{\\w5`@f_bYdv2u"#T|&}\\u>E552F&b!;u)u"!.=g{:`"v\\yG,@jvL`juLw@buZvSau-`v%au=v$]i}=9`v3vSvW`wSaK.&!*.&!ou}Fau%a7dUv)(p%0v+!@u6x\'`XjuR!`v uJ` nwWuSv>bC"u,a8`H`wOfvT`;aw%uLu:`u)`CaVrxXlwBbw"`vIaYbiu>v)@1rv7`uUaHdu1Shu;cuVawTbFu]!0bv,aA#bu8`Iav#bN0`vR"av_b04P?u#auAu(aU!nF #.*`v>c)aG1u5&!$@c0aT`qw4cu4 "fv?cS`Y`sv>cu:gv_c#aI`<cvJb!`9lu:du&acv+b@`byRaW07!u\'cRa)p7v6bRePav7aWa avGd8bx(`Iar8v$c%au<uO`eV!v%fI`5!u/b0`Ibmu2QaLv!buFt0bwAby{*`cz>$auvC`ifzRbzz/c%adrwz&cqowy(`uN)yP)`u=`@av?`Na9&u$`u"gbyZ`cx*` o<nSePbht0`{{Ui0`@d`fC&!u|"b@f"0b3`vx[`ehzZ`,H`I00amr{SmuyUav6w;`"d1`uMw\\dx!@`hu3auSayVau(`kyDx&!013+ &x #7&u+#$ Fvu#u|3wy1lCk7-&lju^`5baw-`nv<a69Qbou]cv;Y` diu[Ygp6#!.uv$8jxS`@YQhfx#qw\\ae3u*! 0)#  `0P  "! 0    ! 3&## )u `"$u kQbcv;zSa^>.v$a~=s2bv+X`Ab5`puy:`xy\'uPL{Fy^`;PbKwW`Y`v7`u]1rvu3a]<H`vM&`]X`H`}Bw&h)kd0`bcj0fPafgP`0akP0bdjPb0ccr@b@ffP`gfww=pr0aoo ` afq0',
+  ));
 
 /**
- * Same as {@link autonomousGraphemeRanges} but only made of NFD decomposable graphemes.
+ * Same as {@link getAutonomousGraphemeRanges} but only made of NFD decomposable graphemes.
  * We preserved only one version of each decomposition meaning that if c1.normalize('NFD') === c2.normalize('NFD')
  * we only preserved the first one to build our set of ranges.
  * As such we found 998 NFD decomposable graphemes and kept 980 of them spread into 197 ranges.
  *
- * Stored in a compact form to reduce the size of the bundles, see {@link decodeGraphemeRanges}
+ * Stored in a compact form to reduce the size of the bundles, see {@link decodeGraphemeRanges}.
+ * Only decoded the first time they are requested, then always the same instance is returned.
  */
-export const autonomousDecomposableGraphemeRanges: GraphemeRange[] = /*#__PURE__*/ decodeGraphemeRanges(
-  "PwbslA:yYgdD{k&qV&l0{mA$D:#4&Vgvh&kg<}3s8R+K+BiAvS%~WwLgoiB$Cs/'{:g}+{C,ACE])%3tu`D'J-`1v`Dp8Q#FW36%zyy8aPk1HQ]]oLN#5bi5<A}l&n/{a]%b]]7FddiVRq#lu{pc7Mt&Wn0ki`PRm`^L^1rgg}{{(}/j;&OHn1Hw]]]]]x].`yf{nC._]]]]]`Rg`yf5f;IN)D@P,m(H6d@/z_`y#3Ev7W)2-<B5l",
-);
+export const getAutonomousDecomposableGraphemeRanges = (): GraphemeRange[] =>
+  (cachedAutonomousDecomposableGraphemeRanges ??= decodeGraphemeRanges(
+    'adE(%45(%4u u38C%UEu1u6g!b!e_%:Av31`=bt!" "e&e$QiA @Ra0f@d1 @RdAq!b#155;1biT`p  bPfa `@0gG`hQ s@0g20at!l0jc0a PPPaPacP`ka@    @gr}) yY`u55v557   u!      wD$ S" &D5&!R"  cr!c0f2kPP0d@ e000 d0 a411`111g3jS`3`bb0oj@           0  `1!!!!d0a b            0  `1!!!!d03@ppq ees0dba  a<$ !!(b`q@ b0`esd6t5',
+  ));
