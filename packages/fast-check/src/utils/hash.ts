@@ -1,6 +1,5 @@
 let crc32Table: number[] | undefined = undefined;
-
-export function buildCrc32Table(): number[] {
+function buildCrc32Table(): number[] {
   const table: number[] = [];
   for (let n = 0; n !== 256; ++n) {
     let c = n;
