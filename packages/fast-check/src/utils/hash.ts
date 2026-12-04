@@ -1,12 +1,12 @@
 let crc32Table: Int32Array | undefined = undefined;
 function buildCrc32Table(): Int32Array {
-  const table = new safeInt32Array(256);
-  let c = 0xedb88320; // table[128]
+  const table = new Int32Array(256);
+  let c = 0xedb88320;
   for (let i = 128; i !== 0; i >>>= 1) {
     for (let j = 0; j !== 256; j += i << 1) {
       table[i + j] = c ^ table[j];
     }
-    c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; // table[i >>> 1]
+    c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
   }
   return table;
 }
