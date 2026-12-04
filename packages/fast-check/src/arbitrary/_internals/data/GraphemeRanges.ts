@@ -24,39 +24,47 @@ export const fullAlphabetRanges: GraphemeRange[] = [
  * while being fast to decode even if the code only runs once and never gets optimized by the engine: one character
  * read followed by a few bitwise or arithmetic operations per character.
  *
+ * The decoder has been shaped for speed: more than 40% of the ranges are made of their last character alone so they
+ * go through a dedicated path, the loops never read past the end of the string (reading NaN out of charCodeAt would
+ * force engines to give up on small integers for code) and the two shapes of ranges are built by distinct branches.
+ *
  * The encoder producing this compact form can be found in the tests attached to this file.
  *
  * @param encoded - The compact form of the ranges
- * @param ranges - Internal state, not meant to be passed: declared as parameters to keep the minified code small
- * @param previous - Internal state, not meant to be passed
- * @param gap - Internal state, not meant to be passed
- * @param length - Internal state, not meant to be passed
- * @param index - Internal state, not meant to be passed
- * @param code - Internal state, not meant to be passed
  *
  * @internal
  */
-export const decodeGraphemeRanges = (
-  encoded: string,
-  ranges: GraphemeRange[] = [],
-  previous = 0,
-  gap = 0,
-  length = 0,
-  index = -1,
-  code = 0,
-): GraphemeRange[] => {
-  // charCodeAt returns NaN when reading past the end of the string: it stops the loop
-  while ((code = encoded.charCodeAt(++index))) {
+export const decodeGraphemeRanges = (encoded: string): GraphemeRange[] => {
+  const ranges: GraphemeRange[] = [];
+  const encodedLength = encoded.length;
+  let previous = 0;
+  let gap = 0;
+  let length = 0;
+  let index = 0;
+  let code = 0;
+  while (index !== encodedLength) {
+    code = encoded.charCodeAt(index++);
     if (code < 96) {
-      // Last character of the range
+      // Range only made of its last character: no extra digits for its gap or for its length
+      previous += code >> 4; // previous now refers to the start of the range
+      length = code & 15;
+    } else {
+      gap = length = 0;
+      do {
+        if (code < 117) {
+          gap = gap * 21 + code - 95;
+        } else {
+          length = length * 10 + code - 116;
+        }
+      } while ((code = encoded.charCodeAt(index++)) > 95); // a valid compact form always ends by a last character
       previous += gap * 4 + (code >> 4); // previous now refers to the start of the range
       length = length * 16 + (code & 15);
-      ranges.push(length ? [previous, (previous += length)] : [previous]);
-      gap = length = 0;
-    } else if (code < 117) {
-      gap = gap * 21 + code - 95;
+    }
+    if (length !== 0) {
+      ranges.push([previous, previous + length]);
+      previous += length;
     } else {
-      length = length * 10 + code - 116;
+      ranges.push([previous]);
     }
   }
   return ranges;
