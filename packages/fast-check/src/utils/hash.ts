@@ -1,6 +1,3 @@
-/**
- * Lookup table of CRC-32, built on first call to {@link hash}
- */
 let crc32Table: number[] | undefined = undefined;
 
 export function buildCrc32Table(): number[] {
