@@ -60,7 +60,7 @@ const BINARY_PROP_NAMES_TO_ALIASES: Record<string, string> = {
   XID_Start: 'XIDS',
 };
 
-const BINARY_ALIASES_TO_PROP_NAMES: Record<string, string> = inverseMap(BINARY_PROP_NAMES_TO_ALIASES);
+const BINARY_ALIASES_TO_PROP_NAMES: Record<string, string> = /* @__PURE__ */ inverseMap(BINARY_PROP_NAMES_TO_ALIASES);
 
 const GENERAL_CATEGORY_VALUE_TO_ALIASES: Record<string, string | string[]> = {
   Cased_Letter: 'LC',
@@ -103,7 +103,9 @@ const GENERAL_CATEGORY_VALUE_TO_ALIASES: Record<string, string | string[]> = {
   Uppercase_Letter: 'Lu',
 };
 
-const GENERAL_CATEGORY_VALUE_ALIASES_TO_VALUES: Record<string, string> = inverseMap(GENERAL_CATEGORY_VALUE_TO_ALIASES);
+const GENERAL_CATEGORY_VALUE_ALIASES_TO_VALUES: Record<string, string> = /* @__PURE__ */ inverseMap(
+  GENERAL_CATEGORY_VALUE_TO_ALIASES,
+);
 
 const SCRIPT_VALUE_TO_ALIASES: Record<string, string | string[]> = {
   Adlam: 'Adlm',
@@ -256,7 +258,7 @@ const SCRIPT_VALUE_TO_ALIASES: Record<string, string | string[]> = {
   Zanabazar_Square: 'Zanb',
 };
 
-const SCRIPT_VALUE_ALIASES_TO_VALUES: Record<string, string> = inverseMap(SCRIPT_VALUE_TO_ALIASES);
+const SCRIPT_VALUE_ALIASES_TO_VALUES: Record<string, string> = /* @__PURE__ */ inverseMap(SCRIPT_VALUE_TO_ALIASES);
 
 function inverseMap(data: Record<string, string | string[]>): Record<string, string> {
   const inverse: Record<string, string> = {};

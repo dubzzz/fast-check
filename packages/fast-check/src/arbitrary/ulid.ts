@@ -3,8 +3,8 @@ import { tuple } from './tuple.js';
 import { integer } from './integer.js';
 import { paddedUintToBase32StringMapper, uintToBase32StringUnmapper } from './_internals/mappers/UintToBase32String.js';
 
-const padded10Mapper = paddedUintToBase32StringMapper(10);
-const padded8Mapper = paddedUintToBase32StringMapper(8);
+const padded10Mapper = /* @__PURE__ */ paddedUintToBase32StringMapper(10);
+const padded8Mapper = /* @__PURE__ */ paddedUintToBase32StringMapper(8);
 
 type MapperIn = [number, number, number];
 type MapperOut = string;

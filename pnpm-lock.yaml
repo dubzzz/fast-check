@@ -372,6 +372,9 @@ importers:
       regexp-tree:
         specifier: ^0.1.27
         version: 0.1.27
+      rolldown:
+        specifier: ^1.4.0
+        version: 1.4.0
       typescript:
         specifier: ~7.0.2
         version: 7.0.2

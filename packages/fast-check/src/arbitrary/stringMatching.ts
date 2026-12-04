@@ -42,11 +42,11 @@ const terminatorChars = [...'\x1E\x15'];
 const newLineAndTerminatorChars = [...newLineChars, ...terminatorChars];
 
 // Precomputed membership sets for faster lookups
-const wordCharsSet = new Set(wordChars);
-const digitCharsSet = new Set(digitChars);
-const spaceCharsSet = new Set(spaceChars);
-const terminatorCharsSet = new Set(terminatorChars);
-const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
+const wordCharsSet = /* @__PURE__ */ new Set(wordChars);
+const digitCharsSet = /* @__PURE__ */ new Set(digitChars);
+const spaceCharsSet = /* @__PURE__ */ new Set(spaceChars);
+const terminatorCharsSet = /* @__PURE__ */ new Set(terminatorChars);
+const newLineAndTerminatorCharsSet = /* @__PURE__ */ new Set(newLineAndTerminatorChars);
 
 const defaultChar = () => string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 });
 
