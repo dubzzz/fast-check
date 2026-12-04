@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 
-import { hash } from './hash.js';
+import { buildCrc32Table, hash } from './hash.js';
+
+describe('buildCrc32Table', () => {
+  it('Should build the lookup table of CRC-32', () => {
+    expect(buildCrc32Table()).toEqual(crc32Table);
+  });
+});
 
 describe('hash', () => {
   it('Should produce hash values in 0x00000000 and 0xffffffff', async () =>
