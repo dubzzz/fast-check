@@ -1,6 +1,6 @@
 import { j } from './__test-helpers__/ast.js';
 import { describe, expect, it } from 'vitest';
-import { callbackStatements, resolveCallback, usesReceiver } from './callbacks.js';
+import { callbackStatements, resolveCallback, sharesFunctionContext, usesReceiver } from './callbacks.js';
 
 describe('resolveCallback', () => {
   it.each([
@@ -28,11 +28,39 @@ describe('resolveCallback', () => {
   });
 });
 
+describe('sharesFunctionContext', () => {
+  it.each([
+    { source: 'function () { marker; }', expected: true },
+    { source: 'function () { use(() => marker); }', expected: true },
+    { source: 'function () { use(function () { marker; }); }', expected: false },
+    { source: 'function () { use({ method() { marker; } }); }', expected: false },
+    { source: 'function () { use(class { method() { marker; } }); }', expected: false },
+    { source: 'function () { use({ method(value = marker) {} }); }', expected: false },
+    { source: 'function () { use({ [marker]() {} }); }', expected: true },
+    { source: 'function () { use(class { [marker]() {} }); }', expected: true },
+  ] as const)('should tell whether marker sees the context of the callback in $source', ({ source, expected }) => {
+    // Arrange
+    const root = j(`use(${source});`);
+    const callback = root.find(j.FunctionExpression).nodes()[0];
+    const marker = root.find(j.Identifier, { name: 'marker' }).paths()[0];
+
+    // Act
+    const shares = sharesFunctionContext(j, marker, callback);
+
+    // Assert
+    expect(shares).toBe(expected);
+  });
+});
+
 describe('usesReceiver', () => {
   it.each([
     { expression: 'this.x', expected: true },
     { expression: 'super.method()', expected: true },
     { expression: 'x', expected: false },
+    { expression: '() => this', expected: true },
+    { expression: 'function () { return this; }', expected: false },
+    { expression: '({ method() { return super.method(); } })', expected: false },
+    { expression: '({ [this.key]() {} })', expected: true },
   ] as const)('should detect receiver use in $expression', ({ expression, expected }) => {
     // Arrange
     const callback = j(`class B extends A { method() { use(() => ${expression}); } }`)

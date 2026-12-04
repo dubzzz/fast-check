@@ -7,7 +7,7 @@ import type {
   TSModuleDeclaration,
   VariableDeclarator,
 } from 'jscodeshift';
-import { isConstIdentifierDeclarator, isVariable } from './ast.js';
+import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
 // A region is the block, namespace body or scope path a declaration is visible in, or the key that every body of
@@ -114,13 +114,21 @@ export function findBindings(
   namespace: 'value' | 'type' = 'value',
 ): ASTPath[] | undefined {
   const enclosing = new Set<Region>();
+  // The scopes of the methods whose key holds the path: their parameters and their body are not visible from it.
+  const methods = new Set<ASTPath['scope']>();
   for (let p = path; p; p = p.parentPath) {
     enclosing.add(p);
+    if (isEvaluatedOutsideFunction(j, p)) {
+      methods.add(p.parentPath.scope);
+    }
     if (j.TSModuleDeclaration.check(p.value)) {
       enclosing.add(namespaceExports(j, p as ASTPath<TSModuleDeclaration>));
     }
   }
   for (let scope = path.scope; scope; scope = scope.parent) {
+    if (methods.has(scope)) {
+      continue;
+    }
     const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
     const bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
     // ast-types omits named class-expression bindings and TypeScript enums.
