@@ -3,10 +3,6 @@
  */
 let crc32Table: number[] | undefined = undefined;
 
-/**
- * Build the lookup table of CRC-32 (reversed polynomial 0xedb88320)
- * @internal
- */
 export function buildCrc32Table(): number[] {
   const table: number[] = [];
   for (let n = 0; n !== 256; ++n) {
