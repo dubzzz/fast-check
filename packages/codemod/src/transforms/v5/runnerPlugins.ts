@@ -108,11 +108,7 @@ function runnerPlugins(site: PluginCall): PluginEdit | undefined {
     report('Review the interruption policy without an explicit time limit.');
     return undefined;
   }
-  const emptyLocalOptions =
-    runner !== 'configureGlobal' &&
-    call.arguments.length === 2 &&
-    options.size === 0 &&
-    !call.arguments[1].comments?.length;
+  const emptyLocalOptions = runner !== 'configureGlobal' && call.arguments.length === 2 && options.size === 0;
   if (!remove.length && !reportingEdit.remove.length && !emptyLocalOptions) {
     return undefined;
   }

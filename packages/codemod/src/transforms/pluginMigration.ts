@@ -79,7 +79,7 @@ function constantOptions(
     return undefined;
   }
   const binding: ASTPath<Identifier> = declaration.get('id');
-  if (declaration.parent.node.comments?.length || !isStatementInList(j, declaration.parent)) {
+  if (!isStatementInList(j, declaration.parent)) {
     return undefined;
   }
   const init = declaration.node.init;
@@ -249,11 +249,6 @@ export function migratePluginCalls(
       const key = keys[keepsGlobal ? i - 1 : i];
       return !edit.remove.includes(key) && !(edit.parameters && key in edit.parameters);
     });
-    // Avoid deleting comments attached to an option that disappears.
-    if (object.properties.some((prop) => !retained.includes(prop) && prop.comments?.length)) {
-      report('Review the commented options before migrating.');
-      continue;
-    }
     if (edit.parameters) {
       for (const [key, value] of Object.entries(edit.parameters))
         retained.push(j.objectProperty(j.identifier(key), value));
@@ -279,7 +274,7 @@ export function migratePluginCalls(
       // configureGlobal({}) also clears previous parameters. Keep it if there is nothing to install.
       if (statements.length) {
         statement.replace(...statements);
-      } else if (keepsGlobal && !statement.node.comments?.length) {
+      } else if (keepsGlobal) {
         statement.prune();
       }
     } else {

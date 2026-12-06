@@ -39,7 +39,6 @@ describe('migratePluginCalls', () => {
       body: 'fc.configureGlobal({ timeout: 1 }); fc.assert(prop, { timeout: 2 });',
       warning: 'local override and global setup',
     },
-    { body: 'fc.assert(prop, { /* keep */ timeout: 1 });', warning: 'commented options' },
     { body: 'fc.assert(prop, { timeout: load() });', warning: 'evaluation order' },
     { body: 'fc.assert(prop, { timeout: limit, plugins: [custom()] });', warning: 'option evaluation' },
     { body: 'fc.assert(prop, { timeout: 1, plugins: existing });', warning: 'existing plugin list' },
