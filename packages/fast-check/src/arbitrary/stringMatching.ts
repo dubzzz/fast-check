@@ -50,6 +50,11 @@ const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
 
 const defaultChar = () => string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 });
 
+// Shared by all unmappers of character ranges: they reject values a lot and building one Error per rejection is costly.
+// Indeed, building an instance of string on top of a character range checks many strings against the range, most of them
+// being rejected. The error never reaches the user: `canShrinkWithoutContext` catches it.
+const classRangeUnmapperError = new Error('Value cannot be produced by this character range');
+
 function raiseUnsupportedASTNode(astNode: never): Error {
   return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
 }
@@ -176,8 +181,8 @@ function toMatchingArbitrary(
       return integer({ min, max }).map(
         (n) => String.fromCodePoint(n),
         (c) => {
-          if (typeof c !== 'string') throw new Error('Invalid type');
-          if ([...c].length !== 1) throw new Error('Invalid length');
+          if (typeof c !== 'string') throw classRangeUnmapperError;
+          if ([...c].length !== 1) throw classRangeUnmapperError;
           // oxlint-disable-next-line typescript/no-non-null-assertion
           return c.codePointAt(0)!;
         },
