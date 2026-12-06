@@ -86,6 +86,27 @@ describe('unicodePropertyArbitrary', () => {
     expect(() => unicodePropertyArbitrary(node)).toThrowError('No character matches the Unicode property \\P{Any}');
   });
 
+  it('should not scan code points again when asked twice for a property matching no character', () => {
+    // Arrange
+    const node = property({ name: 'Any', value: 'Any', negative: true, shorthand: false, binary: true });
+    expect(() => unicodePropertyArbitrary(node)).toThrowError('No character matches the Unicode property \\P{Any}');
+    // Scanning calls String.fromCodePoint once per code point, we count these calls without recording them
+    const originalFromCodePoint = String.fromCodePoint;
+    let numFromCodePointCalls = 0;
+    String.fromCodePoint = (...codePoints: number[]) => {
+      ++numFromCodePointCalls;
+      return originalFromCodePoint(...codePoints);
+    };
+
+    try {
+      // Act / Assert
+      expect(() => unicodePropertyArbitrary(node)).toThrowError('No character matches the Unicode property \\P{Any}');
+      expect(numFromCodePointCalls).toBe(0);
+    } finally {
+      String.fromCodePoint = originalFromCodePoint;
+    }
+  });
+
   it.each([
     { label: 'non-string value', value: 65 },
     { label: 'empty string', value: '' },

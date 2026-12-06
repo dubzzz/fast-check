@@ -40,10 +40,13 @@ function extractRangesForProperty(propertySpec: string, negative: boolean): Grap
   return ranges;
 }
 
-function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arbitrary<string> {
+/**
+ * Build the arbitrary for a Unicode property, or `null` when no character matches it
+ */
+function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arbitrary<string> | null {
   const ranges = extractRangesForProperty(propertySpec, negative);
   if (ranges.length === 0) {
-    throw new Error(`No character matches the Unicode property \\${negative ? 'P' : 'p'}{${propertySpec}}`);
+    return null;
   }
   const entries = ranges.map((range) => convertGraphemeRangeToMapToConstantEntry(range));
   let numChoices = 0;
@@ -60,20 +63,24 @@ function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arb
 
 // Arbitraries are cached, not only their ranges: we want the work done lazily by an instance (on its first call to
 // canShrinkWithoutContext or the slices computed by string for its units) to be reused by any later regex using the
-// same property.
-const cache = new Map<string, Arbitrary<string>>();
+// same property. Properties matching no character are cached too (as `null`): asking for them again throws without
+// scanning all the code points again.
+const cache = new Map<string, Arbitrary<string> | null>();
 
 /**
  * Build an arbitrary producing characters matching a Unicode property (`\p{…}` / `\P{…}`).
  */
 export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbitrary<string> {
   const spec = getPropertySpec(astNode);
-  const cacheKey = `${astNode.negative ? 'P' : 'p'}:${spec}`;
-  const cachedArbitrary = cache.get(cacheKey);
-  if (cachedArbitrary !== undefined) {
-    return cachedArbitrary;
+  const escape = astNode.negative ? 'P' : 'p';
+  const cacheKey = `${escape}:${spec}`;
+  let arbitrary = cache.get(cacheKey);
+  if (arbitrary === undefined) {
+    arbitrary = buildArbitraryForProperty(spec, astNode.negative);
+    cache.set(cacheKey, arbitrary);
   }
-  const arbitrary = buildArbitraryForProperty(spec, astNode.negative);
-  cache.set(cacheKey, arbitrary);
+  if (arbitrary === null) {
+    throw new Error(`No character matches the Unicode property \\${escape}{${spec}}`);
+  }
   return arbitrary;
 }
