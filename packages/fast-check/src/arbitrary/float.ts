@@ -6,6 +6,7 @@ import {
   floatOnlyUnmapper,
   refineConstraintsForFloatOnly,
 } from './_internals/helpers/FloatOnlyHelpers.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link float}
@@ -74,7 +75,7 @@ function safeFloatToIndex(f: number, constraintsLabel: keyof FloatConstraints) {
 }
 
 function unmapperFloatToIndex(value: unknown): number {
-  if (typeof value !== 'number') throw new Error('Unsupported type');
+  if (typeof value !== 'number') throw sharedUnmapperError;
   return floatToIndex(value);
 }
 
@@ -116,7 +117,7 @@ function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): A
       else return indexToFloat(index);
     },
     (value) => {
-      if (typeof value !== 'number') throw new Error('Unsupported type');
+      if (typeof value !== 'number') throw sharedUnmapperError;
       if (Number.isNaN(value)) return maxIndex !== maxIndexWithNaN ? maxIndexWithNaN : minIndexWithNaN;
       return floatToIndex(value);
     },

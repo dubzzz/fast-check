@@ -8,6 +8,7 @@ import {
   maxGeneratedLengthFromSizeForArbitrary,
   MaxLengthUpperBound,
 } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link sparseArray}
@@ -137,10 +138,10 @@ export function sparseArray<T>(arb: Arbitrary<T>, constraints: Readonly<SparseAr
     },
     (value: unknown): [number, T][] => {
       if (!Array.isArray(value)) {
-        throw new Error('Not supported entry type');
+        throw sharedUnmapperError;
       }
       if (noTrailingHole && value.length !== 0 && !(value.length - 1 in value)) {
-        throw new Error('No trailing hole');
+        throw sharedUnmapperError;
       }
       return Object.entries(value as T[]).map((entry): [number, T] => [Number(entry[0]), entry[1]]);
     },
@@ -166,7 +167,7 @@ export function sparseArray<T>(arb: Arbitrary<T>, constraints: Readonly<SparseAr
     },
     (value: unknown): [T[], number] => {
       if (!Array.isArray(value)) {
-        throw new Error('Not supported entry type');
+        throw sharedUnmapperError;
       }
       return [value, value.length];
     },

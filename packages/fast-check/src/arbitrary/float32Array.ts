@@ -3,6 +3,7 @@ import type { FloatConstraints } from './float.js';
 import { float } from './float.js';
 import { array } from './array.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link float32Array}
@@ -34,7 +35,7 @@ function toTypedMapper(data: number[]): Float32Array<ArrayBuffer> {
 }
 
 function fromTypedUnmapper(value: unknown): number[] {
-  if (!(value instanceof Float32Array)) throw new Error('Unexpected type');
+  if (!(value instanceof Float32Array)) throw sharedUnmapperError;
   return [...value];
 }
 

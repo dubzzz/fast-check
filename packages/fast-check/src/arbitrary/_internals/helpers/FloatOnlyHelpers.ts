@@ -1,6 +1,7 @@
 import type { FloatConstraints } from '../../float.js';
 import { MAX_VALUE_32 } from './FloatHelpers.js';
 import { refineConstraintsForFloatingOnly } from './FloatingOnlyHelpers.js';
+import { sharedUnmapperError } from './SharedUnmapperError.js';
 
 // The last floating point value available with 32 bits floating point numbers is: 8388607.5
 // The start of integers' world is: 8388608 = 2**23 = 2**(significand_size_with_sign-1)
@@ -26,7 +27,7 @@ export function floatOnlyMapper(value: number): number {
 }
 
 export function floatOnlyUnmapper(value: unknown): number {
-  if (typeof value !== 'number') throw new Error('Unsupported type');
+  if (typeof value !== 'number') throw sharedUnmapperError;
   return value === Number.POSITIVE_INFINITY
     ? onlyIntegersAfterThisValue
     : value === Number.NEGATIVE_INFINITY
