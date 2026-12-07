@@ -131,7 +131,13 @@ function localHookEdit(
     .find(j.Function)
     .nodes()
     .flatMap((fn) => fn.params.flatMap((p) => ('decorators' in p && p.decorators) || []));
-  if (decorators.some((decorator) => j(decorator).find(j.Identifier, { name: param.name }).size())) {
+  if (
+    decorators.some((decorator) =>
+      j(decorator)
+        .find(j.Identifier, { name: param.name })
+        .some((path) => isVariable(j, path)),
+    )
+  ) {
     return unsupported();
   }
   const callbackPath = j(callback).paths()[0];
