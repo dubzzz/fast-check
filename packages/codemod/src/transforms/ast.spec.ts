@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { j } from './__test-helpers__/ast.js';
-import { functionHeadPart, isConstIdentifierDeclarator, isIdentifierParameter, isVariable } from './ast.js';
+import {
+  isConstIdentifierDeclarator,
+  isEvaluatedOutsideFunction,
+  isIdentifierParameter,
+  isParameterList,
+  isVariable,
+} from './ast.js';
 
 describe('isConstIdentifierDeclarator', () => {
   it.each([
@@ -54,28 +60,61 @@ describe('isIdentifierParameter', () => {
   });
 });
 
-describe('functionHeadPart', () => {
+describe('isEvaluatedOutsideFunction', () => {
   it.each([
-    { source: '({ [x]() {} });', expected: 'outside' },
-    { source: 'class C { [x]() {} }', expected: 'outside' },
-    { source: 'class C { @x method() {} }', expected: 'outside' },
-    { source: '({ method(x) {} });', expected: 'parameters' },
-    { source: '(function (value = x) {});', expected: 'parameters' },
-    { source: '({ method() { x; } });', expected: undefined },
-    { source: '({ [x]: value });', expected: undefined },
-    { source: '@x class C {}', expected: undefined },
-  ] as const)('should find the part of a function head that holds x in $source', ({ source, expected }) => {
+    { source: '({ [x]() {} });', expected: true },
+    { source: 'class C { [x]() {} }', expected: true },
+    { source: 'class C { @x method() {} }', expected: true },
+    { source: '({ method(x) {} });', expected: false },
+    { source: '({ method(value = x) {} });', expected: false },
+    { source: '({ method() { x; } });', expected: false },
+    { source: '(function () { x; });', expected: false },
+  ])('should tell whether x is evaluated outside the function that holds it in $source', ({ source, expected }) => {
     // Arrange
-    const x = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
-
-    // Act
-    let head: ReturnType<typeof functionHeadPart>;
-    for (let p = x; p && !head; p = p.parentPath) {
-      head = functionHeadPart(j, p);
+    let child = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
+    while (!j.Function.check(child.parentPath.value)) {
+      child = child.parentPath;
     }
 
+    // Act
+    const outside = isEvaluatedOutsideFunction(j, child);
+
     // Assert
-    expect(head).toBe(expected);
+    expect(outside).toBe(expected);
+  });
+});
+
+describe('isParameterList', () => {
+  it.each([
+    { source: '({ method(x) {} });', expected: true },
+    { source: '({ method(value = x) {} });', expected: true },
+    { source: '({ method({ x }) {} });', expected: true },
+    { source: '({ [x]() {} });', expected: false },
+    { source: 'class C { @x method() {} }', expected: false },
+    { source: '({ method() { x; } });', expected: false },
+  ])('should tell whether x is in the parameters of the function that holds it in $source', ({ source, expected }) => {
+    // Arrange
+    let child = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
+    while (!j.Function.check(child.parentPath.value)) {
+      child = child.parentPath;
+    }
+
+    // Act
+    const parameters = isParameterList(j, child);
+
+    // Assert
+    expect(parameters).toBe(expected);
+  });
+
+  it('should reject the parameters of a declared function, which has no body', () => {
+    // Arrange
+    const params = j('declare function f(x: number): void;').find(j.TSDeclareFunction).paths()[0].get('params');
+
+    // Act
+    const parameters = isParameterList(j, params);
+
+    // Assert
+    expect(parameters).toBe(false);
   });
 });
 

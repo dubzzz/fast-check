@@ -57,17 +57,16 @@ export function isIdentifierParameter(j: JSCodeshift, path: ASTPath<Identifier>)
   return path.parentPath?.name === 'params' && j.Function.check(path.parent.node);
 }
 
-// The part of the head of a function that `path` is, for the parts that ast-types files under the function's own scope.
-// The key and the decorators of a method run 'outside' the method, with the scope and the receiver of the code around
-// it. The 'parameters' do not see what the body of the function declares.
-export function functionHeadPart(j: JSCodeshift, path: ASTPath<unknown>): 'outside' | 'parameters' | undefined {
-  if (!j.Function.check(path.parentPath?.value)) {
-    return undefined;
-  }
-  if (path.name === 'key' || path.name === 'decorators') {
-    return 'outside';
-  }
-  return path.name === 'params' ? 'parameters' : undefined;
+// The key and the decorators of a method run in the code around the method, with its scope and its receiver, though
+// ast-types files them under the scope of the method.
+export function isEvaluatedOutsideFunction(j: JSCodeshift, path: ASTPath<unknown>): boolean {
+  return (path.name === 'key' || path.name === 'decorators') && j.Function.check(path.parentPath?.value);
+}
+
+// The parameters of a function, with their default values, do not see what the body of the function declares, though
+// ast-types files both under the scope of the function.
+export function isParameterList(j: JSCodeshift, path: ASTPath<unknown>): boolean {
+  return path.name === 'params' && j.Function.check(path.parentPath?.value);
 }
 
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {

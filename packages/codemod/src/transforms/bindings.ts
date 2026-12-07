@@ -7,7 +7,7 @@ import type {
   TSModuleDeclaration,
   VariableDeclarator,
 } from 'jscodeshift';
-import { functionHeadPart, isConstIdentifierDeclarator, isVariable } from './ast.js';
+import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isParameterList, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
 // A region is the block, namespace body or scope path a declaration is visible in, or the key that every body of
@@ -124,14 +124,17 @@ export function findBindings(
   namespace: 'value' | 'type' = 'value',
 ): ASTPath[] | undefined {
   const enclosing = new Set<Region>();
-  // The scopes of the functions whose head holds the path, which ast-types extends to their head.
+  // The scopes of the methods whose key or decorators hold the path: their parameters and their body are not visible
+  // from it.
   const outside = new Set<ASTPath['scope']>();
+  // The scopes of the functions whose parameters hold the path: their body is not visible from it.
   const parameters = new Set<ASTPath['scope']>();
   for (let p = path; p; p = p.parentPath) {
     enclosing.add(p);
-    const head = functionHeadPart(j, p);
-    if (head) {
-      (head === 'outside' ? outside : parameters).add(p.parentPath.scope);
+    if (isEvaluatedOutsideFunction(j, p)) {
+      outside.add(p.parentPath.scope);
+    } else if (isParameterList(j, p)) {
+      parameters.add(p.parentPath.scope);
     }
     if (j.TSModuleDeclaration.check(p.value)) {
       enclosing.add(namespaceExports(j, p as ASTPath<TSModuleDeclaration>));
