@@ -2,6 +2,7 @@ import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js
 import { oneof } from '../../oneof.js';
 import { mapToConstant } from '../../mapToConstant.js';
 import { string } from '../../string.js';
+import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
 
 const lowerCaseMapper = { num: 26, build: (v: number) => String.fromCharCode(v + 0x61) };
 
@@ -15,7 +16,7 @@ function percentCharArbMapper(c: string): string {
 }
 function percentCharArbUnmapper(value: unknown): string {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported');
+    throw sharedUnmapperError;
   }
   const decoded = decodeURIComponent(value);
   return decoded;

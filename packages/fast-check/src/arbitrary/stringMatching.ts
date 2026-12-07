@@ -3,6 +3,7 @@ import { stringify } from '../utils/stringify.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
 import { unicodePropertyArbitrary } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
@@ -176,8 +177,8 @@ function toMatchingArbitrary(
       return integer({ min, max }).map(
         (n) => String.fromCodePoint(n),
         (c) => {
-          if (typeof c !== 'string') throw new Error('Invalid type');
-          if ([...c].length !== 1) throw new Error('Invalid length');
+          if (typeof c !== 'string') throw sharedUnmapperError;
+          if ([...c].length !== 1) throw sharedUnmapperError;
           // oxlint-disable-next-line typescript/no-non-null-assertion
           return c.codePointAt(0)!;
         },
@@ -211,7 +212,7 @@ function toMatchingArbitrary(
               tuple(string({ unit: defaultChar() }), constantFrom(...newLineChars)).map(
                 (t) => `${t[0]}${t[1]}`,
                 (value) => {
-                  if (typeof value !== 'string' || value.length === 0) throw new Error('Invalid type');
+                  if (typeof value !== 'string' || value.length === 0) throw sharedUnmapperError;
                   return [value.substring(0, value.length - 1), value[value.length - 1]];
                 },
               ),
@@ -222,7 +223,7 @@ function toMatchingArbitrary(
               tuple(constantFrom(...newLineChars), string({ unit: defaultChar() })).map(
                 (t) => `${t[0]}${t[1]}`,
                 (value) => {
-                  if (typeof value !== 'string' || value.length === 0) throw new Error('Invalid type');
+                  if (typeof value !== 'string' || value.length === 0) throw sharedUnmapperError;
                   return [value[0], value.substring(1)];
                 },
               ),

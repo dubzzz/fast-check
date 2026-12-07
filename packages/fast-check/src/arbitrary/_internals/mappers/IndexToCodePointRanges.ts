@@ -1,4 +1,5 @@
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
+import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
 
 type CodePointRange = { from: number; first: number; last: number };
 
@@ -43,6 +44,6 @@ export function indexToCodePointRangesUnmapperFor(ranges: GraphemeRange[]): (val
         }
       }
     }
-    throw new Error('Unknown value encountered cannot be built using these code point ranges');
+    throw sharedUnmapperError;
   };
 }
