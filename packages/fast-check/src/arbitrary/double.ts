@@ -6,7 +6,7 @@ import {
   refineConstraintsForDoubleOnly,
 } from './_internals/helpers/DoubleOnlyHelpers.js';
 import { bigInt } from './bigInt.js';
-import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link double}
@@ -72,7 +72,7 @@ function safeDoubleToIndex(d: number, constraintsLabel: keyof DoubleConstraints)
 }
 
 function unmapperDoubleToIndex(value: unknown): bigint {
-  if (typeof value !== 'number') throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'number');
   return doubleToIndex(value);
 }
 
@@ -116,7 +116,7 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
       else return indexToDouble(index);
     },
     (value) => {
-      if (typeof value !== 'number') throw sharedUnmapperError;
+      assertUnmappable(typeof value === 'number');
       if (Number.isNaN(value)) return maxIndex !== maxIndexWithNaN ? maxIndexWithNaN : minIndexWithNaN;
       return doubleToIndex(value);
     },

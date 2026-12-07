@@ -1,7 +1,7 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { array } from '../../array.js';
 import type { SizeForArbitrary } from '../helpers/MaxLengthFromMinLength.js';
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 type TypedIntArrayBuilderConstraints<TValue> = {
   minLength?: number;
@@ -32,7 +32,7 @@ export function typedIntArrayArbitraryArbitraryBuilder<TTypedArrayType extends I
   return array(arbitraryBuilder({ min, max }), arrayConstraints).map(
     (data) => TypedArrayClass.from(data),
     (value: unknown): TValue[] => {
-      if (!(value instanceof TypedArrayClass)) throw sharedUnmapperError;
+      assertUnmappable(value instanceof TypedArrayClass);
       return [...(value as TTypedArrayType)];
     },
   );

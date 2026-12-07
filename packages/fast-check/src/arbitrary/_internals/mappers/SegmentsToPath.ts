@@ -1,4 +1,4 @@
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 export function segmentsToPathMapper(segments: string[]): string {
   let path = '';
@@ -9,11 +9,7 @@ export function segmentsToPathMapper(segments: string[]): string {
 }
 
 export function segmentsToPathUnmapper(value: unknown): string[] {
-  if (typeof value !== 'string') {
-    throw sharedUnmapperError;
-  }
-  if (value.length !== 0 && value[0] !== '/') {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string');
+  assertUnmappable(value.length === 0 || value[0] === '/');
   return value.split('/').splice(1);
 }

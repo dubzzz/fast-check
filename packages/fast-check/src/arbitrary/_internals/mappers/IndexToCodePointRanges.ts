@@ -1,5 +1,5 @@
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 type CodePointRange = { from: number; first: number; last: number };
 
@@ -35,15 +35,11 @@ function findCodePointRange(codePointRanges: CodePointRange[], codePoint: number
 export function indexToCodePointRangesUnmapperFor(ranges: GraphemeRange[]): (value: unknown) => number {
   const codePointRanges = buildCodePointRanges(ranges);
   return function indexToCodePointRangesUnmapper(value: unknown): number {
-    if (typeof value === 'string') {
-      const codePoint = value.codePointAt(0);
-      if (codePoint !== undefined && String.fromCodePoint(codePoint) === value) {
-        const range = findCodePointRange(codePointRanges, codePoint);
-        if (range.first <= codePoint && codePoint <= range.last) {
-          return range.from + codePoint - range.first;
-        }
-      }
-    }
-    throw sharedUnmapperError;
+    assertUnmappable(typeof value === 'string');
+    const codePoint = value.codePointAt(0);
+    assertUnmappable(codePoint !== undefined && String.fromCodePoint(codePoint) === value);
+    const range = findCodePointRange(codePointRanges, codePoint);
+    assertUnmappable(range.first <= codePoint && codePoint <= range.last);
+    return range.from + codePoint - range.first;
   };
 }

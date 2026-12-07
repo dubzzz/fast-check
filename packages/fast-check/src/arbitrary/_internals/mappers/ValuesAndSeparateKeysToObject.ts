@@ -1,5 +1,5 @@
 import type { EnumerableKeyOf } from '../helpers/EnumerableKeysExtractor.js';
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 type OrderedValues<T, TNoKey> = (T[keyof T] | TNoKey)[];
 type ObjectDefinition<T, TNoKey> = [/*items*/ ...OrderedValues<T, TNoKey>, /*null prototype*/ boolean];
@@ -32,25 +32,17 @@ export function buildValuesAndSeparateKeysToObjectMapper<T, TNoKey>(keys: Enumer
 
 export function buildValuesAndSeparateKeysToObjectUnmapper<T, TNoKey>(keys: EnumerableKeyOf<T>[], noKeyValue: TNoKey) {
   return function valuesAndSeparateKeysToObjectUnmapper(value: unknown): ObjectDefinition<T, TNoKey> {
-    if (typeof value !== 'object' || value === null) {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(typeof value === 'object' && value !== null);
     const hasNullPrototype = Object.getPrototypeOf(value) === null;
     const hasObjectPrototype = 'constructor' in value && value.constructor === Object;
-    if (!hasNullPrototype && !hasObjectPrototype) {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(hasNullPrototype || hasObjectPrototype);
     let extractedPropertiesCount = 0;
     const extractedValues: OrderedValues<T, TNoKey> = [];
     for (let idx = 0; idx !== keys.length; ++idx) {
       const descriptor = Object.getOwnPropertyDescriptor(value, keys[idx]);
       if (descriptor !== undefined) {
-        if (!descriptor.configurable || !descriptor.enumerable || !descriptor.writable) {
-          throw sharedUnmapperError;
-        }
-        if (descriptor.get !== undefined || descriptor.set !== undefined) {
-          throw sharedUnmapperError;
-        }
+        assertUnmappable(descriptor.configurable && descriptor.enumerable && descriptor.writable);
+        assertUnmappable(descriptor.get === undefined && descriptor.set === undefined);
         ++extractedPropertiesCount;
         extractedValues.push(descriptor.value);
       } else {
@@ -59,9 +51,7 @@ export function buildValuesAndSeparateKeysToObjectUnmapper<T, TNoKey>(keys: Enum
     }
     const namePropertiesCount = Object.getOwnPropertyNames(value).length;
     const symbolPropertiesCount = Object.getOwnPropertySymbols(value).length;
-    if (extractedPropertiesCount !== namePropertiesCount + symbolPropertiesCount) {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(extractedPropertiesCount === namePropertiesCount + symbolPropertiesCount);
     return [...extractedValues, hasNullPrototype];
   };
 }

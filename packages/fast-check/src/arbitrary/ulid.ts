@@ -2,7 +2,7 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { tuple } from './tuple.js';
 import { integer } from './integer.js';
 import { paddedUintToBase32StringMapper, uintToBase32StringUnmapper } from './_internals/mappers/UintToBase32String.js';
-import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 const padded10Mapper = paddedUintToBase32StringMapper(10);
 const padded8Mapper = paddedUintToBase32StringMapper(8);
@@ -19,9 +19,7 @@ function ulidMapper(parts: MapperIn): MapperOut {
 }
 
 function ulidUnmapper(value: unknown): MapperIn {
-  if (typeof value !== 'string' || value.length !== 26) {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string' && value.length === 26);
   return [
     uintToBase32StringUnmapper(value.slice(0, 10)),
     uintToBase32StringUnmapper(value.slice(10, 18)),

@@ -1,6 +1,6 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { MaxLengthUpperBound } from '../helpers/MaxLengthFromMinLength.js';
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 import type { StringSharedConstraints } from '../../_shared/StringSharedConstraints.js';
 import { tokenizeString } from '../helpers/TokenizeString.js';
 
@@ -29,14 +29,10 @@ export function patternsToStringUnmapperFor(
   constraints: Readonly<StringSharedConstraints>,
 ): (value: unknown) => string[] {
   return function patternsToStringUnmapper(value: unknown): string[] {
-    if (typeof value !== 'string') {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(typeof value === 'string');
 
     const tokens = tokenizeString(patternsArb, value, minLengthFrom(constraints), maxLengthFrom(constraints));
-    if (tokens === undefined) {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(tokens !== undefined);
     return tokens;
   };
 }

@@ -1,4 +1,4 @@
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 const quickNumberToHexaString = '0123456789abcdef';
 
@@ -18,13 +18,9 @@ export function buildVersionsAppliersForUuid(versions: readonly number[]): {
     return mapping[value[0]] + value.substring(1);
   }
   function versionsApplierUnmapper(value: unknown): string {
-    if (typeof value !== 'string') {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(typeof value === 'string');
     const rev = reversedMapping[value[0]];
-    if (rev === undefined) {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(rev !== undefined);
     return rev + value.substring(1);
   }
   return { versionsApplierMapper, versionsApplierUnmapper };

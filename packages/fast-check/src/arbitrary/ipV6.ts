@@ -19,15 +19,15 @@ import {
   noTrailingUnmapper,
 } from './_internals/mappers/EntitiesToIPv6.js';
 import { integer } from './integer.js';
-import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function h16sTol32Mapper([a, b]: [string, string]): string {
   return `${a}:${b}`;
 }
 
 function h16sTol32Unmapper(value: unknown): [string, string] {
-  if (typeof value !== 'string') throw sharedUnmapperError;
-  if (!value.includes(':')) throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'string');
+  assertUnmappable(value.includes(':'));
   return value.split(':', 2) as [string, string];
 }
 
@@ -38,19 +38,13 @@ function hexa(): Arbitrary<string> {
     cachedHexa = integer({ min: 0, max: 15 }).map(
       (n) => items[n],
       (c) => {
-        if (typeof c !== 'string') {
-          throw sharedUnmapperError;
-        }
-        if (c.length !== 1) {
-          throw sharedUnmapperError;
-        }
+        assertUnmappable(typeof c === 'string');
+        assertUnmappable(c.length === 1);
         const code = c.charCodeAt(0); // 0=48,..,9=57,a=97,..,f=102
         if (code <= 57) {
           return code - 48; // any char before '0' will lead to <0 (rejected by integer)
         }
-        if (code < 97) {
-          throw sharedUnmapperError;
-        }
+        assertUnmappable(code >= 97);
         return code - 87; // -87=-97+10, any char after 'f' will lead to >15 (rejected by integer)
       },
     );

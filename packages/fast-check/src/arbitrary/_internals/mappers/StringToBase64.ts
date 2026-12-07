@@ -1,4 +1,4 @@
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 /** s is supposed to be composed of valid base64 values, not any '=' */
 export function stringToBase64Mapper(s: string): string {
@@ -15,16 +15,12 @@ export function stringToBase64Mapper(s: string): string {
 }
 
 export function stringToBase64Unmapper(value: unknown): string {
-  if (typeof value !== 'string' || value.length % 4 !== 0) {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string' && value.length % 4 === 0);
   const lastTrailingIndex = value.indexOf('=');
   if (lastTrailingIndex === -1) {
     return value; // no trailing "="
   }
   const numTrailings = value.length - lastTrailingIndex;
-  if (numTrailings > 2) {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(numTrailings <= 2);
   return value.substring(0, lastTrailingIndex);
 }

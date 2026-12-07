@@ -1,13 +1,11 @@
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 export function timeToDateMapper(time: number): Date {
   return new Date(time);
 }
 
 export function timeToDateUnmapper(value: unknown): number {
-  if (!(value instanceof Date) || value.constructor !== Date) {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(value instanceof Date && value.constructor === Date);
   return value.getTime();
 }
 

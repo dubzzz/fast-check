@@ -1,4 +1,4 @@
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 type Entry<T> = { num: number; build: (idInGroup: number) => T };
 
@@ -67,9 +67,7 @@ export function indexToMappedConstantUnmapperFor<T>(
       reverseMapping = buildReverseMapping(entries);
     }
     const choiceIndex = Object.is(value, -0) ? reverseMapping.negativeZeroIndex : reverseMapping.mapping.get(value);
-    if (choiceIndex === undefined) {
-      throw sharedUnmapperError;
-    }
+    assertUnmappable(choiceIndex !== undefined);
     return choiceIndex;
   };
 }

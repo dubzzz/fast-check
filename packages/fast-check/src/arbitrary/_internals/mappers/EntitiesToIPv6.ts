@@ -1,4 +1,4 @@
-import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 function readBh(value: string): string[] {
   if (value.length === 0) return [];
@@ -24,7 +24,7 @@ export function fullySpecifiedMapper(data: [/*eh*/ string[], /*l*/ string]): str
 export function fullySpecifiedUnmapper(value: unknown): [string[], string] {
   // Shape:
   // >  6( h16 ":" ) ls32
-  if (typeof value !== 'string') throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'string');
   return extractEhAndL(value);
 }
 
@@ -34,8 +34,8 @@ export function onlyTrailingMapper(data: [/*eh*/ string[], /*l*/ string]): strin
 export function onlyTrailingUnmapper(value: unknown): [string[], string] {
   // Shape:
   // >  "::" 5( h16 ":" ) ls32
-  if (typeof value !== 'string') throw sharedUnmapperError;
-  if (!value.startsWith('::')) throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'string');
+  assertUnmappable(value.startsWith('::'));
   return extractEhAndL(value.substring(2));
 }
 
@@ -48,10 +48,10 @@ export function multiTrailingUnmapper(value: unknown): [string[], string[], stri
   // >  [ *1( h16 ":" ) h16 ] "::" 3( h16 ":" ) ls32
   // >  [ *2( h16 ":" ) h16 ] "::" 2( h16 ":" ) ls32
   // >  [ *3( h16 ":" ) h16 ] "::"    h16 ":"   ls32
-  if (typeof value !== 'string') throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'string');
   const [bhString, trailingString] = value.split('::', 2);
   // Values without any '::' would otherwise fail later with a native TypeError (which also captures a stack trace)
-  if (trailingString === undefined) throw sharedUnmapperError;
+  assertUnmappable(trailingString !== undefined);
   const [eh, l] = extractEhAndL(trailingString);
   return [readBh(bhString), eh, l];
 }
@@ -73,7 +73,7 @@ export function singleTrailingUnmapper(value: unknown): [string[], string] {
   // Shape:
   // >  [ *4( h16 ":" ) h16 ] "::" ls32
   // >  [ *5( h16 ":" ) h16 ] "::" h16
-  if (typeof value !== 'string') throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'string');
   const [bhString, trailing] = value.split('::', 2);
   return [readBh(bhString), trailing];
 }
@@ -84,7 +84,7 @@ export function noTrailingMapper(data: [/*bh*/ string[]]): string {
 export function noTrailingUnmapper(value: unknown): [string[]] {
   // Shape:
   // >  [ *6( h16 ":" ) h16 ] "::"
-  if (typeof value !== 'string') throw sharedUnmapperError;
-  if (!value.endsWith('::')) throw sharedUnmapperError;
+  assertUnmappable(typeof value === 'string');
+  assertUnmappable(value.endsWith('::'));
   return [readBh(value.substring(0, value.length - 2))];
 }

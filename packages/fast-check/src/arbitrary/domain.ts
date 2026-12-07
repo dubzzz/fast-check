@@ -12,15 +12,13 @@ import type { Size, SizeForArbitrary } from './_internals/helpers/MaxLengthFromM
 import { resolveSize, relativeSizeToSize } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { AdapterOutput } from './_internals/AdapterArbitrary.js';
 import { adapter } from './_internals/AdapterArbitrary.js';
-import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function toSubdomainLabelMapper([f, d]: [string, [string, string] | null]): string {
   return d === null ? f : `${f}${d[0]}${d[1]}`;
 }
 function toSubdomainLabelUnmapper(value: unknown): [string, [string, string] | null] {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string' && value.length !== 0);
   if (value.length === 1) {
     return [value[0], null];
   }
@@ -55,9 +53,7 @@ function labelsMapper(elements: [string[], string]): string {
   return `${elements[0].join('.')}.${elements[1]}`;
 }
 function labelsUnmapper(value: unknown): [string[], string] {
-  if (typeof value !== 'string') {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string');
   const lastDotIndex = value.lastIndexOf('.');
   return [value.substring(0, lastDotIndex).split('.'), value.substring(lastDotIndex + 1)];
 }

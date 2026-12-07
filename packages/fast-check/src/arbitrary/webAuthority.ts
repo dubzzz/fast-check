@@ -11,7 +11,7 @@ import { option } from './option.js';
 import { string } from './string.js';
 import { tuple } from './tuple.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
-import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function hostUserInfo(size: SizeForArbitrary): Arbitrary<string> {
   return string({ unit: getOrCreateAlphaNumericPercentArbitrary("-._~!$&'()*+,;=:"), size });
@@ -21,9 +21,7 @@ function userHostPortMapper([u, h, p]: [string | null, string, number | null]): 
   return (u === null ? '' : `${u}@`) + h + (p === null ? '' : `:${p}`);
 }
 function userHostPortUnmapper(value: unknown): [string | null, string, number | null] {
-  if (typeof value !== 'string') {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string');
   const atPosition = value.indexOf('@');
   const user = atPosition !== -1 ? value.substring(0, atPosition) : null;
   const portRegex = /:(\d+)$/;
@@ -37,9 +35,7 @@ function bracketedMapper(s: string): string {
   return `[${s}]`;
 }
 function bracketedUnmapper(value: unknown): string {
-  if (typeof value !== 'string' || value[0] !== '[' || value[value.length - 1] !== ']') {
-    throw sharedUnmapperError;
-  }
+  assertUnmappable(typeof value === 'string' && value[0] === '[' && value[value.length - 1] === ']');
   return value.substring(1, value.length - 1);
 }
 

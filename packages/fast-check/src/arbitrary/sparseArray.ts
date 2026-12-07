@@ -8,7 +8,7 @@ import {
   maxGeneratedLengthFromSizeForArbitrary,
   MaxLengthUpperBound,
 } from './_internals/helpers/MaxLengthFromMinLength.js';
-import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link sparseArray}
@@ -137,12 +137,8 @@ export function sparseArray<T>(arb: Arbitrary<T>, constraints: Readonly<SparseAr
       return arrayFromItems(lastIndex + 1, items);
     },
     (value: unknown): [number, T][] => {
-      if (!Array.isArray(value)) {
-        throw sharedUnmapperError;
-      }
-      if (noTrailingHole && value.length !== 0 && !(value.length - 1 in value)) {
-        throw sharedUnmapperError;
-      }
+      assertUnmappable(Array.isArray(value));
+      assertUnmappable(!noTrailingHole || value.length === 0 || value.length - 1 in value);
       return Object.entries(value as T[]).map((entry): [number, T] => [Number(entry[0]), entry[1]]);
     },
   );
@@ -166,9 +162,7 @@ export function sparseArray<T>(arb: Arbitrary<T>, constraints: Readonly<SparseAr
       return longerSparse;
     },
     (value: unknown): [T[], number] => {
-      if (!Array.isArray(value)) {
-        throw sharedUnmapperError;
-      }
+      assertUnmappable(Array.isArray(value));
       return [value, value.length];
     },
   );
