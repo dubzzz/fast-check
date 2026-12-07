@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { j } from './__test-helpers__/ast.js';
-import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isIdentifierParameter, isVariable } from './ast.js';
+import {
+  isConstIdentifierDeclarator,
+  isEvaluatedOutsideFunction,
+  isIdentifierParameter,
+  isParameterList,
+  isVariable,
+} from './ast.js';
 
 describe('isConstIdentifierDeclarator', () => {
   it.each([
@@ -75,6 +81,40 @@ describe('isEvaluatedOutsideFunction', () => {
 
     // Assert
     expect(outside).toBe(expected);
+  });
+});
+
+describe('isParameterList', () => {
+  it.each([
+    { source: '({ method(x) {} });', expected: true },
+    { source: '({ method(value = x) {} });', expected: true },
+    { source: '({ method({ x }) {} });', expected: true },
+    { source: '({ [x]() {} });', expected: false },
+    { source: 'class C { @x method() {} }', expected: false },
+    { source: '({ method() { x; } });', expected: false },
+  ])('should tell whether x is in the parameters of the function that holds it in $source', ({ source, expected }) => {
+    // Arrange
+    let child = j(source).find(j.Identifier, { name: 'x' }).paths()[0];
+    while (!j.Function.check(child.parentPath.value)) {
+      child = child.parentPath;
+    }
+
+    // Act
+    const parameters = isParameterList(j, child);
+
+    // Assert
+    expect(parameters).toBe(expected);
+  });
+
+  it('should reject the parameters of a declared function, which has no body', () => {
+    // Arrange
+    const params = j('declare function f(x: number): void;').find(j.TSDeclareFunction).paths()[0].get('params');
+
+    // Act
+    const parameters = isParameterList(j, params);
+
+    // Assert
+    expect(parameters).toBe(false);
   });
 });
 

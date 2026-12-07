@@ -14,3 +14,25 @@ fc.assert(
     previous();
   }),
 );
+
+// A decorator of a parameter reads previous, where its uses cannot be followed.
+fc.assert(
+  fc.property(fc.integer(), Number.isInteger).beforeEach((previous) => {
+    class Setup {
+      run(@register(previous) value: unknown) {}
+    }
+    use(Setup);
+    previous();
+  }),
+);
+
+// A computed member of a decorator of a parameter reads previous too.
+fc.assert(
+  fc.property(fc.integer(), Number.isInteger).beforeEach((previous) => {
+    class Setup {
+      run(@register(options[previous]) value: unknown) {}
+    }
+    use(Setup);
+    previous();
+  }),
+);

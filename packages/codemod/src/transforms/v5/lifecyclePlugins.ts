@@ -126,9 +126,24 @@ function localHookEdit(
   if (j(callback).find(j.JSXIdentifier, { name: param.name }).size()) {
     return unsupported();
   }
-  const binding = j(callback).paths()[0].get('params', 0);
+  // ast-types does not visit the decorators of parameters, so referencesOf cannot follow the uses of the parameter there.
+  const decorators = j(callback)
+    .find(j.Function)
+    .nodes()
+    .flatMap((fn) => fn.params.flatMap((p) => ('decorators' in p && p.decorators) || []));
+  if (
+    decorators.some((decorator) =>
+      j(decorator)
+        .find(j.Identifier, { name: param.name })
+        .some((path) => isVariable(j, path)),
+    )
+  ) {
+    return unsupported();
+  }
+  const callbackPath = j(callback).paths()[0];
+  const binding = callbackPath.get('params', 0);
   // Declared again in the body, as in `var previous`, the parameter has no reference of its own to follow.
-  if (findBinding(j, binding, param.name)?.node !== param) {
+  if (findBinding(j, callbackPath.get('body'), param.name)?.node !== param) {
     return unsupported();
   }
   const references = referencesOf(j, binding);

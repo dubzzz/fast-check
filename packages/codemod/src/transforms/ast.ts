@@ -63,6 +63,12 @@ export function isEvaluatedOutsideFunction(j: JSCodeshift, path: ASTPath<unknown
   return (path.name === 'key' || path.name === 'decorators') && j.Function.check(path.parentPath?.value);
 }
 
+// The parameters of a function, with their default values, do not see what the body of the function declares, though
+// ast-types files both under the scope of the function.
+export function isParameterList(j: JSCodeshift, path: ASTPath<unknown>): boolean {
+  return path.name === 'params' && j.Function.check(path.parentPath?.value);
+}
+
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
   if (

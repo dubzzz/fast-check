@@ -30,7 +30,7 @@ export function resolveCallback(j: JSCodeshift, path: ASTPath, expression: unkno
 }
 
 // Whether `path` sees the receiver and the arguments of the function `root`. A nested ordinary function has its own,
-// while an arrow function, and the key of a method, see those of the function around it.
+// while an arrow function, and the key and the decorators of a method, see those of the function around it.
 export function sharesFunctionContext(j: JSCodeshift, path: ASTPath<Node>, root: ASTNode): boolean {
   for (let child = path; child.parentPath && child.parentPath.value !== root; child = child.parentPath) {
     const parent = child.parentPath.value;
