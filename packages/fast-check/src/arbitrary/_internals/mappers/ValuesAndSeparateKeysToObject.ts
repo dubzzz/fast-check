@@ -1,4 +1,5 @@
 import type { EnumerableKeyOf } from '../helpers/EnumerableKeysExtractor.js';
+import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
 
 type OrderedValues<T, TNoKey> = (T[keyof T] | TNoKey)[];
 type ObjectDefinition<T, TNoKey> = [/*items*/ ...OrderedValues<T, TNoKey>, /*null prototype*/ boolean];
@@ -32,12 +33,12 @@ export function buildValuesAndSeparateKeysToObjectMapper<T, TNoKey>(keys: Enumer
 export function buildValuesAndSeparateKeysToObjectUnmapper<T, TNoKey>(keys: EnumerableKeyOf<T>[], noKeyValue: TNoKey) {
   return function valuesAndSeparateKeysToObjectUnmapper(value: unknown): ObjectDefinition<T, TNoKey> {
     if (typeof value !== 'object' || value === null) {
-      throw new Error('Incompatible instance received: should be a non-null object');
+      throw sharedUnmapperError;
     }
     const hasNullPrototype = Object.getPrototypeOf(value) === null;
     const hasObjectPrototype = 'constructor' in value && value.constructor === Object;
     if (!hasNullPrototype && !hasObjectPrototype) {
-      throw new Error('Incompatible instance received: should be of exact type Object');
+      throw sharedUnmapperError;
     }
     let extractedPropertiesCount = 0;
     const extractedValues: OrderedValues<T, TNoKey> = [];
@@ -45,10 +46,10 @@ export function buildValuesAndSeparateKeysToObjectUnmapper<T, TNoKey>(keys: Enum
       const descriptor = Object.getOwnPropertyDescriptor(value, keys[idx]);
       if (descriptor !== undefined) {
         if (!descriptor.configurable || !descriptor.enumerable || !descriptor.writable) {
-          throw new Error('Incompatible instance received: should contain only c/e/w properties');
+          throw sharedUnmapperError;
         }
         if (descriptor.get !== undefined || descriptor.set !== undefined) {
-          throw new Error('Incompatible instance received: should contain only no get/set properties');
+          throw sharedUnmapperError;
         }
         ++extractedPropertiesCount;
         extractedValues.push(descriptor.value);
@@ -59,7 +60,7 @@ export function buildValuesAndSeparateKeysToObjectUnmapper<T, TNoKey>(keys: Enum
     const namePropertiesCount = Object.getOwnPropertyNames(value).length;
     const symbolPropertiesCount = Object.getOwnPropertySymbols(value).length;
     if (extractedPropertiesCount !== namePropertiesCount + symbolPropertiesCount) {
-      throw new Error('Incompatible instance received: should not contain extra properties');
+      throw sharedUnmapperError;
     }
     return [...extractedValues, hasNullPrototype];
   };
