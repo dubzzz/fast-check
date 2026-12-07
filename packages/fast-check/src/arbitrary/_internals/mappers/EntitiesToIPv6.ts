@@ -50,7 +50,6 @@ export function multiTrailingUnmapper(value: unknown): [string[], string[], stri
   // >  [ *3( h16 ":" ) h16 ] "::"    h16 ":"   ls32
   assertUnmappable(typeof value === 'string');
   const [bhString, trailingString] = value.split('::', 2);
-  // Values without any '::' would otherwise fail later with a native TypeError (which also captures a stack trace)
   assertUnmappable(trailingString !== undefined);
   const [eh, l] = extractEhAndL(trailingString);
   return [readBh(bhString), eh, l];
