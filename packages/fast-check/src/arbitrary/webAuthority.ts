@@ -11,6 +11,7 @@ import { option } from './option.js';
 import { string } from './string.js';
 import { tuple } from './tuple.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 function hostUserInfo(size: SizeForArbitrary): Arbitrary<string> {
   return string({ unit: getOrCreateAlphaNumericPercentArbitrary("-._~!$&'()*+,;=:"), size });
@@ -21,7 +22,7 @@ function userHostPortMapper([u, h, p]: [string | null, string, number | null]): 
 }
 function userHostPortUnmapper(value: unknown): [string | null, string, number | null] {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported');
+    throw sharedUnmapperError;
   }
   const atPosition = value.indexOf('@');
   const user = atPosition !== -1 ? value.substring(0, atPosition) : null;
@@ -37,7 +38,7 @@ function bracketedMapper(s: string): string {
 }
 function bracketedUnmapper(value: unknown): string {
   if (typeof value !== 'string' || value[0] !== '[' || value[value.length - 1] !== ']') {
-    throw new Error('Unsupported');
+    throw sharedUnmapperError;
   }
   return value.substring(1, value.length - 1);
 }

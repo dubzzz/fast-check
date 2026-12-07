@@ -7,6 +7,7 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { AdapterOutput } from './_internals/AdapterArbitrary.js';
 import { adapter } from './_internals/AdapterArbitrary.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 function dotAdapter(a: string[]): AdapterOutput<string[]> {
   // According to RFC 2821:
@@ -25,7 +26,7 @@ function dotMapper(a: string[]): string {
 }
 function dotUnmapper(value: unknown): string[] {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported');
+    throw sharedUnmapperError;
   }
   return value.split('.');
 }
@@ -34,7 +35,7 @@ function atMapper(data: [string, string]): string {
 }
 function atUnmapper(value: unknown): [string, string] {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported');
+    throw sharedUnmapperError;
   }
   return value.split('@', 2) as [string, string];
 }

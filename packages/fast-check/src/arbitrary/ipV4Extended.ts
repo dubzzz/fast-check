@@ -2,6 +2,7 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { oneof } from './oneof.js';
 import { tuple } from './tuple.js';
 import { buildStringifiedNatArbitrary } from './_internals/builders/StringifiedNatArbitraryBuilder.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 function dotJoinerMapper(data: string[]): string {
   return data.join('.');
@@ -9,7 +10,7 @@ function dotJoinerMapper(data: string[]): string {
 
 function dotJoinerUnmapper(value: unknown): string[] {
   if (typeof value !== 'string') {
-    throw new Error('Invalid type');
+    throw sharedUnmapperError;
   }
   return value.split('.');
 }

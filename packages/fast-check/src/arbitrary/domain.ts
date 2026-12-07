@@ -12,13 +12,14 @@ import type { Size, SizeForArbitrary } from './_internals/helpers/MaxLengthFromM
 import { resolveSize, relativeSizeToSize } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { AdapterOutput } from './_internals/AdapterArbitrary.js';
 import { adapter } from './_internals/AdapterArbitrary.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 
 function toSubdomainLabelMapper([f, d]: [string, [string, string] | null]): string {
   return d === null ? f : `${f}${d[0]}${d[1]}`;
 }
 function toSubdomainLabelUnmapper(value: unknown): [string, [string, string] | null] {
   if (typeof value !== 'string' || value.length === 0) {
-    throw new Error('Unsupported');
+    throw sharedUnmapperError;
   }
   if (value.length === 1) {
     return [value[0], null];
@@ -55,7 +56,7 @@ function labelsMapper(elements: [string[], string]): string {
 }
 function labelsUnmapper(value: unknown): [string[], string] {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported type');
+    throw sharedUnmapperError;
   }
   const lastDotIndex = value.lastIndexOf('.');
   return [value.substring(0, lastDotIndex).split('.'), value.substring(lastDotIndex + 1)];
