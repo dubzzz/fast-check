@@ -1,3 +1,5 @@
+import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+
 const encodeSymbolLookupTable: Record<number, string> = {
   10: 'A',
   11: 'B',
@@ -97,7 +99,7 @@ export function paddedUintToBase32StringMapper(paddingLength: number) {
 
 export function uintToBase32StringUnmapper(value: unknown): number {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported type');
+    throw sharedUnmapperError;
   }
 
   let accumulated = 0;
@@ -106,7 +108,7 @@ export function uintToBase32StringUnmapper(value: unknown): number {
     const char = value[index];
     const numericForChar = decodeSymbolLookupTable[char];
     if (numericForChar === undefined) {
-      throw new Error('Unsupported type');
+      throw sharedUnmapperError;
     }
     accumulated += numericForChar * power;
     power *= 32;

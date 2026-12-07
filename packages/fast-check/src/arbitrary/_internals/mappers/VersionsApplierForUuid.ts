@@ -1,3 +1,5 @@
+import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
+
 const quickNumberToHexaString = '0123456789abcdef';
 
 export function buildVersionsAppliersForUuid(versions: readonly number[]): {
@@ -17,11 +19,11 @@ export function buildVersionsAppliersForUuid(versions: readonly number[]): {
   }
   function versionsApplierUnmapper(value: unknown): string {
     if (typeof value !== 'string') {
-      throw new Error('Cannot produce non-string values');
+      throw sharedUnmapperError;
     }
     const rev = reversedMapping[value[0]];
     if (rev === undefined) {
-      throw new Error('Cannot produce strings not starting by the version in hexa code');
+      throw sharedUnmapperError;
     }
     return rev + value.substring(1);
   }

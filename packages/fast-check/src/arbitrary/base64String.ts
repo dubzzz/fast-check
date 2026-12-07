@@ -7,6 +7,7 @@ import { codePointsToStringMapper, codePointsToStringUnmapper } from './_interna
 import { stringToBase64Mapper, stringToBase64Unmapper } from './_internals/mappers/StringToBase64.js';
 import { createSlicesForStringLegacy } from './_internals/helpers/SlicesForStringBuilder.js';
 import { integer } from './integer.js';
+import { sharedUnmapperError } from './_internals/helpers/SharedUnmapperError.js';
 export type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
 
 function base64Mapper(v: number) {
@@ -18,7 +19,7 @@ function base64Mapper(v: number) {
 
 function base64Unmapper(s: unknown) {
   if (typeof s !== 'string' || s.length !== 1) {
-    throw new Error('Invalid entry');
+    throw sharedUnmapperError;
   }
   const v = s.charCodeAt(0);
   if (v >= 65 && v <= 90) return v - 65; // A-Z

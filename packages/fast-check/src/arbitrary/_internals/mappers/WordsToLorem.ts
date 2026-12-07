@@ -1,4 +1,5 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
+import { sharedUnmapperError } from '../helpers/SharedUnmapperError.js';
 
 export function wordsToJoinedStringMapper(words: string[]): string {
   // Strip any comma
@@ -8,13 +9,13 @@ export function wordsToJoinedStringMapper(words: string[]): string {
 export function wordsToJoinedStringUnmapperFor(wordsArbitrary: Arbitrary<string>): (value: unknown) => string[] {
   return function wordsToJoinedStringUnmapper(value: unknown): string[] {
     if (typeof value !== 'string') {
-      throw new Error('Unsupported type');
+      throw sharedUnmapperError;
     }
     const words: string[] = [];
     for (const candidate of value.split(' ')) {
       if (wordsArbitrary.canShrinkWithoutContext(candidate)) words.push(candidate);
       else if (wordsArbitrary.canShrinkWithoutContext(candidate + ',')) words.push(candidate + ',');
-      else throw new Error('Unsupported word');
+      else throw sharedUnmapperError;
     }
     return words;
   };
@@ -32,7 +33,7 @@ export function wordsToSentenceMapper(words: string[]): string {
 export function wordsToSentenceUnmapperFor(wordsArbitrary: Arbitrary<string>): (value: unknown) => string[] {
   return function wordsToSentenceUnmapper(value: unknown): string[] {
     if (typeof value !== 'string') {
-      throw new Error('Unsupported type');
+      throw sharedUnmapperError;
     }
     if (
       value.length < 2 ||
@@ -40,7 +41,7 @@ export function wordsToSentenceUnmapperFor(wordsArbitrary: Arbitrary<string>): (
       value[value.length - 2] === ',' ||
       value[0].toLowerCase().toUpperCase() !== value[0]
     ) {
-      throw new Error('Unsupported value');
+      throw sharedUnmapperError;
     }
     const adaptedValue = value[0].toLowerCase() + value.substring(1, value.length - 1);
     const words: string[] = [];
@@ -50,7 +51,7 @@ export function wordsToSentenceUnmapperFor(wordsArbitrary: Arbitrary<string>): (
       if (wordsArbitrary.canShrinkWithoutContext(candidate)) words.push(candidate);
       else if (idx === candidates.length - 1 && wordsArbitrary.canShrinkWithoutContext(candidate + ','))
         words.push(candidate + ',');
-      else throw new Error('Unsupported word');
+      else throw sharedUnmapperError;
     }
     return words;
   };
@@ -63,7 +64,7 @@ export function sentencesToParagraphMapper(sentences: string[]): string {
 
 export function sentencesToParagraphUnmapper(value: unknown): string[] {
   if (typeof value !== 'string') {
-    throw new Error('Unsupported type');
+    throw sharedUnmapperError;
   }
   const sentences = value.split('. ');
   for (let idx = 0; idx < sentences.length - 1; ++idx) {
