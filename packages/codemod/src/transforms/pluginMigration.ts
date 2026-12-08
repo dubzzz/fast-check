@@ -214,46 +214,42 @@ export function migratePluginCalls(
   let changed = false;
   for (const { path, global, index, object, options, inherited, member, edit, report, constant } of sites) {
     const otherKeys = global ? localKeys : globalKeys;
+    if ([...edit.remove, ...(edit.conflicts ?? [])].some((key) => otherKeys.has(key))) {
+      report('Review the local override and global setup together: installed plugins accumulate.');
+      continue;
+    }
     const statement = path.parent;
+    if (
+      global &&
+      !(singleGlobal && j.ExpressionStatement.check(statement.node) && j.Program.check(statement.parent.node))
+    ) {
+      report('Review this global configuration: plugins must be installed once.');
+      continue;
+    }
     const existing = options.get('plugins');
+    if (existing && (global || !j.ArrayExpression.check(existing))) {
+      report('Review the existing plugin list before merging plugins.');
+      continue;
+    }
+    // Moving an option past a getter or function call can change the value it reads.
+    if ([...options].some(([key, value]) => key !== 'plugins' && !isSimpleOption(j, value))) {
+      report('Review the evaluation order of this options object.');
+      continue;
+    }
+    if (
+      existing &&
+      !isSimpleOption(j, existing) &&
+      [...options].some(([key, value]) => edit.remove.includes(key) && j.Identifier.check(value))
+    ) {
+      report('Review option evaluation alongside the existing plugin factories.');
+      continue;
+    }
     const keys = [...options.keys()];
     const isKept = (key: string) => !edit.remove.includes(key) && !(edit.parameters && key in edit.parameters);
     const retained = object.properties.filter((_, i) => i < inherited || isKept(keys[i - inherited]));
-    // What makes the edit unsafe, with the message to report for it.
-    const reviews: [unknown, string][] = [
-      [
-        [...edit.remove, ...(edit.conflicts ?? [])].some((key) => otherKeys.has(key)),
-        'Review the local override and global setup together: installed plugins accumulate.',
-      ],
-      [
-        global &&
-          !(singleGlobal && j.ExpressionStatement.check(statement.node) && j.Program.check(statement.parent.node)),
-        'Review this global configuration: plugins must be installed once.',
-      ],
-      [
-        existing && (global || !j.ArrayExpression.check(existing)),
-        'Review the existing plugin list before merging plugins.',
-      ],
-      // Moving an option past a getter or function call can change the value it reads.
-      [
-        [...options].some(([key, value]) => key !== 'plugins' && !isSimpleOption(j, value)),
-        'Review the evaluation order of this options object.',
-      ],
-      [
-        existing &&
-          !isSimpleOption(j, existing) &&
-          [...options].some(([key, value]) => edit.remove.includes(key) && j.Identifier.check(value)),
-        'Review option evaluation alongside the existing plugin factories.',
-      ],
-      // Avoid deleting comments attached to an option that disappears.
-      [
-        object.properties.some((prop) => !retained.includes(prop) && prop.comments?.length),
-        'Review the commented options before migrating.',
-      ],
-    ];
-    const review = reviews.find(([unsafe]) => unsafe);
-    if (review) {
-      report(review[1]);
+    // Avoid deleting comments attached to an option that disappears.
+    if (object.properties.some((prop) => !retained.includes(prop) && prop.comments?.length)) {
+      report('Review the commented options before migrating.');
       continue;
     }
     retained.push(
