@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, it } from 'vitest';
 import { execFile as _execFile } from 'node:child_process';
 import { copyFile, cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 
 const codemods = await discoverCodemodFixtures();
 
-describe.each(codemods)('Codemod $version/$codemod', ({ version, codemod, cases }) => {
+describe.concurrent.each(codemods)('Codemod $version/$codemod', ({ version, codemod, cases }) => {
   const artifactsDirectory = join(artifacts, version, codemod);
   const fixturesDirectory = join(fixtures, version, codemod);
 
@@ -36,12 +36,12 @@ describe.each(codemods)('Codemod $version/$codemod', ({ version, codemod, cases 
     await rm(artifactsDirectory, { recursive: true, force: true });
   });
 
-  it.each(cases)('should migrate %s', async (name) => {
+  it.for(cases)('should migrate %s', async (name, { expect }) => {
     const migrated = await readFile(join(once, `${name}.ts`), 'utf8');
     await expect(migrated).toMatchFileSnapshot(join(fixtures, version, codemod, name, 'expected.ts'));
   });
 
-  it.each(cases)('should report unsupported patterns in %s', (name) => {
+  it.for(cases)('should report unsupported patterns in %s', (name, { expect }) => {
     const reports = output.split('\n').filter((line) => line.startsWith(` REP ${join(once, `${name}.ts`)} `));
     if (name.startsWith('unsupported-')) {
       expect(reports.length).toBeGreaterThan(0);
@@ -58,7 +58,7 @@ describe.each(codemods)('Codemod $version/$codemod', ({ version, codemod, cases 
       await runCodemod(version, codemod, twice);
     }, 120_000);
 
-    it.each(cases)('should leave %s unchanged', async (name) => {
+    it.for(cases)('should leave %s unchanged', async (name, { expect }) => {
       const [migrated, actualAfterSecondRun] = await Promise.all([
         readFile(join(once, `${name}.ts`), 'utf8'),
         readFile(join(twice, `${name}.ts`), 'utf8'),
