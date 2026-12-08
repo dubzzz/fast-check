@@ -1,3 +1,16 @@
+# 0.3.2
+
+_TODO Description_
+[[Code](https://github.com/dubzzz/fast-check/tree/poisoning%2Fv0.3.2)][[Diff](https://github.com/dubzzz/fast-check/compare/poisoning%2Fv0.3.1...poisoning%2Fv0.3.2)]
+
+## Features
+
+
+
+## Fixes
+
+
+
 # 0.3.1
 
 _Fixing linter complaints_
