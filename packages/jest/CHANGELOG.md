@@ -3,10 +3,6 @@
 _Simplify internal calls to `asyncProperty` and rework the README_
 [[Code](https://github.com/dubzzz/fast-check/tree/jest%2Fv3.0.1)][[Diff](https://github.com/dubzzz/fast-check/compare/jest%2Fv3.0.0...jest%2Fv3.0.1)]
 
-## Features
-
-
-
 ## Fixes
 
 - ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
