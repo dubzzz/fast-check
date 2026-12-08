@@ -1,7 +1,7 @@
-# 0.1.0
+# 0.0.3
 
 _TODO Description_
-[[Code](https://github.com/dubzzz/fast-check/tree/codemod%2Fv0.1.0)][[Diff](https://github.com/dubzzz/fast-check/compare/codemod%2Fv0.0.2...codemod%2Fv0.1.0)]
+[[Code](https://github.com/dubzzz/fast-check/tree/codemod%2Fv0.0.3)][[Diff](https://github.com/dubzzz/fast-check/compare/codemod%2Fv0.0.2...codemod%2Fv0.0.3)]
 
 ## Features
 
@@ -39,8 +39,6 @@ _TODO Description_
 - ([PR#7764](https://github.com/dubzzz/fast-check/pull/7764)) Refactor: Simplify the reading of sampling options
 - ([PR#7763](https://github.com/dubzzz/fast-check/pull/7763)) Refactor: Simplify literal protection in printSource
 - ([PR#7768](https://github.com/dubzzz/fast-check/pull/7768)) Refactor: Simplify the migration of plugin calls
-
----
 
 # 0.0.2
 
