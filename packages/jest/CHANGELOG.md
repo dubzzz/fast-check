@@ -1,6 +1,6 @@
 # 3.0.1
 
-_TODO Description_
+_Simplify internal calls to `asyncProperty` and rework the README_
 [[Code](https://github.com/dubzzz/fast-check/tree/jest%2Fv3.0.1)][[Diff](https://github.com/dubzzz/fast-check/compare/jest%2Fv3.0.0...jest%2Fv3.0.1)]
 
 ## Features

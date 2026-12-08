@@ -1,6 +1,6 @@
 # 0.7.3
 
-_TODO Description_
+_Strip JSDoc comments from the bundle_
 [[Code](https://github.com/dubzzz/fast-check/tree/packaged%2Fv0.7.3)][[Diff](https://github.com/dubzzz/fast-check/compare/packaged%2Fv0.7.2...packaged%2Fv0.7.3)]
 
 ## Features

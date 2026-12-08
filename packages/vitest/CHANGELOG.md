@@ -1,6 +1,6 @@
 # 0.6.2
 
-_TODO Description_
+_Fix the order of `afterEach` hooks in `test.prop`_
 [[Code](https://github.com/dubzzz/fast-check/tree/vitest%2Fv0.6.2)][[Diff](https://github.com/dubzzz/fast-check/compare/vitest%2Fv0.6.1...vitest%2Fv0.6.2)]
 
 ## Features

@@ -1,6 +1,6 @@
 # 0.0.3
 
-_TODO Description_
+_Presets for v5 migration and support for more test runners_
 [[Code](https://github.com/dubzzz/fast-check/tree/codemod%2Fv0.0.3)][[Diff](https://github.com/dubzzz/fast-check/compare/codemod%2Fv0.0.2...codemod%2Fv0.0.3)]
 
 ## Features
