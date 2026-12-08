@@ -3,10 +3,6 @@
 _Strip JSDoc comments from the bundle_
 [[Code](https://github.com/dubzzz/fast-check/tree/poisoning%2Fv0.3.2)][[Diff](https://github.com/dubzzz/fast-check/compare/poisoning%2Fv0.3.1...poisoning%2Fv0.3.2)]
 
-## Features
-
-
-
 ## Fixes
 
 - ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
