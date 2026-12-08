@@ -3,10 +3,6 @@
 _Strip JSDoc comments from the bundle_
 [[Code](https://github.com/dubzzz/fast-check/tree/packaged%2Fv0.7.3)][[Diff](https://github.com/dubzzz/fast-check/compare/packaged%2Fv0.7.2...packaged%2Fv0.7.3)]
 
-## Features
-
-
-
 ## Fixes
 
 - ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
