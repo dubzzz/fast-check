@@ -51,7 +51,7 @@
     "@fast-check/packaged": "workspace:*",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
-    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/coverage-v8": "5.2.0-beta.1",
     "all-contributors-cli": "^7.0.4",
     "cross-env": "^10.1.0",
     "oxfmt": "^0.81.0",
@@ -62,6 +62,6 @@
     "rolldown": "^1.4.0",
     "rolldown-plugin-dts": "^0.30.4",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "5.2.0-beta.1"
   }
 }

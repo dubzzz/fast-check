@@ -80,7 +80,7 @@
     "jest-jasmine2": "^30.5.2",
     "typescript": "~7.0.2",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "5.2.0-beta.1"
   },
   "keywords": [
     "jest",

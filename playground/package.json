@@ -10,10 +10,10 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@vitest/ui": "^5.1.0",
+    "@vitest/ui": "5.2.0-beta.1",
     "fast-check": "latest",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "5.2.0-beta.1"
   },
   "stackblitz": {
     "startCommand": "npm run test:ui"

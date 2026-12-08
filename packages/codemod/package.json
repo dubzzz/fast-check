@@ -55,7 +55,7 @@
     "rolldown": "^1.4.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "5.2.0-beta.1"
   },
   "keywords": [
     "codemod",
