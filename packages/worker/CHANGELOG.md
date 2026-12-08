@@ -3,10 +3,6 @@
 _Fix types of properties with fast-check v4_
 [[Code](https://github.com/dubzzz/fast-check/tree/worker%2Fv0.7.1)][[Diff](https://github.com/dubzzz/fast-check/compare/worker%2Fv0.7.0...worker%2Fv0.7.1)]
 
-## Features
-
-
-
 ## Fixes
 
 - ([PR#7679](https://github.com/dubzzz/fast-check/pull/7679)) Bug: Preserve v4 property hook requirements
