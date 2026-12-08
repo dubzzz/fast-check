@@ -3,12 +3,7 @@
 _Fix the order of `afterEach` hooks in `test.prop`_
 [[Code](https://github.com/dubzzz/fast-check/tree/vitest%2Fv0.6.2)][[Diff](https://github.com/dubzzz/fast-check/compare/vitest%2Fv0.6.1...vitest%2Fv0.6.2)]
 
-## Features
-
-
-
 ## Fixes
-
 - ([PR#7762](https://github.com/dubzzz/fast-check/pull/7762)) Bug: The afterEach hook now fires in the correct order.
 - ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
 
