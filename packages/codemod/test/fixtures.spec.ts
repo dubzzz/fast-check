@@ -98,6 +98,6 @@ async function discoverCodemodFixtures(): Promise<{ version: string; codemod: st
 }
 
 async function runCodemod(version: string, codemod: string, target: string): Promise<string> {
-  const { stdout } = await execFile(process.execPath, [cli, `${version}/${codemod}`, target, '--cpus=1']);
+  const { stdout } = await execFile(process.execPath, [cli, `${version}/${codemod}`, target, '--run-in-band']);
   return stripVTControlCharacters(stdout);
 }
