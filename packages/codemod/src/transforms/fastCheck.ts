@@ -49,12 +49,26 @@ export function isPropertyFactory(name: string | undefined): boolean {
 // The fast-check export that builds the input, as `property` for `const input = fc.property(...)`.
 // Sampling may rely only on a stable initializer.
 export function constantInputNamedFactory(j: JSCodeshift, input: ASTPath): string | undefined {
-  const binding = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name) : undefined;
-  const declaration = binding?.name === 'id' ? binding.parent : undefined;
+  const declaration = j.Identifier.check(input.node) ? findBinding(j, input, input.node.name)?.parent : undefined;
   const definition = isConstIdentifierDeclarator(j, declaration) ? declaration.get('init') : input;
   if (j.CallExpression.check(definition.node)) {
     return namedFastCheckExport(j, definition, definition.node.callee);
   }
+}
+
+// An identifier declared as `const fc = require('fast-check')`, with the `require` of CommonJS.
+function isRequiredFastCheck(j: JSCodeshift, path: ASTPath, node: unknown): boolean {
+  const declaration = j.Identifier.check(node) ? findBinding(j, path, node.name)?.parent : undefined;
+  const init = isConstIdentifierDeclarator(j, declaration) ? declaration.node.init : undefined;
+  return (
+    j.CallExpression.check(init) &&
+    j.Identifier.check(init.callee) &&
+    init.callee.name === 'require' &&
+    init.arguments.length === 1 &&
+    j.StringLiteral.check(init.arguments[0]) &&
+    init.arguments[0].value === 'fast-check' &&
+    !findBindings(j, declaration, 'require')
+  );
 }
 
 // Like namedFastCheckExport, but also resolves `fc.check` for `const fc = require('fast-check')`.
@@ -62,28 +76,6 @@ export function constantInputNamedFactory(j: JSCodeshift, input: ASTPath): strin
 // add ES imports, or emit namespace-qualified TypeScript types; recognizing require there alone is unsafe.
 export function namedFastCheckExportOrRequire(j: JSCodeshift, path: ASTPath, node: unknown): string | undefined {
   const name = namedFastCheckExport(j, path, node);
-  if (name) {
-    return name;
-  }
-  // Also recognize const fc = require('fast-check').
-  const member = node;
-  if (!isNamedMember(j, member) || !j.Identifier.check(member.object)) {
-    return;
-  }
-  const declaration = findBinding(j, path, member.object.name)?.parent;
-  if (!isConstIdentifierDeclarator(j, declaration)) {
-    return;
-  }
-  const init = declaration.node.init;
-  if (
-    j.CallExpression.check(init) &&
-    j.Identifier.check(init.callee) &&
-    init.callee.name === 'require' &&
-    !findBindings(j, declaration, 'require') &&
-    init.arguments.length === 1 &&
-    j.StringLiteral.check(init.arguments[0]) &&
-    init.arguments[0].value === 'fast-check'
-  ) {
-    return member.property.name;
-  }
+  const required = name === undefined && isNamedMember(j, node) && isRequiredFastCheck(j, path, node.object);
+  return required ? node.property.name : name;
 }
