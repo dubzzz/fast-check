@@ -47,18 +47,16 @@ export function samplingOptions(
   j: JSCodeshift,
   params: CallExpression['arguments'][number] | undefined,
 ): { object: ObjectExpression; logger?: ObjectProperty } | undefined {
-  if (params && !j.NumericLiteral.check(params) && !j.ObjectExpression.check(params)) {
+  // A number is the number of runs, and no parameter is the same as no option.
+  const object = j.NumericLiteral.check(params)
+    ? j.objectExpression([j.objectProperty(j.identifier('numRuns'), params)])
+    : (params ?? j.objectExpression([]));
+  if (!j.ObjectExpression.check(object)) {
     return;
   }
-  const object = j.ObjectExpression.check(params)
-    ? params
-    : j.objectExpression(params ? [j.objectProperty(j.identifier('numRuns'), params)] : []);
-  const { named, hasUnsupportedProperties } = inspectOptions(j, object);
-  if (
-    hasUnsupportedProperties ||
-    named.has('noPredicateExecution') ||
-    [...named.values()].some((entries) => entries.length > 1)
-  ) {
+  const { named } = inspectOptions(j, object);
+  // As many names as properties: none is unsupported and none comes twice.
+  if (named.size !== object.properties.length || named.has('noPredicateExecution')) {
     return;
   }
   return { object, logger: named.get('logger')?.[0] };
