@@ -4,6 +4,18 @@ import type { PoisoningFreeMap } from '../../src/internals/PoisoningFreeMap.js';
 import { toPoisoningFreeSet } from '../../src/internals/PoisoningFreeSet.js';
 import type { GlobalDetails } from '../../src/internals/types/AllGlobals.js';
 
+/**
+ * Drop any root ancestor related to Vitest as they are likely to evolve over time.
+ * As such we stick to non test framework related ones.
+ */
+function withoutVitestRoots(globalDetails: GlobalDetails | undefined): GlobalDetails | undefined {
+  if (globalDetails === undefined) {
+    return undefined;
+  }
+  const rootAncestors = [...globalDetails.rootAncestors].filter((name) => !/__vitest_\w+__/.test(name));
+  return { ...globalDetails, rootAncestors: toPoisoningFreeSet(rootAncestors) };
+}
+
 describe('captureAllGlobals', () => {
   const expectedGlobals = [
     {
@@ -133,12 +145,7 @@ describe('captureAllGlobals', () => {
       const globals = captureAllGlobals();
 
       // Assert
-      const rootAncestorsWithoutVitest = new Set(
-        // We are ignoring any root ancestor related to Vitest as they are likely to evolve over time.
-        // As such we stick to non test framework related ones.
-        [...(globals.get(globalValue)?.rootAncestors ?? new Set())].filter((name) => !/__vitest_\w+__/.test(name)),
-      );
-      expect(rootAncestorsWithoutVitest).toEqual(expectedRoots);
+      expect(withoutVitestRoots(globals.get(globalValue))?.rootAncestors).toEqual(expectedRoots);
     },
   );
 
@@ -200,19 +207,19 @@ describe('captureAllGlobals', () => {
       const globals = captureAllGlobals();
 
       // Assert
-      const extractedGlobalThis = globals.get(globalThis);
+      const extractedGlobalThis = withoutVitestRoots(globals.get(globalThis));
       expect(extractedGlobalThis).toEqual(expectedExtractedGlobalThis);
-      const extractedDataA = globals.get(dataA);
+      const extractedDataA = withoutVitestRoots(globals.get(dataA));
       expect(extractedDataA).toEqual(expectedExtractedDataA);
-      const extractedDataB = globals.get(dataB);
+      const extractedDataB = withoutVitestRoots(globals.get(dataB));
       expect(extractedDataB).toEqual(expectedExtractedDataB);
-      const extractedDataC = globals.get(dataC);
+      const extractedDataC = withoutVitestRoots(globals.get(dataC));
       expect(extractedDataC).toEqual(expectedExtractedDataC);
-      const extractedDataD = globals.get(dataD);
+      const extractedDataD = withoutVitestRoots(globals.get(dataD));
       expect(extractedDataD).toEqual(expectedExtractedDataD);
-      const extractedC = globals.get(dataB.c);
+      const extractedC = withoutVitestRoots(globals.get(dataB.c));
       expect(extractedC).toEqual(expectedExtractedC);
-      const extractedK = globals.get(dataD.h.i.j.k);
+      const extractedK = withoutVitestRoots(globals.get(dataD.h.i.j.k));
       expect(extractedK).toEqual(expectedExtractedK);
     } finally {
       delete (globalThis as any).dataA;
