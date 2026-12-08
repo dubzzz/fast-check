@@ -10,6 +10,7 @@ _TODO Description_
 ## Fixes
 
 - ([PR#7762](https://github.com/dubzzz/fast-check/pull/7762)) Bug: The afterEach hook now fires in the correct order.
+- ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
 
 # 0.6.1
 

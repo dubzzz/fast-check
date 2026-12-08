@@ -10,6 +10,7 @@ _TODO Description_
 ## Fixes
 
 - ([PR#7679](https://github.com/dubzzz/fast-check/pull/7679)) Bug: Preserve v4 property hook requirements
+- ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
 - ([PR#7673](https://github.com/dubzzz/fast-check/pull/7673)) Refactor: Use `fc.asyncProperty` directly
 
 # 0.7.0

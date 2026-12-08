@@ -9,7 +9,7 @@ _TODO Description_
 
 ## Fixes
 
-
+- ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
 
 # 0.7.2
 

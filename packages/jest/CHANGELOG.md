@@ -9,6 +9,7 @@ _TODO Description_
 
 ## Fixes
 
+- ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
 - ([PR#7666](https://github.com/dubzzz/fast-check/pull/7666)) Doc: Quick README rework
 - ([PR#7675](https://github.com/dubzzz/fast-check/pull/7675)) Refactor: Use `fc.asyncProperty` directly
 
