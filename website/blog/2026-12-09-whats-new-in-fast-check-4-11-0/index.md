@@ -42,7 +42,7 @@ Combined with other plugin capabilities already added in 4.10.x, `assert` can no
  if (details.failed) console.log(details.counterexample);
 ```
 
-In addition of unlocking the move away from `check`, it unlocks the migration away from `reporter` and `asyncReporter`. These custom reporters used to replace the default behavior and as such moving away from them may require to drop the default handling.
+In addition to unlocking the move away from `check`, it unlocks the migration away from `reporter` and `asyncReporter`. These custom reporters used to replace the default behavior and as such moving away from them may require dropping the default handling.
 
 Codemods dedicated to that change and already included in `v5/preUpgrade`:
 
@@ -55,7 +55,7 @@ npx @fast-check/codemod@latest v5/runnerPlugins <path>
 
 Until now, plugins installed via `installGlobalPlugin` applied to every assertion, with no way to opt out. Starting with 4.11.x, an assertion can skip them via the `noGlobalPlugins` option.
 
-This matters when you want to silent some globally specified plugins as shown below:
+This matters when you want to silence some globally specified plugins as shown below:
 
 ```js
 // In the setup file
@@ -65,7 +65,7 @@ fc.installGlobalPlugin(fc.timeout(50));
 await fc.assert(property, { noGlobalPlugins: true, plugins: [fc.timeout(200)] });
 ```
 
-That said we rather discourage such pattern given it totally ruin the notion of globally installed plugins.
+That said we rather discourage such pattern given it totally ruins the notion of globally installed plugins.
 
 ### Post-install global plugins
 
