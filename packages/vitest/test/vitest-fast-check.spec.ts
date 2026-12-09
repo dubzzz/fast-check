@@ -519,7 +519,9 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
     fs.writeFile(
       vitestConfigPath,
       `import { defineConfig } from 'vite';\n` +
-        `export default defineConfig({ test: { include: ['${specFileName}'], }, });`,
+        // fast-check and @fast-check/vitest are loaded by Node as they would be from node_modules,
+        // instead of being transformed again by Vite in each run (they live outside of node_modules in this repository)
+        `export default defineConfig({ test: { include: ['${specFileName}'], server: { deps: { external: [/lib.(fast-check|vitest-fast-check)\\.js$/] } } }, });`,
     ),
   ]);
 
@@ -528,13 +530,17 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
 
 // Environment with AI agent env vars removed so that vitest uses its default reporter
 // instead of the AgentReporter (which strips verbose test result markers).
-const vitestEnv = Object.fromEntries(
-  Object.entries(process.env).filter(
-    ([key]) =>
-      !['AI_AGENT', 'AUGMENT_AGENT', 'CLAUDE_CODE', 'CLAUDECODE', 'CODEX_SANDBOX', 'CODEX_THREAD_ID'].includes(key) &&
-      !['CURSOR_AGENT', 'GEMINI_CLI', 'GOOSE_PROVIDER', 'OPENCODE', 'REPL_ID'].includes(key),
+// Node's compile cache is shared by all the runs of Vitest, so that they don't all compile Vitest and Vite again.
+const vitestEnv = {
+  ...Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) =>
+        !['AI_AGENT', 'AUGMENT_AGENT', 'CLAUDE_CODE', 'CLAUDECODE', 'CODEX_SANDBOX', 'CODEX_THREAD_ID'].includes(key) &&
+        !['CURSOR_AGENT', 'GEMINI_CLI', 'GOOSE_PROVIDER', 'OPENCODE', 'REPL_ID'].includes(key),
+    ),
   ),
-);
+  NODE_COMPILE_CACHE: path.join(generatedTestsDirectory, '.node-compile-cache'),
+};
 
 async function runSpec(specDirectory: string, options?: { allowOnly?: boolean }): Promise<string> {
   try {
