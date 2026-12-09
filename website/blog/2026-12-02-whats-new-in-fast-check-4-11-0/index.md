@@ -4,9 +4,7 @@ authors: [dubzzz]
 tags: [release, plugins]
 ---
 
-The 4.11.x serie is coming wth everything needed to ease the migration path towards v5. As many features as possible have been backported to 4.11.x in order to make bumping simpler. With it, are coming several codemods that can be used to automate most of the breaking changes and get prepared for v5.
-
-You can start moving your tests toward v5 while they still run on fast-check 4.11.0. Try the change on one property by hand, or preview it across your suite with the [fast-check codemods](https://github.com/dubzzz/fast-check/tree/main/packages/codemod#migrate-to-v5).
+The 4.11.x series comes with everything needed to ease the migration path towards v5. As many features as possible have been backported to 4.11.x in order to make the bump to v5 simpler. It is accompanied by several codemods that can be used to automate most of the breaking changes and get your code ready for v5.
 
 Continue reading to explore the detailed updates it brings.
 
@@ -14,34 +12,72 @@ Continue reading to explore the detailed updates it brings.
 
 ## Prepare migration from v4 to v5
 
-This version has been specifically crafted to ease the migration path towards v5. To make it even easier we came up with a set of codemods to handle most of the bump for you.
+This version has been specifically crafted to ease the migration path towards v5. To make it even easier, we came up with a set of codemods that handle most of the bump for you.
 
 Our recommendation is to first move to 4.11.x, then to run the `v5/preUpgrade` codemod by doing:
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/preUpgrade <path>
-# eg.: npx @fast-check/codemod@latest v5/preUpgrade src/
+# e.g. npx @fast-check/codemod@latest v5/preUpgrade src/
 ```
 
 ## Backports
 
 ### Drop default plugins
 
-The `assert` function provided with fast-check is backed by a default behavior consisting into throwing an `Error` whenever a run is marked as failed. Starting on 4.11.x, we relaxed that behavior and make users capable of muting this default handling. This change has been issued to make users capable of moving away from `check` given it will be dropped on v5.
+The `assert` function provided with fast-check comes with a default behavior that throws an `Error` whenever a run is marked as failed. Starting with 4.11.x, we relaxed that behavior.
 
-//--- same list codemods that cover it
+Users can now mute this default handling via the new `noDefaultPlugins` option. Our goal is to let users move away from `check`, as it will be dropped in v5.
+
+Combined with other plugin capabilities already added in 4.10.x, `assert` can now replace `check`:
+
+```diff
+ const property = fc.property(fc.string(), (s) => JSON.parse(JSON.stringify(s)) === s);
+-const details = fc.check(property);
++let details;
++fc.assert(property, {
++  noDefaultPlugins: true,
++  plugins: [() => ({ onAllRunsComplete(result) { details = result; } })],
++});
+ if (details.failed) console.log(details.counterexample);
+```
+
+In addition of unlocking the move away from `check`, it unlocks the migration away from `reporter` and `asyncReporter`. These custom reporters used to replace the default behavior and as such moving away from them may require to drop the default handling.
+
+Codemods dedicated to that change and already included in `v5/preUpgrade`:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/checkToAssert <path>
+npx @fast-check/codemod@latest v5/runnerPlugins <path>
+```
 
 ### Drop global plugins
 
-//--- same document plus list codemods
+Until now, plugins installed via `installGlobalPlugin` applied to every assertion, with no way to opt out. Starting with 4.11.x, an assertion can skip them via the `noGlobalPlugins` option.
+
+This matters when you want to silent some globally specified plugins as shown below:
+
+```js
+// In the setup file
+fc.installGlobalPlugin(fc.timeout(50));
+
+// In the test file
+await fc.assert(property, { noGlobalPlugins: true, plugins: [fc.timeout(200)] });
+```
+
+That said we rather discourage such pattern given it totally ruin the notion of globally installed plugins.
 
 ### Post-install global plugins
 
-//--- same document plus list codemods
+Plugins can now be installed globally in a post fashion. `installGlobalPlugin` now accepts a second argument that can either be `'pre'` (the default if unset) or `'post'`. Post-installed plugins come after the ones passed to `assert` but before the default ones.
 
 ### Synchronous predicates on `asyncProperty`
 
-We extended the signature of `asyncProperty` to accept synchronous predicates. It will ease the migration path to v5 by allowing users to switch all their properties to `asyncProperty` for the time of the bump. For quite a long time we were thinking pushing to `property` with awaited assertions even if marked synchronous, but it would have been an hard migration path for some users depending on the linting rules they were relying on. As such our recommended migration is to move to all properties to `asyncProperty` in 4.11.x, the move to 5.x, then move back to `property`. All these moves are already covered by dedicated codemods and thus should be seemless for most of the usages.
+We extended the signature of `asyncProperty` to accept synchronous predicates. This eases the migration path to v5 by allowing users to temporarily switch all their properties to `asyncProperty` during the bump.
+
+For quite a long time, we considered recommending that users stick with `property` and await its assertions, even though they are typed as synchronous in v4. However, this would have been a hard migration path for some users, depending on the linting rules they rely on.
+
+As such, our recommended migration path is to move all properties to `asyncProperty` in 4.11.x, then move to 5.x, and finally move back to `property`. All these moves are already covered by dedicated codemods and should thus be seamless for most usages.
 
 ```diff
 -test('strings survive a JSON round trip', () => {
@@ -51,7 +87,7 @@ We extended the signature of `asyncProperty` to accept synchronous predicates. I
  });
 ```
 
-This move is covered by a dedicated codemod, but we rather recommend to launch the aggregatated codemod that already covers that one plus all others:
+Codemod dedicated to that change and already included in `v5/preUpgrade`:
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/propertyToAsyncProperty <path>
