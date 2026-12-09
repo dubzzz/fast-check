@@ -47,6 +47,9 @@ Codemods dedicated to that change and already included in `v5/preUpgrade`:
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/checkToAssert <path>
+```
+
+```bash npm2yarn
 npx @fast-check/codemod@latest v5/runnerPlugins <path>
 ```
 

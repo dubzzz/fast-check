@@ -52,7 +52,10 @@ const config: Config = {
           sidebarPath: require.resolve('./sidebars.js'),
           remarkPlugins: [[require('@docusaurus/remark-plugin-npm2yarn'), { sync: true }]],
         },
-        blog: { showReadingTime: true },
+        blog: {
+          showReadingTime: true,
+          remarkPlugins: [[require('@docusaurus/remark-plugin-npm2yarn'), { sync: true }]],
+        },
         sitemap: { lastmod: 'date' },
         theme: { customCss: require.resolve('./src/css/custom.css') },
       } satisfies Preset.Options,
