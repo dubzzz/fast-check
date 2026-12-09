@@ -4,37 +4,36 @@ authors: [dubzzz]
 tags: [release, plugins, migration, codemods]
 ---
 
-The 4.11.x series comes with everything needed to ease the migration path towards v5. As many features as possible have been backported to 4.11.x in order to make the bump to v5 simpler. It is accompanied by several codemods that can be used to automate most of the breaking changes and get your code ready for v5.
+The 4.11.x series comes with everything needed to ease the migration path towards v5. Several v5 features have been backported to 4.11.x in order to make the bump to v5 simpler. It is accompanied by several codemods that can be used to automate most of the breaking changes and get your code ready for v5.
 
 Continue reading to explore the detailed updates it brings.
 
 {/* truncate */}
 
-## Prepare migration from v4 to v5
+## Preparing the migration from v4 to v5
 
-This version has been specifically crafted to ease the migration path towards v5. To make it even easier, we came up with a set of codemods that handle most of the bump for you.
+We came up with a set of codemods that handle most of the bump for you.
 
 Our recommendation is to first move to 4.11.x, then to run the `v5/preUpgrade` codemod by doing:
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/preUpgrade <path>
-# e.g. npx @fast-check/codemod@latest v5/preUpgrade src/
 ```
 
 ## Backports
 
-### Drop default plugins
+### Opt out of default plugins
 
-The `assert` function provided with fast-check comes with a default behavior that throws an `Error` whenever a run is marked as failed. Starting with 4.11.x, we relaxed that behavior.
+The `assert` function provided with fast-check comes with a default behavior that throws an `Error` whenever a run is marked as failed.
 
-Users can now mute this default handling via the new `noDefaultPlugins` option. Our goal is to let users move away from `check`, as it will be dropped in v5.
+Starting with 4.11.0, users can mute this default handling via the new `noDefaultPlugins` option. Our goal is to let users move away from `check`, as it will be dropped in v5.
 
-Combined with other plugin capabilities already added in 4.10.x, `assert` can now replace `check`:
+Combined with other plugin capabilities already added in 4.10.0, `assert` can now replace `check`:
 
 ```diff
  const property = fc.property(fc.string(), (s) => JSON.parse(JSON.stringify(s)) === s);
 -const details = fc.check(property);
-+let details;
++let details!: fc.RunDetails<[string]>;
 +fc.assert(property, {
 +  noDefaultPlugins: true,
 +  plugins: [() => ({ onAllRunsComplete(result) { details = result; } })],
@@ -51,11 +50,11 @@ npx @fast-check/codemod@latest v5/checkToAssert <path>
 npx @fast-check/codemod@latest v5/runnerPlugins <path>
 ```
 
-### Drop global plugins
+### Opt out of global plugins
 
-Until now, plugins installed via `installGlobalPlugin` applied to every assertion, with no way to opt out. Starting with 4.11.x, an assertion can skip them via the `noGlobalPlugins` option.
+Until now, plugins installed via `installGlobalPlugin` applied to every assertion, with no way to opt out. Starting with 4.11.0, an assertion can skip them via the `noGlobalPlugins` option.
 
-This matters when you want to silence some globally specified plugins as shown below:
+This matters when you want to silence all the globally specified plugins as shown below:
 
 ```js
 // In the setup file
@@ -65,7 +64,7 @@ fc.installGlobalPlugin(fc.timeout(50));
 await fc.assert(property, { noGlobalPlugins: true, plugins: [fc.timeout(200)] });
 ```
 
-That said we rather discourage such pattern given it totally ruins the notion of globally installed plugins.
+That said, we discourage such a pattern given it totally ruins the notion of globally installed plugins.
 
 ### Post-install global plugins
 
@@ -106,7 +105,6 @@ The version 4.11.0 is based on version 4.10.3.
 
 ### Fixes
 
-- ([PR#7514](https://github.com/dubzzz/fast-check/pull/7514)) CI: Preserve the setup-node runtime in tests and benchmarks
 - ([PR#7292](https://github.com/dubzzz/fast-check/pull/7292)) Bug: Capture timer globals for `timeout` plugin
 - ([PR#7293](https://github.com/dubzzz/fast-check/pull/7293)) Bug: Capture timers for `interruptAfterTimeLimit` plugin
 - ([PR#7333](https://github.com/dubzzz/fast-check/pull/7333)) Bug: Plugin `interruptAfterTimeLimit` crashes
@@ -119,6 +117,7 @@ The version 4.11.0 is based on version 4.10.3.
 - ([PR#7398](https://github.com/dubzzz/fast-check/pull/7398)) Bug: Shrink Unicode regex ranges using full code points
 - ([PR#7376](https://github.com/dubzzz/fast-check/pull/7376)) Bug: Better type definition on built-in plugins
 - ([PR#7282](https://github.com/dubzzz/fast-check/pull/7282)) CI: Temporarily disable documentation updates until v5
+- ([PR#7514](https://github.com/dubzzz/fast-check/pull/7514)) CI: Preserve the setup-node runtime in tests and benchmarks
 - ([PR#7279](https://github.com/dubzzz/fast-check/pull/7279)) Doc: Release note for 4.10.0
 - ([PR#7400](https://github.com/dubzzz/fast-check/pull/7400)) Performance: Avoid repeated string tokenization states
 - ([PR#7566](https://github.com/dubzzz/fast-check/pull/7566)) Performance: Improve initialization/memory performance of binary string
