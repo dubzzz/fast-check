@@ -13,12 +13,6 @@ const specFileName = `generated.spec.cjs`;
 const jestConfigName = `jest.config.cjs`;
 const jestCacheDirectory = path.join(generatedTestsDirectory, '.jest-cache');
 
-// fast-check and @fast-check/worker are ESM-only. Jest can require them natively starting at Node v24.9.0 but only
-// when started with --experimental-vm-modules, see https://jestjs.io/docs/ecmascript-modules#require-of-esm
-// On older versions of Node, we fall back onto babel-jest to transpile them into CommonJS.
-const [nodeMajor = 0, nodeMinor = 0] = process.versions.node.split('.').map(Number);
-const jestCanRequireEsm = nodeMajor > 24 || (nodeMajor === 24 && nodeMinor >= 9);
-
 let num = -1;
 
 export async function writeToFile(
@@ -60,21 +54,17 @@ export async function writeToFile(
   const jestConfigPath = path.join(specDirectory, jestConfigName);
   const jestConfig = {
     testMatch: [`<rootDir>/${specFileName}`],
+    // Same id and cache directory for all generated configs, so that they share one transform cache: otherwise every
+    // single run of Jest would have to transpile the whole bundle of fast-check again
+    id: 'fast-check-jest-e2e',
     cacheDirectory: jestCacheDirectory,
-    ...(jestCanRequireEsm
-      ? { transform: {} }
-      : {
-          // Same id for all generated configs, so that they share one transform cache: otherwise every single run
-          // of Jest would have to transpile the whole bundle of fast-check again
-          id: 'fast-check-jest-e2e',
-          transform: { '^.+\\.[t|j]sx?$': path.join(import.meta.dirname, 'BabelJestWithSharedCache.cjs') },
-          ...(useWorkers ? { transformIgnorePatterns: ['/node_modules/(?!(?:@fast-check/worker)/)'] } : {}),
-        }),
+    transform: { '^.+\\.[t|j]sx?$': path.join(import.meta.dirname, 'BabelJestWithSharedCache.cjs') },
+    ...(useWorkers ? { transformIgnorePatterns: ['/node_modules/(?!(?:@fast-check/worker)/)'] } : {}),
     testTimeout: options.testTimeoutConfig,
     testRunner: options.testRunner !== undefined ? 'jest-jasmine2' : undefined,
   };
 
-  // Prepare babel config (if needed)
+  // Prepare babel config
   const babelConfigPath = path.join(specDirectory, 'babel.config.cjs');
   const babelConfig = `module.exports = { presets: [['@babel/preset-env', { targets: { node: 'current' }, modules: 'commonjs' }]], };`;
 
@@ -82,7 +72,7 @@ export async function writeToFile(
   await Promise.all([
     fs.writeFile(specFilePath, specContent),
     fs.writeFile(jestConfigPath, `module.exports = ${JSON.stringify(jestConfig)};`),
-    ...(!jestCanRequireEsm ? [fs.writeFile(babelConfigPath, babelConfig)] : []),
+    fs.writeFile(babelConfigPath, babelConfig),
   ]);
 
   return specDirectory;
@@ -106,7 +96,6 @@ export async function runSpec(
     const { stderr: specOutput } = await execFile(
       'node',
       [
-        ...(jestCanRequireEsm ? ['--experimental-vm-modules'] : []),
         '../../node_modules/jest/bin/jest.js',
         '--config',
         jestConfigName,
@@ -122,12 +111,9 @@ export async function runSpec(
   }
 }
 
-// Fill the shared transform cache with a single run of Jest (if transpilation is needed), instead of letting the
-// first specs running concurrently all transpile fast-check at the same time
+// Fill the shared transform cache with a single run of Jest, instead of letting the first specs running concurrently
+// all transpile fast-check at the same time
 export async function warmUpJestTransformCache(): Promise<void> {
-  if (jestCanRequireEsm) {
-    return;
-  }
   const specDirectory = await writeToFile('test', { useWorkers: true }, () => {
     test('warm-up', () => {});
   });
