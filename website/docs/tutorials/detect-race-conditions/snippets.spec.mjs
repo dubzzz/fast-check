@@ -10,6 +10,7 @@ const rootWebsite = path.join(import.meta.dirname, '..', '..', '..');
 
 const generatedTestsDirectoryName = '.test-artifacts';
 const generatedTestsDirectory = path.join(rootWebsite, generatedTestsDirectoryName);
+const nodeCompileCacheDirectory = path.join(generatedTestsDirectory, '.node-compile-cache');
 
 const vitestBinaryPath = path.join(rootWebsite, './node_modules/vitest/vitest.mjs');
 const vitestConfigName = 'vitest.config.mjs';
@@ -80,7 +81,9 @@ describe('Playground', () => {
             await fs.writeFile(specFilePath, sanitizedSpecCode);
             await fs.writeFile(
               vitestConfigPath,
-              `import { defineConfig } from 'vitest/config';\nexport default defineConfig({ test: { include: ['queue.spec.mjs'] } });`,
+              // fast-check is loaded by Node as it would be from node_modules, instead of being transformed again by Vite
+              // in each run (it lives outside of node_modules in this repository)
+              `import { defineConfig } from 'vitest/config';\nexport default defineConfig({ test: { include: ['queue.spec.mjs'], server: { deps: { external: [/lib.fast-check\\.js$/] } } } });`,
             );
             const specOutput = await runVitest(testDirectoryPath);
             if (expectedSuccess) {
@@ -110,7 +113,8 @@ async function runVitest(testDirectoryPath) {
     const { stdout, stderr } = await execFile(
       'node',
       [vitestBinaryPath, '--config', vitestConfigName, '--run', '--no-color'],
-      { cwd: testDirectoryPath },
+      // Node's compile cache is shared by all the runs of Vitest, so that they don't all compile Vitest and Vite again
+      { cwd: testDirectoryPath, env: { ...process.env, NODE_COMPILE_CACHE: nodeCompileCacheDirectory } },
     );
     return stdout + stderr;
   } catch (err) {
