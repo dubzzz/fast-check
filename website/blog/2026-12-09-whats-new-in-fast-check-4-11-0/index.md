@@ -1,7 +1,7 @@
 ---
 title: What's new in fast-check 4.11.0?
 authors: [dubzzz]
-tags: [release, plugins, migration]
+tags: [release, plugins, migration, codemods]
 ---
 
 The 4.11.x series comes with everything needed to ease the migration path towards v5. As many features as possible have been backported to 4.11.x in order to make the bump to v5 simpler. It is accompanied by several codemods that can be used to automate most of the breaking changes and get your code ready for v5.
