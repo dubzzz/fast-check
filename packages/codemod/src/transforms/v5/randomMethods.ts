@@ -1,56 +1,61 @@
-import { printSource } from '../printSource.js';
 import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
-import { findBinding, findBindings } from '../fastCheck.js';
-import { reportUnsupported } from '../reportUnsupported.js';
-import { parseSource } from '../parseSource.js';
+import { isNamedMember } from '../ast.js';
+import { callsInsideOut } from '../calls.js';
+import { findBinding, findBindings } from '../bindings.js';
+import { resolveImport } from '../imports.js';
+import { parseFile } from '../transformFile.js';
 
 export default function transform(file: FileInfo, api: API): string {
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report, print } = parseFile(file, api);
   const expression = j.template.expression;
   function isFastCheckRandom(path: ASTPath<CallExpression>, name: string): boolean {
     const binding = findBinding(j, path, name);
-    if (!binding) return false;
-    const annotation = binding.node.typeAnnotation?.typeAnnotation;
-    if (!j.TSTypeReference.check(annotation)) return false;
-    const type = annotation.typeName;
+    if (!binding) {
+      return false;
+    }
+    const annotation = binding.node.typeAnnotation;
+    if (!j.TSTypeAnnotation.check(annotation) || !j.TSTypeReference.check(annotation.typeAnnotation)) {
+      return false;
+    }
+    const type = annotation.typeAnnotation.typeName;
     const qualified = j.TSQualifiedName.check(type);
-    if (qualified && (!j.Identifier.check(type.right) || type.right.name !== 'Random')) return false;
+    if (qualified && (!j.Identifier.check(type.right) || type.right.name !== 'Random')) {
+      return false;
+    }
     const imported = qualified ? type.left : type;
-    if (!j.Identifier.check(imported) || findBindings(j, binding, imported.name, 'type')) return false;
-    const specifierPath = findBinding(j, binding, imported.name)?.parent;
-    const declaration = specifierPath?.parent.node;
-    if (!j.ImportDeclaration.check(declaration) || declaration.source.value !== 'fast-check') return false;
-    const specifier = specifierPath.node;
-    return qualified
-      ? j.ImportNamespaceSpecifier.check(specifier) || j.ImportDefaultSpecifier.check(specifier)
-      : j.ImportSpecifier.check(specifier) && specifier.imported.name === 'Random';
+    if (!j.Identifier.check(imported) || findBindings(j, binding, imported.name, 'type')) {
+      return false;
+    }
+    const origin = resolveImport(j, binding, imported);
+    return origin?.source === 'fast-check' && origin.namedExport === (qualified ? undefined : 'Random');
   }
 
   let changed = false;
 
-  // Rewrite inner draws before replacing the expression that contains them.
-  const calls = root.find(j.CallExpression).paths().reverse();
-  calls.forEach((path) => {
+  callsInsideOut(j, root).forEach((path) => {
     const { callee, arguments: args } = path.node;
-    if (!j.MemberExpression.check(callee) || callee.computed || !j.Identifier.check(callee.property)) return;
+    if (!isNamedMember(j, callee)) {
+      return;
+    }
     const rng = callee.object;
-    if (!j.Identifier.check(rng) || !isFastCheckRandom(path, rng.name)) return;
+    if (!j.Identifier.check(rng) || !isFastCheckRandom(path, rng.name)) {
+      return;
+    }
 
     const method = callee.property.name;
-    if (!['nextBoolean', 'nextInt', 'next', 'nextDouble'].includes(method)) return;
+    if (!['nextBoolean', 'nextInt', 'next', 'nextDouble'].includes(method)) {
+      return;
+    }
     // Bounded nextInt calls remain supported, including optional calls.
-    if (method === 'nextInt' && args.length === 2 && args.every((arg) => j.Expression.check(arg))) return;
+    if (method === 'nextInt' && args.length === 2 && args.every((arg) => j.Expression.check(arg))) {
+      return;
+    }
     if (path.node.type !== 'CallExpression' || callee.type !== 'MemberExpression') {
-      reportUnsupported(
-        api,
-        path.node,
-        `Cannot migrate optional Random.${method}() calls; preserve short-circuiting manually.`,
-      );
+      report(path.node, `Cannot migrate optional Random.${method}() calls; preserve short-circuiting manually.`);
       return;
     }
     if (method === 'next' ? args.length !== 1 || !j.Expression.check(args[0]) : args.length !== 0) {
-      reportUnsupported(api, path.node, `Cannot migrate Random.${method}() with these arguments.`);
+      report(path.node, `Cannot migrate Random.${method}() with these arguments.`);
       return;
     }
 
@@ -74,5 +79,5 @@ export default function transform(file: FileInfo, api: API): string {
     changed = true;
   });
 
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

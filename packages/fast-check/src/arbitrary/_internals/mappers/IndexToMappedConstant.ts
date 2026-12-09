@@ -1,3 +1,5 @@
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
+
 type Entry<T> = { num: number; build: (idInGroup: number) => T };
 
 type DicothomyEntry<T> = { from: number; to: number; entry: Pick<Entry<T>, 'build'> };
@@ -65,9 +67,7 @@ export function indexToMappedConstantUnmapperFor<T>(
       reverseMapping = buildReverseMapping(entries);
     }
     const choiceIndex = Object.is(value, -0) ? reverseMapping.negativeZeroIndex : reverseMapping.mapping.get(value);
-    if (choiceIndex === undefined) {
-      throw new Error('Unknown value encountered cannot be built using this mapToConstant');
-    }
+    assertUnmappable(choiceIndex !== undefined);
     return choiceIndex;
   };
 }

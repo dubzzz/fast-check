@@ -1,71 +1,47 @@
-import { printSource } from '../printSource.js';
 import type { API, ASTPath, FileInfo, Identifier, JSCodeshift, Statement } from 'jscodeshift';
-import { findBinding, importedName, isReference } from '../fastCheck.js';
-import { reportUnsupported } from '../reportUnsupported.js';
-import { parseSource } from '../parseSource.js';
-
-function isStatementInList(j: JSCodeshift, path: ASTPath): boolean {
-  return j.Program.check(path.parent.node) || j.BlockStatement.check(path.parent.node);
-}
+import { isNamedMember, isStatementInList, isConstIdentifierDeclarator } from '../ast.js';
+import { withComments } from '../comments.js';
+import { callResultPath } from '../calls.js';
+import { localConstBinding, referencesOf, renameReferences } from '../bindings.js';
+import { reserveName, identifierNames } from '../names.js';
+import { namedFastCheckExport } from '../fastCheck.js';
+import { parseFile } from '../transformFile.js';
 
 type Usage = 'await' | 'promise' | 'sync' | 'unknown';
 
 function classifyUse(j: JSCodeshift, path: ASTPath): Usage {
   const parent = path.parent.node;
-  if (j.AwaitExpression.check(parent)) return 'await';
-  if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) return 'unknown';
+  if (j.AwaitExpression.check(parent)) {
+    return 'await';
+  }
+  if (!j.MemberExpression.check(parent) || parent.object !== path.node || parent.optional) {
+    return 'unknown';
+  }
   const name =
     !parent.computed && j.Identifier.check(parent.property)
       ? parent.property.name
       : parent.computed && j.StringLiteral.check(parent.property)
         ? parent.property.value
         : undefined;
-  if (name === undefined) return 'unknown';
+  if (name === undefined) {
+    return 'unknown';
+  }
   return ['then', 'catch', 'finally'].includes(name) ? 'promise' : 'sync';
 }
 
 export default function transform(file: FileInfo, api: API): string {
-  const typed = /\.[cm]?tsx?$/.test(file.path);
-  const j = api.jscodeshift.withParser(/\.[cm]?ts$/.test(file.path) ? 'ts' : 'tsx');
-  const root = parseSource(j, file.source);
+  const { j, root, report: reportAt, typescript: typed, print } = parseFile(file, api);
+  const names = identifierNames(j, root);
   let changed = false;
-  const names = new Set(
-    root
-      .find(j.Identifier)
-      .nodes()
-      .map((node) => node.name),
-  );
-  function freshName(base: string): string {
-    let name = base;
-    for (let suffix = 2; names.has(name); ++suffix) name = base + suffix;
-    names.add(name);
-    return name;
-  }
-  function references(binding: Identifier) {
-    return root
-      .find(j.Identifier, { name: binding.name })
-      .filter(
-        (ref) => ref.node !== binding && isReference(j, ref) && findBinding(j, ref, binding.name)?.node === binding,
-      )
-      .paths();
-  }
-  function bindingUses(binding: Identifier, seen = new Set<Identifier>()): Usage[] {
-    if (seen.has(binding)) return ['unknown'];
-    seen.add(binding);
-    return references(binding).flatMap((ref) => {
-      const declarator = ref.parent.node;
-      const declaration = ref.parent.parent;
-      if (
-        j.VariableDeclarator.check(declarator) &&
-        declarator.init === ref.node &&
-        j.Identifier.check(declarator.id) &&
-        j.VariableDeclaration.check(declaration.node) &&
-        declaration.node.kind === 'const' &&
-        !j.ExportNamedDeclaration.check(declaration.parent.node)
-      ) {
-        return bindingUses(declarator.id, seen);
-      }
-      return [classifyUse(j, ref)];
+
+  function bindingUses(binding: ASTPath<Identifier>, seen = new Set<Identifier>()): Usage[] {
+    if (seen.has(binding.node)) {
+      return ['unknown'];
+    }
+    seen.add(binding.node);
+    return referencesOf(j, binding).flatMap((ref) => {
+      const alias = localConstBinding(j, ref);
+      return alias ? bindingUses(alias, seen) : [classifyUse(j, ref)];
     });
   }
   function statements(source: string) {
@@ -73,15 +49,17 @@ export default function transform(file: FileInfo, api: API): string {
   }
   function replaceStatement(path: ASTPath<Statement>, source: string | Statement[]) {
     const replacement = typeof source === 'string' ? statements(source) : source;
-    replacement[0].comments = path.node.comments;
+    withComments(replacement[0], path.node);
     path.replace(...replacement);
     changed = true;
   }
 
   for (const path of root.find(j.CallExpression).paths()) {
     const { callee, arguments: args } = path.node;
-    if (importedName(j, path, callee) !== 'check') continue;
-    const report = (message: string) => reportUnsupported(api, path.node, message);
+    if (namedFastCheckExport(j, path, callee) !== 'check') {
+      continue;
+    }
+    const report = (message: string) => reportAt(path.node, message);
     const property = args[0];
     if (
       !j.MemberExpression.check(callee) ||
@@ -97,7 +75,7 @@ export default function transform(file: FileInfo, api: API): string {
     const type = (annotation: string) => (typed ? annotation : '');
     const detailsType = `${namespace}.RunDetails<ReturnType<typeof ${property.name}.generate>['value']>`;
     const capture = (name: string, awaited: boolean) => {
-      const result = freshName('result');
+      const result = reserveName(names, 'result');
       return `let ${name}${type('!: ' + detailsType)};
 ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
   noDefaultPlugins: true,
@@ -105,23 +83,22 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
 });`;
     };
 
-    const awaited = j.AwaitExpression.check(path.parent.node);
-    const value = awaited ? path.parent : path;
+    const value = callResultPath(j, path);
+    const awaited = value !== path;
     const declarator = value.parent.node;
     if (j.VariableDeclarator.check(declarator) && declarator.init === value.node) {
       const statement = value.parent.parent;
       if (
-        !j.Identifier.check(declarator.id) ||
-        !j.VariableDeclaration.check(statement.node) ||
-        statement.node.kind !== 'const' ||
+        !isConstIdentifierDeclarator(j, value.parent) ||
         statement.node.declarations.length !== 1 ||
         !isStatementInList(j, statement)
       ) {
         report('Only standalone const declarations with a single result binding are supported.');
         continue;
       }
+      const binding: ASTPath<Identifier> = value.parent.get('id');
       if (!awaited) {
-        const uses = bindingUses(declarator.id);
+        const uses = bindingUses(binding);
         const promise = uses.includes('promise');
         const sync = uses.includes('sync');
         if ((promise && sync) || uses.includes('unknown') || (!promise && !sync)) {
@@ -133,30 +110,28 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
           continue;
         }
         if (promise) {
-          const name = freshName('runDetails');
+          const name = reserveName(names, 'runDetails');
           const [declaration, assertion] = statements(capture(name, false));
           const pending = j.callExpression(j.memberExpression(assertion.expression, j.identifier('then')), [
             j.arrowFunctionExpression([], j.identifier(name)),
           ]);
           replaceStatement(statement, [
             declaration,
-            j.variableDeclaration('const', [j.variableDeclarator(declarator.id, pending)]),
+            j.variableDeclaration('const', [j.variableDeclarator(binding.node, pending)]),
           ]);
           continue;
         }
       }
-      replaceStatement(statement, capture(declarator.id.name, awaited));
+      replaceStatement(statement, capture(binding.node.name, awaited));
       continue;
     }
 
     const member = path.parent.node;
     const then = path.parent.parent;
     if (
-      j.MemberExpression.check(member) &&
+      isNamedMember(j, member) &&
       member.object === path.node &&
-      !member.computed &&
       !member.optional &&
-      j.Identifier.check(member.property) &&
       member.property.name === 'then' &&
       j.CallExpression.check(then.node) &&
       then.node.callee === member &&
@@ -177,25 +152,23 @@ ${awaited ? 'await ' : ''}${namespace}.assert(${property.name}, {
         continue;
       }
       const param = callback.params[0];
-      const uses = references(param);
+      const uses = referencesOf(j, then.get('arguments', 0, 'params', 0));
       const boundNodes = new Set([param, ...uses.map((ref) => ref.node)]);
       const collides = root.find(j.Identifier, { name: param.name }).some((ref) => !boundNodes.has(ref.node));
-      const name = collides ? freshName(param.name) : param.name;
+      const name = collides ? reserveName(names, param.name) : param.name;
       const [declaration, assertion] = statements(capture(name, false));
-      for (const ref of uses) ref.node.name = name;
+      renameReferences(j, uses, name);
       callback.params = [];
       path.replace(assertion.expression);
       assertion.expression = then.node;
-      declaration.comments = statement.node.comments;
-      statement.replace(declaration, assertion);
-      changed = true;
+      replaceStatement(statement, [declaration, assertion]);
       continue;
     }
 
     if (j.ReturnStatement.check(path.parent.node) && isStatementInList(j, path.parent)) {
-      const out = freshName('out');
-      const execution = freshName('execution');
-      const result = freshName('result');
+      const out = reserveName(names, 'out');
+      const execution = reserveName(names, 'execution');
+      const result = reserveName(names, 'result');
       replaceStatement(
         path.parent,
         `let ${out}${type('!: ' + namespace + '.RunDetails<unknown>')};
@@ -218,5 +191,5 @@ return ${execution}.then(() => ${out});`,
     }
     report('This check() expression requires manual migration.');
   }
-  return changed ? printSource(root, file.source) : file.source;
+  return print(changed);
 }

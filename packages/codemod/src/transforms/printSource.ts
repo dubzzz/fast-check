@@ -33,7 +33,7 @@ export function printSource(root: Collection, source: string): string {
     root.find(j.Node).forEach(({ node }) => {
       if (!j.StringLiteral.check(node) && !j.JSXText.check(node) && !j.TemplateElement.check(node)) return;
       const loc = node.loc as RecastLocation | null;
-      if (!loc || loc.lines !== sourceLines || loc.start.line === loc.end.line) return;
+      if (!loc || loc.lines !== sourceLines) return;
       const breaks = endings.slice(loc.start.line - 1, loc.end.line - 1);
       if (breaks.every((ending) => ending === lineTerminator)) return;
 
@@ -43,19 +43,9 @@ export function printSource(root: Collection, source: string): string {
       let index = 0;
       const marker = prefix + tokens.length + '~';
       tokens.push(raw.replace(/\n/g, () => breaks[index++]));
-      if (j.TemplateElement.check(node)) {
-        const value = node.value;
-        restore.push(() => {
-          node.value = value;
-        });
-        node.value = { raw: marker, cooked: marker };
-      } else {
-        const value = node.value;
-        restore.push(() => {
-          node.value = value;
-        });
-        node.value = marker;
-      }
+      const { value } = node;
+      restore.push(() => Object.assign(node, { value }));
+      Object.assign(node, { value: j.TemplateElement.check(node) ? { raw: marker, cooked: marker } : marker });
     });
     if (!tokens.length) return printed;
     const markers = new RegExp(`(["']?)${prefix}(\\d+)~\\1`, 'g');
