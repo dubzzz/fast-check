@@ -68,7 +68,17 @@ That said, we discourage such a pattern given it totally ruins the notion of glo
 
 ### Post-install global plugins
 
-Plugins can now be installed globally in a post fashion. `installGlobalPlugin` now accepts a second argument that can either be `'pre'` (the default if unset) or `'post'`. Post-installed plugins come after the ones passed to `assert` but before the default ones.
+Plugins can now be post-installed globally. `installGlobalPlugin` now accepts a second argument that can either be `'pre'` (the default if unset) or `'post'`. Post-installed plugins come after the ones passed to `assert` but before the default ones.
+
+For instance, a global `timeout` installed as `'post'` does not count the time spent in the `beforeEach` plugins passed to `assert`:
+
+```js
+// In the setup file
+fc.installGlobalPlugin(fc.timeout(100), 'post');
+
+// In the test file
+await fc.assert(property, { plugins: [fc.beforeEach(resetDatabase)] });
+```
 
 ### Synchronous predicates on `asyncProperty`
 
