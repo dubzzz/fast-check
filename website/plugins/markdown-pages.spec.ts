@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginRouteConfig } from '@docusaurus/types';
-import { getMarkdownPages, htmlToMarkdown, toMarkdownPath } from './markdown-pages';
-
-describe('toMarkdownPath', () => {
-  it.each([
-    ['/', '/index.md'],
-    ['/docs/introduction/', '/docs/introduction/index.md'],
-    ['/blog/2023/05/16/fast-check-loves-docusaurus/', '/blog/2023/05/16/fast-check-loves-docusaurus/index.md'],
-    ['/some/page', '/some/page.md'],
-  ])('should map %s to %s', (pagePath, markdownPath) => {
-    expect(toMarkdownPath(pagePath)).toBe(markdownPath);
-  });
-});
+import {
+  checkMarkdownAlternateLinks,
+  findMarkdownAlternateLinks,
+  getMarkdownPages,
+  htmlToMarkdown,
+} from './markdown-pages';
 
 describe('getMarkdownPages', () => {
   it('should only keep the content pages', () => {
@@ -109,5 +103,65 @@ describe('htmlToMarkdown', () => {
         'yarn add',
       ].join('\n\n') + '\n',
     );
+  });
+});
+
+describe('findMarkdownAlternateLinks', () => {
+  it('should tell apart the links in <head> from the ones outside of it', () => {
+    // Arrange
+    const html =
+      '<!doctype html><html><head><title>Page</title>' +
+      '<link rel="alternate" href="https://fast-check.dev/docs/page/" hreflang="en">' +
+      '<link rel="alternate" type="application/rss+xml" href="https://fast-check.dev/blog/rss.xml">' +
+      '<link rel="alternate" type="text/markdown" href="https://fast-check.dev/docs/page/index.md">' +
+      '</head><body><div><link rel="alternate" type="text/markdown" href="https://fast-check.dev/other.md"></div>' +
+      '</body></html>';
+
+    // Act
+    const links = findMarkdownAlternateLinks(html);
+
+    // Assert
+    expect(links).toEqual({
+      inHead: ['https://fast-check.dev/docs/page/index.md'],
+      outsideHead: ['https://fast-check.dev/other.md'],
+    });
+  });
+
+  it('should find the tags whatever the case of their attributes and the parameters of their type', () => {
+    // Arrange
+    const html =
+      '<!doctype html><html><head>' +
+      '<LINK REL="Alternate Other" TYPE="Text/Markdown; charset=utf-8" HREF="https://fast-check.dev/index.md">' +
+      '</head><body></body></html>';
+
+    // Act
+    const links = findMarkdownAlternateLinks(html);
+
+    // Assert
+    expect(links).toEqual({ inHead: ['https://fast-check.dev/index.md'], outsideHead: [] });
+  });
+});
+
+describe('checkMarkdownAlternateLinks', () => {
+  const markdownUrl = 'https://fast-check.dev/docs/page/index.md';
+  const htmlWith = (head: string, body = ''): string =>
+    `<!doctype html><html><head><title>Page</title>${head}</head><body>${body}</body></html>`;
+  const link = (href: string): string => `<link rel="alternate" type="text/markdown" href="${href}">`;
+
+  it.each([
+    ['a page having a Markdown version and advertising it', htmlWith(link(markdownUrl)), markdownUrl],
+    ['a page having no Markdown version and not advertising any', htmlWith(''), undefined],
+  ])('should accept %s', (_, html, expectedHref) => {
+    expect(checkMarkdownAlternateLinks(html, expectedHref)).toEqual([]);
+  });
+
+  it.each([
+    ['a page not advertising its Markdown version', htmlWith(''), markdownUrl],
+    ['a page advertising another Markdown version', htmlWith(link('https://fast-check.dev/index.md')), markdownUrl],
+    ['a page advertising its Markdown version twice', htmlWith(link(markdownUrl) + link(markdownUrl)), markdownUrl],
+    ['a page advertising its Markdown version outside of <head>', htmlWith('', link(markdownUrl)), markdownUrl],
+    ['a page advertising a Markdown version it does not have', htmlWith(link(markdownUrl)), undefined],
+  ])('should reject %s', (_, html, expectedHref) => {
+    expect(checkMarkdownAlternateLinks(html, expectedHref)).not.toEqual([]);
   });
 });

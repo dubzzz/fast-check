@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Plugin, PluginRouteConfig, RouteConfig } from '@docusaurus/types';
 import type { Element, ElementContent, Root, RootContent } from 'hast';
@@ -8,6 +8,7 @@ import type { Options as RehypeRemarkOptions } from 'rehype-remark';
 import remarkGfm from 'remark-gfm';
 import remarkStringify from 'remark-stringify';
 import { unified } from 'unified';
+import { toMarkdownPath, toMarkdownUrl } from './markdown-path';
 
 /**
  * Serve a Markdown version of every content page next to its HTML version.
@@ -18,6 +19,10 @@ import { unified } from 'unified';
  * Content pages are: the docs (including the generated API reference), the blog posts and the standalone pages
  * (homepage). Listing pages (blog pagination, tags, archive, authors), the search page and the 404 page are not
  * content pages: they only aggregate or link to content that already has its own Markdown version.
+ *
+ * Content pages advertise their Markdown version with a <link rel="alternate" type="text/markdown"> rendered by the
+ * theme (see src/components/MarkdownAlternateLink). The build fails if the pages carrying this tag differ from the
+ * pages having a Markdown version.
  */
 
 /** Kind of content page, it drives which part of the HTML holds the content */
@@ -31,15 +36,8 @@ export type MarkdownPage = {
   kind: MarkdownPageKind;
 };
 
-/**
- * Compute the URL path of the Markdown version of a page
- * - /docs/introduction/ -> /docs/introduction/index.md
- * - /some/page -> /some/page.md
- */
-export function toMarkdownPath(pagePath: string): string {
-  return pagePath.endsWith('/') ? `${pagePath}index.md` : `${pagePath}.md`;
-}
-
+// The theme components rendering <MarkdownAlternateLink /> mirror this selection: src/theme/DocItem for docs,
+// src/theme/BlogPostPage for blog posts and src/theme/Layout for pages. Keep them in sync, the build checks it.
 function kindOfRoute(pluginName: string, route: RouteConfig): MarkdownPageKind | undefined {
   switch (pluginName) {
     case 'docusaurus-plugin-content-docs':
@@ -405,9 +403,94 @@ export async function htmlToMarkdown(html: string, pageUrl: string, kind: Markdo
   return processor.stringify(markdownTree);
 }
 
+// Check of the <link rel="alternate" type="text/markdown"> tags advertising the Markdown version of the pages
+
+function isMarkdownAlternateLink(node: Element): boolean {
+  if (node.tagName !== 'link') {
+    return false;
+  }
+  // rel is parsed as a list of space-separated values, type may come with parameters (eg.: charset)
+  const rel = Array.isArray(node.properties.rel) ? node.properties.rel.map((value) => String(value).toLowerCase()) : [];
+  const type = String(node.properties.type ?? '')
+    .split(';')[0]
+    .trim()
+    .toLowerCase();
+  return rel.includes('alternate') && type === 'text/markdown';
+}
+
+/** Targets of the <link rel="alternate" type="text/markdown"> tags of a page, depending on where they sit */
+export type MarkdownAlternateLinks = { inHead: string[]; outsideHead: string[] };
+
+/** Find the <link rel="alternate" type="text/markdown"> tags of a page, as parsed by browsers */
+export function findMarkdownAlternateLinks(html: string): MarkdownAlternateLinks {
+  const links: MarkdownAlternateLinks = { inHead: [], outsideHead: [] };
+  const visit = (node: Root | Element, inHead: boolean): void => {
+    for (const child of node.children) {
+      if (child.type !== 'element') {
+        continue;
+      }
+      if (isMarkdownAlternateLink(child)) {
+        (inHead ? links.inHead : links.outsideHead).push(String(child.properties.href ?? ''));
+      }
+      visit(child, inHead || child.tagName === 'head');
+    }
+  };
+  visit(unified().use(rehypeParse).parse(html), false);
+  return links;
+}
+
+/**
+ * Check that a page advertises its Markdown version in its <head>, and only if it has one
+ * @param expectedHref - Absolute URL of the Markdown version of the page, undefined if it has none
+ * @returns The problems found, empty if none
+ */
+export function checkMarkdownAlternateLinks(html: string, expectedHref: string | undefined): string[] {
+  const { inHead, outsideHead } = findMarkdownAlternateLinks(html);
+  const problems: string[] = [];
+  if (outsideHead.length !== 0) {
+    problems.push(`<link rel="alternate" type="text/markdown"> outside of <head> for ${outsideHead.join(', ')}`);
+  }
+  if (expectedHref === undefined) {
+    if (inHead.length !== 0) {
+      problems.push(`<link rel="alternate" type="text/markdown"> for ${inHead.join(', ')} but no Markdown version`);
+    }
+  } else if (inHead.length !== 1 || inHead[0] !== expectedHref) {
+    problems.push(
+      `expected one <link rel="alternate" type="text/markdown"> in <head> for ${expectedHref}, ` +
+        `found ${inHead.length === 0 ? 'none' : inHead.join(', ')}`,
+    );
+  }
+  return problems;
+}
+
 /** Path of the HTML file of a page, eg.: /docs/introduction/ -> <outDir>/docs/introduction/index.html */
 function htmlFileOf(outDir: string, pagePath: string): string {
   return pagePath.endsWith('/') ? path.join(outDir, pagePath, 'index.html') : path.join(outDir, `${pagePath}.html`);
+}
+
+/**
+ * Check every HTML file of the build: the pages advertising a Markdown version must be exactly the ones having one
+ * @param markdownUrls - Absolute URL of the Markdown version of the pages having one, by HTML file
+ */
+async function checkAllMarkdownAlternateLinks(
+  outDir: string,
+  markdownUrls: ReadonlyMap<string, string>,
+): Promise<void> {
+  const problems: string[] = [];
+  const htmlFiles = (await readdir(outDir, { recursive: true }))
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => path.join(outDir, file));
+  for (const htmlFile of htmlFiles) {
+    const html = await readFile(htmlFile, 'utf8');
+    for (const problem of checkMarkdownAlternateLinks(html, markdownUrls.get(htmlFile))) {
+      problems.push(`- ${path.relative(outDir, htmlFile)}: ${problem}`);
+    }
+  }
+  if (problems.length !== 0) {
+    throw new Error(
+      `The pages advertising a Markdown version are not the ones having one:\n${problems.sort().join('\n')}`,
+    );
+  }
 }
 
 export default function markdownPagesPlugin(): Plugin {
@@ -415,12 +498,16 @@ export default function markdownPagesPlugin(): Plugin {
     name: 'markdown-pages',
     async postBuild({ outDir, routes, siteConfig }) {
       const pages = getMarkdownPages(routes);
+      const markdownUrls = new Map<string, string>();
       for (const page of pages) {
-        const html = await readFile(htmlFileOf(outDir, page.pagePath), 'utf8');
+        const htmlFile = htmlFileOf(outDir, page.pagePath);
+        const html = await readFile(htmlFile, 'utf8');
         const pageUrl = new URL(page.pagePath, siteConfig.url).href;
         const markdown = await htmlToMarkdown(html, pageUrl, page.kind);
         await writeFile(path.join(outDir, page.markdownPath), markdown);
+        markdownUrls.set(htmlFile, toMarkdownUrl(page.pagePath, siteConfig.url));
       }
+      await checkAllMarkdownAlternateLinks(outDir, markdownUrls);
     },
   };
 }
