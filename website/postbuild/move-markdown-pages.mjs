@@ -4,26 +4,51 @@ import { copyFileSync, readdirSync, readFileSync, renameSync, writeFileSync } fr
 import path from 'path';
 
 const buildDir = path.join(import.meta.dirname, '..', 'build');
+const siteUrl = 'https://fast-check.dev/';
 
-// Point links at the moved files: https://fast-check.dev/x.md -> https://fast-check.dev/x/index.md
-function fixLinks(file) {
-  const content = readFileSync(file, 'utf8');
-  const updated = content.replace(/(https:\/\/fast-check\.dev\/[^)#" \n]+)\.md(?=[)#" \n]|$)/g, '$1/index.md');
-  if (updated !== content) {
-    writeFileSync(file, updated);
-  }
-}
-
+// Planned moves, as URL paths: docs/x.md -> docs/x/index.md
+const moves = new Map();
 for (const file of readdirSync(buildDir, { recursive: true })) {
   if (file.endsWith('.md')) {
     if (path.basename(file) === 'index.md') {
       throw new Error(`Unexpected ${file}, already named index.md`);
     }
-    const target = path.join(buildDir, file.slice(0, -3), 'index.md');
-    renameSync(path.join(buildDir, file), target); // Throws when the page folder does not exist
-    fixLinks(target);
+    const urlPath = file.split(path.sep).join('/');
+    moves.set(urlPath, `${urlPath.slice(0, -3)}/index.md`);
   }
 }
-fixLinks(path.join(buildDir, 'llms.txt'));
-fixLinks(path.join(buildDir, 'llms-full.txt'));
+
+// Point links to moved files (siteUrl + docs/x.md followed by ')' or '#') at their new location, and only them
+function fixLinks(urlPath) {
+  const file = path.join(buildDir, urlPath);
+  const content = readFileSync(file, 'utf8');
+  const [head, ...parts] = content.split(siteUrl);
+  const updatedParts = parts.map((part) => {
+    const end = part.indexOf('.md') + 3;
+    const target = end >= 3 ? moves.get(part.slice(0, end)) : undefined;
+    if (target !== undefined && (part[end] === ')' || part[end] === '#')) {
+      return target + part.slice(end);
+    } else {
+      return part;
+    }
+  });
+  const updated = [head, ...updatedParts].join(siteUrl);
+  // Safety net: fail if any link to a Markdown file still misses /index.md
+  const leftovers = (updated.match(/https:\/\/fast-check\.dev\/[^)#" \n]+\.md(?=[)#" \n]|$)/g) ?? []).filter(
+    (url) => !url.endsWith('/index.md'),
+  );
+  if (leftovers.length !== 0) {
+    throw new Error(`Unexpected links in ${urlPath}: ${leftovers.join(', ')}`);
+  }
+  if (updated !== content) {
+    writeFileSync(file, updated);
+  }
+}
+
+for (const [from, to] of moves) {
+  renameSync(path.join(buildDir, from), path.join(buildDir, to)); // Throws when the page folder does not exist
+  fixLinks(to);
+}
+fixLinks('llms.txt');
+fixLinks('llms-full.txt');
 copyFileSync(path.join(buildDir, 'llms.txt'), path.join(buildDir, 'index.md'));
