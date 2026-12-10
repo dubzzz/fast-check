@@ -16,6 +16,9 @@ function fixLinks(file) {
 
 for (const file of readdirSync(buildDir, { recursive: true })) {
   if (file.endsWith('.md')) {
+    if (path.basename(file) === 'index.md') {
+      throw new Error(`Unexpected ${file}, already named index.md`);
+    }
     const target = path.join(buildDir, file.slice(0, -'.md'.length), 'index.md');
     renameSync(path.join(buildDir, file), target); // Throws when the page folder does not exist
     fixLinks(target);
