@@ -32,7 +32,6 @@ function fixLinks(urlPath) {
     }
   });
   const updated = [head, ...updatedParts].join(siteUrl);
-  // Safety net: fail if any link to a Markdown file still misses /index.md
   const hasLeftovers = (updated.match(/https:\/\/fast-check\.dev\/[^)#" \n]+\.md(?=[)#" \n]|$)/g) ?? []).some(
     (url) => !url.endsWith('/index.md'),
   );
