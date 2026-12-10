@@ -7,7 +7,7 @@ import MarkdownAlternateLink from '@site/src/components/MarkdownAlternateLink';
 
 type Props = WrapperProps<typeof DocItemType>;
 
-/** Every doc page has a Markdown version (see kindOfRoute in plugins/markdown-pages.ts) */
+/** Every doc page has a Markdown version (see postbuild/move-markdown-pages.mjs) */
 export default function DocItemWrapper(props: Props): ReactNode {
   return (
     <>

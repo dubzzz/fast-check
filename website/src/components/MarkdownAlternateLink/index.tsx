@@ -5,7 +5,7 @@ import { useLocation } from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 /**
- * Advertise the Markdown version of the current page (see plugins/markdown-pages.ts) in its <head>.
+ * Advertise the Markdown version of the current page (see postbuild/move-markdown-pages.mjs) in its <head>.
  *
  * Going through <Head> puts the tag in the <head> of the HTML generated at build time, and keeps it in sync with the
  * displayed page when navigating client-side.
@@ -13,7 +13,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 export default function MarkdownAlternateLink(): ReactNode {
   const { siteConfig } = useDocusaurusContext();
   const { pathname } = useLocation();
-  // Same mapping as toMarkdownPath in plugins/markdown-pages.ts, the build checks the resulting tags
+  // Same mapping as postbuild/move-markdown-pages.mjs: /docs/x/ is served as Markdown at /docs/x/index.md
   const markdownPath = pathname.endsWith('/') ? `${pathname}index.md` : `${pathname}.md`;
   return (
     <Head>
