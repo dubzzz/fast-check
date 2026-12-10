@@ -1,3 +1,5 @@
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
+
 type KeyValuePairs<K extends PropertyKey, V> = [K, V][];
 type ObjectDefinition<K extends PropertyKey, V> = [/*items*/ KeyValuePairs<K, V>, /*null prototype*/ boolean];
 
@@ -35,22 +37,16 @@ function isValidPropertyNameFilter(descriptor: PropertyDescriptor): boolean {
 
 export function keyValuePairsToObjectUnmapper<K extends PropertyKey, V>(value: unknown): ObjectDefinition<K, V> {
   // (partially) Equivalent to Object.entries
-  if (typeof value !== 'object' || value === null) {
-    throw new Error('Incompatible instance received: should be a non-null object');
-  }
+  assertUnmappable(typeof value === 'object' && value !== null);
   const hasNullPrototype = Object.getPrototypeOf(value) === null;
   const hasObjectPrototype = Object.getPrototypeOf(value) === Object.prototype;
-  if (!hasNullPrototype && !hasObjectPrototype) {
-    throw new Error('Incompatible instance received: should be of exact type Object');
-  }
+  assertUnmappable(hasNullPrototype || hasObjectPrototype);
   const propertyDescriptors = Reflect.ownKeys(value).map((key): [PropertyKey, PropertyDescriptor] => [
     key,
     // A key returned by `Reflect.ownKeys` must have a descriptor.
     // oxlint-disable-next-line typescript/no-non-null-assertion
     Object.getOwnPropertyDescriptor(value, key)!,
   ]);
-  if (!propertyDescriptors.every(([, descriptor]) => isValidPropertyNameFilter(descriptor))) {
-    throw new Error('Incompatible instance received: should contain only c/e/w properties without get/set');
-  }
+  assertUnmappable(propertyDescriptors.every(([, descriptor]) => isValidPropertyNameFilter(descriptor)));
   return [propertyDescriptors.map(([key, descriptor]) => [key as K, descriptor.value as V]), hasNullPrototype];
 }

@@ -7,7 +7,7 @@ import type {
   TSModuleDeclaration,
   VariableDeclarator,
 } from 'jscodeshift';
-import { isConstIdentifierDeclarator, isVariable } from './ast.js';
+import { isConstIdentifierDeclarator, isEvaluatedOutsideFunction, isParameterList, isVariable } from './ast.js';
 import { withComments } from './comments.js';
 
 // A region is the block, namespace body or scope path a declaration is visible in, or the key that every body of
@@ -44,43 +44,25 @@ function isImplicitlyExported(j: JSCodeshift, body: ASTPath<TSModuleBlock>): boo
       j.ExportAllDeclaration.check(statement) ||
       j.TSExportAssignment.check(statement),
   );
-  if (hasExportDeclaration) {
-    return false;
-  }
-  for (let p = body.parent; p; p = p.parent) {
-    if (j.TSModuleDeclaration.check(p.node) && p.node.declare) {
-      return true;
-    }
-  }
-  return false;
+  return !hasExportDeclaration && j(body).closest(j.TSModuleDeclaration, { declare: true }).size() > 0;
 }
+
+// The nodes that hold lexical declarations of their own.
+const lexicalRegions = new Set(['BlockStatement', 'ForStatement', 'ForInStatement', 'ForOfStatement', 'SwitchCase']);
 
 // ast-types groups block, loop and namespace declarations into the surrounding function or program.
 function bindingRegion(j: JSCodeshift, binding: ASTPath, scope: ASTPath): Region {
-  let functionScoped = false;
+  let lexical = true;
   for (let child = binding, p = binding.parent; p && p !== scope; child = p, p = p.parent) {
     if (j.TSModuleBlock.check(p.node)) {
       // A namespace body is a function scope: even its var declarations stay inside
       const exported = j.ExportNamedDeclaration.check(child.node) || isImplicitlyExported(j, p);
       return exported ? namespaceExports(j, p.parent) : p;
     }
-    if (functionScoped) {
-      continue;
-    }
-    if (j.VariableDeclaration.check(p.node) && p.node.kind === 'var') {
-      functionScoped = true;
-      continue;
-    }
-    if (
-      j.BlockStatement.check(p.node) ||
-      j.ForStatement.check(p.node) ||
-      j.ForInStatement.check(p.node) ||
-      j.ForOfStatement.check(p.node)
-    ) {
-      return p;
-    }
-    if (j.SwitchCase.check(p.node)) {
-      return p.parentPath; // all cases share one lexical scope
+    // A var declaration belongs to the function, whatever the blocks around it
+    lexical &&= !(j.VariableDeclaration.check(p.node) && p.node.kind === 'var');
+    if (lexical && lexicalRegions.has(p.node.type)) {
+      return j.SwitchCase.check(p.node) ? p.parentPath : p; // all cases share one lexical scope
     }
   }
   return scope;
@@ -93,18 +75,24 @@ const enumBindingsByScope = new WeakMap<ASTPath['scope'], Map<string, ASTPath[]>
 function enumBindings(j: JSCodeshift, scope: ASTPath['scope']): Map<string, ASTPath[]> {
   const cached = enumBindingsByScope.get(scope);
   if (cached) return cached;
-  const bindings = new Map<string, ASTPath[]>();
-  j(scope.path)
+  const ids: ASTPath<Identifier>[] = j(scope.path)
     .find(j.TSEnumDeclaration)
-    .forEach((declaration) => {
-      if (declaration.scope !== scope || !j.Identifier.check(declaration.node.id)) return;
-      const name = declaration.node.id.name;
-      const ids = bindings.get(name) ?? [];
-      ids.push(declaration.get('id'));
-      bindings.set(name, ids);
-    });
+    .filter((declaration) => declaration.scope === scope)
+    .paths()
+    .map((declaration) => declaration.get('id'));
+  const bindings = Map.groupBy(ids, (id) => id.node.name);
   enumBindingsByScope.set(scope, bindings);
   return bindings;
+}
+
+// Whether `binding` is declared in the body of the function at `owner`, rather than in its head.
+function isInBody(owner: ASTPath, binding: ASTPath): boolean {
+  for (let p = binding; p.parentPath; p = p.parentPath) {
+    if (p.parentPath.value === owner.value) {
+      return p.name === 'body';
+    }
+  }
+  return false;
 }
 
 export function findBindings(
@@ -114,27 +102,38 @@ export function findBindings(
   namespace: 'value' | 'type' = 'value',
 ): ASTPath[] | undefined {
   const enclosing = new Set<Region>();
+  // The scopes of the functions whose parameters hold the path: their body is not visible from it.
+  const parameters = new Set<ASTPath['scope']>();
   for (let p = path; p; p = p.parentPath) {
     enclosing.add(p);
+    if (isParameterList(j, p)) {
+      parameters.add(p.parentPath.scope);
+    }
     if (j.TSModuleDeclaration.check(p.value)) {
       enclosing.add(namespaceExports(j, p as ASTPath<TSModuleDeclaration>));
+    }
+    // The key and the decorators of a method run outside the method: it does not enclose them.
+    if (isEvaluatedOutsideFunction(j, p)) {
+      p = p.parentPath;
     }
   }
   for (let scope = path.scope; scope; scope = scope.parent) {
     const names = namespace === 'type' ? scope.getTypes() : scope.getBindings();
-    const bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
+    let bindings: ASTPath[] = Object.hasOwn(names, name) ? [...names[name]] : [];
     // ast-types omits named class-expression bindings and TypeScript enums.
     if (j.ClassExpression.check(scope.path.node) && scope.path.node.id?.name === name) {
       bindings.push(scope.path.get('id'));
     }
     bindings.push(...(enumBindings(j, scope).get(name) ?? []));
-    const regions = Map.groupBy(bindings, (binding) => bindingRegion(j, binding, scope.path));
+    if (parameters.has(scope)) {
+      bindings = bindings.filter((binding) => !isInBody(scope.path, binding));
+    }
+    // A named function expression can be recorded more than once by ast-types.
+    const regions = Map.groupBy(new Set(bindings), (binding) => bindingRegion(j, binding, scope.path));
     // Inner lexical declarations shadow outer ones even when ast-types groups them into one scope.
     for (const region of enclosing) {
-      const visible = regions.get(region);
-      if (visible) {
-        // A named function expression can be recorded more than once by ast-types.
-        return [...new Map(visible.map((binding) => [binding.node, binding])).values()];
+      if (regions.has(region)) {
+        return regions.get(region);
       }
     }
   }
@@ -161,7 +160,7 @@ export function renameReferences(j: JSCodeshift, references: readonly ASTPath<Id
   for (const path of references) {
     if (path.node.name === name) continue;
     const parent = path.parent.node;
-    if ((j.Property.check(parent) || j.ObjectProperty.check(parent)) && parent.shorthand) {
+    if (j.ObjectProperty.check(parent) && parent.shorthand) {
       parent.shorthand = false;
     }
     const renamed = withComments(j.identifier(name), path.node);

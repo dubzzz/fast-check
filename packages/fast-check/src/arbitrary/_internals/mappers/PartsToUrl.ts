@@ -1,3 +1,5 @@
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
+
 export function partsToUrlMapper(data: [string, string, string, string | null, string | null]): string {
   const [scheme, authority, path] = data;
   const query = data[3] === null ? '' : `?${data[3]}`;
@@ -10,13 +12,9 @@ const UrlSplitRegex =
   /^([[A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(\?[A-Za-z0-9\-._~!$&'()*+,;=:@/?%]*)?(#[A-Za-z0-9\-._~!$&'()*+,;=:@/?%]*)?$/;
 
 export function partsToUrlUnmapper(value: unknown): [string, string, string, string | null, string | null] {
-  if (typeof value !== 'string') {
-    throw new Error('Incompatible value received: type');
-  }
+  assertUnmappable(typeof value === 'string');
   const m = UrlSplitRegex.exec(value);
-  if (m === null) {
-    throw new Error('Incompatible value received');
-  }
+  assertUnmappable(m !== null);
   const scheme = m[1];
   const authority = m[2];
   const path = m[3];

@@ -513,7 +513,7 @@ function pluginDefinitionArbitrary(
 }
 
 function delay0() {
-  return new Promise<void>((r) => setTimeout(r, 0));
+  return new Promise<void>((r) => setImmediate(r));
 }
 
 function buildPlugins<Ts>(definitions: PluginDefinition[]) {

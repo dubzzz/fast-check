@@ -16,6 +16,7 @@ describe('referencesOf', () => {
     { source: '{ const prop = other; use(prop); }', expected: [] },
     { source: 'for (const prop of others) use(prop);', expected: [] },
     { source: 'function inner(prop) { return prop; }', expected: [] },
+    { source: 'const object = { [prop](prop) { return prop; } };', expected: [['ObjectMethod', 'key']] },
     { source: '{ const prop = other; use(prop); } use(prop);', expected: [['CallExpression', 0]] },
   ] as const)('should identify binding references in $source', ({ source, expected }) => {
     // Arrange
@@ -196,6 +197,28 @@ describe('findBindings', () => {
       source: 'const x = outer; declare namespace N { const x: number; export {}; } namespace N { use(x); }',
       parentType: 'VariableDeclarator',
       initializer: 'outer',
+    },
+    {
+      // The key of a method is evaluated outside the method, where its parameters are not visible
+      source: 'const x = outer; const object = { [use(x)](x) {} };',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      // A default value does not see what the body declares
+      source: 'const x = outer; const f = (value = use(x)) => { var x = inner; };',
+      parentType: 'VariableDeclarator',
+      initializer: 'outer',
+    },
+    {
+      source: 'const x = outer; const f = function x(value = use(x)) {};',
+      parentType: 'FunctionExpression',
+      initializer: undefined,
+    },
+    {
+      source: 'const x = outer; const f = (x, value = use(x)) => { var x = inner; };',
+      parentType: 'ArrowFunctionExpression',
+      initializer: undefined,
     },
     {
       source: 'const x = outer; const f = function x() { use(x); };',

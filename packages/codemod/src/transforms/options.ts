@@ -1,4 +1,4 @@
-import type { CallExpression, JSCodeshift, ObjectExpression, ObjectProperty } from 'jscodeshift';
+import type { CallExpression, JSCodeshift, ObjectExpression, ObjectMethod, ObjectProperty } from 'jscodeshift';
 import { isNamedProperty, isFunctionExpression, isExpression } from './ast.js';
 import type { Expression } from './ast.js';
 
@@ -27,6 +27,11 @@ export function setOptionsArgument(call: CallExpression, index: number, options:
   return true;
 }
 
+function methodAsFunction(j: JSCodeshift, method: ObjectMethod) {
+  const { params, body, generator, async, returnType, typeParameters } = method;
+  return Object.assign(j.functionExpression(null, params, body, generator), { async, returnType, typeParameters });
+}
+
 // Plugin migration consumes values and can rebuild methods as callbacks and normalize string keys.
 // It requires unique keys so a removed option cannot expose an earlier overwritten value.
 export function readOptions(
@@ -35,25 +40,14 @@ export function readOptions(
 ): Map<string, Expression> | undefined {
   const options = new Map<string, Expression>();
   for (const prop of properties) {
-    let value: Expression;
-    if (prop.type === 'ObjectMethod' && prop.kind === 'method' && !prop.computed) {
-      const fn = j.functionExpression(null, prop.params, prop.body, prop.generator);
-      fn.async = prop.async;
-      fn.returnType = prop.returnType;
-      fn.typeParameters = prop.typeParameters;
-      value = fn;
-    } else if (
-      (prop.type === 'ObjectProperty' || prop.type === 'Property') &&
-      !prop.computed &&
-      (!('kind' in prop) || prop.kind === 'init') &&
-      isExpression(j, prop.value)
-    ) {
-      value = prop.value;
-    } else {
+    if ((prop.type !== 'ObjectProperty' && prop.type !== 'ObjectMethod') || prop.computed) {
       return undefined;
     }
     const key = prop.key.type === 'Identifier' ? prop.key.name : 'value' in prop.key ? prop.key.value : undefined;
-    if (typeof key !== 'string' || options.has(key)) {
+    // Getters and setters have no value to read.
+    const value =
+      prop.type === 'ObjectProperty' ? prop.value : prop.kind === 'method' ? methodAsFunction(j, prop) : undefined;
+    if (typeof key !== 'string' || options.has(key) || !isExpression(j, value)) {
       return undefined;
     }
     options.set(key, value);

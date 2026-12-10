@@ -6,7 +6,8 @@ import { importOfBinding } from './imports.js';
 // How a runner calls a test callback. Every runner below awaits the promise the callback returns, unless the callback
 // declares a `done` parameter: the runner then waits for `done` and fails or ignores the promise.
 type Runner = {
-  // Parameters the runner fills before `done`: 1 when it passes a test context first, as in `(t) => {}`
+  // Parameters the runner fills before `done`: 1 when it passes a test context first, as in `(t) => {}`, and all of
+  // them for a parameterized test, whose callback receives the cases
   context: number;
   // Whether options can come between the name and the callback, as in `test(name, options, callback)`
   optionsBeforeCallback: boolean;
@@ -40,11 +41,8 @@ const parameterizedTests = ['each', 'for'];
 
 function importedTestRunner(j: JSCodeshift, binding: ASTPath): Runner | undefined {
   const imported = importOfBinding(j, binding);
-  if (imported === undefined || imported.typeOnly) {
-    return;
-  }
-  const name = j.ImportDefaultSpecifier.check(binding.parent.node) ? 'default' : imported.namedExport;
-  if (name === undefined) {
+  const name = j.ImportDefaultSpecifier.check(binding.parent.node) ? 'default' : imported?.namedExport;
+  if (imported === undefined || imported.typeOnly || name === undefined) {
     return;
   }
   return testModules.find(({ source, exports }) => source.test(imported.source) && exports.includes(name))?.runner;
@@ -69,14 +67,10 @@ function testApiRunner(j: JSCodeshift, path: ASTPath, node: unknown): Runner | u
   }
 }
 
-function testCallee(
-  j: JSCodeshift,
-  path: ASTPath,
-  node: unknown,
-): { runner: Runner; parameterized: boolean } | undefined {
+function testCallee(j: JSCodeshift, path: ASTPath, node: unknown): Runner | undefined {
   const runner = testApiRunner(j, path, node);
   if (runner) {
-    return { runner, parameterized: false };
+    return runner;
   }
   if (j.MemberExpression.check(node) && !node.computed) {
     return testCallee(j, path, node.object);
@@ -90,12 +84,9 @@ function testCallee(
     return;
   }
   const parameterized = parameterizedTests.includes(callee.property.name);
-  if (parameterized || conditionalTests.includes(callee.property.name)) {
-    const test = testCallee(j, path, callee.object);
-    if (test) {
-      return { runner: test.runner, parameterized: test.parameterized || parameterized };
-    }
-  }
+  const conditional = conditionalTests.includes(callee.property.name);
+  const test = parameterized || conditional ? testCallee(j, path, callee.object) : undefined;
+  return test && parameterized ? { ...test, context: Infinity } : test;
 }
 
 // Whether a test runner calls this function as a test callback and would await the promise it returns once made
@@ -112,9 +103,8 @@ export function runnerAwaitsCallback(j: JSCodeshift, path: ASTPath): boolean {
     return false;
   }
   const index = call.arguments.indexOf(callback);
-  const expectedPlace =
-    index === 1 || (index === 2 && call.arguments.length === 3 && test.runner.optionsBeforeCallback);
+  const expectedPlace = index === 1 || (index === 2 && call.arguments.length === 3 && test.optionsBeforeCallback);
   // A `this` parameter only types the context Mocha binds to a function callback.
   const parameters = callback.params.filter((param) => !j.Identifier.check(param) || param.name !== 'this');
-  return expectedPlace && (test.parameterized || parameters.length <= test.runner.context);
+  return expectedPlace && parameters.length <= test.context;
 }

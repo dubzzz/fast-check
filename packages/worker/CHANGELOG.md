@@ -1,3 +1,14 @@
+# 0.7.1
+
+_Fix types of properties with fast-check v4_
+[[Code](https://github.com/dubzzz/fast-check/tree/worker%2Fv0.7.1)][[Diff](https://github.com/dubzzz/fast-check/compare/worker%2Fv0.7.0...worker%2Fv0.7.1)]
+
+## Fixes
+
+- ([PR#7679](https://github.com/dubzzz/fast-check/pull/7679)) Bug: Preserve v4 property hook requirements
+- ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
+- ([PR#7673](https://github.com/dubzzz/fast-check/pull/7673)) Refactor: Use `fc.asyncProperty` directly
+
 # 0.7.0
 
 _Get ready for fast-check@5_

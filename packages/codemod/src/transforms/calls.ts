@@ -26,30 +26,23 @@ export function planAwait(
   const call = path.node;
   const awaited = () => j.awaitExpression(call);
 
+  // The closest function, class body, namespace or program around the call decides, `child` being its part that holds
+  // the call.
   let child: ASTPath = path;
-  for (let parent = path.parent; parent; child = parent, parent = parent.parent) {
-    const node = parent.node;
-    if (j.Function.check(node)) {
-      if (child.node !== node.body) {
-        break;
-      }
-      if (node.async) {
-        return awaited;
-      }
-      if (node.returnType || node.generator || !runnerAwaitsCallback(j, parent)) {
-        break;
-      }
-      return () => {
-        node.async = true;
-        return awaited();
-      };
-    }
-    if (j.ClassBody.check(node) || j.TSModuleBlock.check(node)) {
-      break;
-    }
-    if (j.Program.check(node) && !/\.c[jt]s$/i.test(filename)) {
-      return awaited;
-    }
+  while (![j.Function, j.ClassBody, j.TSModuleBlock, j.Program].some((type) => type.check(child.parent.node))) {
+    child = child.parent;
+  }
+  const parent = child.parent;
+  const node = parent.node;
+  const inBody = j.Function.check(node) && child.node === node.body;
+  if ((inBody && node.async) || (j.Program.check(node) && !/\.c[jt]s$/i.test(filename))) {
+    return awaited;
+  }
+  if (inBody && !node.returnType && !node.generator && runnerAwaitsCallback(j, parent)) {
+    return () => {
+      node.async = true;
+      return awaited();
+    };
   }
   report(call, unsupportedMessage);
 }

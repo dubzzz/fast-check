@@ -26,25 +26,20 @@ export function namedImports(
 export function importOfBinding(j: JSCodeshift, binding: ASTPath | undefined): ImportBinding | undefined {
   const specifier = binding?.parent;
   const declaration = specifier?.parent.node;
-  if (!j.ImportDeclaration.check(declaration) || typeof declaration.source.value !== 'string') {
+  // Only named imports have an imported name: an identifier, or a string as in `import { 'a-b' as c }`
+  const imported = specifier?.node.imported;
+  if (
+    !j.ImportDeclaration.check(declaration) ||
+    typeof declaration.source.value !== 'string' ||
+    (imported && !j.Identifier.check(imported))
+  ) {
     return;
   }
-  const named = j.ImportSpecifier.check(specifier.node);
-  if (named && !j.Identifier.check(specifier.node.imported)) {
-    return;
-  }
-  return {
-    source: declaration.source.value,
-    namedExport: named ? specifier.node.imported.name : undefined,
-    typeOnly: isTypeOnlyImport(specifier),
-  };
+  return { source: declaration.source.value, namedExport: imported?.name, typeOnly: isTypeOnlyImport(specifier) };
 }
 
 export function resolveImport(j: JSCodeshift, path: ASTPath, local: unknown): ImportBinding | undefined {
-  if (!j.Identifier.check(local)) {
-    return;
-  }
-  return importOfBinding(j, findBinding(j, path, local.name));
+  return j.Identifier.check(local) ? importOfBinding(j, findBinding(j, path, local.name)) : undefined;
 }
 
 // An alias can be reused only if every edited call still sees that exact import.

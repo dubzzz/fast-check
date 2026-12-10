@@ -62,16 +62,6 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return value !== null && typeof value === 'object' && 'then' in value;
 }
 
-function safeTeardown(fn: () => unknown): () => void | Promise<void> {
-  return () => {
-    const out = fn();
-    if (isPromiseLike(out)) {
-      return Promise.resolve(out as PromiseLike<void>).then(() => undefined);
-    }
-    return undefined;
-  };
-}
-
 export function buildTestWithPropRunner<Ts extends [any] | any[], TsParameters extends Ts = Ts>(
   testFn: It | It['only' | 'skip' | 'concurrent'],
   label: string,
@@ -104,7 +94,8 @@ export function buildTestWithPropRunner<Ts extends [any] | any[], TsParameters e
       //
       // Strategy:
       //   - vitest calls its own beforeEach before the test (covers 1st run)
-      //   - fc property beforeEach between runs: vitest afterEach + vitest beforeEach
+      //   - fc property beforeEach between runs: vitest afterEach + clean-ups of the
+      //     previous vitest beforeEach + vitest beforeEach
       //   - vitest calls its own afterEach after the test (covers last run)
       //
       // Result: exactly N beforeEach + N afterEach for N property runs.
@@ -125,6 +116,12 @@ export function buildTestWithPropRunner<Ts extends [any] | any[], TsParameters e
       const extraLifeCyclePlugins: Plugin<unknown>[] = [];
 
       type LCHook<T> = T | Promise<T>;
+      const pendingCleanups: (() => unknown)[] = [];
+      const runCleanups = async () => {
+        for (let cleanup = pendingCleanups.pop(); cleanup !== undefined; cleanup = pendingCleanups.pop()) {
+          await cleanup();
+        }
+      };
       const beforeHooks = collectBeforeEachHooks(suite);
       let runCount = 0;
       for (let hookIndex = 0; hookIndex !== beforeHooks.length; ++hookIndex) {
@@ -139,9 +136,11 @@ export function buildTestWithPropRunner<Ts extends [any] | any[], TsParameters e
             }
             const out = hook(test.context, suite) as LCHook<void | (() => void)>;
             if (isPromiseLike(out)) {
-              return Promise.resolve(out).then((v) => (typeof v === 'function' ? safeTeardown(v) : undefined));
+              return Promise.resolve(out).then((v) => {
+                if (typeof v === 'function') pendingCleanups.push(v);
+              });
             }
-            return typeof out === 'function' ? safeTeardown(out) : undefined;
+            if (typeof out === 'function') pendingCleanups.push(out);
           }),
         );
       }
@@ -149,8 +148,8 @@ export function buildTestWithPropRunner<Ts extends [any] | any[], TsParameters e
       let runCountAfter = 0;
       for (let hookIndex = afterHooks.length - 1; hookIndex >= 0; --hookIndex) {
         const hook = afterHooks[hookIndex];
-        extraLifeCyclePlugins.push(
-          fc.afterEach(() => {
+        extraLifeCyclePlugins.unshift(
+          fc.beforeEach(() => {
             if (hookIndex === 0) {
               runCountAfter += 1;
             }
@@ -165,12 +164,18 @@ export function buildTestWithPropRunner<Ts extends [any] | any[], TsParameters e
         );
       }
 
+      extraLifeCyclePlugins.splice(afterHooks.length, 0, fc.beforeEach(runCleanups));
+
       customParams.plugins =
         customParams.plugins !== undefined
           ? [...(extraLifeCyclePlugins as Plugin<TsParameters>[]), ...customParams.plugins]
           : (extraLifeCyclePlugins as Plugin<TsParameters>[]);
 
-      await fc.assert(propertyInstance, customParams);
+      try {
+        await fc.assert(propertyInstance, customParams);
+      } finally {
+        await runCleanups();
+      }
     },
     timeout,
   );

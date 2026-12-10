@@ -57,26 +57,28 @@ export function isIdentifierParameter(j: JSCodeshift, path: ASTPath<Identifier>)
   return path.parentPath?.name === 'params' && j.Function.check(path.parent.node);
 }
 
+// The key and the decorators of a method run in the code around the method, with its scope and its receiver, though
+// ast-types files them under the scope of the method.
+export function isEvaluatedOutsideFunction(j: JSCodeshift, path: ASTPath<unknown>): boolean {
+  return (path.name === 'key' || path.name === 'decorators') && j.Function.check(path.parentPath?.value);
+}
+
+// The parameters of a function, with their default values, do not see what the body of the function declares, though
+// ast-types files both under the scope of the function.
+export function isParameterList(j: JSCodeshift, path: ASTPath<unknown>): boolean {
+  return path.name === 'params' && j.Function.check(path.parentPath?.value);
+}
+
 export function isVariable(j: JSCodeshift, path: ASTPath<Identifier>): boolean {
   const parent = path.parent.node;
-  if (
-    j.ImportSpecifier.check(parent) ||
-    j.ImportDefaultSpecifier.check(parent) ||
-    j.ImportNamespaceSpecifier.check(parent)
-  ) {
-    return path.name === 'local';
+  if (j.ModuleSpecifier.check(parent)) {
+    // The local name of an import or of an export, unless the export comes from another module
+    return path.name === 'local' && !(j.ExportSpecifier.check(parent) && path.parent.parent.node.source);
   }
-  if (j.ExportSpecifier.check(parent)) {
-    return path.name === 'local' && !path.parent.parent.node.source;
-  }
-  if ((path.name === 'key' || path.name === 'property') && !parent.computed) {
-    return false;
-  }
-  if (j.TSQualifiedName.check(parent) && path.name === 'right') {
-    return false;
-  }
-  if (path.name === 'label') {
-    return false;
-  }
-  return true;
+  // Neither the name of a property, as in `{ name: 1 }` or `a.name`, nor the right side of `A.B` in a type, nor a label
+  return !(
+    ((path.name === 'key' || path.name === 'property') && !parent.computed) ||
+    (j.TSQualifiedName.check(parent) && path.name === 'right') ||
+    path.name === 'label'
+  );
 }

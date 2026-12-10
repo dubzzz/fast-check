@@ -1,55 +1,33 @@
-import type {
-  API,
-  ASTPath,
-  ArrowFunctionExpression,
-  FileInfo,
-  FunctionDeclaration,
-  FunctionExpression,
-  Identifier,
-} from 'jscodeshift';
-import { isFunctionExpression, isNamedMember, isConstIdentifierDeclarator } from '../ast.js';
-import { findBinding, findFunctionOrConstDeclaration, referencesOf } from '../bindings.js';
+import type { API, ASTNode, ASTPath, FileInfo, Identifier, JSCodeshift } from 'jscodeshift';
+import { isNamedMember, isFunctionExpression, isConstIdentifierDeclarator, isVariable } from '../ast.js';
+import { callbackStatements, resolveCallback, sharesFunctionContext, usesReceiver } from '../callbacks.js';
+import { findBinding, findBindings, referencesOf } from '../bindings.js';
 import { isPropertyFactory } from '../fastCheck.js';
-import { migratePluginCalls, type PluginCall, type PluginEdit } from '../pluginMigration.js';
+import { migratePluginCalls, runnerPluginNames, type PluginCall, type PluginEdit } from '../pluginMigration.js';
 import type { Expression } from '../ast.js';
 
-type Callback = ArrowFunctionExpression | FunctionExpression | FunctionDeclaration;
 const hookNames = ['beforeEach', 'afterEach', 'asyncBeforeEach', 'asyncAfterEach'];
 
-function callbackFor(site: PluginCall, expr: Expression): Callback | undefined {
-  const { j } = site;
-  if (isFunctionExpression(j, expr)) {
-    return expr;
+// Whether the hook reads its receiver or its arguments, which the plugin hook does not keep.
+// A property named `arguments` and a local binding named `arguments` are not the arguments of the hook.
+function usesFunctionContext(j: JSCodeshift, node: ASTNode): boolean {
+  if (usesReceiver(j, node)) {
+    return true;
   }
-  if (!j.Identifier.check(expr)) {
-    return undefined;
-  }
-  const declaration = findFunctionOrConstDeclaration(j, site.path, expr);
-  if (j.FunctionDeclaration.check(declaration)) {
-    return declaration;
-  }
-  if (isFunctionExpression(j, declaration?.init)) {
-    return declaration.init;
-  }
-  return undefined;
+  return j(node)
+    .find(j.Identifier, { name: 'arguments' })
+    .some((path) => isVariable(j, path) && sharesFunctionContext(j, path, node) && !findBindings(j, path, 'arguments'));
 }
 
 function hookCallback(site: PluginCall, expr: Expression, asyncProperty: boolean): Expression | undefined {
   const { j } = site;
-  const callback = callbackFor(site, expr);
+  const callback = resolveCallback(j, site.path, expr);
   const global = site.runner === 'configureGlobal';
   if (!callback && (!global || !asyncProperty || !j.Identifier.check(expr))) {
     site.report('Review the hook signature: property plugins do not receive the previous hook.');
     return undefined;
   }
-  if (
-    callback &&
-    (callback.params.length ||
-      callback.generator ||
-      j(callback.body).find(j.Super).size() ||
-      j(callback.body).find(j.Identifier, { name: 'arguments' }).size() ||
-      j(callback.body).find(j.ThisExpression).size())
-  ) {
+  if (callback && (callback.params.length || callback.generator || usesFunctionContext(j, callback))) {
     site.report('Review the hook that uses arguments, a receiver or a generator.');
     return undefined;
   }
@@ -124,10 +102,15 @@ function globalHooks(site: PluginCall): PluginEdit | undefined {
 // In v4 each local hook wraps the previous hook of the same kind.
 function localHookEdit(
   site: PluginCall,
+  name: string,
   callback: Expression,
   asyncProperty: boolean,
 ): { previous: 'first' | 'last' | 'never'; callback?: Expression } | undefined {
   const { j } = site;
+  function unsupported(): undefined {
+    site.report(`Review how the ${name} callback uses its previous hook.`);
+    return undefined;
+  }
   if (!isFunctionExpression(j, callback) || !callback.params.length) {
     return { previous: 'never', callback };
   }
@@ -138,22 +121,41 @@ function localHookEdit(
     callback.generator ||
     (callback.async && !asyncProperty)
   ) {
-    return undefined;
+    return unsupported();
   }
   if (j(callback).find(j.JSXIdentifier, { name: param.name }).size()) {
-    return undefined;
+    return unsupported();
   }
-  // Include the parameter declaration itself. Extra occurrences need review.
-  const count = j(callback).find(j.Identifier, { name: param.name }).size();
-  if (count === 1) {
+  // ast-types does not visit the decorators of parameters, so referencesOf cannot follow the uses of the parameter there.
+  const decorators = j(callback)
+    .find(j.Function)
+    .nodes()
+    .flatMap((fn) => fn.params.flatMap((p) => ('decorators' in p && p.decorators) || []));
+  if (
+    decorators.some((decorator) =>
+      j(decorator)
+        .find(j.Identifier, { name: param.name })
+        .some((path) => isVariable(j, path)),
+    )
+  ) {
+    return unsupported();
+  }
+  const callbackPath = j(callback).paths()[0];
+  const binding = callbackPath.get('params', 0);
+  // Declared again in the body, as in `var previous`, the parameter has no reference of its own to follow.
+  if (findBinding(j, callbackPath.get('body'), param.name)?.node !== param) {
+    return unsupported();
+  }
+  const references = referencesOf(j, binding);
+  if (references.length === 0) {
     return { previous: 'never', callback: { ...callback, params: [] } };
   }
-  if (count !== 2) {
-    return undefined;
+  if (references.length !== 1) {
+    return unsupported();
   }
 
   const body = callback.body;
-  const statements = j.BlockStatement.check(body) ? body.body : [j.returnStatement(body)];
+  const statements = callbackStatements(j, body);
   const index = statements.findIndex((statement) => {
     const returns = j.ReturnStatement.check(statement);
     if (!returns && !j.ExpressionStatement.check(statement)) {
@@ -169,22 +171,22 @@ function localHookEdit(
       j.CallExpression.check(call) &&
       !call.arguments.length &&
       j.Identifier.check(call.callee) &&
-      call.callee.name === param.name
+      call.callee === references[0].node
     );
   });
   if (index < 0 || (index !== 0 && index !== statements.length - 1)) {
-    return undefined;
+    return unsupported();
   }
   if (statements.length === 1) {
     return { previous: 'first' };
   }
   if (!j.BlockStatement.check(body) || (index === 0 && j.ReturnStatement.check(statements[0]))) {
-    return undefined;
+    return unsupported();
   }
   const rest = statements.filter((_, i) => i !== index);
   // An early return could bypass a trailing previous().
   if (index && rest.some((s) => j.ReturnStatement.check(s) || j(s).find(j.ReturnStatement).size())) {
-    return undefined;
+    return unsupported();
   }
   return {
     previous: index === 0 ? 'first' : 'last',
@@ -257,9 +259,8 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
   const asyncProperty = factory === 'asyncProperty';
   for (const { name, callback } of hooks.reverse()) {
     conflicts.push(name, name === 'beforeEach' ? 'asyncBeforeEach' : 'asyncAfterEach');
-    const edit = localHookEdit(site, callback, asyncProperty);
+    const edit = localHookEdit(site, name, callback, asyncProperty);
     if (!edit) {
-      site.report(`Review how the ${name} callback uses its previous hook.`);
       return undefined;
     }
     const chain = name === 'beforeEach' ? before : after;
@@ -315,20 +316,7 @@ function localHooks(site: PluginCall): PluginEdit | undefined {
           declarator.get('init').replace(base);
         }
       : undefined,
-    insertBefore: (item) => {
-      const plugin =
-        j.SpreadElement.check(item) &&
-        j.ConditionalExpression.check(item.argument) &&
-        j.ArrayExpression.check(item.argument.consequent)
-          ? item.argument.consequent.elements[0]
-          : item;
-      return (
-        j.CallExpression.check(plugin) &&
-        ['ignoreEqualValues', 'skipEqualValues', 'interruptAfterTimeLimit', 'unbiased', 'timeout'].includes(
-          site.namedFastCheckExport(plugin) ?? '',
-        )
-      );
-    },
+    insertBefore: runnerPluginNames,
   };
 }
 
