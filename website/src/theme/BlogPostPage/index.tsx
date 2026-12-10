@@ -7,7 +7,6 @@ import MarkdownAlternateLink from '@site/src/components/MarkdownAlternateLink';
 
 type Props = WrapperProps<typeof BlogPostPageType>;
 
-/** Every blog post has a Markdown version (see postbuild/move-markdown-pages.mjs) */
 export default function BlogPostPageWrapper(props: Props): ReactNode {
   return (
     <>
