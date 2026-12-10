@@ -4,8 +4,6 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
-import markdownPagesPlugin from './plugins/markdown-pages';
-import netlifyHeadersPlugin from './plugins/netlify-headers';
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
 
@@ -280,9 +278,7 @@ const config: Config = {
       },
     ],
     [
-      // Wraps docusaurus-plugin-llms (same options) to also serve a Markdown version of every content page at its
-      // URL + index.md (eg.: /docs/introduction/index.md)
-      markdownPagesPlugin,
+      'docusaurus-plugin-llms',
       {
         generateLLMsTxt: true,
         generateLLMsFullTxt: true,
@@ -293,11 +289,8 @@ const config: Config = {
         excludeImports: true,
         removeDuplicateHeadings: true,
         generateMarkdownFiles: true,
-        rewriteImageUrls: true,
       },
     ],
-    // Netlify _headers file, the CSP rule is appended to it at deployment time
-    netlifyHeadersPlugin,
   ],
 
   markdown: {
