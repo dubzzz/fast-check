@@ -17,7 +17,7 @@ for (const file of readdirSync(buildDir, { recursive: true })) {
   }
 }
 
-// Point links to moved files (siteUrl + docs/x.md followed by ')' or '#') at their new location, and only them
+// Point links to moved files at their new location
 function fixLinks(urlPath) {
   const file = path.join(buildDir, urlPath);
   const content = readFileSync(file, 'utf8');
