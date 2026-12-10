@@ -36,7 +36,7 @@
     "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
-    "docusaurus-plugin-llms": "^0.6.2",
+    "docusaurus-plugin-llms": "^0.7.0",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "fast-check": "workspace:*",
     "jimp": "^2.3.0",
