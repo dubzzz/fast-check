@@ -18,13 +18,30 @@ export type NetlifyHeadersRule = {
 };
 
 /** Compute all the rules of the `_headers` file. To send more headers, add rules here. */
-export function getNetlifyHeadersRules({ routes }: Pick<Props, 'routes'>): NetlifyHeadersRule[] {
+export function getNetlifyHeadersRules({
+  routes,
+  siteConfig,
+}: Pick<Props, 'routes'> & { siteConfig: Pick<Props['siteConfig'], 'url'> }): NetlifyHeadersRule[] {
+  const markdownPages = getMarkdownPages(routes);
+  const absoluteUrl = (urlPath: string): string => new URL(urlPath, siteConfig.url).href;
   return [
     // Markdown version of the pages (see markdown-pages.ts). Support for extension patterns such as /*.md in the
     // paths of _headers is not confirmed, so we emit one rule per file.
-    ...getMarkdownPages(routes).map(({ markdownPath }) => ({
+    ...markdownPages.map(({ markdownPath }) => ({
       path: markdownPath,
       headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+    })),
+    // Advertise the Markdown version of each page on its HTML version. The rule targets the URL of the page
+    // (eg.: /docs/introduction/), not the file serving it (eg.: /docs/introduction/index.html), as Netlify matches
+    // the rules of _headers against the path of the request.
+    ...markdownPages.map(({ pagePath, markdownPath }) => ({
+      path: pagePath,
+      headers: { Link: `<${absoluteUrl(markdownPath)}>; rel="alternate"; type="text/markdown"` },
+    })),
+    // Point the Markdown version of each page back to its HTML version
+    ...markdownPages.map(({ pagePath, markdownPath }) => ({
+      path: markdownPath,
+      headers: { Link: `<${absoluteUrl(pagePath)}>; rel="canonical"` },
     })),
   ];
 }
