@@ -789,6 +789,17 @@ describe('getAutonomousGraphemeRanges ', () => {
     [0x323af],
   ];
 
+  it('should always return the same instance', () => {
+    // Arrange
+    const firstInstance = getAutonomousGraphemeRanges();
+
+    // Act
+    const secondInstance = getAutonomousGraphemeRanges();
+
+    // Assert
+    expect(secondInstance).toBe(firstInstance);
+  });
+
   it('should have the right value', () => {
     // Arrange / Act
     const computed = getAutonomousGraphemeRanges();
@@ -1007,6 +1018,17 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
     [0x1d1bb, 0x1d1c0],
   ];
 
+  it('should always return the same instance', () => {
+    // Arrange
+    const firstInstance = getAutonomousDecomposableGraphemeRanges();
+
+    // Act
+    const secondInstance = getAutonomousDecomposableGraphemeRanges();
+
+    // Assert
+    expect(secondInstance).toBe(firstInstance);
+  });
+
   it('should have the right value', () => {
     // Arrange / Act
     const computed = getAutonomousDecomposableGraphemeRanges();
@@ -1021,6 +1043,34 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
 
     // Assert
     expect(computed).toEqual(expected);
+  });
+
+  it('should only contain code points being autonomous graphemes', () => {
+    // Arrange
+    const autonomous = new Set(codePointsOf(getAutonomousGraphemeRanges()));
+
+    // Act
+    const autonomousDecomposable = getAutonomousDecomposableGraphemeRanges();
+
+    // Assert
+    for (const codePoint of codePointsOf(autonomousDecomposable)) {
+      expect(autonomous.has(codePoint)).toBe(true);
+    }
+  });
+
+  it('should only contain NFD decomposable code points with distinct decompositions', () => {
+    // Arrange / Act
+    const autonomousDecomposable = getAutonomousDecomposableGraphemeRanges();
+
+    // Assert
+    const decompositions = new Set<string>();
+    for (const codePoint of codePointsOf(autonomousDecomposable)) {
+      const grapheme = String.fromCodePoint(codePoint);
+      const decomposed = grapheme.normalize('NFD');
+      expect(decomposed).not.toBe(grapheme);
+      expect(decompositions.has(decomposed)).toBe(false);
+      decompositions.add(decomposed);
+    }
   });
 });
 
@@ -1060,4 +1110,12 @@ function bijectiveDigits(value: number, base: number): number[] {
 
 function rangeEnd(range: GraphemeRange): number {
   return range.length === 1 ? range[0] : range[1];
+}
+
+function* codePointsOf(ranges: GraphemeRange[]): Generator<number> {
+  for (const range of ranges) {
+    for (let codePoint = range[0]; codePoint <= rangeEnd(range); ++codePoint) {
+      yield codePoint;
+    }
+  }
 }
