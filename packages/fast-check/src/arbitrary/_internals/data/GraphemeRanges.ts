@@ -17,28 +17,27 @@ export function unpackRanges(encoded: string): GraphemeRange[] {
   let code = 0;
   while (index !== encodedLength) {
     code = encoded.charCodeAt(index++);
-    if (code < 96) {
-      // Range only made of its last character: no extra digits for its gap or for its length
-      previous += code >> 4; // previous now refers to the start of the range
-      length = code & 15;
-    } else {
-      gap = length = 0;
+    gap = length = 0;
+    if (code > 95) {
+      // Range not only made of its last character: extra digits for its gap or for its length
       do {
-        if (code < 117) {
-          gap = gap * 21 + code - 95;
+        if (code < 115) {
+          gap = gap * 19 + code - 95;
         } else {
-          length = length * 10 + code - 116;
+          length = length * 12 + code - 114;
         }
       } while ((code = encoded.charCodeAt(index++)) > 95); // a valid compact form always ends by a last character
-      previous += gap * 4 + (code >> 4); // previous now refers to the start of the range
-      length = length * 16 + (code & 15);
     }
-    if (length !== 0) {
-      ranges.push([previous, previous + length]);
-      previous += length;
+    if (code < 64) {
+      // Range located relatively to the end of the previous one
+      previous += gap * 4 + (code >> 3) - 2; // previous now refers to the start of the range
+      length = length * 8 + (code & 7);
     } else {
-      ranges.push([previous]);
+      // Range starting on a multiple of 16: its gap counts the multiples of 16 skipped after the previous range
+      previous = (previous + 17 + gap * 16) & -16; // previous now refers to the start of the range
+      length = length * 32 + (code & 31);
     }
+    ranges.push([previous, (previous += length)]); // previous now refers to the end of the range
   }
   return ranges;
 }
@@ -52,7 +51,7 @@ let cachedAutonomousDecomposableGraphemeRanges: GraphemeRange[] | undefined;
  */
 export const getAutonomousGraphemeRanges = (): GraphemeRange[] =>
   (cachedAutonomousGraphemeRanges ??= unpackRanges(
-    'fyNg,w{!`eW5V u#uw/`~Ev%w12j0 00au*Uc)a@v-d/z$`P`10u_0u-fy(a@bv:a&uGPa @`Nu(` *`u.cv)mw5@c0`Iu<W1u5& C@bPb!"uW`EQu5&!!!fC `I2 b8"u%&!$@c0bA[`@aG1u5&!$@f1"uQa@%B#A !ABKd0du$a7"u&/@e201Y`IH"u&)$@fA!Y!c("v(0c R)uY`u!uG( 6fIPav_ aW`\\h! $u\' ) a04 a)3fuWu:  #7v#dP4k\'%,hv*cuVS@A`B\\aP)vW ` v?atxX#6 #v8#v0#6 #>w(#x2`u,uI`y55xu<yH`uAbu"Aau!b<"bwCfXI`9`:`)`y8`Dv1 `x%au>g vI4avKuY`:wH`wFiI`9`=tvNc\'uJa*u]bw\'dv7dNwK`vJ:a@d#%!@`uu/nu{U5v557   u.w4.-5u"2(*`u)`w bQu:,v@n|KxuVe*duuw#u?vu\'A`v, ` w7`AbuFa&&&&&&&&gy-gu9y(auwUew9`?y%zT`v*y-y#avOv~ bnhx1jqq{v=wFavu+cv^Pau?x?5`uvZ`! $d_"#u&`#Y`w7aw1e;d\\v%`uXdPgv^b<*Vu(v(dB\'Yu>wA A40 d_`$aU55a&&w+{R`PY`0ees0cplvv]z9h6aT` u\'$ !!{,bv{\\w5`@f_bYdv2u"#T|&}\\u>E552F&b!;u)u"!.=g{:`"v\\yG,@jvL`juLw@buZvSau-`v%au=v$]i}=9`v3vSvW`wSaK.&!*.&!ou}Fau%a7dUv)(p%0v+!@u6x\'`XjuR!`v uJ` nwWuSv>bC"u,a8`H`wOfvT`;aw%uLu:`u)`CaVrxXlwBbw"`vIaYbiu>v)@1rv7`uUaHdu1Shu;cuVawTbFu]!0bv,aA#bu8`Iav#bN0`vR"av_b04P?u#auAu(aU!nF #.*`v>c)aG1u5&!$@c0aT`qw4cu4 "fv?cS`Y`sv>cu:gv_c#aI`<cvJb!`9lu:du&acv+b@`byRaW07!u\'cRa)p7v6bRePav7aWa avGd8bx(`Iar8v$c%au<uO`eV!v%fI`5!u/b0`Ibmu2QaLv!buFt0bwAby{*`cz>$auvC`ifzRbzz/c%adrwz&cqowy(`uN)yP)`u=`@av?`Na9&u$`u"gbyZ`cx*` o<nSePbht0`{{Ui0`@d`fC&!u|"b@f"0b3`vx[`ehzZ`,H`I00amr{SmuyUav6w;`"d1`uMw\\dx!@`hu3auSayVau(`kyDx&!013+ &x #7&u+#$ Fvu#u|3wy1lCk7-&lju^`5baw-`nv<a69Qbou]cv;Y` diu[Ygp6#!.uv$8jxS`@YQhfx#qw\\ae3u*! 0)#  `0P  "! 0    ! 3&## )u `"$u kQbcv;zSa^>.v$a~=s2bv+X`Ab5`puy:`xy\'uPL{Fy^`;PbKwW`Y`v7`u]1rvu3a]<H`vM&`]X`H`}Bw&h)kd0`bcj0fPafgP`0akP0bdjPb0ccr@b@ffP`gfww=pr0aoo ` afq0',
+    'f}6aLxt!eG-> t#tu\'`sz5v%x)*j( ((Z=cs!a0w%`O~$`8`)(u?(u%f} a0sJa&t78a 0NX` J^cw!mx-0c(`s1u,?)t-& 30b8b!"t?`59t-&!!!f3 `s1* bs("t%&!$0c(As;`0a7)t-&!$0f)"t9a0%2#1 !12s3d(dt$a/"t&s\'0e*()s9`s1s0"t&s!$0f1!s9!cs "w (c :s!u9`t!t7s  .fs18aw? a?`s<h! $t\' s! a(, I+`Wu*  #/v#d8,k\'%s$hw"ct>;01`2s<a8Iv? ` w/ntH#. #w(#v(#. #s.y #z*\\YtU-x},}0Qbt"1QL"sSfs8IIJItXDv) tE^g w1,sKYJy0`x6aIIM`aw6c\'Zas"u=bx\'dv/ds6y3sJs*a0d#%!0w_bzU-v--/   u&x,s&s%-t"*s JY`x Au*Lv0bvKx|>`J`vzSu/ux\'1`w$ ` x/`1VF&&&&&&&g}%aY} xUey)O|%~<`w"}%|#aw7v~ cilz)mib~s-x6|[cw>8au/{/-xJA $ds?"#t&`#IsWax)es+ds<v%`u8d8gw>bs,s">u w d2\'Iu.x1 1,( ds?Da=--F&y#uR`8I@flq(`h`}MuIh.a<` t\'$ !!su$bvy<x-`0`OIdv*t"#<sv&sy<^5--*6&b!Ku!t"!s&MauZBw<|7L0jw4g\\x0bu:v;au%sE]v$s=av]IsCv;v?sSas3s&&!s"s&&!c{VUGd=w!s p%(w#!0t.z\'`s8aR!`v u2` nx?t;w.C"u$HHs_fv<`s+sUu4u*`u!`3a>r{8lx2sR`w1Iq^w!0)rv/Uas0`Q;a[`Vax<b6u=!(bw$a1#XIav#bs6(sB"aw?b(,8Ot#Qu a=!n6 #s&s"sN`Ia7)t-&!$0c(a<hsTct, "fw/c;IisNcu*gw?c#ILcw2b!IbZ`VjsKb0etRa?(/!t\'c:Ip/v.b:e8av/a?@av7ds(tHInHv$c%\\_eF!v%`IE!u\'b(IrR9as4v!bt6d@sQb{y"euN$xCgkuBt{Oc%lcsxFdqjw} ^I|8I]`0sO`s6I&t$`t"gr}:etJ@os,n;e8ccl(utUi(`0ebi3&!{Bb0f"(b+~KfjuJLHI((nluSbyUsFy+`"d)`u5y<dz!0fSStVXgtTz&!()+s# &z #/&u##$ 6ux#t~+w|)l3k/s%&bm^`-os]hsLa.I9r]cw+I` `h[Ihm.#!NxDs(jz;`0I9iez#qy<kCu"! (s!#  `(8  "! (    ! +&## It `"$t k9osK~;Ns.s&v$wMdBsKHAEhyZs|Wt8LuV}>K8Kx?IsG])c|SMLHsM&`s=HHvRx&aIli(`ij`(f8aoj8@ao8(bqm8@dbd0@ga8gasv]rn(bfq @apa(',
   ));
 
 /**
@@ -63,5 +62,5 @@ export const getAutonomousGraphemeRanges = (): GraphemeRange[] =>
  */
 export const getAutonomousDecomposableGraphemeRanges = (): GraphemeRange[] =>
   (cachedAutonomousDecomposableGraphemeRanges ??= unpackRanges(
-    'adE(%45(%4u u38C%UEu1u6g!b!e_%:Av31`=bt!" "e&e$QiA @Ra0f@d1 @RdAq!b#155;1biT`p  bPfa `@0gG`hQ s@0g20at!l0jc0a PPPaPacP`ka@    @gr}) yY`u55v557   u!      wD$ S" &D5&!R"  cr!c0f2kPP0d@ e000 d0 a411`111g3jS`3`bb0oj@           0  `1!!!!d0a b            0  `1!!!!d03@ppq ees0dba  a<$ !!(b`q@ b0`esd6t5',
+    'jEs %,-s %,t t+s(3%=5t)t.g!b!es?%s*1v+)`s-cg!" "e&e$9i1 0:a(f0d) 0:d1q!C)--s+)bo<h@ b8fo `0(g7`j9 ``0(g*(be!l(kf(a 888a8ag8`pj0    0agvY }9U-v--/   t!      x4$ ;" &4-&!:"  dg!c(f*k88(d0 e((( d( a,))A))g+j;`+`fl(qd0           (  A!!!!d(a b            (  A!!!!d(+0dgj@flq(edh  as,$ !!s bml0 b(`nb`.`a-',
   ));
