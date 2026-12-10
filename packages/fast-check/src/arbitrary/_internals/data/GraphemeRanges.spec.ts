@@ -805,7 +805,7 @@ describe('getAutonomousGraphemeRanges ', () => {
     const computed = getAutonomousGraphemeRanges();
 
     // Assert
-    expect(computed).toEqual(expected);
+    expect(computed).toEqual(withBothEnds(expected));
   });
 
   it('should pack and un-pack to self', () => {
@@ -813,7 +813,7 @@ describe('getAutonomousGraphemeRanges ', () => {
     const computed = unpackRanges(packRanges(expected));
 
     // Assert
-    expect(computed).toEqual(expected);
+    expect(computed).toEqual(withBothEnds(expected));
   });
 });
 
@@ -1034,7 +1034,7 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
     const computed = getAutonomousDecomposableGraphemeRanges();
 
     // Assert
-    expect(computed).toEqual(expected);
+    expect(computed).toEqual(withBothEnds(expected));
   });
 
   it('should pack and un-pack to self', () => {
@@ -1042,7 +1042,7 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
     const computed = unpackRanges(packRanges(expected));
 
     // Assert
-    expect(computed).toEqual(expected);
+    expect(computed).toEqual(withBothEnds(expected));
   });
 
   it('should only contain code points being autonomous graphemes', () => {
@@ -1080,21 +1080,38 @@ function packRanges(ranges: GraphemeRange[]): string {
   let encoded = '';
   let previousEnd = 0;
   for (const range of ranges) {
-    const gap = range[0] - previousEnd - 2;
-    const length = rangeEnd(range) - range[0];
+    const start = range[0];
+    const gap = start - previousEnd - 2;
+    const length = rangeEnd(range) - start;
     if (!Number.isInteger(gap) || gap < 0 || !Number.isInteger(length) || length < 0) {
       throw new Error(`Unable to encode [${range.join(', ')}], ranges must be sorted, disjoint and non-adjacent`);
     }
-    // Digits of floor(gap / 4) in bijective base 21: characters of code 96 to 116
-    for (const digit of bijectiveDigits(Math.floor(gap / 4), 21)) {
+    // Range located relatively to the end of the previous one
+    // Its last character has a code in 32 to 63: length % 8 on its three lowest bits, gap % 4 above
+    let gapDigits = bijectiveDigits(Math.floor(gap / 4), 19);
+    let lengthDigits = bijectiveDigits(Math.floor(length / 8), 12);
+    let last = 32 + 8 * (gap % 4) + (length % 8);
+    if (start % 16 === 0) {
+      // Range starting on a multiple of 16: its gap can also be the number of multiples of 16 skipped after the previous range
+      // Its last character has a code in 64 to 95: length % 32 on its five lowest bits
+      const alignedGap = (start - Math.ceil((previousEnd + 2) / 16) * 16) / 16;
+      const alignedGapDigits = bijectiveDigits(alignedGap, 19);
+      const alignedLengthDigits = bijectiveDigits(Math.floor(length / 32), 12);
+      if (alignedGapDigits.length + alignedLengthDigits.length < gapDigits.length + lengthDigits.length) {
+        gapDigits = alignedGapDigits;
+        lengthDigits = alignedLengthDigits;
+        last = 64 + (length % 32);
+      }
+    }
+    // Digits of the gap in bijective base 19: characters of code 96 to 114
+    for (const digit of gapDigits) {
       encoded += String.fromCharCode(95 + digit);
     }
-    // Digits of floor(length / 16) in bijective base 10: characters of code 117 to 126
-    for (const digit of bijectiveDigits(Math.floor(length / 16), 10)) {
-      encoded += String.fromCharCode(116 + digit);
+    // Digits of the length in bijective base 12: characters of code 115 to 126
+    for (const digit of lengthDigits) {
+      encoded += String.fromCharCode(114 + digit);
     }
-    // Last character of the range, code in 32 to 95: length % 16 on its four lowest bits, gap % 4 above
-    encoded += String.fromCharCode(32 + 16 * (gap % 4) + (length % 16));
+    encoded += String.fromCharCode(last);
     previousEnd = rangeEnd(range);
   }
   return encoded;
@@ -1110,6 +1127,10 @@ function bijectiveDigits(value: number, base: number): number[] {
 
 function rangeEnd(range: GraphemeRange): number {
   return range.length === 1 ? range[0] : range[1];
+}
+
+function withBothEnds(ranges: GraphemeRange[]): GraphemeRange[] {
+  return ranges.map((range) => [range[0], rangeEnd(range)]);
 }
 
 function* codePointsOf(ranges: GraphemeRange[]): Generator<number> {
