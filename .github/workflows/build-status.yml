@@ -593,6 +593,11 @@ jobs:
           find artifacts -name '*.md' | sort | while read -r md; do
             echo "${md#artifacts}"
             echo "  Content-Type: text/markdown; charset=utf-8"
+            page="${md#artifacts}"
+            page="${page%index.md}"
+            echo "  Link: <https://fast-check.dev${page}>; rel=\"canonical\""
+            echo "${page}"
+            echo "  Link: <https://fast-check.dev${page}index.md>; rel=\"alternate\"; type=\"text/markdown\""
           done >> artifacts/_headers
       - name: Compress documentation artifacts as zip
         run: zip -r artifacts.zip artifacts
