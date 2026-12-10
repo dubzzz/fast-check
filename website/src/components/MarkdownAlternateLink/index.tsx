@@ -13,7 +13,6 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 export default function MarkdownAlternateLink(): ReactNode {
   const { siteConfig } = useDocusaurusContext();
   const { pathname } = useLocation();
-  // Same mapping as postbuild/move-markdown-pages.mjs: /docs/x/ is served as Markdown at /docs/x/index.md
   const markdownPath = pathname.endsWith('/') ? `${pathname}index.md` : `${pathname}.md`;
   return (
     <Head>
