@@ -7,34 +7,7 @@ export const fullAlphabetRanges: GraphemeRange[] = [
   [0xe000, 0x10ffff],
 ];
 
-/**
- * Decode ranges of code points stored in a compact form
- *
- * Each range is described by two numbers: its gap, the distance between its start and the end of the previous range
- * minus 2 (ranges being sorted, disjoint and non-adjacent; the first range being considered to follow a range ending
- * at 0), and its length, the distance between its end and its start (0 for single code point ranges like `[0x5be]`).
- *
- * The description of a range ends by a character of code `32 + 16 * (gap % 4) + (length % 16)`, always in [32, 95]:
- * its four lowest bits hold `length % 16` and the other ones `(gap % 4) + 2`, the 2 that has been removed from the
- * gap. Whenever needed, it is preceded by the digits of `floor(gap / 4)` and by the digits of
- * `floor(length / 16)`, most significant first. They are respectively written in bijective base 21, with characters
- * of code 96 to 116 for digits 1 to 21, and in bijective base 10, with characters of code 117 to 126 for digits 1 to 10.
- *
- * The format has been designed to be compact (plain printable ASCII characters, around 1.9 characters per range)
- * while being fast to decode even if the code only runs once and never gets optimized by the engine: one character
- * read followed by a few bitwise or arithmetic operations per character.
- *
- * The decoder has been shaped for speed: more than 40% of the ranges are made of their last character alone so they
- * go through a dedicated path, the loops never read past the end of the string (reading NaN out of charCodeAt would
- * force engines to give up on small integers for code) and the two shapes of ranges are built by distinct branches.
- *
- * The encoder producing this compact form can be found in the tests attached to this file.
- *
- * @param encoded - The compact form of the ranges
- *
- * @internal
- */
-export const decodeGraphemeRanges = (encoded: string): GraphemeRange[] => {
+function decodeGraphemeRanges(encoded: string): GraphemeRange[] {
   const ranges: GraphemeRange[] = [];
   const encodedLength = encoded.length;
   let previous = 0;
@@ -68,7 +41,7 @@ export const decodeGraphemeRanges = (encoded: string): GraphemeRange[] => {
     }
   }
   return ranges;
-};
+}
 
 let cachedAutonomousGraphemeRanges: GraphemeRange[] | undefined;
 let cachedAutonomousDecomposableGraphemeRanges: GraphemeRange[] | undefined;
@@ -76,9 +49,6 @@ let cachedAutonomousDecomposableGraphemeRanges: GraphemeRange[] | undefined;
 /**
  * Ranges of Graphemes safe to be combined together without any risks to interract between each others.
  * 779 ranges, gathering 31828 code-points over the 34931 being declared by http://unicode.org/Public/UNIDATA/UnicodeData.txt on the 17th of August 2024
- *
- * Stored in a compact form to reduce the size of the bundles, see {@link decodeGraphemeRanges}.
- * Only decoded the first time they are requested, then always the same instance is returned.
  */
 export const getAutonomousGraphemeRanges = (): GraphemeRange[] =>
   (cachedAutonomousGraphemeRanges ??= decodeGraphemeRanges(
@@ -90,9 +60,6 @@ export const getAutonomousGraphemeRanges = (): GraphemeRange[] =>
  * We preserved only one version of each decomposition meaning that if c1.normalize('NFD') === c2.normalize('NFD')
  * we only preserved the first one to build our set of ranges.
  * As such we found 998 NFD decomposable graphemes and kept 980 of them spread into 197 ranges.
- *
- * Stored in a compact form to reduce the size of the bundles, see {@link decodeGraphemeRanges}.
- * Only decoded the first time they are requested, then always the same instance is returned.
  */
 export const getAutonomousDecomposableGraphemeRanges = (): GraphemeRange[] =>
   (cachedAutonomousDecomposableGraphemeRanges ??= decodeGraphemeRanges(
