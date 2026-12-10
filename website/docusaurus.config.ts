@@ -280,7 +280,9 @@ const config: Config = {
       },
     ],
     [
-      'docusaurus-plugin-llms',
+      // Wraps docusaurus-plugin-llms (same options) to also serve a Markdown version of every content page at its
+      // URL + index.md (eg.: /docs/introduction/index.md)
+      markdownPagesPlugin,
       {
         generateLLMsTxt: true,
         generateLLMsFullTxt: true,
@@ -291,10 +293,9 @@ const config: Config = {
         excludeImports: true,
         removeDuplicateHeadings: true,
         generateMarkdownFiles: true,
+        rewriteImageUrls: true,
       },
     ],
-    // Markdown version of every content page, served at its URL + index.md (eg.: /docs/introduction/index.md)
-    markdownPagesPlugin,
     // Netlify _headers file, the CSP rule is appended to it at deployment time
     netlifyHeadersPlugin,
   ],

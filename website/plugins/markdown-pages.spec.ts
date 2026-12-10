@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PluginRouteConfig } from '@docusaurus/types';
-import { getMarkdownPages, htmlToMarkdown, toMarkdownPath } from './markdown-pages';
+import type { PluginRouteConfig, Props } from '@docusaurus/types';
+import { getDocCardLists, getMarkdownPages, toMarkdownPath } from './markdown-pages';
 
 describe('toMarkdownPath', () => {
   it.each([
@@ -72,42 +72,43 @@ describe('getMarkdownPages', () => {
   });
 });
 
-describe('htmlToMarkdown', () => {
-  it('should convert the content of a doc page', async () => {
+describe('getDocCardLists', () => {
+  it('should list the items of the category linked to a doc', () => {
     // Arrange
-    const html =
-      '<html><body><nav>Navbar</nav><main><article><div class="theme-doc-markdown markdown">' +
-      '<header><h1>Title</h1></header>' +
-      '<h2 class="anchor" id="usage">Usage<a href="#usage" class="hash-link">​</a></h2>' +
-      '<p>See <a href="../other/">other</a>.</p>' +
-      '<div class="language-js codeBlockContainer_A theme-code-block"><div class="codeBlockTitle_B">test.js</div>' +
-      '<div class="codeBlockContent_C"><pre class="prism-code language-js"><code>' +
-      '<div class="token-line"><span class="token plain">a();</span><br></div>' +
-      '<div class="token-line"><span class="token plain">b();</span><br></div>' +
-      '</code></pre></div></div>' +
-      '<div class="theme-admonition theme-admonition-tip alert"><div class="admonitionHeading_D"><svg></svg>tip</div>' +
-      '<div class="admonitionContent_E"><p>Some tip</p></div></div>' +
-      '<div class="tabs-container"><ul role="tablist"><li role="tab">npm</li><li role="tab">Yarn</li></ul>' +
-      '<div><div role="tabpanel"><p>npm i</p></div><div role="tabpanel" hidden><p>yarn add</p></div></div></div>' +
-      '<!-- comment --><bluesky-comments></bluesky-comments>' +
-      '</div><footer>Edit this page</footer></article></main></body></html>';
+    const docs = [
+      { id: 'intro/index', title: 'Introduction', description: 'Start here', permalink: '/docs/intro/' },
+      { id: 'intro/what', title: 'What?', description: 'The basics', permalink: '/docs/intro/what/' },
+      { id: 'intro/deep/index', title: 'Deep', description: 'Going further', permalink: '/docs/intro/deep/' },
+    ];
+    const sidebars = {
+      sidebar: [
+        {
+          type: 'category',
+          label: 'Introduction',
+          link: { type: 'doc', id: 'intro/index' },
+          items: [
+            { type: 'doc', id: 'intro/what' },
+            { type: 'category', label: 'Deep dive', link: { type: 'doc', id: 'intro/deep/index' }, items: [] },
+            { type: 'link', label: 'GitHub', href: 'https://github.com/dubzzz/fast-check' },
+          ],
+        },
+      ],
+    };
+    const plugins = [
+      { name: 'docusaurus-plugin-content-docs', content: { loadedVersions: [{ docs, sidebars }] } },
+    ] as unknown as Props['plugins'];
 
     // Act
-    const markdown = await htmlToMarkdown(html, 'https://fast-check.dev/docs/page/', 'doc');
+    const lists = getDocCardLists(plugins, 'https://fast-check.dev/');
 
     // Assert
-    expect(markdown).toBe(
+    expect(lists.get('/docs/intro/')).toBe(
       [
-        '# Title',
-        '## Usage',
-        'See [other](https://fast-check.dev/docs/other/).',
-        '```js title="test.js"\na();\nb();\n```',
-        '> **Tip**\n>\n> Some tip',
-        '**npm**',
-        'npm i',
-        '**Yarn**',
-        'yarn add',
-      ].join('\n\n') + '\n',
+        '- [What?](https://fast-check.dev/docs/intro/what.md): The basics',
+        '- [Deep dive](https://fast-check.dev/docs/intro/deep.md): Going further',
+        '- [GitHub](https://github.com/dubzzz/fast-check)',
+      ].join('\n'),
     );
+    expect(lists.get('/docs/intro/deep/')).toBe('');
   });
 });
