@@ -5,6 +5,7 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import markdownPagesPlugin from './plugins/markdown-pages';
+import netlifyHeadersPlugin from './plugins/netlify-headers';
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
 
@@ -295,6 +296,8 @@ const config: Config = {
         rewriteImageUrls: true,
       },
     ],
+    // Netlify _headers file, the CSP rule is appended to it at deployment time
+    netlifyHeadersPlugin,
   ],
 
   markdown: {
