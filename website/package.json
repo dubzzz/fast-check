@@ -33,7 +33,6 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "@mdx-js/react": "^3.1.1",
-    "@types/hast": "^3.0.5",
     "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -41,14 +40,9 @@
     "docusaurus-plugin-typedoc": "^1.4.3",
     "fast-check": "workspace:*",
     "jimp": "^2.3.0",
-    "rehype-parse": "^9.0.1",
-    "rehype-remark": "^10.0.1",
-    "remark-gfm": "^4.0.1",
-    "remark-stringify": "^11.0.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "~7.0.2",
-    "unified": "^11.0.5",
     "vitest": "^5.1.2"
   },
   "browserslist": {
