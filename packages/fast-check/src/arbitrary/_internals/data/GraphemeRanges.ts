@@ -7,7 +7,7 @@ export const fullAlphabetRanges: GraphemeRange[] = [
   [0xe000, 0x10ffff],
 ];
 
-function unpackRanges(encoded: string): GraphemeRange[] {
+export function unpackRanges(encoded: string): GraphemeRange[] {
   const ranges: GraphemeRange[] = [];
   const encodedLength = encoded.length;
   let previous = 0;
