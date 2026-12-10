@@ -6,6 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import markdownPagesPlugin from './plugins/markdown-pages';
 import netlifyHeadersPlugin from './plugins/netlify-headers';
+import netlifyEdgeFunctionsPlugin from './plugins/netlify-edge-functions';
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
 
@@ -297,6 +298,8 @@ const config: Config = {
     markdownPagesPlugin,
     // Netlify _headers file, the CSP rule is appended to it at deployment time
     netlifyHeadersPlugin,
+    // Netlify Edge Functions generated into netlify/edge-functions/, eg.: Markdown served on Accept: text/markdown
+    netlifyEdgeFunctionsPlugin,
   ],
 
   markdown: {

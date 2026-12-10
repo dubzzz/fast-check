@@ -5,6 +5,8 @@
     "paths": {
       "@site/*": ["./*"]
     },
+    // The code of Netlify Edge Functions (netlify/) runs on Deno, it imports modules with their .ts extension
+    "allowImportingTsExtensions": true,
     "types": ["node", "@docusaurus/module-type-aliases", "@docusaurus/theme-classic"]
   }
 }

@@ -3,6 +3,7 @@
 
 # Production
 /build
+/netlify/edge-functions
 
 # Generated files
 .docusaurus
