@@ -19,7 +19,7 @@ for (const file of readdirSync(buildDir, { recursive: true })) {
       throw new Error(`Unexpected ${file}, already named index.md`);
     }
     const target = path.join(buildDir, file.slice(0, -3), 'index.md');
-    renameSync(path.join(buildDir, file), target); // Throws when the page folder does not exist
+    renameSync(path.join(buildDir, file), target);
     fixLinks(target);
   }
 }
