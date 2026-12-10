@@ -36,7 +36,7 @@ function fixLinks(urlPath) {
     (url) => !url.endsWith('/index.md'),
   );
   if (hasLeftovers) {
-    throw new Error(`Unexpected links in ${urlPath}: ${leftovers.join(', ')}`);
+    throw new Error(`Unexpected links in ${urlPath}`);
   }
   if (updated !== content) {
     writeFileSync(file, updated);
