@@ -47,7 +47,7 @@
       "login": "safareli",
       "name": "Irakli Safareli",
       "avatar_url": "https://avatars.githubusercontent.com/u/1932383?v=4",
-      "profile": "https://github.com/safareli",
+      "profile": "http://safareli.github.io/resume/",
       "contributions": ["doc"]
     },
     {
@@ -82,14 +82,14 @@
       "login": "larrybotha",
       "name": "Larry Botha",
       "avatar_url": "https://avatars.githubusercontent.com/u/1510520?v=4",
-      "profile": "https://fixate.it/",
+      "profile": "http://fixate.it/",
       "contributions": ["doc", "code", "test"]
     },
     {
       "login": "102",
       "name": "Roman Gusev",
       "avatar_url": "https://avatars.githubusercontent.com/u/5839225?v=4",
-      "profile": "https://github.com/102",
+      "profile": "https://epa.ms/RomanGusev",
       "contributions": ["doc"]
     },
     {
@@ -124,7 +124,7 @@
       "login": "StoneCypher",
       "name": "John Haugeland",
       "avatar_url": "https://avatars.githubusercontent.com/u/77482?v=4",
-      "profile": "https://github.com/StoneCypher",
+      "profile": "http://fullof.bs/",
       "contributions": ["doc"]
     },
     {
@@ -138,14 +138,14 @@
       "login": "leonzalion",
       "name": "Leon Si",
       "avatar_url": "https://avatars.githubusercontent.com/u/36966635?v=4",
-      "profile": "https://github.com/leonsilicon",
+      "profile": "https://leonzalion.com/",
       "contributions": ["doc"]
     },
     {
       "login": "spion",
       "name": "Gorgi Kosev",
       "avatar_url": "https://avatars.githubusercontent.com/u/502412?v=4",
-      "profile": "https://spion.github.io/",
+      "profile": "http://spion.github.io/",
       "contributions": ["infra"]
     },
     {
@@ -173,14 +173,14 @@
       "login": "aussiegeek",
       "name": "Alan Harper",
       "avatar_url": "https://avatars.githubusercontent.com/u/475?v=4",
-      "profile": "https://github.com/aussiegeek",
+      "profile": "https://alanharper.com.au/",
       "contributions": ["doc"]
     },
     {
       "login": "Osman-Sodefa",
       "name": "Makien Osman",
       "avatar_url": "https://avatars.githubusercontent.com/u/90332566?v=4",
-      "profile": "https://github.com/makeeno",
+      "profile": "https://github.com/Osman-Sodefa",
       "contributions": ["code"]
     },
     {
@@ -264,7 +264,7 @@
       "login": "giogonzo",
       "name": "Giovanni Gonzaga",
       "avatar_url": "https://avatars.githubusercontent.com/u/2643520?v=4",
-      "profile": "https://buildo.io/",
+      "profile": "http://buildo.io/",
       "contributions": ["code", "test"]
     },
     {
@@ -285,7 +285,7 @@
       "login": "giovannyg",
       "name": "Giovanny González",
       "avatar_url": "https://avatars.githubusercontent.com/u/5326411?v=4",
-      "profile": "https://github.com/gscent",
+      "profile": "https://giovannyg.github.io/",
       "contributions": ["doc"]
     },
     {
@@ -299,7 +299,7 @@
       "login": "hamiltop",
       "name": "Peter Hamilton",
       "avatar_url": "https://avatars.githubusercontent.com/u/354848?v=4",
-      "profile": "https://github.com/hamiltop",
+      "profile": "http://www.undiscoveredfeatures.com/",
       "contributions": ["code"]
     },
     {
@@ -362,7 +362,7 @@
       "login": "JJ",
       "name": "Juan Julián Merelo Guervós",
       "avatar_url": "https://avatars.githubusercontent.com/u/500?v=4",
-      "profile": "https://goo.gl/IlWG8U",
+      "profile": "http://goo.gl/IlWG8U",
       "contributions": ["doc"]
     },
     {
@@ -383,21 +383,21 @@
       "login": "DenisGorbachev",
       "name": "Denis Gorbachev",
       "avatar_url": "https://avatars.githubusercontent.com/u/829578?v=4",
-      "profile": "https://denisgorbachev.com/",
+      "profile": "http://denisgorbachev.com/",
       "contributions": ["doc"]
     },
     {
       "login": "senocular",
       "name": "Trevor McCauley",
       "avatar_url": "https://avatars.githubusercontent.com/u/3536716?v=4",
-      "profile": "https://senocular.github.io/",
+      "profile": "http://senocular.github.io/",
       "contributions": ["doc"]
     },
     {
       "login": "gkiely",
       "name": "Grant Kiely",
       "avatar_url": "https://avatars.githubusercontent.com/u/1948935?v=4",
-      "profile": "https://grantkiely.com/",
+      "profile": "http://grantkiely.com/",
       "contributions": ["doc"]
     },
     {
@@ -411,7 +411,7 @@
       "login": "zbjornson",
       "name": "Zach Bjornson",
       "avatar_url": "https://avatars.githubusercontent.com/u/469365?v=4",
-      "profile": "https://github.com/zbjornson",
+      "profile": "http://www.zachbjornson.com/",
       "contributions": ["code", "doc"]
     },
     {
@@ -481,7 +481,7 @@
       "login": "ahrjarrett",
       "name": "andrew jarrett",
       "avatar_url": "https://avatars.githubusercontent.com/u/15133992?v=4",
-      "profile": "https://github.com/ahrjarrett",
+      "profile": "https://ahrjarrett.com/",
       "contributions": ["code", "doc"]
     },
     {
