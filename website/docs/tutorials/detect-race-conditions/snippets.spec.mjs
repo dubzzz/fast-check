@@ -81,8 +81,6 @@ describe('Playground', () => {
             await fs.writeFile(specFilePath, sanitizedSpecCode);
             await fs.writeFile(
               vitestConfigPath,
-              // fast-check is loaded by Node as it would be from node_modules, instead of being transformed again by Vite
-              // in each run (it lives outside of node_modules in this repository)
               `import { defineConfig } from 'vitest/config';\nexport default defineConfig({ test: { include: ['queue.spec.mjs'], server: { deps: { external: [/lib.fast-check\\.js$/] } } } });`,
             );
             const specOutput = await runVitest(testDirectoryPath);
