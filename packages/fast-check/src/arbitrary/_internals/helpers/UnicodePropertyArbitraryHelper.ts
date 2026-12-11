@@ -40,9 +40,6 @@ function extractRangesForProperty(propertySpec: string, negative: boolean): Grap
   return ranges;
 }
 
-/**
- * Build the arbitrary for a Unicode property, or `null` when no character matches it
- */
 function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arbitrary<string> | null {
   const ranges = extractRangesForProperty(propertySpec, negative);
   if (ranges.length === 0) {
