@@ -56,7 +56,7 @@ However, Node only read one field: `main` and as a result, our package was not c
 
 By not being compatible with ES Modules in Node, we somehow block our users to move forward to the next generation of imports. By doing the switch instantly, we force them to move but it would only be feasible if all their dependencies did the same move.
 
-Some libraries like [lodash](https://lodash.com/) come with a version dedicated to ES Modules: [lodash-es](https://www.npmjs.com/package/lodash-es). While it could have been a solution, we rejected it. We wanted our users not to think about that and just import our library whatever the destination and so dual mode came to mind.
+Some libraries like [lodash](https://lodash.com/) come with a version dedicated to ES Modules: [lodash-es](https://npmx.dev/package/lodash-es). While it could have been a solution, we rejected it. We wanted our users not to think about that and just import our library whatever the destination and so dual mode came to mind.
 
 ## Project structure
 

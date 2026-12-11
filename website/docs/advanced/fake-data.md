@@ -115,7 +115,7 @@ Here are some examples of how external fake data libraries can be wrapped within
 
 ### Seed-based (eg.: @faker-js/faker)
 
-With [@faker-js/faker](https://www.npmjs.com/package/@faker-js/faker):
+With [@faker-js/faker](https://npmx.dev/package/@faker-js/faker):
 
 ```js
 import * as fc from 'fast-check';
@@ -147,7 +147,7 @@ Our recommended integration for Faker has changed since the release of the versi
 
 ### Random-based (eg.: lorem-ipsum)
 
-With [lorem-ipsum](https://www.npmjs.com/package/lorem-ipsum):
+With [lorem-ipsum](https://npmx.dev/package/lorem-ipsum):
 
 ```js
 import * as fc from 'fast-check';
