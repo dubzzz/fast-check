@@ -519,8 +519,6 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
     fs.writeFile(
       vitestConfigPath,
       `import { defineConfig } from 'vite';\n` +
-        // fast-check and @fast-check/vitest are loaded by Node as they would be from node_modules,
-        // instead of being transformed again by Vite in each run (they live outside of node_modules in this repository)
         `export default defineConfig({ test: { include: ['${specFileName}'], server: { deps: { external: [/lib.(fast-check|vitest-fast-check)\\.js$/] } } }, });`,
     ),
   ]);
