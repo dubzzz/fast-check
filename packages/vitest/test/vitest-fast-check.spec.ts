@@ -528,7 +528,6 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
 
 // Environment with AI agent env vars removed so that vitest uses its default reporter
 // instead of the AgentReporter (which strips verbose test result markers).
-// Node's compile cache is shared by all the runs of Vitest, so that they don't all compile Vitest and Vite again.
 const vitestEnv = {
   ...Object.fromEntries(
     Object.entries(process.env).filter(
