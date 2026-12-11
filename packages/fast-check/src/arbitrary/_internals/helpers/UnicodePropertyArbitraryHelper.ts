@@ -53,8 +53,6 @@ function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arb
   for (const entry of entries) {
     numChoices += entry.num;
   }
-  // Unmapping relies on the ranges: contrary to mapToConstant, it does not have to build a reverse mapping holding
-  // every character of the property (more than a hundred thousand for some of them).
   return nat({ max: numChoices - 1 }).map(
     indexToMappedConstantMapperFor(entries),
     indexToCodePointRangesUnmapperFor(ranges),
