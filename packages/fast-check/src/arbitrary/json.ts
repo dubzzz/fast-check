@@ -5,8 +5,14 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 export type { JsonSharedConstraints };
 
+// A JSON text is an object, an array, a string, a number, true, false or null, possibly surrounded by whitespaces
+const jsonStartRegex = /^[\t\n\r ]*[[{"\-0-9tfn]/;
+const jsonEndRegex = /[\]}"0-9el][\t\n\r ]*$/;
+
 function jsonStringUnmapper(value: unknown): JsonValue {
   assertUnmappable(typeof value === 'string');
+  // Not a full validation, JSON.parse does it, but it spares JSON.parse from building a SyntaxError on most invalid texts
+  assertUnmappable(jsonStartRegex.test(value) && jsonEndRegex.test(value));
   return JSON.parse(value) as JsonValue;
 }
 

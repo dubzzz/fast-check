@@ -56,6 +56,49 @@ describe('json (integration)', () => {
     await assertProduceValuesShrinkableWithoutContext(jsonBuilder, { extraParameters });
   });
 
+  it('should be able to shrink without context any JSON text of a shrinkable JSON value', async () => {
+    const whitespaces = fc.string({ unit: fc.constantFrom(' ', '\t', '\n', '\r') });
+    await fc.assert(
+      fc.property(
+        fc.jsonValue(),
+        whitespaces,
+        whitespaces,
+        fc.constantFrom(undefined, 2, '\t'),
+        (value, before, after, indent) => {
+          // Arrange
+          const text = before + JSON.stringify(value, null, indent) + after;
+          const arb = json();
+
+          // Act / Assert
+          expect(arb.canShrinkWithoutContext(text)).toBe(true);
+        },
+      ),
+    );
+  });
+
+  it.each`
+    rawValue           | expected
+    ${'null'}          | ${true}
+    ${' -1 '}          | ${true}
+    ${'"a"'}           | ${true}
+    ${'\n[true]\t'}    | ${true}
+    ${'{"a":false}'}   | ${true}
+    ${''}              | ${false}
+    ${'hello'}         | ${false}
+    ${'1.2.3.4'}       | ${false}
+    ${'[1,'}           | ${false}
+    ${'"unterminated'} | ${false}
+  `('should answer $expected when asked if it can shrink $rawValue without context', ({ rawValue, expected }) => {
+    // Arrange
+    const arb = json();
+
+    // Act
+    const out = arb.canShrinkWithoutContext(rawValue);
+
+    // Assert
+    expect(out).toBe(expected);
+  });
+
   // assertShrinkProducesSameValueWithoutInitialContext is not applicable:
   // JSON.stringify(-0) produces "0" but JSON.parse("0") gives 0 (not -0), and
   // numeric keys get reordered by Object.keys — both cause divergent shrink paths.
