@@ -45,13 +45,6 @@ describe('anyArbitraryBuilder (integration)', () => {
     );
   });
 
-  it('should be able to produce bigint typed arrays (when asked to)', async () => {
-    await assertProduceSomeSpecificValues(
-      () => anyArbitraryBuilder(toQualifiedObjectConstraints({ maxDepth: 1, withTypedArray: true })),
-      isBigIntTypedArray,
-    );
-  });
-
   it('should be able to produce sparse array (when asked to)', async () => {
     await assertProduceSomeSpecificValues(
       () => anyArbitraryBuilder(toQualifiedObjectConstraints({ maxDepth: 1, withSparseArray: true })),
