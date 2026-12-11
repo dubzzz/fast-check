@@ -222,10 +222,6 @@ function isTypedArray(v: unknown): boolean {
   );
 }
 
-function isBigIntTypedArray(v: unknown): boolean {
-  return v instanceof BigInt64Array || v instanceof BigUint64Array;
-}
-
 function isSparseArray(v: unknown): boolean {
   return Array.isArray(v) && v.length !== Object.keys(v).length;
 }
