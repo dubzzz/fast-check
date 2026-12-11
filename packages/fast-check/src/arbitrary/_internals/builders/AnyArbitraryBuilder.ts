@@ -4,6 +4,8 @@ import { stringify } from '../../../utils/stringify.js';
 import { array } from '../../array.js';
 import { oneof } from '../../oneof.js';
 import { bigInt } from '../../bigInt.js';
+import { bigInt64Array } from '../../bigInt64Array.js';
+import { bigUint64Array } from '../../bigUint64Array.js';
 import { date } from '../../date.js';
 import { float32Array } from '../../float32Array.js';
 import { float64Array } from '../../float64Array.js';
@@ -51,6 +53,8 @@ function typedArray(constraints: Readonly<{ maxLength: number | undefined; size:
     uint32Array(constraints),
     float32Array(constraints),
     float64Array(constraints),
+    bigInt64Array(constraints),
+    bigUint64Array(constraints),
   );
 }
 

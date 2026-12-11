@@ -45,6 +45,13 @@ describe('anyArbitraryBuilder (integration)', () => {
     );
   });
 
+  it('should be able to produce bigint typed arrays (when asked to)', async () => {
+    await assertProduceSomeSpecificValues(
+      () => anyArbitraryBuilder(toQualifiedObjectConstraints({ maxDepth: 1, withTypedArray: true })),
+      isBigIntTypedArray,
+    );
+  });
+
   it('should be able to produce sparse array (when asked to)', async () => {
     await assertProduceSomeSpecificValues(
       () => anyArbitraryBuilder(toQualifiedObjectConstraints({ maxDepth: 1, withSparseArray: true })),
@@ -216,8 +223,14 @@ function isTypedArray(v: unknown): boolean {
     v instanceof Int32Array ||
     v instanceof Uint32Array ||
     v instanceof Float32Array ||
-    v instanceof Float64Array
+    v instanceof Float64Array ||
+    v instanceof BigInt64Array ||
+    v instanceof BigUint64Array
   );
+}
+
+function isBigIntTypedArray(v: unknown): boolean {
+  return v instanceof BigInt64Array || v instanceof BigUint64Array;
 }
 
 function isSparseArray(v: unknown): boolean {
