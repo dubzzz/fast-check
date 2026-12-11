@@ -59,10 +59,6 @@ function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arb
   );
 }
 
-// Arbitraries are cached, not only their ranges: we want the work done lazily by an instance (on its first call to
-// canShrinkWithoutContext or the slices computed by string for its units) to be reused by any later regex using the
-// same property. Properties matching no character are cached too (as `null`): asking for them again throws without
-// scanning all the code points again.
 const cache = new Map<string, Arbitrary<string> | null>();
 
 /**
