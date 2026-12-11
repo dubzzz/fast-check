@@ -75,7 +75,7 @@ export default function HomepageQuotes(props) {
           profileUrl="https://twitter.com/emilianbold"
           name="Emilian Bold"
           jobDescription={'Software engineer'}
-          messageUrl="https://twitter.com/emilianbold"
+          messageUrl="https://twitter.com/emilianbold/status/1623036880555020300"
           message={
             <>
               <b>@ndubien</b>'s fast-check is unit testing on steroids.
