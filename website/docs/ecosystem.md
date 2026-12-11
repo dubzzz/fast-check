@@ -202,7 +202,7 @@ More details on the [package itself](https://www.npmjs.com/package/mock-data-gen
 ![license](https://img.shields.io/npm/l/jsverify-to-fast-check.svg)
 ![official package](https://img.shields.io/badge/-official%20package-%23ffcb00.svg)
 
-Ease your migration path to fast-check by easily converting the arbitraries you defined for [jsverify](http://jsverify.github.io/) into some for fast-check. While still maintained, we do not work actively on this project given the current state of jsverify: last released in 2018.
+Ease your migration path to fast-check by easily converting the arbitraries you defined for [jsverify](https://jsverify.github.io/) into some for fast-check. While still maintained, we do not work actively on this project given the current state of jsverify: last released in 2018.
 
 ```js
 import { jsc2fc } from 'jsverify-to-fast-check';
