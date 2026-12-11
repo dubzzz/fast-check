@@ -12,7 +12,7 @@ Integrating Property Based Testing capabilities within [Jest](https://jestjs.io/
 
 We recommend two distinct approaches for integrating fast-check with Jest:
 
-1. **Using our Connector Library:** Simplify your integration process with our dedicated connector library: [@fast-check/jest](https://www.npmjs.com/package/@fast-check/jest). Designed to streamline the setup, this option offers a quick and simple way to leverage fast-check with Jest.
+1. **Using our Connector Library:** Simplify your integration process with our dedicated connector library: [@fast-check/jest](https://npmx.dev/package/@fast-check/jest). Designed to streamline the setup, this option offers a quick and simple way to leverage fast-check with Jest.
 2. **Manual Integration:** Connect fast-check with Jest without any connector. This option provides ultimate flexibility and control over your testing setup and is covered on our [Manual setup](/docs/tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/) page.
 
 Both options have their unique benefits and strengths. This guide walks you through the connector-based approach; the manual path is documented in its own page.

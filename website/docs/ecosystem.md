@@ -68,7 +68,7 @@ test('Only generating valid Person', async () => {
 });
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/@effect/schema)!
+More details on the [package itself](https://npmx.dev/package/@effect/schema)!
 
 ### `zod-fast-check` 🥇
 
@@ -100,7 +100,7 @@ test("User's full name always contains their first and last names", async () => 
 });
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/zod-fast-check)!
+More details on the [package itself](https://npmx.dev/package/zod-fast-check)!
 
 ### `@traversable/zod-test` 🥇
 
@@ -137,7 +137,7 @@ mySchema.parse(invalidData); // 🚫
 // since the `mySeed` was also used to generate `mySchema`, parsing `invalidData` always fails
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/@traversable/zod-test)!
+More details on the [package itself](https://npmx.dev/package/@traversable/zod-test)!
 
 ### `fast-check-io-ts` 🥈
 
@@ -148,7 +148,7 @@ More details on the [package itself](https://www.npmjs.com/package/@traversable/
 ![third party package](https://img.shields.io/badge/-third%20party%20package-%2300abff.svg)
 
 Convert [io-ts validators](https://gcanti.github.io/io-ts/) into arbitraries for fast-check.
-More details on the [package itself](https://www.npmjs.com/package/fast-check-io-ts)!
+More details on the [package itself](https://npmx.dev/package/fast-check-io-ts)!
 
 ### `graphql-codegen-fast-check` ⚠️
 
@@ -159,7 +159,7 @@ More details on the [package itself](https://www.npmjs.com/package/fast-check-io
 ![third party package](https://img.shields.io/badge/-third%20party%20package-%2300abff.svg)
 
 Convert [GraphQL schemas](https://graphql.org/) into arbitraries for fast-check.
-More details on the [package itself](https://www.npmjs.com/package/graphql-codegen-fast-check)!
+More details on the [package itself](https://npmx.dev/package/graphql-codegen-fast-check)!
 
 ### `json-schema-fast-check` ⚠️
 
@@ -170,7 +170,7 @@ More details on the [package itself](https://www.npmjs.com/package/graphql-codeg
 ![third party package](https://img.shields.io/badge/-third%20party%20package-%2300abff.svg)
 
 Convert [JSON Schemas](https://json-schema.org/) into arbitraries for fast-check.
-More details on the [package itself](https://www.npmjs.com/package/json-schema-fast-check)!
+More details on the [package itself](https://npmx.dev/package/json-schema-fast-check)!
 
 ### `idonttrustlikethat-fast-check` ⚠️
 
@@ -181,7 +181,7 @@ More details on the [package itself](https://www.npmjs.com/package/json-schema-f
 ![third party package](https://img.shields.io/badge/-third%20party%20package-%2300abff.svg)
 
 Convert [idonttrustlikethat validators](https://github.com/AlexGalays/idonttrustlikethat) into arbitraries for fast-check.
-More details on the [package itself](https://www.npmjs.com/package/idonttrustlikethat-fast-check)!
+More details on the [package itself](https://npmx.dev/package/idonttrustlikethat-fast-check)!
 
 ### `mock-data-gen` ⚠️
 
@@ -192,7 +192,7 @@ More details on the [package itself](https://www.npmjs.com/package/idonttrustlik
 ![third party package](https://img.shields.io/badge/-third%20party%20package-%2300abff.svg)
 
 Convert [io-ts validators](https://gcanti.github.io/io-ts/) into arbitraries for fast-check.
-More details on the [package itself](https://www.npmjs.com/package/mock-data-gen)!
+More details on the [package itself](https://npmx.dev/package/mock-data-gen)!
 
 ### `jsverify-to-fast-check` 🌗
 
@@ -227,7 +227,7 @@ const jscArbitrary = jsc.bless({
 const fcArbitrary = jsc2fc(jscArbitrary);
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/jsverify-to-fast-check)!
+More details on the [package itself](https://npmx.dev/package/jsverify-to-fast-check)!
 
 ### `typespec-fast-check` 🥈
 
@@ -324,7 +324,7 @@ export const Person = fc.record(
 );
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/typespec-fast-check)!
+More details on the [package itself](https://npmx.dev/package/typespec-fast-check)!
 
 ## Test runners
 
@@ -338,7 +338,7 @@ Although not designed for any particular test runners, some users prefer to have
 ![license](https://img.shields.io/npm/l/@fast-check%2Fava.svg)
 ![official package](https://img.shields.io/badge/-official%20package-%23ffcb00.svg)
 
-Bring support for property-based testing into [ava](https://www.npmjs.com/package/ava) with [@fast-check/ava](https://www.npmjs.com/package/@fast-check/ava).
+Bring support for property-based testing into [ava](https://npmx.dev/package/ava) with [@fast-check/ava](https://npmx.dev/package/@fast-check/ava).
 
 ```js
 import { testProp, fc } from '@fast-check/ava';
@@ -348,7 +348,7 @@ testProp('should detect the substring', [fc.string(), fc.string(), fc.string()],
 });
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/@fast-check/ava)!
+More details on the [package itself](https://npmx.dev/package/@fast-check/ava)!
 
 ### `@fast-check/jest` ⭐
 
@@ -358,7 +358,7 @@ More details on the [package itself](https://www.npmjs.com/package/@fast-check/a
 ![license](https://img.shields.io/npm/l/@fast-check%2Fjest.svg)
 ![official package](https://img.shields.io/badge/-official%20package-%23ffcb00.svg)
 
-Bring support for property-based testing into [jest](https://www.npmjs.com/package/jest).
+Bring support for property-based testing into [jest](https://npmx.dev/package/jest).
 
 In addition to offering enhanced versions of `test` and `it` functions, this package seamlessly synchronizes the timeouts of fast-check with those of jest. You no longer need to worry about setting separate timeouts for fast-check when you have already defined one in jest. This package handles the integration effortlessly, ensuring everything gets wired out-of-the-box.
 
@@ -374,7 +374,7 @@ test.prop({ a: fc.string(), b: fc.string(), c: fc.string() })('should detect the
 });
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/@fast-check/jest)!
+More details on the [package itself](https://npmx.dev/package/@fast-check/jest)!
 
 ### `@fast-check/vitest` ⭐
 
@@ -384,7 +384,7 @@ More details on the [package itself](https://www.npmjs.com/package/@fast-check/j
 ![license](https://img.shields.io/npm/l/@fast-check%2Fvitest.svg)
 ![official package](https://img.shields.io/badge/-official%20package-%23ffcb00.svg)
 
-Bring support for property-based testing into [vitest](https://www.npmjs.com/package/vitest).
+Bring support for property-based testing into [vitest](https://npmx.dev/package/vitest).
 
 ```js
 import { test, fc } from '@fast-check/vitest';
@@ -398,7 +398,7 @@ test.prop({ a: fc.string(), b: fc.string(), c: fc.string() })('should detect the
 });
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/@fast-check/vitest)!
+More details on the [package itself](https://npmx.dev/package/@fast-check/vitest)!
 
 ## Superpowers
 
@@ -412,7 +412,7 @@ Although fast-check already includes an extensive set of capabilities, some feat
 ![license](https://img.shields.io/npm/l/@fast-check%2Fpoisoning.svg)
 ![official package](https://img.shields.io/badge/-official%20package-%23ffcb00.svg)
 
-Prototype poisoning is a commonly exploited vulnerability that can lead to various security weaknesses. Historical vulnerabilities in the ecosystem have been linked to prototype poisoning but detecting and addressing them is not always straightforward. The [@fast-check/poisoning](https://www.npmjs.com/package/@fast-check/poisoning) package has been specifically designed to address this need.
+Prototype poisoning is a commonly exploited vulnerability that can lead to various security weaknesses. Historical vulnerabilities in the ecosystem have been linked to prototype poisoning but detecting and addressing them is not always straightforward. The [@fast-check/poisoning](https://npmx.dev/package/@fast-check/poisoning) package has been specifically designed to address this need.
 
 By utilizing this package in conjunction with fast-check, you can effectively safeguard against inadvertently modifying global prototypes when your code interacts with specially crafted inputs. Using both packages together unlocks their full potential and pushes your testing capabilities a step forward.
 
@@ -440,7 +440,7 @@ test('should detect the substring', async () => {
 });
 ```
 
-More details on the [package itself](https://www.npmjs.com/package/@fast-check/poisoning)!
+More details on the [package itself](https://npmx.dev/package/@fast-check/poisoning)!
 
 ### `@fast-check/worker` ⭐
 
@@ -450,7 +450,7 @@ More details on the [package itself](https://www.npmjs.com/package/@fast-check/p
 ![license](https://img.shields.io/npm/l/@fast-check%2Fworker.svg)
 ![official package](https://img.shields.io/badge/-official%20package-%23ffcb00.svg)
 
-By default fast-check does not change where the code runs: everything run within the original process. [@fast-check/worker](https://www.npmjs.com/package/@fast-check/worker) package allows you to delegate the execution of predicates to dedicated worker threads. It brings several advantages, including the ability to stop synchronously running predicates.
+By default fast-check does not change where the code runs: everything run within the original process. [@fast-check/worker](https://npmx.dev/package/@fast-check/worker) package allows you to delegate the execution of predicates to dedicated worker threads. It brings several advantages, including the ability to stop synchronously running predicates.
 
 ```js
 import { test, expect } from '@jest/globals';
@@ -471,10 +471,10 @@ if (isMainThread) {
 ```
 
 :::info[Integration with Jest runner]
-`@fast-check/worker` is directly integrating with `@fast-check/jest`. Checkout the [official documentation of `@fast-check/jest`](https://www.npmjs.com/package/@fast-check/jest) for more details.
+`@fast-check/worker` is directly integrating with `@fast-check/jest`. Checkout the [official documentation of `@fast-check/jest`](https://npmx.dev/package/@fast-check/jest) for more details.
 :::
 
-More details on the [package itself](https://www.npmjs.com/package/@fast-check/worker)!
+More details on the [package itself](https://npmx.dev/package/@fast-check/worker)!
 
 ## Validators
 
@@ -489,4 +489,4 @@ External libraries leveraging fast-check, its properties and predicates to valid
 ![third party package](https://img.shields.io/badge/-third%20party%20package-%2300abff.svg)
 
 Make sure your [fp-ts](https://gcanti.github.io/fp-ts/) constructs are properly configured.
-More details on the [package itself](https://www.npmjs.com/package/fp-ts-laws)!
+More details on the [package itself](https://npmx.dev/package/fp-ts-laws)!

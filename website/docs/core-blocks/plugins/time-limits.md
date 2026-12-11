@@ -70,4 +70,4 @@ Plugins declared before the time-limit one may thus run while the predicate is s
 
 ### Stopping the code
 
-If you need the code under test to be really stopped, have a look at [`@fast-check/worker`](https://www.npmx.dev/package/@fast-check/worker). It runs predicates in dedicated worker threads that can be terminated, synchronous ones included.
+If you need the code under test to be really stopped, have a look at [`@fast-check/worker`](https://npmx.dev/package/@fast-check/worker). It runs predicates in dedicated worker threads that can be terminated, synchronous ones included.
