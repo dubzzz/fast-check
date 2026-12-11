@@ -325,7 +325,7 @@ Generate objects (key/values).
 - `withNullPrototype?` — default: `false` — _enable objects not defining any prototype - eg.: `Object.create(null)`_
 - `withObjectString?` — default: `false` — _enable strings looking as string representations of JavaScript instances - eg.: `"{}"`, `"new Set([1])"`_
 - `withSet?` — default: `false` — _enable `Set` - eg.: `new Set([1, 2, 3])`_
-- `withTypedArray?` — default: `false` — _enable typed arrays for ints, uints and floats - eg.: `Int8Array.from([1, 2, 3])`_
+- `withTypedArray?` — default: `false` — _enable typed arrays for ints, uints, floats and bigints - eg.: `Int8Array.from([1, 2, 3])` or `BigInt64Array.from([1n, 2n, 3n])`_
 - `withSparseArray?` — default: `false` — _enable sparse arrays - eg.: `[1,,,3]`_
 - `stringUnit?` — default: `undefined` — _customize the set of characters being used by the `string` arbitrary_
 - `values?` — default: _booleans, numbers, strings, null and undefined_ — _array of arbitraries producing the root\* values - \*non-object ones_
@@ -390,9 +390,9 @@ fc.object({
 });
 // Examples of generated values:
 // • {__proto__:null,"𰻱𑶤𺪑󃥪񊿈󶅉􈹾򹓡򆁟":new Set([new Number(-4.539245569755607e+78),true,new Date("-062662-10-13T03:47:43.925Z"),new String("􍩥񮃗񁅷􇷻󭛁"),1.0886235696968947e+240,null,new String("󧴻𩬶􀜘􀫋𮟩"),new Number(5260756349353269)])}
-// • {"𾃍󊿀򩵤󶭌":Uint32Array.from([3525331117]),"񂽪򌪟":{"󢔨𡇔𣍼󘏏":-4.581115131551448e+198,"𽞞򮵥򱥺􇔛󨣆򨓉񰁞":new Date("+072439-12-15T04:41:53.558Z"),"􊖇􈋂񡏂󄩄񉱫󓧈񺺑󕎤":false,"\"񽍢󡩍𛅙\"":new Map([]),"󽧫򴟲񿺷󕥆񱞃򦕃󮁹嗂":null,"󫢅񎞥񦅷񠩎򰉑":[true,null,-47176364463675964841238719861465503407680120771862815279408271999183036017209n,"󩉫򧎾􆡓",new String("󽏹񨰿󻉸򏩸𬲹򇵪󧺩񞫗𿏎𵽣"),new Boolean(true)]}}
-// • {__proto__:null,"valueOf":[905015983362557,"􊹅􄮀",Uint32Array.from([2179536137,16689176,1491003272,2263339788,3344434292,446240506,127364256,278108951,952474616,2126694980]),new Number(4991892160223293)],"񶦍򐐥󑠕󭂧񲴀򁜫󇏼ҕ񻤩":Int16Array.from([]),"𱲤򋝤􉅟񽬜𾫕󅾧":false,"恕阒":[2.4688589287798766e-167,8110989220561255,{},null,-4.505195455753882e-273],"񳒐\u0005򩙤\u0001󑵗𑊆񱱫񖌷󎍳":[new Number(13),-39075725674097423291782190797854690559182113260431387720985451121064733036268n,new Date("-132915-08-06T03:13:07.628Z"),null,-57896044618658097711785492504343953926634992332820282019728792003956564819928n,new Number(-7.4e-323),"񌍖\u0014񾫊\u0014󪍙\n",undefined,"Ṇ򧩖򼊮񳱼䒙","\r񼲐\n\u0006񴦔󻥚򑱣􏿱"],"":[false,,,Uint16Array.from([58410,13922]),,,,,,,,,,,,,,,,,,,,,,"\"[,,,,,,,,,,,,,,,,,,,,,,,,,,,]\""],"l":new Set([new Number(-4324877024762989),new String("ꥁ񡖪뛷"),"󯔬󟌸񿧎򻗵󒔂򷟺񳋡󞝪匂",undefined,-41061354347769021590585168711417922438300178603139828034513456683961995412447n,new Number(9.860336635010953e-61),new String("񱴝􉥊򁼤"),true,new Boolean(false)]),"\u0014\u0014\u0014\b":{"򥹪\u0010𤱨\u0000𥗏":[],"key":[new Date("+227125-02-22T06:42:48.648Z"),new Map([]),new Set([])]},"name":new Map([[-1.7976931348623125e+308,[]],["1.7976931348623153e+308","[]"],[{},[]]])}
-// • {__proto__:null,"󺜿򷸉󃰁򞾖󺔵":[,,,,,,,,,,,,,,,,],"󙗏򩸄񯬼𱰨򄞧􆅋񃳐𘌽":Uint16Array.from([3913,11691,14366,64582,22368,123,4015,34065]),"򤌿򸅇":["塍񝱦򠭅",new Number(1.7976931348623157e+308),new Number(-8998827767507172),new Boolean(true),new Number(-1.524376890020046e-237),new Number(-1.6338651267943743e+251),new Boolean(true),-1.1089019914669168e+174]}
+// • {"𾃍󊿀򩵤󶭌":Int32Array.from([1377847469]),"񂽪򌪟":{"󢔨𡇔𣍼󘏏":-4.581115131551448e+198,"𽞞򮵥򱥺􇔛󨣆򨓉񰁞":new Date("+072439-12-15T04:41:53.558Z"),"􊖇􈋂񡏂󄩄񉱫󓧈񺺑󕎤":false,"\"񽍢󡩍𛅙\"":new Map([]),"󽧫򴟲񿺷󕥆񱞃򦕃󮁹嗂":null,"󫢅񎞥񦅷񠩎򰉑":[true,null,-47176364463675964841238719861465503407680120771862815279408271999183036017209n,"󩉫򧎾􆡓",new String("󽏹񨰿󻉸򏩸𬲹򇵪󧺩񞫗𿏎𵽣"),new Boolean(true)]}}
+// • {__proto__:null,"valueOf":[905015983362557,"􊹅􄮀",Uint8Array.from([9,24,136,12,116,250,160,23,248,68]),new Number(4991892160223293)],"񶦍򐐥󑠕󭂧񲴀򁜫󇏼ҕ񻤩":Uint16Array.from([]),"𱲤򋝤􉅟񽬜𾫕󅾧":false,"恕阒":[2.4688589287798766e-167,8110989220561255,{},null,-4.505195455753882e-273],"񳒐\u0005򩙤\u0001󑵗𑊆񱱫񖌷󎍳":[new Number(13),-39075725674097423291782190797854690559182113260431387720985451121064733036268n,new Date("-132915-08-06T03:13:07.628Z"),null,-57896044618658097711785492504343953926634992332820282019728792003956564819928n,new Number(-7.4e-323),"񌍖\u0014񾫊\u0014󪍙\n",undefined,"Ṇ򧩖򼊮񳱼䒙","\r񼲐\n\u0006񴦔󻥚򑱣􏿱"],"":[false,,,Int8Array.from([-86,-30]),,,,,,,,,,,,,,,,,,,,,,"\"[,,,,,,,,,,,,,,,,,,,,,,,,,,,]\""],"l":new Set([new Number(-4324877024762989),new String("ꥁ񡖪뛷"),"󯔬󟌸񿧎򻗵󒔂򷟺񳋡󞝪匂",undefined,-41061354347769021590585168711417922438300178603139828034513456683961995412447n,new Number(9.860336635010953e-61),new String("񱴝􉥊򁼤"),true,new Boolean(false)]),"\u0014\u0014\u0014\b":{"򥹪\u0010𤱨\u0000𥗏":[],"key":[new Date("+227125-02-22T06:42:48.648Z"),new Map([]),new Set([])]},"name":new Map([[-1.7976931348623125e+308,[]],["1.7976931348623153e+308","[]"],[{},[]]])}
+// • {__proto__:null,"󺜿򷸉󃰁򞾖󺔵":[,,,,,,,,,,,,,,,,],"󙗏򩸄񯬼𱰨򄞧􆅋񃳐𘌽":Float32Array.from([-104826296,-3.2606039564496986e-25,-0.0006400329293683171,7.823542255955453e-35,-11643040,-39687443435225090,4.0083797338723363e-28,1.8596652692346057e+23]),"򤌿򸅇":["塍񝱦򠭅",new Number(1.7976931348623157e+308),new Number(-8998827767507172),new Boolean(true),new Number(-1.524376890020046e-237),new Number(-1.6338651267943743e+251),new Boolean(true),-1.1089019914669168e+174]}
 // • {__proto__:null,"󋼔򆩕򧣖󲹜󆌾":new Map([["𽕪򩏊󒉏􊅼򿜈𶥝󱯠",{}],["྿񡀻",null],["",undefined],["񌒉􀸿𔼩񡍓󷯘񳜈񄣖𬐗𦚴󾵪",[]]])}
 // • …
 
@@ -436,7 +436,7 @@ Generate any kind of entities.
 - `withNullPrototype?` — default: `false` — _enable objects not defining any prototype - eg.: `Object.create(null)`_
 - `withObjectString?` — default: `false` — _enable strings looking as string representations of JavaScript instances - eg.: `"{}"`, `"new Set([1])"`_
 - `withSet?` — default: `false` — _enable `Set` - eg.: `new Set([1, 2, 3])`_
-- `withTypedArray?` — default: `false` — _enable typed arrays for ints, uints and floats - eg.: `Int8Array.from([1, 2, 3])`_
+- `withTypedArray?` — default: `false` — _enable typed arrays for ints, uints, floats and bigints - eg.: `Int8Array.from([1, 2, 3])` or `BigInt64Array.from([1n, 2n, 3n])`_
 - `withSparseArray?` — default: `false` — _enable sparse arrays - eg.: `[1,,,3]`_
 - `stringUnit?` — default: `undefined` — _customize the set of characters being used by the `string` arbitrary_
 - `values?` — default: _booleans, numbers, strings, null and undefined_ — _array of arbitraries producing the root\* values - \*non-object ones_
@@ -495,7 +495,7 @@ fc.anything({
   stringUnit: 'binary',
 });
 // Examples of generated values:
-// • "Uint16Array.from([53182,0,4,6,25929,65528,18436,59190])"
+// • "BigInt64Array.from([7053428385377235540n,8n,3391882753364142722n,-6n,-7550387809918135672n,-9223372036854775808n,-4663223192464854361n,-1n])"
 // • {__proto__:null,"񆘫󯻕𓲓":"-0","toString":new Set([])}
 // • ""
 // • {__proto__:null,"name\fppl":-6941269085696329146163175412746620343296644761384769470252449906252644935385n,"񌚬󽿡񁺊𙯸񀙨椇򵔤":new Number(74711227181270.42),"󢫬􄜄":new Set([]),"𵍃񎪓򦍛򁄼򹔊":new Date("1969-12-31T23:59:59.969Z"),"":{__proto__:null}}
