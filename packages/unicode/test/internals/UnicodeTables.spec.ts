@@ -111,12 +111,12 @@ describe('getUnicodeTables', () => {
   });
 
   it.each`
-    name                                                      | codePoint     | property
-    ${'a symbol having lost its pictographic status in 17.0'} | ${'\u{2605}'} | ${'pictographic'}
-    ${'a myanmar consonant becoming a consonant in 17.0'}     | ${'\u{1000}'} | ${'consonant'}
-    ${'a myanmar linker becoming a linker in 17.0'}           | ${'\u{1039}'} | ${'linker'}
-    ${'an emoji selector becoming transparent in 16.0'}       | ${'\u{fe0f}'} | ${'transparent'}
-    ${'a kannada vowel becoming an extend in 16.0'}           | ${'\u{cc0}'}  | ${'extend'}
+    name                                      | codePoint     | property
+    ${'a symbol not pictographic since 17.0'} | ${'\u{2605}'} | ${'pictographic'}
+    ${'a consonant only since 17.0'}          | ${'\u{1000}'} | ${'consonant'}
+    ${'a linker only since 17.0'}             | ${'\u{1039}'} | ${'linker'}
+    ${'a mark transparent since 16.0'}        | ${'\u{fe0f}'} | ${'transparent'}
+    ${'a mark being extend since 16.0'}       | ${'\u{cc0}'}  | ${'extend'}
   `('should flag $name as depending on the version', ({ codePoint, property }) => {
     const properties: Record<string, unknown> = tables.propertiesOf(codePoint);
     expect(properties[property]).not.toBe(0);

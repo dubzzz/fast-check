@@ -110,75 +110,75 @@ describe('unicode', () => {
   });
 
   it.each`
-    name                                               | grapheme
-    ${'a letter'}                                      | ${'a'}
-    ${'a letter with an accent'}                       | ${'e\u0301'}
-    ${'a letter with many accents'}                    | ${'e\u0301\u0302\u0303\u0304\u0305'}
-    ${'an accentuated letter'}                         | ${'\u00e9'}
-    ${'an ideograph'}                                  | ${'\u6f22'}
-    ${'a musical symbol'}                              | ${'\u{1d11e}'}
-    ${'a private use code point'}                      | ${'\ue000'}
-    ${'an arabic letter with marks'}                   | ${'\u0628\u064e\u0651'}
-    ${'a thai consonant with a vowel and a tone mark'} | ${'\u0e01\u0e34\u0e49'}
-    ${'an emoji'}                                      | ${'\u{1f600}'}
-    ${'an emoji with emoji presentation'}              | ${'\u2764\ufe0f'}
-    ${'an emoji with text presentation'}               | ${'\u2764\ufe0e'}
-    ${'an emoji with a skin tone'}                     | ${'\u{1f44d}\u{1f3fd}'}
-    ${'a family of emojis'}                            | ${'\u{1f468}\u200d\u{1f469}\u200d\u{1f467}\u200d\u{1f466}'}
-    ${'emojis joined with skin tone and presentation'} | ${'\u{1f9d1}\u{1f3fd}\u200d\u2695\ufe0f'}
-    ${'a keycap'}                                      | ${'1\ufe0f\u20e3'}
-    ${'a flag'}                                        | ${'\u{1f1eb}\u{1f1f7}'}
-    ${'a flag made of tags'}                           | ${'\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}'}
-    ${'a regional indicator with a mark'}              | ${'\u{1f1eb}\u0301'}
-    ${'a korean syllable'}                             | ${'\ud55c'}
-    ${'a korean syllable made of jamos'}               | ${'\u1112\u1161\u11ab'}
-    ${'a korean syllable followed by jamos'}           | ${'\uac00\u1161\u11ab'}
-    ${'a leading jamo with a mark'}                    | ${'\u1112\u0301'}
-    ${'a conjunct'}                                    | ${'\u0915\u094d\u0937'}
-    ${'a conjunct with a vowel'}                       | ${'\u0915\u094d\u0937\u093f'}
-    ${'a conjunct of three consonants'}                | ${'\u0938\u094d\u0924\u094d\u0930'}
-    ${'a consonant with a linker and a vowel'}         | ${'\u0915\u094d\u093f'}
-    ${'a consonant with a linker of another script'}   | ${'\u1000\u1039\u0903'}
-    ${'a symbol not always being pictographic'}        | ${'\u2605\ufe0f'}
-    ${'a line feed'}                                   | ${'\n'}
-    ${'a carriage return followed by a line feed'}     | ${'\r\n'}
-    ${'a tabulation'}                                  | ${'\t'}
-    ${'a null character'}                              | ${'\0'}
-    ${'a zero width space'}                            | ${'\u200b'}
-    ${'a prepend with a digit'}                        | ${'\u0600\u0661'}
-    ${'a prepend with a mark'}                         | ${'\u0600\u0301'}
-    ${'a prepend with a vowel jamo'}                   | ${'\u0600\u1161'}
+    name                                       | grapheme
+    ${'a letter'}                              | ${'a'}
+    ${'a letter with an accent'}               | ${'e\u0301'}
+    ${'a letter with many accents'}            | ${'e\u0301\u0302\u0303\u0304\u0305'}
+    ${'an accentuated letter'}                 | ${'\u00e9'}
+    ${'an ideograph'}                          | ${'\u6f22'}
+    ${'a musical symbol'}                      | ${'\u{1d11e}'}
+    ${'a private use code point'}              | ${'\ue000'}
+    ${'an arabic letter with marks'}           | ${'\u0628\u064e\u0651'}
+    ${'a thai consonant with vowel and tone'}  | ${'\u0e01\u0e34\u0e49'}
+    ${'an emoji'}                              | ${'\u{1f600}'}
+    ${'an emoji with emoji presentation'}      | ${'\u2764\ufe0f'}
+    ${'an emoji with text presentation'}       | ${'\u2764\ufe0e'}
+    ${'an emoji with a skin tone'}             | ${'\u{1f44d}\u{1f3fd}'}
+    ${'a family of emojis'}                    | ${'\u{1f468}\u200d\u{1f469}\u200d\u{1f467}\u200d\u{1f466}'}
+    ${'joined emojis with tone and selector'}  | ${'\u{1f9d1}\u{1f3fd}\u200d\u2695\ufe0f'}
+    ${'a keycap'}                              | ${'1\ufe0f\u20e3'}
+    ${'a flag'}                                | ${'\u{1f1eb}\u{1f1f7}'}
+    ${'a flag made of tags'}                   | ${'\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}'}
+    ${'a regional indicator with a mark'}      | ${'\u{1f1eb}\u0301'}
+    ${'a korean syllable'}                     | ${'\ud55c'}
+    ${'a korean syllable made of jamos'}       | ${'\u1112\u1161\u11ab'}
+    ${'a korean syllable followed by jamos'}   | ${'\uac00\u1161\u11ab'}
+    ${'a leading jamo with a mark'}            | ${'\u1112\u0301'}
+    ${'a conjunct'}                            | ${'\u0915\u094d\u0937'}
+    ${'a conjunct with a vowel'}               | ${'\u0915\u094d\u0937\u093f'}
+    ${'a conjunct of three consonants'}        | ${'\u0938\u094d\u0924\u094d\u0930'}
+    ${'a consonant with a linker and a vowel'} | ${'\u0915\u094d\u093f'}
+    ${'a consonant with a foreign linker'}     | ${'\u1000\u1039\u0903'}
+    ${'an old pictographic with a selector'}   | ${'\u2605\ufe0f'}
+    ${'a line feed'}                           | ${'\n'}
+    ${'a carriage return then a line feed'}    | ${'\r\n'}
+    ${'a tabulation'}                          | ${'\t'}
+    ${'a null character'}                      | ${'\0'}
+    ${'a zero width space'}                    | ${'\u200b'}
+    ${'a prepend with a digit'}                | ${'\u0600\u0661'}
+    ${'a prepend with a mark'}                 | ${'\u0600\u0301'}
+    ${'a prepend with a vowel jamo'}           | ${'\u0600\u1161'}
   `('should be able to produce $name', ({ grapheme }) => {
     expect(countGraphemes(grapheme)).toBe(1);
     expect(unicode().canShrinkWithoutContext(grapheme)).toBe(true);
   });
 
   it.each`
-    name                                                     | value
-    ${'an empty string'}                                     | ${''}
-    ${'two letters'}                                         | ${'ab'}
-    ${'two flags'}                                           | ${'\u{1f1eb}\u{1f1f7}\u{1f1e9}\u{1f1ea}'}
-    ${'a mark alone'}                                        | ${'\u0301'}
-    ${'a zero width joiner alone'}                           | ${'\u200d'}
-    ${'a regional indicator alone'}                          | ${'\u{1f1eb}'}
-    ${'a carriage return alone'}                             | ${'\r'}
-    ${'a leading jamo alone'}                                | ${'\u1112'}
-    ${'a vowel jamo alone'}                                  | ${'\u1161'}
-    ${'a trailing jamo alone'}                               | ${'\u11ab'}
-    ${'a prepend alone'}                                     | ${'\u0600'}
-    ${'an emoji ending by a zero width joiner'}              | ${'\u{1f469}\u200d'}
-    ${'an emoji ending by a skin tone and a joiner'}         | ${'\u{1f469}\u{1f3fd}\u200d'}
-    ${'a consonant ending by a linker'}                      | ${'\u0915\u094d'}
-    ${'a consonant ending by a linker and an accent'}        | ${'\u0915\u094d\u0301'}
-    ${'a symbol not always pictographic ending by a joiner'} | ${'\u2605\u200d'}
-    ${'symbols not always pictographic joined together'}     | ${'\u2605\u200d\u2605'}
-    ${'a consonant ending by a linker of another script'}    | ${'\u0915\u1039'}
-    ${'consonants not always linked together'}               | ${'\u1000\u1039\u1000'}
-    ${'a mark added by Unicode 16.0'}                        | ${'a\u0897'}
-    ${'a code point not assigned yet'}                       | ${'\u0378'}
-    ${'half a surrogate pair'}                               | ${'\ud83d'}
-    ${'a number'}                                            | ${1}
-    ${'an array'}                                            | ${['a']}
+    name                                         | value
+    ${'an empty string'}                         | ${''}
+    ${'two letters'}                             | ${'ab'}
+    ${'two flags'}                               | ${'\u{1f1eb}\u{1f1f7}\u{1f1e9}\u{1f1ea}'}
+    ${'a mark alone'}                            | ${'\u0301'}
+    ${'a zero width joiner alone'}               | ${'\u200d'}
+    ${'a regional indicator alone'}              | ${'\u{1f1eb}'}
+    ${'a carriage return alone'}                 | ${'\r'}
+    ${'a leading jamo alone'}                    | ${'\u1112'}
+    ${'a vowel jamo alone'}                      | ${'\u1161'}
+    ${'a trailing jamo alone'}                   | ${'\u11ab'}
+    ${'a prepend alone'}                         | ${'\u0600'}
+    ${'an emoji ending by a zero width joiner'}  | ${'\u{1f469}\u200d'}
+    ${'an emoji ending by skin tone and joiner'} | ${'\u{1f469}\u{1f3fd}\u200d'}
+    ${'a consonant ending by a linker'}          | ${'\u0915\u094d'}
+    ${'a consonant ending by linker and accent'} | ${'\u0915\u094d\u0301'}
+    ${'an old pictographic ending by a joiner'}  | ${'\u2605\u200d'}
+    ${'old pictographics joined together'}       | ${'\u2605\u200d\u2605'}
+    ${'a consonant ending by a foreign linker'}  | ${'\u0915\u1039'}
+    ${'new consonants linked together'}          | ${'\u1000\u1039\u1000'}
+    ${'a mark added by Unicode 16.0'}            | ${'a\u0897'}
+    ${'a code point not assigned yet'}           | ${'\u0378'}
+    ${'half a surrogate pair'}                   | ${'\ud83d'}
+    ${'a number'}                                | ${1}
+    ${'an array'}                                | ${['a']}
   `('should not be able to produce $name', ({ value }) => {
     expect(unicode().canShrinkWithoutContext(value)).toBe(false);
   });
@@ -253,7 +253,10 @@ describe('unicode', () => {
     ${'a keycap'}                        | ${'1\ufe0f\u20e3'}                                          | ${/\u20e3/}              | ${' \u20e3'}
     ${'a tabulation'}                    | ${'\t'}                                                     | ${/^/}                   | ${'\0'}
     ${'a prepend with a digit'}          | ${'\u0600\u0661'}                                           | ${/^/}                   | ${'\u0600 '}
-  `('should shrink $name to $expected when graphemes matching $failing fail', ({ grapheme, failing, expected }) => {
-    expect(shrinkWhile(grapheme, (candidate) => failing.test(candidate))).toBe(expected);
-  });
+  `(
+    'should shrink $name as much as possible when graphemes matching $failing fail',
+    ({ grapheme, failing, expected }) => {
+      expect(shrinkWhile(grapheme, (candidate) => failing.test(candidate))).toBe(expected);
+    },
+  );
 });
