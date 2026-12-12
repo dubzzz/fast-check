@@ -12,9 +12,18 @@ Unicode primitive to build any grapheme with `fast-check`
 
 ## Why?
 
-This package aims to provide a `unicode` primitive able to build any grapheme. Every value it produces is a single grapheme, so it can be passed as `unit` to `string`.
+This package provides `unicode`: an arbitrary able to build any grapheme. Every value it produces is a single grapheme, so it can be passed as `unit` to `string`.
 
-**Work in progress:** for the moment, `unicode` always produces `'a'`.
+It covers:
+
+- single code points: letters, digits, ideographs, symbols, private use code points...
+- code points followed by any number of combining marks: a letter with one accent, with ten accents...
+- emojis and their variations: skin tones, emoji or text presentation, keycaps, sequences joined by zero width joiners...
+- flags, either made of regional indicators or of tags
+- Korean syllables, either precomposed or made of jamos
+- conjuncts: consonants of Indic scripts joined together by a linker
+- controls, including line feed and carriage return followed by line feed
+- graphemes starting by prepended marks such as the Arabic number sign
 
 ## Easy to use
 
@@ -25,6 +34,37 @@ import { unicode } from '@fast-check/unicode';
 const graphemeArb = unicode(); // a single grapheme
 const textArb = string({ unit: unicode() }); // a string made of graphemes
 ```
+
+Values shrink towards graphemes made of fewer and smaller code points. The simplest one is the space. Shrinking also works for values coming without any context such as the ones passed as examples.
+
+## Graphemes that stay graphemes
+
+The graphemes produced by `unicode` stay unchanged whatever the graphemes around them: joining N of them gives a string made of exactly N graphemes.
+
+As a consequence, `unicode` does not produce the sequences that would only be graphemes when isolated. Next to other graphemes, they would merge with them:
+
+- a combining mark or a zero width joiner alone: it would extend the grapheme coming before it
+- a regional indicator alone: it would form a flag with the next one
+- a carriage return alone: it would be joined to a following line feed
+- a leading, vowel or trailing jamo alone: it would be joined to the next or to the previous syllable
+- a prepended mark alone: it would be joined to the next grapheme
+- an emoji ending by a zero width joiner: it would be joined to the next emoji
+- a consonant ending by a linker: it would be joined to the next consonant
+
+Most of them can still be produced as soon as another code point protects them. For instance a regional indicator followed by an accent or a vowel jamo preceded by a prepended mark.
+
+## Supported versions of Unicode
+
+The definition of a grapheme depends on the version of Unicode. This package follows the rules and the code points shared by Unicode 15.1, 16.0 and 17.0: the versions shipped with the releases of Node 22. The graphemes it produces are the same graphemes for all of them.
+
+Some code points do not behave the same way from one of these versions to another:
+
+- 100 code points are never produced, most of them are combining marks added after Unicode 15.1
+- others are only used in forms giving the same graphemes for all versions. For instance, the black star was pictographic before Unicode 17.0: it can be produced, but never joined to another symbol by a zero width joiner
+
+Code points not assigned as of Unicode 17.0 and halves of surrogate pairs are never produced either.
+
+The data is built out of the Unicode Character Database by `scripts/generate-data.mjs`.
 
 ## Minimal requirements
 
@@ -37,5 +77,7 @@ const textArb = string({ unit: unicode() }); // a string made of graphemes
 
 1. Prereleases of fast-check matching `>=5.0.0-alpha <5.0.0` are also supported.
 2. Requires support for `require(esm)`.
+
+The package does not rely on the version of Unicode supported by the runtime. If you run it on a runtime with a version of Unicode older than 15.1 or newer than 17.0, its `Intl.Segmenter` may not split some of the graphemes the same way.
 
 </details>
