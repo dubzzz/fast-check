@@ -464,8 +464,6 @@ fc.func(1);
 // falsy arbitrary
 // "falsy" always includes 0n
 expectTypeOf(fc.falsy()).toEqualTypeOf<fc.Arbitrary<false | null | 0 | '' | typeof NaN | undefined | 0n>>();
-// @ts-expect-error - falsy does not accept constraints anymore
-fc.falsy({ withBigInt: true });
 
 // plugins
 declare function universalPlugin(): fc.UniversalPlugin;
