@@ -25,7 +25,7 @@ export { array } from './arbitrary/array.js';
 export type { BigIntConstraints } from './arbitrary/bigInt.js';
 export { bigInt } from './arbitrary/bigInt.js';
 export { boolean } from './arbitrary/boolean.js';
-export type { FalsyContraints, FalsyValue } from './arbitrary/falsy.js';
+export type { FalsyValue } from './arbitrary/falsy.js';
 export { falsy } from './arbitrary/falsy.js';
 export { constant } from './arbitrary/constant.js';
 export { constantFrom } from './arbitrary/constantFrom.js';

@@ -462,18 +462,10 @@ expectTypeOf(fc.func(fc.nat())).toMatchTypeOf<fc.Arbitrary<() => number>>();
 fc.func(1);
 
 // falsy arbitrary
-// "falsy" without any constraints
-expectTypeOf(fc.falsy()).toEqualTypeOf<fc.Arbitrary<false | null | 0 | '' | typeof NaN | undefined>>();
-// "falsy" with empty constraints
-expectTypeOf(fc.falsy({})).toEqualTypeOf<fc.Arbitrary<false | null | 0 | '' | typeof NaN | undefined>>();
-// "falsy" with withBigInt=false
-expectTypeOf(fc.falsy({ withBigInt: false })).toEqualTypeOf<
-  fc.Arbitrary<false | null | 0 | '' | typeof NaN | undefined>
->();
-// "falsy" with withBigInt=true
-expectTypeOf(fc.falsy({ withBigInt: true })).toEqualTypeOf<
-  fc.Arbitrary<false | null | 0 | '' | typeof NaN | undefined | 0n>
->();
+// "falsy" always includes 0n
+expectTypeOf(fc.falsy()).toEqualTypeOf<fc.Arbitrary<false | null | 0 | '' | typeof NaN | undefined | 0n>>();
+// @ts-expect-error - falsy does not accept constraints anymore
+fc.falsy({ withBigInt: true });
 
 // plugins
 declare function universalPlugin(): fc.UniversalPlugin;
