@@ -20,10 +20,7 @@ Generate falsy values ie. one of: `false`, `null`, `undefined`, `0`, `''`, `Numb
 
 ```js
 fc.falsy();
-// Examples of generated values: null, 0, false, undefined, ""…
-
-fc.falsy({ withBigInt: true });
-// Examples of generated values: null, Number.NaN, false, undefined, 0n…
+// Examples of generated values: undefined, 0, Number.NaN, false, ""…
 ```
 
 Resources: [API reference](/docs/api/functions/falsy).  
