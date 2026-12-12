@@ -17,11 +17,18 @@ describe('unicode', () => {
     );
   });
 
-  it('should be accepted as unit by string', async () => {
+  it('should produce exactly N graphemes when used as unit of strings of exactly N units', async () => {
     await fc.assert(
-      fc.property(fc.string({ unit: unicode(), minLength: 1, maxLength: 1 }), (value) => {
-        expect(countGraphemes(value)).toBe(1);
-      }),
+      fc.property(
+        fc
+          .nat({ max: 20 })
+          .chain((numUnits) =>
+            fc.tuple(fc.constant(numUnits), fc.string({ unit: unicode(), minLength: numUnits, maxLength: numUnits })),
+          ),
+        ([numUnits, value]) => {
+          expect(countGraphemes(value)).toBe(numUnits);
+        },
+      ),
     );
   });
 });
