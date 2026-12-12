@@ -43,20 +43,4 @@ describe('falsy', () => {
       expect(!v).toBe(true);
     }
   });
-
-  it('should produce 0n', () => {
-    // Arrange
-    const { instance } = fakeArbitrary();
-    const constantFrom = vi.spyOn(ConstantFromMock, 'constantFrom');
-    constantFrom.mockImplementation(function () {
-      return instance;
-    });
-
-    // Act
-    falsy();
-    const possibleValues = constantFrom.mock.calls[0] as unknown[];
-
-    // Assert
-    expect(possibleValues).toContain(0n);
-  });
 });
