@@ -1,0 +1,61 @@
+{
+  "name": "@fast-check/unicode",
+  "description": "Unicode primitive to build any grapheme with fast-check",
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./lib/main.js"
+  },
+  "files": [
+    "lib"
+  ],
+  "scripts": {
+    "build": "rolldown -c",
+    "build-ci": "rolldown -c",
+    "test-bundle:cjs": "node test-bundle/main.cjs",
+    "test-bundle:mjs": "node test-bundle/main.mjs",
+    "test-bundle": "pnpm run test-bundle:cjs && pnpm run test-bundle:mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dubzzz/fast-check.git",
+    "directory": "packages/unicode"
+  },
+  "author": "Nicolas DUBIEN <github@dubien.org>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dubzzz/fast-check/issues"
+  },
+  "homepage": "https://github.com/dubzzz/fast-check/tree/main/packages/unicode#readme",
+  "dependencies": {
+    "fast-check": "^4.10.3 || >=5.0.0-alpha <5.0.0 || ^5.0.0"
+  },
+  "devDependencies": {
+    "@fast-check/unicode": "workspace:*",
+    "@types/node": "^26.6.12",
+    "fast-check": "workspace:*",
+    "rolldown": "^1.5.0",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "keywords": [
+    "unicode",
+    "grapheme",
+    "string",
+    "generative",
+    "property-based testing",
+    "fast-check"
+  ],
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://github.com/sponsors/dubzzz"
+    },
+    {
+      "type": "opencollective",
+      "url": "https://opencollective.com/fast-check"
+    }
+  ]
+}

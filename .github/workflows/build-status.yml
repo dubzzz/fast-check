@@ -840,6 +840,32 @@ jobs:
       PACKAGE: poisoning
       RELEASE_TAG: ${{needs.check_publish_poisoning.outputs.tag}}
     steps: *publish_package_steps
+  check_publish_unicode:
+    name: Check publish @fast-check/unicode
+    needs: check_any_package
+    if: needs.check_any_package.outputs.tag_count != '0'
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{steps.check_has_tag.outcome}}
+      tag: ${{steps.check_has_tag.outputs.tag}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: check_has_tag
+        name: Check if one tag matches the package
+        run: echo "tag=$(git tag --points-at HEAD | grep '^unicode/v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*' || true)" >> "$GITHUB_OUTPUT"
+  publish_package_unicode:
+    name: Publish @fast-check/unicode
+    needs: check_publish_unicode
+    if: needs.check_publish_unicode.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions: *publish_package_permissions
+    env:
+      PACKAGE: unicode
+      RELEASE_TAG: ${{needs.check_publish_unicode.outputs.tag}}
+    steps: *publish_package_steps
   check_publish_vitest:
     name: Check publish @fast-check/vitest
     needs: check_any_package
