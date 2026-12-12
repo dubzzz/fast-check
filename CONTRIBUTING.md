@@ -125,6 +125,7 @@ When the change targets a package **other than `fast-check`**, add the package s
 - `worker` — for `@fast-check/worker`
 - `poisoning` — for `@fast-check/poisoning`
 - `packaged` — for `@fast-check/packaged`
+- `unicode` — for `@fast-check/unicode`
 
 **Examples:**
 
