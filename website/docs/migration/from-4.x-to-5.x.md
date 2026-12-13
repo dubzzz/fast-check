@@ -37,7 +37,23 @@ To ensure a smoother migration to version 5, we recommend first upgrading to the
 
 The [`@fast-check/codemod` documentation](https://github.com/dubzzz/fast-check/tree/main/packages/codemod#readme) lists transforms that automate parts of this migration and the minimum fast-check version required for each. Run the codemods with Node 22.12.0 or later, even when preparing code that still uses v4. In the commands below, replace `path/to/code` with the file or directory to migrate. Add `--dry --print` to preview changes, then review the diff and any warnings about patterns requiring manual migration.
 
-The available transforms cover the following steps. Minimum versions refer to fast-check, not to the codemod package:
+Presets apply several transforms with a single command. Minimum versions refer to fast-check, not to the codemod package:
+
+| Preset           | Minimum fast-check version | Transforms                                                  |
+| ---------------- | -------------------------- | ----------------------------------------------------------- |
+| `v5/preUpgrade`  | 4.11.0                     | All v5 transforms usable before upgrading                   |
+| `v5/minimal`     | 5.0.0                      | All v5 transforms                                           |
+| `v5/recommended` | 5.0.0                      | All v5 transforms, followed by `v6/asyncPropertyToProperty` |
+
+To prepare the migration while still on v4.11.0, run:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/preUpgrade path/to/code
+```
+
+After upgrading to v5, run `v5/minimal`, or `v5/recommended` to include the optional cleanup described at the end of this guide.
+
+The individual transforms cover the following steps:
 
 | Codemod                      | Minimum fast-check version | Migration                                                          |
 | ---------------------------- | -------------------------- | ------------------------------------------------------------------ |
@@ -53,11 +69,15 @@ The available transforms cover the following steps. Minimum versions refer to fa
 | `v5/statistics`              | 5.0.0                      | Await statistics, adapt property classifiers, and log the result   |
 | `v6/asyncPropertyToProperty` | 5.0.0                      | Deprecated `asyncProperty` to `property`                           |
 
+Transforms adding `await` inside a synchronous test callback make that callback `async`. They recognize tests declared with Vitest, Jest, Mocha, Jasmine, Bun, `node:test`, `Deno.test`, and `@std/testing/bdd`. Callbacks taking a `done` parameter are reported instead.
+
 For properties with chained hooks, apply `v5/lifecyclePlugins` before `v5/propertyToAsyncProperty`. When preparing asynchronous assertions too, apply `v5/propertyToAsyncProperty` before `v5/checkToAssert`: the latter preserves the existing execution mode and introduces type references that can prevent automatic property migration. Apply transforms requiring v5 only after the major-version upgrade.
+
+The presets apply `v5/checkToAssert` before `v5/propertyToAsyncProperty`. In TypeScript, the type `v5/checkToAssert` gives to the captured run details references the property, so `v5/propertyToAsyncProperty` then reports that property and leaves its assertion synchronous. Make these assertions asynchronous manually before upgrading, or apply the two transforms individually in the order above.
 
 Renaming `asyncProperty` with `v6/asyncPropertyToProperty` is optional cleanup, described at the end of this guide. It is not required to use v5.
 
-All 11 transforms are published in `@fast-check/codemod@0.0.1`. The newer `v5/checkToAssert` implementation supporting v4.11.0 is merged but not included in that release; its section uses a preview command until it is published.
+All transforms and presets listed here are published in `@fast-check/codemod@0.0.3`.
 
 ### Prepare asynchronous assertions
 
@@ -90,10 +110,8 @@ After upgrading to v5, keep `await fc.assert(fc.asyncProperty(arb, predicate))` 
 ### Replace `check` with `assert` and a plugin
 
 ```bash npm2yarn
-npx https://pkg.pr.new/@fast-check/codemod@7670 v5/checkToAssert path/to/code
+npx @fast-check/codemod@latest v5/checkToAssert path/to/code
 ```
-
-This command uses the preview of merged [#7670](https://github.com/dubzzz/fast-check/pull/7670), which supports synchronous and asynchronous calls starting in v4.11.0. The implementation in `@fast-check/codemod@0.0.1` targets v5 and only migrates asynchronous calls.
 
 The `check` runner has been removed in v5. If you only used it to detect and throw on a failure, use `fc.assert(property, parameters)` instead. Await it when using an asynchronous property in v4, and for all properties in v5.
 
@@ -481,6 +499,28 @@ The `noHistory` constraint is still available. Generated values expose native it
 
 Related pull requests: [#7323](https://github.com/dubzzz/fast-check/pull/7323), [#7326](https://github.com/dubzzz/fast-check/pull/7326)
 
+### Bigint values in `falsy`, `object` and `anything`
+
+The `falsy` arbitrary now always generates `0n`, alongside `false`, `null`, `undefined`, `0`, `''`, and `Number.NaN`. Its `withBigInt` constraint has been removed, so call it without arguments:
+
+```diff
+-fc.falsy({ withBigInt: true });
++fc.falsy();
+```
+
+In TypeScript, the `FalsyContraints` type has been removed and `FalsyValue` is no longer generic. Replace `fc.FalsyValue<{ withBigInt: true }>` with `fc.FalsyValue`, which now includes `0n`.
+
+If the code under test cannot handle `0n`, list the falsy values you need explicitly. This replacement generates the same values as `fc.falsy()` in v4, so you can apply it before upgrading:
+
+```diff
+-fc.falsy();
++fc.constantFrom(false, null, undefined, 0, '', Number.NaN);
+```
+
+When `withTypedArray` is enabled, `object` and `anything` now also generate `BigInt64Array` and `BigUint64Array` instances, even if `withBigInt` is not. Code that relied on these arbitraries never producing bigint values without `withBigInt` must now handle them. For example, `JSON.stringify` throws when it encounters a bigint, including an element of these typed arrays. No option restores the previous set of typed arrays.
+
+Related pull requests: [#7811](https://github.com/dubzzz/fast-check/pull/7811), [#7818](https://github.com/dubzzz/fast-check/pull/7818)
+
 ### Review time limits on synchronous predicates
 
 In version 5, the `timeout` plugin also reports synchronous predicates as failed when they return after exceeding the limit. Previously, a long synchronous execution could pass despite its timeout.
@@ -624,11 +664,11 @@ Related pull requests: [#7284](https://github.com/dubzzz/fast-check/pull/7284), 
 
 ### Replaying failures across the upgrade
 
-Generation and shrinking can change across a major release. In particular, arrays and arbitraries derived from them now participate in depth constraints, and fixes to `stringMatching` and scheduler cloning can change generated cases or their execution order.
+Generation and shrinking can change across a major release. In particular, arrays and arbitraries derived from them now participate in depth constraints, `falsy` and `withTypedArray` now include bigint values, and fixes to `stringMatching` and scheduler cloning can change generated cases or their execution order.
 
 Do not rely on an old seed and counterexample path producing the same case after upgrading. Reproduce outstanding failures on the original version, and preserve useful counterexamples as explicit regression cases before migrating.
 
-Related pull requests: [#7184](https://github.com/dubzzz/fast-check/pull/7184), [#7397](https://github.com/dubzzz/fast-check/pull/7397), [#7398](https://github.com/dubzzz/fast-check/pull/7398), [#7431](https://github.com/dubzzz/fast-check/pull/7431)
+Related pull requests: [#7184](https://github.com/dubzzz/fast-check/pull/7184), [#7397](https://github.com/dubzzz/fast-check/pull/7397), [#7398](https://github.com/dubzzz/fast-check/pull/7398), [#7431](https://github.com/dubzzz/fast-check/pull/7431), [#7811](https://github.com/dubzzz/fast-check/pull/7811), [#7818](https://github.com/dubzzz/fast-check/pull/7818)
 
 ## Optional cleanup after upgrading to v5
 
