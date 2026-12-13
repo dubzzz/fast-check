@@ -159,7 +159,6 @@ const loremArb = fc
       // Arbitrary generating 32-bit floating point numbers
       // between 0 (included) and 1 (excluded) (uniform distribution)
       fc.noBias(fc.integer({ min: 0, max: (1 << 24) - 1 }).map((v) => v / (1 << 24))),
-      // Never-ending iterators: lorem-ipsum may draw as many numbers as it needs
       { minLength: Number.POSITIVE_INFINITY },
     ),
   )
