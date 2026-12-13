@@ -143,19 +143,19 @@ fc.logStatistics(
 );
 // Computed statistics for 10k generated values:
 // For size = "xsmall":
-// • 5 to 9 items....42.99%
-// • 10 to 49 items..39.82%
-// • 1 to 4 items....17.19%
+// • 5 to 9 items....45.11%
+// • 10 to 49 items..37.59%
+// • 1 to 4 items....17.30%
 // For size = "small":
-// • 10 to 49 items..85.95%
-// • 5 to 9 items.....5.35%
-// • 1 to 4 items.....4.35%
-// • 50 to 99 items...4.35%
+// • 10 to 49 items..85.90%
+// • 5 to 9 items.....5.30%
+// • 50 to 99 items...4.49%
+// • 1 to 4 items.....4.31%
 // For size = "medium":
-// • 100 to 499 items..83.03%
-// • 50 to 99 items....10.05%
-// • 1 to 4 items.......3.78%
-// • 10 to 49 items.....2.93%
+// • 100 to 499 items..83.32%
+// • 50 to 99 items.....9.94%
+// • 1 to 4 items.......3.77%
+// • 10 to 49 items.....2.80%
 // • 5 to 9 items.......0.14%
 // • …
 
@@ -190,15 +190,15 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....64.22%
-// • 5 to 9 items....22.84%
-// • 10 to 49 items..12.94%
+// • 1 to 4 items....64.79%
+// • 5 to 9 items....22.32%
+// • 10 to 49 items..12.89%
 // For size = "medium":
-// • 1 to 4 items......51.31%
-// • 50 to 99 items....25.22%
-// • 10 to 49 items....19.50%
-// • 100 to 499 items...3.75%
-// • 5 to 9 items.......0.21%
+// • 1 to 4 items......51.98%
+// • 50 to 99 items....24.82%
+// • 10 to 49 items....19.09%
+// • 100 to 499 items...3.97%
+// • 5 to 9 items.......0.13%
 // • …
 ```
 
