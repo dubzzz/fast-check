@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 4
 slug: /tutorials/detect-race-conditions/
 description: What's the plan for this tutorial?
 ---

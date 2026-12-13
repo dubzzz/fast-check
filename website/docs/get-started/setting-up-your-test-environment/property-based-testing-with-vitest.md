@@ -131,5 +131,5 @@ test('the name of your test', ({ g }) => {
 Now that you have a solid foundation for running property-based tests with Vitest, here are some recommended next steps:
 
 - **[Getting Started](/docs/introduction/getting-started/)** — Learn the fundamentals of property-based testing with fast-check
-- **[Tutorials](/docs/tutorials/)** — Explore our full range of tutorials covering advanced topics and patterns
+- **[Guides](/docs/advanced/)** — Explore our guides covering advanced topics and patterns
 - **[Native Vitest support](https://github.com/vitest-dev/vitest/discussions/2212)** — Upvote and contribute to the discussion about making property-based testing a native first-class feature in Vitest, without requiring any connector

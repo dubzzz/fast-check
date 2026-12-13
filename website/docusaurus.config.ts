@@ -82,7 +82,7 @@ const config: Config = {
           to: '/docs/tutorials/quick-start/basic-setup/',
           label: 'Quick Start',
         },
-        { to: '/docs/tutorials/', label: 'All Tutorials' },
+        { to: '/docs/advanced/', label: 'Guides' },
         { to: '/docs/support-us/', 'aria-label': 'Support us', label: '❤️' },
         { to: '/blog', label: 'Blog', position: 'right' },
         { to: '/docs/api/', label: 'API', position: 'right' },
@@ -131,7 +131,7 @@ const config: Config = {
               label: 'Quick Start',
               to: '/docs/tutorials/quick-start/basic-setup/',
             },
-            { label: 'All Tutorials', to: '/docs/tutorials/' },
+            { label: 'Guides', to: '/docs/advanced/' },
           ],
         },
         {
