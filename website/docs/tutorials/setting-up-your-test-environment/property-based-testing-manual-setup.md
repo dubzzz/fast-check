@@ -101,7 +101,7 @@ You've just written your first asynchronous Property-Based Test 🚀
 
 ## Share configuration across your tests
 
-Property-based tests often benefit from shared configuration: aligning time limits with the runner's default timeout, registering `beforeEach`/`afterEach` hooks, or fixing a seed to reproduce a failure. fast-check exposes `fc.configureGlobal` for settings such as `seed` or `numRuns`, and `fc.installGlobalPlugin` for plugins such as time limits or hooks:
+Property-based tests often benefit from shared configuration: aligning time limits with the runner's default timeout, registering `beforeEach`/`afterEach` hooks, or fixing a seed to reproduce a failure. fast-check exposes `fc.configureGlobal` for settings such as `seed` or `numRuns` and `fc.installGlobalPlugin` for plugins such as time limits or hooks:
 
 ```js
 const fc = require('fast-check');
