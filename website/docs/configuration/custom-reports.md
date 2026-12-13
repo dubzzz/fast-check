@@ -57,9 +57,6 @@ await fc.assert(
 
 The default reporter throws for any run with `failed: true` and ignores all other outcomes. Your plugin runs before it: if your plugin throws or rejects, its error takes precedence over any error subsequently thrown by the default reporter. When multiple plugins report errors, the first error wins. Returning normally from your plugin leaves the default reporting in place.
 
-:::info[Coming from `reporter`]
-The `reporter` and `asyncReporter` options of `assert` have been removed in v5. Move their logic into the `onAllRunsComplete` hook of a plugin, as shown above.
-:::
 
 ### Disable the default report
 
