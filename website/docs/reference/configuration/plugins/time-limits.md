@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/plugins/time-limits/
+slug: /reference/configuration/plugins/time-limits/
 ---
 
 # Time limits

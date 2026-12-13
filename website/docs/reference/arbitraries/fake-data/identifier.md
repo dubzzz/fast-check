@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/arbitraries/fake-data/identifier/
+slug: /reference/arbitraries/fake-data/identifier/
 ---
 
 # Identifier

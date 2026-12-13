@@ -1,5 +1,5 @@
 ---
-slug: /configuration/user-definable-values/
+slug: /reference/configuration/user-definable-values/
 ---
 
 # User definable values

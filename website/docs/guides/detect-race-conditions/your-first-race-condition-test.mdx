@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-slug: /tutorials/detect-race-conditions/your-first-race-condition-test/
+slug: /guides/detect-race-conditions/your-first-race-condition-test/
 description: First iteration, build your first test able to detect race conditions
 ---
 
@@ -75,7 +75,7 @@ For this first iteration, both of them will be ok, but we will see later that `w
 :::
 
 :::tip[More]
-For a comprehensive list of methods exposed on the scheduler, you can checkout the [official documentation for race conditions](/docs/advanced/race-conditions/).
+For a comprehensive list of methods exposed on the scheduler, you can checkout the [official documentation for race conditions](/docs/guides/race-conditions/).
 :::
 
 ## Your turn!
@@ -100,7 +100,7 @@ You have to run the test via the `assert` runner provided by fast-check. For mor
 Hint #2
 </summary>
 
-No need to touch `call` itself. The function should still return the inputs it received. But, instead of queueing it, we should queue a scheduled version of it. You may refer to [`scheduleFunction`](/docs/advanced/race-conditions/#schedulefunction) for more details.
+No need to touch `call` itself. The function should still return the inputs it received. But, instead of queueing it, we should queue a scheduled version of it. You may refer to [`scheduleFunction`](/docs/guides/race-conditions/#schedulefunction) for more details.
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-slug: /tutorials/detect-race-conditions/multiple-batches-of-calls/
+slug: /guides/detect-race-conditions/multiple-batches-of-calls/
 description: Third iteration, not only one batch firing all queries but multiple batches
 ---
 
@@ -45,7 +45,7 @@ Our current test doesn't fully capture all possible issues that could arise. In 
 
 In the next iteration, we aim to declare and run multiple batches of calls: firing them in order will simplify our expectations.
 
-To run things in an ordered way in fast-check, we need to use what we call scheduled sequences. Scheduled sequences can be declared by using the helper [`scheduleSequence`](/docs/advanced/race-conditions/#schedulesequence). When running scheduled tasks, fast-check interleaves parts coming from sequences in-between and ensures that items in a sequence are run and waited for in order. This means that an item in the sequence will never start before the one before it has stopped. To declare and use a sequence, you can follow the example below:
+To run things in an ordered way in fast-check, we need to use what we call scheduled sequences. Scheduled sequences can be declared by using the helper [`scheduleSequence`](/docs/guides/race-conditions/#schedulesequence). When running scheduled tasks, fast-check interleaves parts coming from sequences in-between and ensures that items in a sequence are run and waited for in order. This means that an item in the sequence will never start before the one before it has stopped. To declare and use a sequence, you can follow the example below:
 
 ```js
 const { task } = s.scheduleSequence([
@@ -68,7 +68,7 @@ const { task } = s.scheduleSequence([
 ```
 
 :::info[Non-batched alternative?]
-We will discuss about a non-batched alternative in the next page. The batch option we suggest here has the benefit to make you use the [`scheduleSequence`](/docs/advanced/race-conditions/#schedulesequence) helper coming with fast-check.
+We will discuss about a non-batched alternative in the next page. The batch option we suggest here has the benefit to make you use the [`scheduleSequence`](/docs/guides/race-conditions/#schedulesequence) helper coming with fast-check.
 :::
 
 ## Your turn!

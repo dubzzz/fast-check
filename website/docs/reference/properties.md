@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2
-slug: /core-blocks/properties/
+slug: /reference/properties/
 ---
 
 # Properties
@@ -20,7 +20,7 @@ They can be summarized by:
 :::info[Equivalence in fast-check]
 Each part of the definition can be achieved directly within fast-check:
 
-- "_for any (x, y, ...)_" via [arbitraries](/docs/core-blocks/arbitraries/primitives/number/)
+- "_for any (x, y, ...)_" via [arbitraries](/docs/reference/arbitraries/primitives/number/)
 - "_such that precondition(x, y, ...) holds_" via `fc.pre` or `.filter`
 - "_predicate(x, y, ...) is true_" via the predicate
 
@@ -63,7 +63,7 @@ The predicate function should not change the inputs it received. If it needs to,
 
 ### Setup and teardown
 
-Use the [life-cycle plugins](/docs/core-blocks/plugins/life-cycle/) to run setup or teardown steps around each execution of the predicate, including executions during shrinking. Pass them to `fc.assert` via the `plugins` parameter.
+Use the [life-cycle plugins](/docs/reference/configuration/plugins/life-cycle/) to run setup or teardown steps around each execution of the predicate, including executions during shrinking. Pass them to `fc.assert` via the `plugins` parameter.
 
 ```js
 await fc.assert(

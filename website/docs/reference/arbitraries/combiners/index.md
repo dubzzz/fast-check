@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-slug: /core-blocks/arbitraries/combiners/
+slug: /reference/arbitraries/combiners/
 description: Transform and compose existing arbitraries — pick among them, constrain them, tie them together recursively or promote plain values into generators.
 ---
 

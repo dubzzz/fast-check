@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-slug: /tutorials/setting-up-your-test-environment/
+slug: /get-started/setting-up-your-test-environment/
 description: Discover step-by-step guides to configure your test environment for Property-Based Testing in JavaScript and TypeScript. Learn best practices
 ---
 

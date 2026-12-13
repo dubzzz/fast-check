@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/arbitraries/primitives/string/
+slug: /reference/arbitraries/primitives/string/
 ---
 
 # String
@@ -7,7 +7,7 @@ slug: /core-blocks/arbitraries/primitives/string/
 Generate string values.
 
 :::tip
-If you want to join several strings together: refer to our [combiners section](/docs/core-blocks/arbitraries/combiners/any/). We have some [built-in combiners working exclusively on string values](/docs/core-blocks/arbitraries/combiners/string/).
+If you want to join several strings together: refer to our [combiners section](/docs/reference/arbitraries/combiners/any/). We have some [built-in combiners working exclusively on string values](/docs/reference/arbitraries/combiners/string/).
 :::
 
 ## string
@@ -23,8 +23,8 @@ String containing characters produced by the character generator defined for `un
 
 - `unit?` — default: `'grapheme-ascii'` — _how to generate the characters that will be joined together to create the resulting string_
 - `minLength?` — default: `0` — _minimal number of units (included)_
-- `maxLength?` — default: `0x7fffffff` [more](/docs/configuration/larger-entries-by-default/#size-explained) — _maximal number of units (included)_
-- `size?` — default: `undefined` [more](/docs/configuration/larger-entries-by-default/#size-explained) — _how large should the generated values be?_
+- `maxLength?` — default: `0x7fffffff` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _maximal number of units (included)_
+- `size?` — default: `undefined` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _how large should the generated values be?_
 
 **Usages:**
 

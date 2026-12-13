@@ -14,10 +14,10 @@ This section is the why of fast-check, not the how. Three pages, each answering 
 - **Why property-based?** The concrete bugs this approach surfaces that example-based tests miss.
 - **Track record.** Real projects and bugs that property-based testing and fast-check specifically have caught.
 
-Installing fast-check and running your first property in your existing test runner is covered by [Getting Started](/docs/introduction/getting-started/).
+Installing fast-check and running your first property in your existing test runner is covered by [Getting Started](/docs/get-started/).
 
 :::tip[Prefer learning by doing?]
-If you would rather skip the theory and open an editor, head straight to the [Quick Start tutorial](/docs/tutorials/quick-start/basic-setup/). It walks you through a runnable project step by step. Come back here whenever you want the background.
+If you would rather skip the theory and open an editor, head straight to the [Quick Start tutorial](/docs/get-started/quick-start/basic-setup/). It walks you through a runnable project step by step. Come back here whenever you want the background.
 :::
 
 ```mdx-code-block

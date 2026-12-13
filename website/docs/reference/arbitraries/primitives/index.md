@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-slug: /core-blocks/arbitraries/primitives/
+slug: /reference/arbitraries/primitives/
 description: The base arbitraries fast-check builds every other generator on — strings, numbers, booleans, dates and bigints, with their canonical shrink targets.
 ---
 

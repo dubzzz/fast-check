@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-slug: /core-blocks/
+slug: /reference/
 description: The reference for the building blocks of fast-check — arbitraries, properties, runners and their configuration — and how they fit together into a single test.
 ---
 
@@ -13,10 +13,10 @@ Every fast-check test is built from the same four pieces:
 3. **Runners** describe how to execute the property: how many runs, with what seed, how to report failures, whether to throw or return details.
 4. **Plugins** describe how to extend runners to make them even more tailored to your needs.
 
-The children below are the reference pages for each block: start with [Properties](/docs/core-blocks/properties/) if you have never written one, jump to [Arbitraries](/docs/core-blocks/arbitraries/) when you need the right generator and come back to [Runners](/docs/core-blocks/runners/) and [Configuration](/docs/configuration/), including [Plugins](/docs/core-blocks/plugins/), when you need to tune execution.
+The children below are the reference pages for each block: start with [Properties](/docs/reference/properties/) if you have never written one, jump to [Arbitraries](/docs/reference/arbitraries/) when you need the right generator and come back to [Runners](/docs/reference/runners/) and [Configuration](/docs/reference/configuration/), including [Plugins](/docs/reference/configuration/plugins/), when you need to tune execution.
 
 :::tip[Reference, not tutorial]
-The Reference pages are exhaustive. If you are looking for a guided, hands-on walkthrough instead, start with the [Quick Start tutorial](/docs/tutorials/quick-start/basic-setup/).
+The Reference pages are exhaustive. If you are looking for a guided, hands-on walkthrough instead, start with the [Quick Start tutorial](/docs/get-started/quick-start/basic-setup/).
 :::
 
 ```mdx-code-block

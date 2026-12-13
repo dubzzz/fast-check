@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-slug: /core-blocks/plugins/
+slug: /reference/configuration/plugins/
 description: Extend the default execution flow provided by runners to meet your needs.
 ---
 
@@ -26,7 +26,7 @@ await fc.assert(fc.property(...arbs, predicate), {
 
 ## Installing plugins globally
 
-Plugins needed by all your properties can be installed once, typically in a [setup file](/docs/configuration/global-settings/#integration-with-test-frameworks), with `installGlobalPlugin`.
+Plugins needed by all your properties can be installed once, typically in a [setup file](/docs/reference/configuration/global-settings/#integration-with-test-frameworks), with `installGlobalPlugin`.
 
 ```ts
 fc.installGlobalPlugin(pluginA());

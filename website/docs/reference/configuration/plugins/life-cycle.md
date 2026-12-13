@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/plugins/life-cycle/
+slug: /reference/configuration/plugins/life-cycle/
 ---
 
 # Life-cycle

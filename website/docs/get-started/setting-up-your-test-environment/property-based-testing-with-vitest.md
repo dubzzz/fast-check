@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2
-slug: /tutorials/setting-up-your-test-environment/property-based-testing-with-vitest/
+slug: /get-started/setting-up-your-test-environment/property-based-testing-with-vitest/
 description: Discover how to configure the integration of Property-Based Testing capabilities within Vitest. Learn best practices to set up fast-check for it
 sidebar_label: With Vitest
 ---
@@ -130,6 +130,6 @@ test('the name of your test', ({ g }) => {
 
 Now that you have a solid foundation for running property-based tests with Vitest, here are some recommended next steps:
 
-- **[Getting Started](/docs/introduction/getting-started/)** — Learn the fundamentals of property-based testing with fast-check
-- **[Guides](/docs/advanced/)** — Explore our guides covering advanced topics and patterns
+- **[Getting Started](/docs/get-started/)** — Learn the fundamentals of property-based testing with fast-check
+- **[Guides](/docs/guides/)** — Explore our guides covering advanced topics and patterns
 - **[Native Vitest support](https://github.com/vitest-dev/vitest/discussions/2212)** — Upvote and contribute to the discussion about making property-based testing a native first-class feature in Vitest, without requiring any connector

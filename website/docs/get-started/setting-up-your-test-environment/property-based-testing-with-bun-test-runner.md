@@ -1,5 +1,5 @@
 ---
-slug: /tutorials/setting-up-your-test-environment/property-based-testing-with-bun-test-runner/
+slug: /get-started/setting-up-your-test-environment/property-based-testing-with-bun-test-runner/
 description: Enrich Bun test runner with Property-Based Testing capabilities. Discover best practices to setup fast-check for it
 sidebar_label: With Bun test runner
 image: /img/socials/fast-check-bun.png
@@ -20,7 +20,7 @@ bun install -D fast-check
 Congratulations, everything is ready to start using Property-Based Tests with the Bun test runner 🚀
 
 :::info[Runner-agnostic patterns]
-fast-check does not ship a dedicated connector for Bun: you use it the same way you would with any other runner. For the generic sync and async patterns, along with tips on sharing configuration via `fc.configureGlobal`, refer to our [Manual setup](/docs/tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/) page. The rest of this tutorial focuses on the Bun-specific bits.
+fast-check does not ship a dedicated connector for Bun: you use it the same way you would with any other runner. For the generic sync and async patterns, along with tips on sharing configuration via `fc.configureGlobal`, refer to our [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/) page. The rest of this tutorial focuses on the Bun-specific bits.
 :::
 
 ## Your first test
@@ -80,8 +80,8 @@ The example of `decompose` can be extended much further with additional properti
 
 fast-check is not only about testing simple algorithms, it can be extended to much more complex pieces of code, including:
 
-- [checking asynchronous code](/docs/core-blocks/properties/),
-- [detecting race conditions](/docs/tutorials/detect-race-conditions/),
-- [building complex inputs](/docs/core-blocks/arbitraries/primitives/number/), and more.
+- [checking asynchronous code](/docs/reference/properties/),
+- [detecting race conditions](/docs/guides/detect-race-conditions/),
+- [building complex inputs](/docs/reference/arbitraries/primitives/number/), and more.
 
 Our documentation is the best place to start to discover all these capabilities.

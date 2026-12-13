@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-slug: /tutorials/quick-start/
+slug: /get-started/quick-start/
 description: A three-step linear walkthrough — set up a project, write your first property and learn how to read the report fast-check prints on failure.
 ---
 

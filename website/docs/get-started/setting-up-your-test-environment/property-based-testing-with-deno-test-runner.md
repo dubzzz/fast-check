@@ -1,5 +1,5 @@
 ---
-slug: /tutorials/setting-up-your-test-environment/property-based-testing-with-deno-test-runner/
+slug: /get-started/setting-up-your-test-environment/property-based-testing-with-deno-test-runner/
 description: Bring Property-Based Testing capabilities into Deno with fast-check
 sidebar_label: With Deno test runner
 image: /img/socials/fast-check-deno.png
@@ -10,7 +10,7 @@ image: /img/socials/fast-check-deno.png
 Want to start playing with property-based testing in [Deno](https://deno.com/)? Welcome to this short and concise tutorial on integrating fast-check within Deno.
 
 :::info[Runner-agnostic patterns]
-fast-check does not ship a dedicated connector for Deno: you use it the same way you would with any other runner. For the generic sync and async patterns, along with tips on sharing configuration via `fc.configureGlobal`, refer to our [Manual setup](/docs/tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/) page. The rest of this tutorial focuses on the Deno-specific bits.
+fast-check does not ship a dedicated connector for Deno: you use it the same way you would with any other runner. For the generic sync and async patterns, along with tips on sharing configuration via `fc.configureGlobal`, refer to our [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/) page. The rest of this tutorial focuses on the Deno-specific bits.
 :::
 
 ## Your first test
@@ -57,6 +57,6 @@ You've written and executed your first Property-Based Test using the Deno test r
 
 ## Going further
 
-Property-based testing can be leveraged to test complex systems. This snippet was just a simple Hello-World example to give you a basic starting point. Our documentation provides advanced tricks to push the technique further, including [detecting race conditions](/docs/tutorials/detect-race-conditions/) and [finding vulnerabilities](/blog/2023/09/21/detect-prototype-pollution-automatically/).
+Property-based testing can be leveraged to test complex systems. This snippet was just a simple Hello-World example to give you a basic starting point. Our documentation provides advanced tricks to push the technique further, including [detecting race conditions](/docs/guides/detect-race-conditions/) and [finding vulnerabilities](/blog/2023/09/21/detect-prototype-pollution-automatically/).
 
 FizzBuzz alone can also be extended with more properties. You may want to refer to [this article](https://dev.to/dubzzz/advent-of-pbt-2021-day-3-solution-366l) for more ideas.

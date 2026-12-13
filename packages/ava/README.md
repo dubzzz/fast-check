@@ -43,7 +43,7 @@ The property is passed [AVA's `t` argument](https://github.com/avajs/ava/blob/ma
 
 ### `fast-check` Parameters
 
-`testProp` accepts an optional `fc.Parameters` for forwarding custom parameters to `fast-check` ([more](https://fast-check.dev/docs/core-blocks/runners/#assert)).
+`testProp` accepts an optional `fc.Parameters` for forwarding custom parameters to `fast-check` ([more](https://fast-check.dev/docs/reference/runners/#assert)).
 
 ```typescript
 import { testProp, fc } from '@fast-check/ava';

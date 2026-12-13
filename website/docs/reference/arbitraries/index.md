@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-slug: /core-blocks/arbitraries/
+slug: /reference/arbitraries/
 description: Every arbitrary in fast-check is a generator paired with a shrinker. This page explains that contract and helps you pick the right family for your test.
 ---
 
@@ -15,7 +15,7 @@ fast-check groups its built-in arbitraries into four families, each with its own
 - **Combiners** — `oneof`, `option`, `letrec`, `.filter`, `.map`, `.chain` and friends. The functional glue: they take arbitraries as input and return new ones without generating anything themselves.
 - **Fake data** — UUIDs, emails, URLs, filenames and other realistic-shape values for code that branches on format.
 
-A short decision guide: start from a primitive if the value is atomic, a composite if it has a shape you can describe, a combiner when you already have an arbitrary and need to refine it and fake data only when your code cares about the format of a value rather than its raw contents. Anything that does not fit those four buckets lives on the [Others](/docs/core-blocks/arbitraries/others/) page.
+A short decision guide: start from a primitive if the value is atomic, a composite if it has a shape you can describe, a combiner when you already have an arbitrary and need to refine it and fake data only when your code cares about the format of a value rather than its raw contents. Anything that does not fit those four buckets lives on the [Others](/docs/reference/arbitraries/others/) page.
 
 ```mdx-code-block
 import DocCardList from '@theme/DocCardList';

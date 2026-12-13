@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-slug: /tutorials/setting-up-your-test-environment/property-based-testing-with-jest/
+slug: /get-started/setting-up-your-test-environment/property-based-testing-with-jest/
 description: Discover how to configure the integration of Property-Based Testing capabilities within Jest. Learn best practices to setup fast-check for it
 sidebar_label: With Jest
 image: /img/socials/fast-check-jest.png
@@ -13,7 +13,7 @@ Integrating Property Based Testing capabilities within [Jest](https://jestjs.io/
 We recommend two distinct approaches for integrating fast-check with Jest:
 
 1. **Using our Connector Library:** Simplify your integration process with our dedicated connector library: [@fast-check/jest](https://npmx.dev/package/@fast-check/jest). Designed to streamline the setup, this option offers a quick and simple way to leverage fast-check with Jest.
-2. **Manual Integration:** Connect fast-check with Jest without any connector. This option provides ultimate flexibility and control over your testing setup and is covered on our [Manual setup](/docs/tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/) page.
+2. **Manual Integration:** Connect fast-check with Jest without any connector. This option provides ultimate flexibility and control over your testing setup and is covered on our [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/) page.
 
 Both options have their unique benefits and strengths. This guide walks you through the connector-based approach; the manual path is documented in its own page.
 
@@ -112,7 +112,7 @@ You've connected your first asynchronous Property-Based Test within Jest 🚀
 
 :::info[Difference with synchronous predicate]
 
-The only difference is that the predicate function is now asynchronous. Compared to the [Manual setup](/docs/tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/) approach, we don't have to use another set of helpers to run asynchronous checks.
+The only difference is that the predicate function is now asynchronous. Compared to the [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/) approach, we don't have to use another set of helpers to run asynchronous checks.
 
 ```diff
 - test.prop({ s: fc.scheduler() })('should resolve in call order', ({ s }) => {
@@ -129,11 +129,11 @@ For more advanced options and configurations of the connector, explore the [Adva
 
 Prefer full control and do not want to rely on `@fast-check/jest`? fast-check is test runner agnostic and plugs into Jest without any connector.
 
-The generic sync and async patterns, along with the recommended usage of `fc.configureGlobal`, are documented in a single runner-agnostic page: [Manual setup](/docs/tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/). When writing tests the Jest way, you can import `test` and `expect` from [`@jest/globals`](https://jestjs.io/docs/api) (or rely on Jest's global injection).
+The generic sync and async patterns, along with the recommended usage of `fc.configureGlobal`, are documented in a single runner-agnostic page: [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/). When writing tests the Jest way, you can import `test` and `expect` from [`@jest/globals`](https://jestjs.io/docs/api) (or rely on Jest's global injection).
 
 ### Sharing `fc.configureGlobal` with Jest
 
-The most common reason to call `fc.configureGlobal` is to align property-based tests with [Jest's default 5-second timeout](https://jestjs.io/docs/cli#--testtimeoutnumber) via `interruptAfterTimeLimit`. Jest exposes `setupFiles` for this use case — the exact snippet (`jest.config.js` + `jest.setup.js`) is documented in the [Jest section of Global settings](/docs/configuration/global-settings/#jest).
+The most common reason to call `fc.configureGlobal` is to align property-based tests with [Jest's default 5-second timeout](https://jestjs.io/docs/cli#--testtimeoutnumber) via `interruptAfterTimeLimit`. Jest exposes `setupFiles` for this use case — the exact snippet (`jest.config.js` + `jest.setup.js`) is documented in the [Jest section of Global settings](/docs/reference/configuration/global-settings/#jest).
 
 :::warning[Multiple time limits]
 Unlike `@fast-check/jest`, this manual setup does not automatically adapt to command-line or test-level time limits. It will ignore any customized time limit passed via `--testTimeout=<number>` or at test level via `test(label, fn, timeout)`.

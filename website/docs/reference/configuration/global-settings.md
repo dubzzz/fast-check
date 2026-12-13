@@ -1,5 +1,5 @@
 ---
-slug: /configuration/global-settings/
+slug: /reference/configuration/global-settings/
 ---
 
 # Global settings
@@ -8,7 +8,7 @@ Share settings cross runners.
 
 ## Per test settings
 
-By default, the [runners](/docs/core-blocks/runners/) take an [optional argument for extra settings](/docs/api/interfaces/Parameters). Some of these settings can be re-used over-and-over in the same file and across several files.
+By default, the [runners](/docs/reference/runners/) take an [optional argument for extra settings](/docs/api/interfaces/Parameters). Some of these settings can be re-used over-and-over in the same file and across several files.
 
 Example:
 
@@ -59,11 +59,11 @@ You can also fully reset all the global options by calling `resetConfigureGlobal
 :::
 
 :::info[Plugins]
-[Plugins](/docs/core-blocks/plugins/) cannot be shared via `configureGlobal`, they have their own installer: `fc.installGlobalPlugin(myPlugin())`.
+[Plugins](/docs/reference/configuration/plugins/) cannot be shared via `configureGlobal`, they have their own installer: `fc.installGlobalPlugin(myPlugin())`.
 :::
 
 :::warning[Deprecated hooks]
-The `beforeEach`, `afterEach`, `asyncBeforeEach` and `asyncAfterEach` settings have been deprecated in favor of their plugin equivalents. They can be set up via `fc.installGlobalPlugin(fc.beforeEach(fn))`, see [life-cycle plugins](/docs/core-blocks/plugins/life-cycle/).
+The `beforeEach`, `afterEach`, `asyncBeforeEach` and `asyncAfterEach` settings have been deprecated in favor of their plugin equivalents. They can be set up via `fc.installGlobalPlugin(fc.beforeEach(fn))`, see [life-cycle plugins](/docs/reference/configuration/plugins/life-cycle/).
 :::
 
 Resources: [API reference](/docs/api/functions/configureGlobal).  

@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/arbitraries/combiners/string/
+slug: /reference/arbitraries/combiners/string/
 ---
 
 # String
@@ -18,8 +18,8 @@ String matching the passed regex.
 **with:**
 
 - `regex` — _the regex to be matched by produced strings_
-- `maxLength?` — default: `0x7fffffff` [more](/docs/configuration/larger-entries-by-default/#size-explained) — _maximal number of code-points (included)_
-- `size?` — default: `undefined` [more](/docs/configuration/larger-entries-by-default/#size-explained) — _how large should the generated values be?_
+- `maxLength?` — default: `0x7fffffff` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _maximal number of code-points (included)_
+- `size?` — default: `undefined` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _how large should the generated values be?_
 
 **Usages:**
 

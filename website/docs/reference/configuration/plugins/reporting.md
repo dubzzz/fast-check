@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/plugins/reporting/
+slug: /reference/configuration/plugins/reporting/
 ---
 
 # Reporting

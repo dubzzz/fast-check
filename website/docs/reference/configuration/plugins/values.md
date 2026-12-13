@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/plugins/values/
+slug: /reference/configuration/plugins/values/
 ---
 
 # Values

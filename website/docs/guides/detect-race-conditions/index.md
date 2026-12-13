@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-slug: /tutorials/detect-race-conditions/
+slug: /guides/detect-race-conditions/
 description: What's the plan for this tutorial?
 ---
 
@@ -11,7 +11,7 @@ Learn how to detect race conditions in your code through clear and instructive e
 :::tip[Already familiar with race conditions?]
 This tutorial teaches techniques to detect race conditions in code testing, using specific algorithms and tools related to fast-check. It includes examples designed to initially pass the tests, and each section introduces new concepts.
 
-➡️ You already know what are race conditions? **Let's start immediately with [the first section](/docs/tutorials/detect-race-conditions/your-first-race-condition-test/)!** 🚀
+➡️ You already know what are race conditions? **Let's start immediately with [the first section](/docs/guides/detect-race-conditions/your-first-race-condition-test/)!** 🚀
 :::
 
 ## Tutorial structure

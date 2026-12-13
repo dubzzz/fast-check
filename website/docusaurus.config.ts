@@ -79,10 +79,10 @@ const config: Config = {
       items: [
         { to: '/docs/introduction/', label: 'Documentation' },
         {
-          to: '/docs/tutorials/quick-start/basic-setup/',
+          to: '/docs/get-started/quick-start/basic-setup/',
           label: 'Quick Start',
         },
-        { to: '/docs/advanced/', label: 'Guides' },
+        { to: '/docs/guides/', label: 'Guides' },
         { to: '/docs/support-us/', 'aria-label': 'Support us', label: '❤️' },
         { to: '/blog', label: 'Blog', position: 'right' },
         { to: '/docs/api/', label: 'API', position: 'right' },
@@ -129,9 +129,9 @@ const config: Config = {
             { label: 'Documentation', to: '/docs/introduction/' },
             {
               label: 'Quick Start',
-              to: '/docs/tutorials/quick-start/basic-setup/',
+              to: '/docs/get-started/quick-start/basic-setup/',
             },
-            { label: 'Guides', to: '/docs/advanced/' },
+            { label: 'Guides', to: '/docs/guides/' },
           ],
         },
         {

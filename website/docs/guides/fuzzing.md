@@ -1,6 +1,6 @@
 ---
 sidebar_position: 5
-slug: /advanced/fuzzing/
+slug: /guides/fuzzing/
 ---
 
 # Fuzzing

@@ -1,5 +1,5 @@
 ---
-slug: /core-blocks/arbitraries/composites/function/
+slug: /reference/arbitraries/composites/function/
 ---
 
 # Function

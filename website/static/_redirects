@@ -1,6 +1,14 @@
 /new https://stackblitz.com/fork/github/dubzzz/fast-check/tree/main/playground?initialPath=__vitest__/&file=test/basic.test.ts 302!
 /new/ https://stackblitz.com/fork/github/dubzzz/fast-check/tree/main/playground?initialPath=__vitest__/&file=test/basic.test.ts 302!
-/docs/tutorials /docs/introduction/getting-started/ 301
-/docs/tutorials/ /docs/introduction/getting-started/ 301
-/docs/ai-powered-testing /docs/ecosystem/#ai-powered-testing- 301
-/docs/ai-powered-testing/ /docs/ecosystem/#ai-powered-testing- 301
+# Pages moved by the reorganization of the documentation, most specific rules first
+/docs/introduction/getting-started/* /docs/get-started/:splat 301
+/docs/tutorials/quick-start/* /docs/get-started/quick-start/:splat 301
+/docs/tutorials/setting-up-your-test-environment/* /docs/get-started/setting-up-your-test-environment/:splat 301
+/docs/tutorials/detect-race-conditions/* /docs/guides/detect-race-conditions/:splat 301
+/docs/tutorials/* /docs/get-started/:splat 301
+/docs/advanced/* /docs/guides/:splat 301
+/docs/core-blocks/plugins/* /docs/reference/configuration/plugins/:splat 301
+/docs/core-blocks/* /docs/reference/:splat 301
+/docs/configuration/custom-reports/* /docs/extending/custom-reports/:splat 301
+/docs/configuration/* /docs/reference/configuration/:splat 301
+/docs/ai-powered-testing/* /docs/ecosystem/#ai-powered-testing- 301

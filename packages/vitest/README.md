@@ -90,7 +90,7 @@ Vitest's `beforeEach` and `afterEach` hooks are natively integrated into predica
 
 ### Advanced
 
-If you want to forward custom parameters to fast-check, `test.prop` accepts an optional `fc.Parameters` ([more](https://fast-check.dev/docs/core-blocks/runners/#assert)).
+If you want to forward custom parameters to fast-check, `test.prop` accepts an optional `fc.Parameters` ([more](https://fast-check.dev/docs/reference/runners/#assert)).
 
 `@fast-check/vitest` also comes with `.only`, `.skip`, `.todo` and `.concurrent` from vitest. It also accepts more complex ones such as `.concurrent.skip`.
 

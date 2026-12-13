@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2
-slug: /introduction/getting-started/
+slug: /get-started/
 ---
 
 # Getting Started
@@ -72,7 +72,7 @@ describe('properties', () => {
 ```
 
 :::tip[Hands on Property-Based Testing]
-If you want to quickly get started with property-based testing, you may check our tutorials and our [quick start guide](/docs/tutorials/quick-start/basic-setup/).
+If you want to quickly get started with property-based testing, you may check our tutorials and our [quick start guide](/docs/get-started/quick-start/basic-setup/).
 :::
 
 ## Walk through the test

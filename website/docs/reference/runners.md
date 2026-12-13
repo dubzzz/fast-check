@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-slug: /core-blocks/runners/
+slug: /reference/runners/
 ---
 
 # Runners
@@ -57,7 +57,7 @@ The default reporter throws when `failed` is `true` and ignores other outcomes.
 _\*For predicate or plugin failures, `errorInstance` is the value thrown by the predicate or plugin method. It could eventually be `null` if the code throws `null`._
 
 :::info[Plugin reporting]
-See the [custom reports](/docs/configuration/custom-reports/) guide.
+See the [custom reports](/docs/extending/custom-reports/) guide.
 :::
 
 Resources: [API reference](/docs/api/type-aliases/RunDetails).  

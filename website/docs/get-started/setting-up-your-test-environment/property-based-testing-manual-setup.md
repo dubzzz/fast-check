@@ -1,16 +1,16 @@
 ---
 sidebar_position: 0
-slug: /tutorials/setting-up-your-test-environment/property-based-testing-manual-setup/
+slug: /get-started/setting-up-your-test-environment/property-based-testing-manual-setup/
 description: Set up fast-check with any JavaScript or TypeScript test runner. Learn the runner-agnostic patterns for writing synchronous and asynchronous property-based tests
 sidebar_label: Manual setup
 ---
 
 # Property Based Testing — Manual setup
 
-fast-check is designed to be test runner agnostic. You can plug it into any existing test runner without needing a dedicated connector. This page walks through the generic setup that applies whatever runner you use — from runners that do not have a dedicated connector (such as the [Node.js test runner](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-nodejs-test-runner/), [Bun test runner](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-bun-test-runner/), [Deno test runner](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-deno-test-runner/), Mocha, AVA, …) to runners where you prefer full control over connectors like [@fast-check/jest](https://npmx.dev/package/@fast-check/jest) or [@fast-check/vitest](https://npmx.dev/package/@fast-check/vitest).
+fast-check is designed to be test runner agnostic. You can plug it into any existing test runner without needing a dedicated connector. This page walks through the generic setup that applies whatever runner you use — from runners that do not have a dedicated connector (such as the [Node.js test runner](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-nodejs-test-runner/), [Bun test runner](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-bun-test-runner/), [Deno test runner](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-deno-test-runner/), Mocha, AVA, …) to runners where you prefer full control over connectors like [@fast-check/jest](https://npmx.dev/package/@fast-check/jest) or [@fast-check/vitest](https://npmx.dev/package/@fast-check/vitest).
 
 :::tip[Runner has a connector?]
-If you use [Jest](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-jest/) or [Vitest](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-vitest/), we recommend starting with our dedicated connector library — it simplifies integration and handles timeouts and lifecycle for you. The manual setup described here remains a valid alternative whenever you need ultimate flexibility.
+If you use [Jest](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-jest/) or [Vitest](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-vitest/), we recommend starting with our dedicated connector library — it simplifies integration and handles timeouts and lifecycle for you. The manual setup described here remains a valid alternative whenever you need ultimate flexibility.
 :::
 
 ## Install
@@ -51,7 +51,7 @@ You can now run your test with your usual test command.
 You've just written your first Property-Based Test 🚀
 
 :::info[Where does `fc.property` come from?]
-`fc.property` is the standard way to declare a property in fast-check, whether its predicate is synchronous or asynchronous. For a deeper dive into properties, arbitraries, and predicates, refer to the [Properties documentation](/docs/core-blocks/properties/).
+`fc.property` is the standard way to declare a property in fast-check, whether its predicate is synchronous or asynchronous. For a deeper dive into properties, arbitraries, and predicates, refer to the [Properties documentation](/docs/reference/properties/).
 :::
 
 ## Your first asynchronous test
@@ -116,7 +116,7 @@ fc.installGlobalPlugin(
 
 With this setup, fast-check will interrupt any property-based test that exceeds the configured time limit — a useful knob to make sure property-based tests fit within your runner's default timeout.
 
-How you hook this configuration call so it runs before your tests depends on your runner. The [Global settings documentation](/docs/configuration/global-settings/#integration-with-test-frameworks) covers the most common cases (Jest, Mocha, Vitest). Most other runners offer an equivalent mechanism (for example a `--require`/`--import` flag, or a preload option).
+How you hook this configuration call so it runs before your tests depends on your runner. The [Global settings documentation](/docs/reference/configuration/global-settings/#integration-with-test-frameworks) covers the most common cases (Jest, Mocha, Vitest). Most other runners offer an equivalent mechanism (for example a `--require`/`--import` flag, or a preload option).
 
 :::warning[Multiple time limits]
 The global setup documented above does not automatically adapt to command-line or test-level time limits. Unlike connector libraries such as `@fast-check/jest` or `@fast-check/vitest`, it will ignore any customized time limit passed via the runner's CLI or at individual test level.
@@ -126,14 +126,14 @@ The global setup documented above does not automatically adapt to command-line o
 
 Looking for runner-specific integration tips? Head over to the page that matches your setup:
 
-- [With Jest](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-jest/)
-- [With Vitest](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-vitest/)
-- [With the Node.js test runner](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-nodejs-test-runner/)
-- [With the Bun test runner](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-bun-test-runner/)
-- [With the Deno test runner](/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-deno-test-runner/)
+- [With Jest](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-jest/)
+- [With Vitest](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-vitest/)
+- [With the Node.js test runner](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-nodejs-test-runner/)
+- [With the Bun test runner](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-bun-test-runner/)
+- [With the Deno test runner](/docs/get-started/setting-up-your-test-environment/property-based-testing-with-deno-test-runner/)
 
 ## Going further
 
-Now that you have a solid foundation, it's time to delve deeper into the world of property-based testing. Our official documentation covers a range of advanced topics, from [generating custom values](/docs/core-blocks/arbitraries/primitives/number/) tailored to your specific needs to exploring [advanced patterns](/docs/advanced/race-conditions/).
+Now that you have a solid foundation, it's time to delve deeper into the world of property-based testing. Our official documentation covers a range of advanced topics, from [generating custom values](/docs/reference/arbitraries/primitives/number/) tailored to your specific needs to exploring [advanced patterns](/docs/guides/race-conditions/).
 
 By diving into these resources, you'll gain a deeper understanding of fast-check's capabilities and unlock new possibilities for enhancing your testing workflow.

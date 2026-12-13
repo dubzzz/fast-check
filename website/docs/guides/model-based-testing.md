@@ -1,6 +1,6 @@
 ---
 sidebar_position: 2
-slug: /advanced/model-based-testing/
+slug: /guides/model-based-testing/
 ---
 
 # Model based testing
