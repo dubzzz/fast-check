@@ -37,6 +37,12 @@ const textArb = string({ unit: unicode() }); // a string made of graphemes
 
 Values shrink towards graphemes made of fewer and smaller code points. The simplest one is the space. Shrinking also works for values coming without any context such as the ones passed as examples.
 
+## Grapheme definition and locales
+
+`unicode` produces exactly one grapheme as defined by the default rules of [UAX #29](https://www.unicode.org/reports/tr29/), the same for Unicode 15.1, 16.0 and 17.0. Joining N of them gives exactly N graphemes, each one being one of the produced values. Locale tailorings are not supported. Node 22 and later apply none to graphemes: `Intl.Segmenter` gives the same graphemes for every locale.
+
+For instance, UAX #29 mentions that a locale could tailor "ch" into a single grapheme for Slovak. `unicode` may produce `c` and `h`, and joining them gives two graphemes, as `Intl.Segmenter` does for every locale in Node, Slovak included.
+
 ## Graphemes that stay graphemes
 
 The graphemes produced by `unicode` stay unchanged whatever the graphemes around them: joining N of them gives a string made of exactly N graphemes.
