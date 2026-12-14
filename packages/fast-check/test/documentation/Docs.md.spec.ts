@@ -12,7 +12,7 @@ const CommentForArbitraryIndicator = '// Use the arbitrary:';
 const CommentForStatistics = '// Computed statistics for 10k generated values:';
 
 const allPathsFromWebsite = fs
-  .globSync(`./website/docs/core-blocks/arbitraries/**/*.md`, {
+  .globSync(`./website/docs/reference/arbitraries/**/*.md`, {
     withFileTypes: true,
   })
   .filter((fileDescriptor) => fileDescriptor.isFile())

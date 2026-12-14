@@ -8,7 +8,7 @@ slug: /introduction/what-is-property-based-testing/
 Learn the basic concepts behind the approach.
 
 :::tip
-If you are already familiar with property-based testing, you may want to skip straight to the [getting started](/docs/introduction/getting-started) section to see fast-check in action.
+If you are already familiar with property-based testing, you may want to skip straight to the [getting started](/docs/get-started) section to see fast-check in action.
 :::
 
 ## Examples versus properties
@@ -51,4 +51,4 @@ Tests are most useful if they both detect failures and help developers to diagno
 
 ## Next steps
 
-To see how fast-check puts these concepts into action, check out the [getting started](/docs/introduction/getting-started) section of this guide. For a deeper discussion of the motivations behind property-based testing, check out our page on [why property based testing](/docs/introduction/why-property-based).
+To see how fast-check puts these concepts into action, check out the [getting started](/docs/get-started) section of this guide. For a deeper discussion of the motivations behind property-based testing, check out our page on [why property based testing](/docs/introduction/why-property-based).
