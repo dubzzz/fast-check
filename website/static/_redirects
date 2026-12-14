@@ -11,4 +11,5 @@
 /docs/core-blocks/* /docs/reference/:splat 301
 /docs/configuration/custom-reports/* /docs/extending/custom-reports/:splat 301
 /docs/configuration/* /docs/reference/configuration/:splat 301
+/docs/ai-powered-testing/index.md /docs/ecosystem/index.md 301
 /docs/ai-powered-testing/* /docs/ecosystem/#ai-powered-testing- 301
