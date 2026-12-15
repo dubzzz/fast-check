@@ -13,7 +13,7 @@
     "@testing-library/user-event": "^14.6.15",
     "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "fast-check": "workspace:*",
     "happy-dom": "^21.0.4",
     "lodash": "^4.18.1",
