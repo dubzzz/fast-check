@@ -91,6 +91,12 @@ Or as:
 import * as fc from 'fast-check';
 ```
 
+You can automate the move to `import * as fc` with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/defaultImport <path>
+```
+
 ### Move to `asyncProperty`
 
 Starting in 5.x, all properties will behave as `asyncProperty` used to in 4.11.x. As such, our recommendation is to migrate all your usages of `property` to `asyncProperty` while still on 4.x. The move implies considering any assertion call on a previously synchronous property as asynchronous.
@@ -104,6 +110,12 @@ Starting in 5.x, all properties will behave as `asyncProperty` used to in 4.11.x
 ```
 
 If not already the case on your project, we highly recommend toggling ON the [`@typescript-eslint/no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) linting rule in your setup of ESLint or Oxlint. It will help you make sure that all assertions have been properly awaited and that none got missed.
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/propertyToAsyncProperty <path>
+```
 
 ### From `check` to `assert`
 
@@ -126,6 +138,12 @@ The `check` runner was mostly equivalent to `assert` but without any default err
 
 In 4.x, the same diff works with the synchronous `property`, without having to await `assert`. Starting in 5.x, `assert` always has to be awaited, see [Move to `asyncProperty`](#move-to-asyncproperty).
 
+You can automate part of this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/checkToAssert <path>
+```
+
 ### Replace life-cycle hooks with plugins
 
 Properties won't expose `beforeEach` or `afterEach` anymore. Such life-cycle hooks will only be exposed via our newly integrated plugin system.
@@ -144,6 +162,12 @@ In case you were setting them using our global settings, a similar change has to
 -fc.configureGlobal({ beforeEach: setUp, afterEach: tearDown });
 +fc.installGlobalPlugin(fc.beforeEach(setUp));
 +fc.installGlobalPlugin(fc.afterEach(tearDown));
+```
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/lifecyclePlugins <path>
 ```
 
 ### Move to plugins
@@ -190,6 +214,12 @@ await fc.assert(property, {
 
 Each plugin wraps the ones declared after it. In other words, the order above executes life-cycle hooks for every run even the ones skipped by `skipEqualValues`. It does not count the time spent in these life-cycle hooks for `timeout`, exactly as the old syntax did in 4.x.
 
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/runnerPlugins <path>
+```
+
 ### Changes on Unicode string constraints
 
 The deprecated `noUnicodeString` and `withUnicodeString` constraints will finally be dropped in 5.x. Replace them with the corresponding value of `stringUnit`:
@@ -208,6 +238,12 @@ The deprecated `noUnicodeString` and `withUnicodeString` constraints will finall
 +fc.object({ stringUnit: 'binary' });
 ```
 
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/stringUnit <path>
+```
+
 ### Changes on `randomType`
 
 The `randomType` parameter passed to `assert` and other helpers no longer accepts a string. To select a different generator, pass its factory function instead. Add `pure-rand` as a direct dependency of your project if you import it:
@@ -222,3 +258,11 @@ The `randomType` parameter passed to `assert` and other helpers no longer accept
 ```
 
 Please note that the default `randomType` used by fast-check is `xorshift128plus` from pure-rand.
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/randomTypeFactory <path>
+```
+
+```
