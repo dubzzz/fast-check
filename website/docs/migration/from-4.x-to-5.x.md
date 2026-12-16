@@ -398,7 +398,7 @@ The helpers `defaultReportMessage` and `asyncDefaultReportMessage` have also bee
 
 ### Synchronous predicates and `timeout`
 
-The `timeout` plugin had no effect on synchronous predicates. It now marks them as failed when they exceed the limit. Same as before, it still cannot stop them. It reports the failure once the predicate returns.
+The `timeout` plugin had no effect on synchronous predicates. It now marks them as failed when they exceed the limit. As before, it cannot stop them. It only reports the failure once the predicate returns.
 
 ### Replace `infiniteStream` with `iterator`
 
