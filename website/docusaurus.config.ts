@@ -63,14 +63,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    announcementBar: {
-      id: 'v5-preview',
-      content:
-        'You’re reading the preview documentation for fast-check 5.x.<br />' +
-        '<span title="Installing fast-check from npm without a version installs the stable release.">ⓘ</span> ' +
-        '<a href="https://v4.fast-check.dev/">Read the documentation for the stable 4.x release.</a>',
-      isCloseable: true,
-    },
     // Replace with your project's social card
     image: 'img/social.png',
     navbar: {
@@ -86,6 +78,15 @@ const config: Config = {
         { to: '/docs/support-us/', 'aria-label': 'Support us', label: '❤️' },
         { to: '/blog', label: 'Blog', position: 'right' },
         { to: '/docs/api/', label: 'API', position: 'right' },
+        {
+          type: 'dropdown',
+          label: '5.x',
+          position: 'right',
+          items: [
+            { label: '5.x', to: '/docs/introduction/', activeBasePath: '/docs/' },
+            { label: '4.x', href: 'https://v4.fast-check.dev/' },
+          ],
+        },
         {
           href: 'https://bsky.app/profile/fast-check.dev',
           'aria-label': 'Bluesky account',
