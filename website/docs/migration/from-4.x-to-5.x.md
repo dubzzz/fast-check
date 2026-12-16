@@ -29,13 +29,25 @@ npm install --save-dev fast-check@4
 
 Minor releases being backward compatible, this step should not require any change in your code. That said, make sure that your CI still passes.
 
-### Step 2. Run the pre-upgrade codemod from v4
+### Step 2. Run the pre-upgrade codemod
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/preUpgrade <path>
 ```
 
 While still running on 4.x, this codemod applies all the changes of version 5 that 4.x already supports. Patterns it cannot migrate are left unchanged and reported with their location. For any advanced details on what can be done manually at this stage, see [Update to latest v4.x](#update-to-latest-v4x).
+
+### Step 3. Upgrade to 5.x
+
+```bash npm2yarn
+npm install --save-dev fast-check@5
+```
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/minimal <path>
+```
+
+Run both commands before checking your CI. Bumping to v5 not only requires the version of fast-check to be bumped but also some last tiny changes to be performed. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the one that got executed into `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-v5x).
 
 ## Update to latest v4.x
 
