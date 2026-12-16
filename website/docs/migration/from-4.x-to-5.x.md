@@ -59,21 +59,21 @@ This step is optional as your code already works with 5.x. This last codemod pre
 
 ## Update to latest 4.x
 
-Version 5.x of fast-check introduces significant changes including breaking changes. However, many of these changes can be addressed while still running against version 4.x.
+Version 5.x of fast-check introduces significant changes, including breaking changes. However, many of these changes can be addressed while still running against version 4.x.
 
-To ensure a smooth migration to 5.x, we highly recommend you to first upgrading to the latest release of 4.x. Then, review and address the following deprecation notices to align your codebase with supported patterns. And finally jump to [next section](#update-to-v5x) to deal with the last remaining changes not addressable from 4.x.
+To ensure a smooth migration to 5.x, we highly recommend first upgrading to the latest release of 4.x. Then, review and address the following deprecation notices to align your codebase with supported patterns. And finally, jump to the [next section](#update-to-5x) to deal with the last remaining changes not addressable from 4.x.
 
-So the very first part is to make sure you run against the last release of 4.x, it can be achieved by running the following command:
+So the very first step is to make sure you run against the latest release of 4.x. It can be achieved by running the following command:
 
 ```bash npm2yarn
 npm install --save-dev fast-check@4
 ```
 
-Once there follow the steps below.
+Once there, follow the steps below.
 
 ### Replace default imports
 
-Default imports are not available anymore. Everything has to go through named imports. As such one have to rewrite:
+Default imports are not available anymore in 5.x. Everything has to go through named or namespace imports. As such, you have to rewrite:
 
 ```ts
 import fc from 'fast-check';
@@ -93,7 +93,7 @@ import * as fc from 'fast-check';
 
 ### Move to `asyncProperty`
 
-Starting in 5.x, all properties will behave as `asyncProperty` used to be in 4.11.x. As such, our recommendation is to migrate all your usages of `property` to `asyncProperty` from 4.x. The move implies considering any assertion call on a previously synchronous property to be asynchronous.
+Starting in 5.x, all properties will behave as `asyncProperty` used to in 4.11.x. As such, our recommendation is to migrate all your usages of `property` to `asyncProperty` while still on 4.x. The move implies considering any assertion call on a previously synchronous property as asynchronous.
 
 ```diff
 -test('my property', () => {
@@ -103,16 +103,16 @@ Starting in 5.x, all properties will behave as `asyncProperty` used to be in 4.1
  });
 ```
 
-If not already the case on your project, we highly recommend you to toggle ON the [`@typescript-eslint/no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) linting rule on your setup of ESLint or Oxlint. It would help you into making sure that all assertions have been properly awaited and that none got missed.
+If not already the case on your project, we highly recommend toggling ON the [`@typescript-eslint/no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/) linting rule in your setup of ESLint or Oxlint. It will help you make sure that all assertions have been properly awaited and that none got missed.
 
 ### From `check` to `assert`
 
-The `check` runner was mostly an equivalent of `assert` but without any default error handling. To reduce our API surface and simplify the understanding of the library, we dropped `check` helper in 5.0.0. But you can still have `check` back using this kind of diff:
+The `check` runner was mostly equivalent to `assert` but without any default error handling. To reduce our API surface and simplify the understanding of the library, we dropped the `check` helper in 5.0.0. But you can still have `check` back using this kind of diff:
 
 ```diff
--const out = fc.check(property);
-+let out!: fc.RunDetails<ReturnType<typeof property.generate>['value']>;
-+fc.assert(property, {
+-const out = await fc.check(fc.asyncProperty(fc.integer(), predicate));
++let out!: fc.RunDetails<[number]>;
++await fc.assert(fc.asyncProperty(fc.integer(), predicate), {
 +  noDefaultPlugins: true,
 +  plugins: [
 +    () => ({
@@ -124,9 +124,11 @@ The `check` runner was mostly an equivalent of `assert` but without any default 
 +});
 ```
 
+In 4.x, the same diff works with the synchronous `property`, without having to await `assert`. Starting in 5.x, `assert` always has to be awaited, see [Move to `asyncProperty`](#move-to-asyncproperty).
+
 ### Replace life-cycle hooks with plugins
 
-Properties won't expose anymore any `beforeEach` or `afterEach`. Such life-cycle hooks will only be exposed via our newly integrated plugins system.
+Properties won't expose `beforeEach` or `afterEach` anymore. Such life-cycle hooks will only be exposed via our newly integrated plugin system.
 
 ```diff
  await fc.assert(
@@ -146,7 +148,7 @@ In case you were setting them using our global settings, a similar change has to
 
 ### Move to plugins
 
-But our plugins are not limited to life-cycle hooks. Many other parameters have been exposed and migrated from bare parameters passed to the `assert` or `configureGlobal` calls to built-in plugins.
+But our plugins are not limited to life-cycle hooks. Many other options have been migrated from bare parameters passed to the `assert` or `configureGlobal` calls to built-in plugins.
 
 Here is a mapping from parameter name to plugin equivalent:
 
@@ -168,13 +170,29 @@ Here is the diff that you'd have to apply for an inline defined `timeout`:
  });
 ```
 
-While doing the move, if you want to be as close as possible to the previous behavior we highly recommend you to be aware that previously parameters were executed in a precise order that you can tweak today. As such `plugins: [fc.timeout(1000), fc.skipEqualValues()]` is not the same as `plugins: [fc.skipEqualValues(), fc.timeout(1000)]` but `timeout: 1000, skipEqualValues: true` and `skipEqualValues: true, timeout: 1000` were fully the same.
+While doing the move, if you want to be as close as possible to the previous behavior, you should be aware that parameters were previously executed in a precise order that you can now tweak. As such, `plugins: [fc.timeout(1000), fc.skipEqualValues()]` is not the same as `plugins: [fc.skipEqualValues(), fc.timeout(1000)]`, while `timeout: 1000, skipEqualValues: true` and `skipEqualValues: true, timeout: 1000` were exactly the same.
 
-(tell more about relative ordering with everything enabled including life-cycle hooks)
+With everything enabled, including life-cycle hooks, the order matching the one of 4.x is:
+
+```ts
+await fc.assert(property, {
+  plugins: [
+    fc.beforeEach(setUp),
+    fc.afterEach(tearDown),
+    fc.ignoreEqualValues(),
+    fc.skipEqualValues(),
+    fc.interruptAfterTimeLimit(60_000),
+    fc.unbiased(),
+    fc.timeout(1000),
+  ],
+});
+```
+
+Each plugin wraps the ones declared after it. In other words, the order above executes life-cycle hooks for every run even the ones skipped by `skipEqualValues`. It does not count the time spent in these life-cycle hooks for `timeout`, exactly as the old syntax did in 4.x.
 
 ### Changes on Unicode string constraints
 
-The deprecated `noUnicodeString` and `withUnicodeString` constraints will finally be dropped from 5.x. Replace them with their corresponding value of `stringUnit`:
+The deprecated `noUnicodeString` and `withUnicodeString` constraints will finally be dropped in 5.x. Replace them with the corresponding value of `stringUnit`:
 
 ```diff
 -fc.json({ noUnicodeString: false });
