@@ -115,33 +115,6 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/propertyToAsyncProperty <path>
 ```
 
-### Replace `check` with `assert`
-
-The `check` runner was mostly equivalent to `assert` but without any default error handling. To reduce our API surface and simplify the understanding of the library, we dropped the `check` helper in 5.0.0. But you can still have `check` back using this kind of diff:
-
-```diff
--const out = await fc.check(fc.asyncProperty(fc.integer(), predicate));
-+let out!: fc.RunDetails<[number]>;
-+await fc.assert(fc.asyncProperty(fc.integer(), predicate), {
-+  noDefaultPlugins: true,
-+  plugins: [
-+    () => ({
-+      onAllRunsComplete(result) {
-+        out = result;
-+      },
-+    }),
-+  ],
-+});
-```
-
-In 4.x, the same diff works with the synchronous `property`, without having to await `assert`. Starting in 5.x, `assert` always has to be awaited, see [Move to `asyncProperty`](#move-to-asyncproperty).
-
-You can automate part of this change with the following codemod:
-
-```bash npm2yarn
-npx @fast-check/codemod@latest v5/checkToAssert <path>
-```
-
 ### Replace life-cycle hooks
 
 Properties won't expose `beforeEach` or `afterEach` anymore. Such life-cycle hooks will only be exposed via our newly integrated plugin system.
@@ -249,6 +222,33 @@ You can automate this change with the following codemod:
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/runnerPlugins <path>
+```
+
+### Replace `check` with `assert`
+
+The `check` runner was mostly equivalent to `assert` but without any default error handling. To reduce our API surface and simplify the understanding of the library, we dropped the `check` helper in 5.0.0. But you can still have `check` back using this kind of diff:
+
+```diff
+-const out = await fc.check(fc.asyncProperty(fc.integer(), predicate));
++let out!: fc.RunDetails<[number]>;
++await fc.assert(fc.asyncProperty(fc.integer(), predicate), {
++  noDefaultPlugins: true,
++  plugins: [
++    () => ({
++      onAllRunsComplete(result) {
++        out = result;
++      },
++    }),
++  ],
++});
+```
+
+In 4.x, the same diff works with the synchronous `property`, without having to await `assert`. Starting in 5.x, `assert` always has to be awaited, see [Move to `asyncProperty`](#move-to-asyncproperty).
+
+You can automate part of this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/checkToAssert <path>
 ```
 
 ### Move to `stringUnit`
@@ -359,6 +359,10 @@ Predicates now receive an execution context after the generated values. You only
 +fc.property(fc.string(), (value) => isValid(value));
 ```
 
+### `timeout` on sync predicates
+
+The `timeout` plugin had no effect on synchronous predicates. It now marks them as failed when they exceed the limit. As before, it cannot stop them. It only reports the failure once the predicate returns.
+
 ### Changes on `sample`
 
 The `sample` runner is now asynchronous. Its signature is closer to the one of `assert`. As such, you have to await it. When customizing it, you also have to pass its options as an object instead.
@@ -420,10 +424,6 @@ In case you were setting it using our global settings, a similar change has to b
 
 The helpers `defaultReportMessage` and `asyncDefaultReportMessage` have also been dropped. If you were using them to report failures, use `defaultReporter` instead.
 
-### `timeout` on sync predicates
-
-The `timeout` plugin had no effect on synchronous predicates. It now marks them as failed when they exceed the limit. As before, it cannot stop them. It only reports the failure once the predicate returns.
-
 ### Replace `infiniteStream`
 
 The `infiniteStream` arbitrary is now called `iterator` and may also generate finite iterators, including empty ones. To preserve the previous behavior, you have to ask for infinite ones only:
@@ -447,6 +447,14 @@ Bigints are not opt-in anymore for `falsy`. As such, `0n` is now always part of 
 ### Bigint typed arrays
 
 As soon as `withTypedArray` is enabled, `object` and `anything` can now generate `BigInt64Array` and `BigUint64Array`, even without `withBigInt`.
+
+### Altered globals
+
+In the past, fast-check captured the globals and built-in methods it relies on, to resist tests altering them. Most of these captures have been dropped. If your tests may alter globals, we recommend [`@fast-check/poisoning`](https://npmx.dev/package/@fast-check/poisoning) to detect it and restore them.
+
+### Fewer runtime checks
+
+We removed runtime checks already covered by our typings. Make sure your code respects our type definitions, otherwise fast-check may silently run with broken inputs.
 
 ### Custom reporters
 
@@ -504,14 +512,6 @@ Plugins defining `decorateRun` have to forward the execution context, as predica
 +  decorateRun: (nestedRun) => (value, executionContext) => nestedRun(value, executionContext),
  });
 ```
-
-### Altered globals
-
-In the past, fast-check captured the globals and built-in methods it relies on, to resist tests altering them. Most of these captures have been dropped. If your tests may alter globals, we recommend [`@fast-check/poisoning`](https://npmx.dev/package/@fast-check/poisoning) to detect it and restore them.
-
-### Fewer runtime checks
-
-We removed runtime checks already covered by our typings. Make sure your code respects our type definitions, otherwise fast-check may silently run with broken inputs.
 
 ## Drop deprecated APIs
 
