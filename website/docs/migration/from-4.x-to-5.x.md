@@ -47,7 +47,7 @@ npm install --save-dev fast-check@5
 npx @fast-check/codemod@latest v5/minimal <path>
 ```
 
-Run both commands before checking your CI. Bumping to v5 not only requires the version of fast-check to be bumped but also some last tiny changes to be performed. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the one that got executed into `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-v5x).
+Run both commands before checking your CI. Upgrading to v5 requires a few last changes on top of the version bump. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the ones already applied by `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-v5x).
 
 ## Update to latest v4.x
 
