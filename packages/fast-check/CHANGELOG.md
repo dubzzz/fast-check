@@ -1,7 +1,7 @@
 # 5.0.0
 
 _One `property` for sync and async plus a lighter core powered by plugins_
-[[Code](https://github.com/dubzzz/fast-check/tree/v5.0.0)][[Diff](https://github.com/dubzzz/fast-check/compare/v4.11.0...v5.0.0)]
+[[Code](https://github.com/dubzzz/fast-check/tree/v5.0.0)][[Diff](https://github.com/dubzzz/fast-check/compare/v4.10.1...v5.0.0)]
 
 The simplest migration guide to v5 is probably [here](https://fast-check.dev/docs/migration-guide/from-4.x-to-5.x/).
 
