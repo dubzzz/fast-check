@@ -25,13 +25,11 @@ export function prepareSamplingCall(
     return;
   }
 
-  const input = path.get('arguments', 0);
-  const factory = constantInputNamedFactory(j, input);
+  // Only a fast-check call establishes the kind of input. A name does not: a parameter named `arb` can receive a
+  // property, whose predicate v5 runs unless noPredicateExecution is set.
+  const factory = constantInputNamedFactory(j, path.get('arguments', 0));
   if (factory !== undefined) {
     return { result, property: isPropertyFactory(factory) };
-  }
-  if (j.Identifier.check(input.node) && /^arb|arb$/i.test(input.node.name) && !/prop/i.test(input.node.name)) {
-    return { result, property: false };
   }
 
   report(

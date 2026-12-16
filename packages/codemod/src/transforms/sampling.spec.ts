@@ -138,22 +138,25 @@ describe('prepareSamplingCall', () => {
   });
 
   it.each([
-    { name: 'arbValue', expected: false },
-    { name: 'valueArb', expected: false },
-    { name: 'ARB', expected: false },
-    { name: 'arbProperty', expected: undefined },
-    { name: 'propertyArb', expected: undefined },
-    { name: 'value', expected: undefined },
-  ] as const)('should infer arbitrary input from $name only when unambiguous', ({ name, expected }) => {
+    'sample(arb);',
+    'sample(arbValue);',
+    'sample(valueArb);',
+    'import { userArb } from "./arbitraries"; sample(userArb);',
+    'async function helper(arb) { sample(arb); }',
+    'const arb = makeArbitrary(); sample(arb);',
+  ])('should report the input of %s since its name does not establish its kind', (source) => {
     // Arrange
-    const call = findCall(j(`sample(${name});`));
+    const call = findCall(j(source), 'sample');
     const report = vi.fn();
 
     // Act
     const sample = prepareSamplingCall(j, call, 'test.ts', 'sample', report);
 
     // Assert
-    expect(sample?.property).toBe(expected);
-    expect(report).toHaveBeenCalledTimes(expected === undefined ? 1 : 0);
+    expect(sample?.result.argument).toBe(call.node);
+    expect(sample?.property).toBeUndefined();
+    expect(report.mock.calls).toEqual([
+      [call.node, 'If the sample input is a property, set noPredicateExecution to true.'],
+    ]);
   });
 });

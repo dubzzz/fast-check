@@ -172,7 +172,7 @@ This codemod moves local runner options and custom reporters into plugins. For a
 
 **What is doing this codemod?**
 
-This codemod awaits sampling and sets `noPredicateExecution: true` for property inputs so sampling still generates values without running the predicate. When the input is unclear, it still adds `await` and reports the call for review.
+This codemod awaits sampling and sets `noPredicateExecution: true` for property inputs so sampling still generates values without running the predicate. When no fast-check call in the file shows whether the input is a property, as for a parameter or an import whatever its name, it still adds `await` and reports the call for review.
 
 **Example of code change:**
 
@@ -187,7 +187,7 @@ This codemod awaits sampling and sets `noPredicateExecution: true` for property 
 
 **What is doing this codemod?**
 
-This codemod awaits statistics and logs the result using the original logger when supplied. For property inputs it skips predicate execution and adapts the classifier to receive separate arguments. When the input is unclear, it still awaits and logs the result, preserves the classifier, and reports the call for review.
+This codemod awaits statistics and logs the result using the original logger when supplied. For property inputs it skips predicate execution and adapts the classifier to receive separate arguments. When no fast-check call in the file shows whether the input is a property, as for a parameter or an import whatever its name, it still awaits and logs the result, preserves the classifier, and reports the call for review.
 
 **Example of code change:**
 
