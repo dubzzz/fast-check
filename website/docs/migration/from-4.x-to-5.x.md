@@ -265,4 +265,113 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/randomTypeFactory <path>
 ```
 
+## Update to 5.x
+
+After applying the recommendations for migrating to the latest 4.x, it's time for 5.x. You can mode to it by running the following command:
+
+```bash npm2yarn
+npm install --save-dev fast-check@5
+```
+
+But you may not be done yet! Part of the breaking changes coming in 5.x cannot be patched from 4.x and require a dedicated handling.
+
+### Always await `assert`
+
+Normally this one has already been treated if you carefully followed [Move to `asyncProperty`](#move-to-asyncproperty) in the previous section.
+
+Starting in 5.0.0, the `assert` runner returns a `Promise<void>`.
+
+```diff
+-test('checks the property', () => {
+-  fc.assert(fc.property(fc.integer(), predicate));
++test('checks the property', async () => {
++  await fc.assert(fc.property(fc.integer(), predicate));
+ });
+```
+
+### Changes on `sample`
+
+Starting in 5.x, the `sample` runner is asynchronous. Its signature is closer from the one of `assert`. As such, you have to await it and when customizing it passs its options as an object instead:
+
+```diff
+-const values = fc.sample(fc.integer(), 10);
++const values = await fc.sample(fc.integer(), { numRuns: 10 });
+```
+
+Its behavior has been re-aligned with `assert`. As such it also executes plugins. The qsame as with `assert` you can opt-out from running them by passing: `noGlobalPlugins: true`.
+
+The sampling behavior of properties has been slighty changed as now sampling will run the property. If you wan to preserve the past behavior you have to explicitely ask for it as show below:
+
+```diff
+-const values = fc.sample(property);
++const values = await fc.sample(property, { noPredicateExecution: true });
+```
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/sample <path>
+```
+
+### Changes on `statistics`
+
+The `statistics` runner received the same changes as [`sample`](#changes-on-sample). On top of them, it does not print anything anymore. It returns the statistics and lets you print them with `logStatistics`:
+
+```diff
+-fc.statistics(fc.integer(), classify, { numRuns: 1000, logger: myLogger });
++const stats = await fc.statistics(fc.integer(), classify, { numRuns: 1000 });
++fc.logStatistics(stats, myLogger);
+```
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/statistics <path>
+```
+
+### Configure default error reporting through its plugin
+
+Starting in 5.x, `includeErrorInReport` is not a parameter of `assert` anymore. It has been moved to the `defaultReporter` plugin:
+
+```diff
+ await fc.assert(property, {
+-  includeErrorInReport: true,
++  noDefaultPlugins: true,
++  plugins: [fc.defaultReporter({ includeErrorInReport: true })],
+ });
+```
+
+In case you were setting it using our global settings, a similar change has to be applied:
+
+```diff
+-fc.configureGlobal({ includeErrorInReport: true });
++fc.installGlobalPlugin(fc.defaultReporter({ includeErrorInReport: true }));
+```
+
+The helpers `defaultReportMessage` and `asyncDefaultReportMessage` have also been dropped. If you were using them to report failures, use `defaultReporter` instead.
+
+### Replace `infiniteStream` with `iterator`
+
+Starting in 5.x, `infiniteStream` has been renamed to `iterator` and may also generate finite iterators, including empty ones. To preserve the previous behavior, you have to ask for infinite ones only:
+
+```diff
+-fc.infiniteStream(fc.integer());
++fc.iterator(fc.integer(), { minLength: Number.POSITIVE_INFINITY });
+```
+
+Please note that the generated values are now native iterators. Code relying on the methods of our former `Stream` may have to be adapted.
+
+### Bigint values in `falsy`
+
+Starting in 5.x, `falsy` always generates `0n`. If having bigints is an issue in your code, you have to switch to the inlined equivalent version of `falsy`:
+
+```diff
+-fc.falsy();
++fc.constantFrom(false, null, undefined, 0, '', Number.NaN);
+```
+
+### Bigint values in `object` and `anything`
+
+Starting in 5.x, `object` and `anything` generate `BigInt64Array` and `BigUint64Array` as soon as `withTypedArray` is enabled, even without `withBigInt`.
+
 ```
