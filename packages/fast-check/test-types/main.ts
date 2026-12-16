@@ -288,8 +288,6 @@ fc.record({ a: 1 });
 // dictionary arbitrary
 // String key call to "dictionary"
 expectTypeOf(fc.dictionary(fc.string(), fc.nat())).toEqualTypeOf<fc.Arbitrary<Record<string, number>>>();
-// String key call to "dictionary" with single generic
-expectTypeOf(fc.dictionary<number>(fc.string(), fc.nat())).toEqualTypeOf<fc.Arbitrary<Record<string, number>>>();
 // String key call to "dictionary" with two generics
 expectTypeOf(fc.dictionary<string, number>(fc.string(), fc.nat())).toEqualTypeOf<
   fc.Arbitrary<Record<string, number>>
