@@ -31,7 +31,7 @@
   },
   "homepage": "https://fast-check.dev/",
   "engines": {
-    "node": ">=12.17.0"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "pure-rand": "^8.0.0"
