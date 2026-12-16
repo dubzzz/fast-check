@@ -519,7 +519,7 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
     fs.writeFile(
       vitestConfigPath,
       `import { defineConfig } from 'vite';\n` +
-        `export default defineConfig({ test: { include: ['${specFileName}'], }, });`,
+        `export default defineConfig({ test: { include: ['${specFileName}'], server: { deps: { external: [/lib.(fast-check|vitest-fast-check)\\.js$/] } } }, });`,
     ),
   ]);
 
@@ -528,13 +528,16 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
 
 // Environment with AI agent env vars removed so that vitest uses its default reporter
 // instead of the AgentReporter (which strips verbose test result markers).
-const vitestEnv = Object.fromEntries(
-  Object.entries(process.env).filter(
-    ([key]) =>
-      !['AI_AGENT', 'AUGMENT_AGENT', 'CLAUDE_CODE', 'CLAUDECODE', 'CODEX_SANDBOX', 'CODEX_THREAD_ID'].includes(key) &&
-      !['CURSOR_AGENT', 'GEMINI_CLI', 'GOOSE_PROVIDER', 'OPENCODE', 'REPL_ID'].includes(key),
+const vitestEnv = {
+  ...Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) =>
+        !['AI_AGENT', 'AUGMENT_AGENT', 'CLAUDE_CODE', 'CLAUDECODE', 'CODEX_SANDBOX', 'CODEX_THREAD_ID'].includes(key) &&
+        !['CURSOR_AGENT', 'GEMINI_CLI', 'GOOSE_PROVIDER', 'OPENCODE', 'REPL_ID'].includes(key),
+    ),
   ),
-);
+  NODE_COMPILE_CACHE: path.join(generatedTestsDirectory, '.node-compile-cache'),
+};
 
 async function runSpec(specDirectory: string, options?: { allowOnly?: boolean }): Promise<string> {
   try {

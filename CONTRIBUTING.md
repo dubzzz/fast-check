@@ -257,7 +257,7 @@ The spec is responsible to check that the typings are correct. It also ensures t
 
 - Provide a minimal JSDoc on top of your new arbitrary and use the `/** @internal */` tag to hide internals - otherwise they would get published into the generated documentation
 
-- Add the arbitrary into the list of Built-in Arbitraries - see https://fast-check.dev/docs/core-blocks/arbitraries/
+- Add the arbitrary into the list of Built-in Arbitraries - see https://fast-check.dev/docs/reference/arbitraries/
 
 ## Can I use AI?
 

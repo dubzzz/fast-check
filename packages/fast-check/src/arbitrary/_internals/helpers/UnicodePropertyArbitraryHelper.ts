@@ -1,6 +1,8 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
-import { mapToConstant } from '../../mapToConstant.js';
+import { nat } from '../../nat.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
+import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
+import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
 import { convertGraphemeRangeToMapToConstantEntry } from './GraphemeRangesHelpers.js';
 import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
 
@@ -38,25 +40,38 @@ function extractRangesForProperty(propertySpec: string, negative: boolean): Grap
   return ranges;
 }
 
-const cache = new Map<string, GraphemeRange[]>();
-
-function extractRangesForPropertyOrFromCache(propertySpec: string, negative: boolean): GraphemeRange[] {
-  const cacheKey = `${negative ? 'P' : 'p'}:${propertySpec}`;
-  const cachedRanges = cache.get(cacheKey);
-  if (cachedRanges !== undefined) {
-    return cachedRanges;
-  }
+function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arbitrary<string> | null {
   const ranges = extractRangesForProperty(propertySpec, negative);
-  cache.set(cacheKey, ranges);
-  return ranges;
+  if (ranges.length === 0) {
+    return null;
+  }
+  const entries = ranges.map((range) => convertGraphemeRangeToMapToConstantEntry(range));
+  let numChoices = 0;
+  for (const entry of entries) {
+    numChoices += entry.num;
+  }
+  return nat({ max: numChoices - 1 }).map(
+    indexToMappedConstantMapperFor(entries),
+    indexToCodePointRangesUnmapperFor(ranges),
+  );
 }
+
+const cache = new Map<string, Arbitrary<string> | null>();
 
 /**
  * Build an arbitrary producing characters matching a Unicode property (`\p{…}` / `\P{…}`).
  */
 export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbitrary<string> {
   const spec = getPropertySpec(astNode);
-  const ranges = extractRangesForPropertyOrFromCache(spec, astNode.negative);
-  const rangeEntries = ranges.map((range) => convertGraphemeRangeToMapToConstantEntry(range));
-  return mapToConstant(...rangeEntries);
+  const escape = astNode.negative ? 'P' : 'p';
+  const cacheKey = `${escape}:${spec}`;
+  let arbitrary = cache.get(cacheKey);
+  if (arbitrary === undefined) {
+    arbitrary = buildArbitraryForProperty(spec, astNode.negative);
+    cache.set(cacheKey, arbitrary);
+  }
+  if (arbitrary === null) {
+    throw new Error(`No character matches the Unicode property \\${escape}{${spec}}`);
+  }
+  return arbitrary;
 }

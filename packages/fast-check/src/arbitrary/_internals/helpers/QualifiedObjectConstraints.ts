@@ -92,8 +92,7 @@ export interface ObjectConstraints {
    */
   withDate?: boolean;
   /**
-   * Also generate typed arrays in: (Uint|Int)(8|16|32)Array and Float(32|64)Array
-   * Remark: no typed arrays made of bigint
+   * Also generate typed arrays in: (Uint|Int)(8|16|32)Array, Uint8ClampedArray, Float(32|64)Array and Big(Int|Uint)64Array
    * @defaultValue false
    * @remarks Since 2.9.0
    */

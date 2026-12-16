@@ -35,11 +35,11 @@
   },
   "devDependencies": {
     "@fast-check/vitest": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "fast-check": "workspace:*",
-    "rolldown": "^1.4.0",
+    "rolldown": "^1.5.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "keywords": [
