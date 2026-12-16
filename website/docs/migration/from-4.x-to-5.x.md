@@ -396,18 +396,18 @@ As soon as `withTypedArray` is enabled, `object` and `anything` can now generate
 
 ## Drop deprecated APIs
 
-Some APIs are deprecated as soon as you land on 5.x. But they will still work for the whole life of 5.x. They may be removed in a future major version.
+Some APIs are deprecated as soon as you land on 5.x. They will still work for the whole life of 5.x, but they may be removed in a future major version.
 
 ### Replace `asyncProperty` with `property`
 
-Since 5.x, `asyncProperty` is just an alias of `property`. Both accept synchronous and asynchronous predicates. As such `asyncProperty` does not make much sense now.
+Since 5.x, `asyncProperty` is just an alias of `property`. Both accept synchronous and asynchronous predicates. As such, `asyncProperty` does not make much sense anymore.
 
 ```diff
 -await fc.assert(fc.asyncProperty(arb, predicate));
 +await fc.assert(fc.property(arb, predicate));
 ```
 
-This also reverts the renaming made while on 4.x, see [...put name...](#move-to-asyncproperty) for why it was needed. ...tell that we did that renaiming on v4 as users having the https://typescript-eslint.io/rules/await-thenable/ would have troubled if we asked them to add await to each assert on sync property as it would have been raised as a lint error, as such we went for the all to asyncProperty then back to property
+The diff shown above somehow reverts the renaming made while on 4.x, see [Move to `asyncProperty`](#move-to-asyncproperty). We decided to go through `asyncProperty` because `assert` does not return any promise for synchronous properties in 4.x. Awaiting it directly would have been reported as an error for users of the [`@typescript-eslint/await-thenable`](https://typescript-eslint.io/rules/await-thenable/) linting rule. Proposing a move to `asyncProperty` was a smoother choice with an explicit flagging of what has been migrated or not.
 
 You can automate this change with the following codemod:
 
