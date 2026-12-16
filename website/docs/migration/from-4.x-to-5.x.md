@@ -7,7 +7,7 @@ slug: /migration-guide/from-4.x-to-5.x/
 
 Simple migration guide to fast-check v5 starting from fast-check v4
 
-## Changes in minimal requirements
+## Minimal requirements
 
 | Name                     | New requirement | Previous requirement |
 | ------------------------ | --------------- | -------------------- |
@@ -19,7 +19,7 @@ Simple migration guide to fast-check v5 starting from fast-check v4
 
 If you are lucky enough, these steps should make the migration just a matter of executing a few commands. At each step of this quick migration path, we highly recommend reviewing, then committing your work and finally confirming that all your CI still passes. This simplified migration path can help you do most of the required changes. But you can still switch to the detailed sections below at any step.
 
-### Step 1. Bump to the latest 4.x
+### Step 1. Bump to latest 4.x
 
 ```bash npm2yarn
 npm install --save-dev fast-check@4
@@ -27,13 +27,13 @@ npm install --save-dev fast-check@4
 
 Minor releases being backward compatible, this step should not require any change in your code. That said, make sure that your CI still passes.
 
-### Step 2. Run the pre-upgrade codemod
+### Step 2. Prepare for 5.x
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/preUpgrade <path>
 ```
 
-While still running on 4.x, this codemod applies all the changes of version 5 that 4.x already supports. Patterns it cannot migrate are left unchanged and reported with their location. For any advanced details on what can be done manually at this stage, see [Update to latest v4.x](#update-to-latest-4x).
+While still running on 4.x, this codemod applies all the changes of version 5 that 4.x already supports. Patterns it cannot migrate are left unchanged and reported with their location. For any advanced details on what can be done manually at this stage, see [Update to latest 4.x](#update-to-latest-4x).
 
 ### Step 3. Upgrade to 5.x
 
@@ -45,7 +45,7 @@ npm install --save-dev fast-check@5
 npx @fast-check/codemod@latest v5/minimal <path>
 ```
 
-Run both commands before checking your CI. Upgrading to v5 requires a few last changes on top of the version bump. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the ones already applied by `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-5x).
+Run both commands before checking your CI. Upgrading to v5 requires a few last changes on top of the version bump. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the ones already applied by `v5/preUpgrade`. For more details, see [Update to 5.x](#update-to-5x).
 
 ### Step 4. Drop deprecated APIs
 
@@ -115,7 +115,7 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/propertyToAsyncProperty <path>
 ```
 
-### From `check` to `assert`
+### Replace `check` with `assert`
 
 The `check` runner was mostly equivalent to `assert` but without any default error handling. To reduce our API surface and simplify the understanding of the library, we dropped the `check` helper in 5.0.0. But you can still have `check` back using this kind of diff:
 
@@ -142,7 +142,7 @@ You can automate part of this change with the following codemod:
 npx @fast-check/codemod@latest v5/checkToAssert <path>
 ```
 
-### Replace life-cycle hooks with plugins
+### Replace life-cycle hooks
 
 Properties won't expose `beforeEach` or `afterEach` anymore. Such life-cycle hooks will only be exposed via our newly integrated plugin system.
 
@@ -168,7 +168,7 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/lifecyclePlugins <path>
 ```
 
-### Move to plugins
+### Replace runner parameters
 
 But our plugins are not limited to life-cycle hooks. Many other options have been migrated from bare parameters passed to the `assert` or `configureGlobal` calls to built-in plugins.
 
@@ -231,7 +231,7 @@ The `skipAllAfterTimeLimit` parameter will be dropped in 5.x without any strict 
 
 Without `failOnInterrupt: true`, reaching the limit is not a failure as long as at least one run succeeded and none failed.
 
-### Replace `reporter` and `asyncReporter`
+### Move reporters to plugins
 
 The `reporter` and `asyncReporter` parameters are not available anymore in 5.x. As such, you have to move your reporter into a plugin:
 
@@ -251,7 +251,7 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/runnerPlugins <path>
 ```
 
-### Changes on Unicode string constraints
+### Move to `stringUnit`
 
 The deprecated `noUnicodeString` and `withUnicodeString` constraints will finally be dropped in 5.x. Replace them with the corresponding value of `stringUnit`:
 
@@ -275,7 +275,7 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/stringUnit <path>
 ```
 
-### Changes on `randomType`
+### Drop `randomType` strings
 
 The `randomType` parameter passed to `assert` and other helpers no longer accepts a string. To select a different generator, pass its factory function instead. Add `pure-rand` as a direct dependency of your project if you import it:
 
@@ -350,7 +350,7 @@ The `assert` runner now always returns a `Promise<void>`.
  });
 ```
 
-### Extra argument passed to predicates
+### Extra predicate argument
 
 Predicates now receive an execution context after the generated values. You only have to care about it if your predicate uses rest parameters, `arguments` or optional parameters:
 
@@ -399,7 +399,7 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/statistics <path>
 ```
 
-### Configure default error reporting through its plugin
+### Default error reporting
 
 The `includeErrorInReport` parameter has been moved from `assert` to the `defaultReporter` plugin:
 
@@ -420,11 +420,11 @@ In case you were setting it using our global settings, a similar change has to b
 
 The helpers `defaultReportMessage` and `asyncDefaultReportMessage` have also been dropped. If you were using them to report failures, use `defaultReporter` instead.
 
-### Synchronous predicates and `timeout`
+### `timeout` on sync predicates
 
 The `timeout` plugin had no effect on synchronous predicates. It now marks them as failed when they exceed the limit. As before, it cannot stop them. It only reports the failure once the predicate returns.
 
-### Replace `infiniteStream` with `iterator`
+### Replace `infiniteStream`
 
 The `infiniteStream` arbitrary is now called `iterator` and may also generate finite iterators, including empty ones. To preserve the previous behavior, you have to ask for infinite ones only:
 
@@ -444,7 +444,7 @@ Bigints are not opt-in anymore for `falsy`. As such, `0n` is now always part of 
 +fc.constantFrom(false, null, undefined, 0, '', Number.NaN);
 ```
 
-### Bigint values in `object` and `anything`
+### Bigint typed arrays
 
 As soon as `withTypedArray` is enabled, `object` and `anything` can now generate `BigInt64Array` and `BigUint64Array`, even without `withBigInt`.
 
@@ -460,7 +460,7 @@ If you wrote your own reporter, you may have to adapt the way it reads `failed` 
 
 As such, the type `RunDetailsFailureInterrupted` has been removed. Failures in `beforeAll` come with a new type called `RunDetailsFailurePluginSetup` and do not have any counterexample.
 
-### Replace `Stream` with native iterators
+### Replace `Stream`
 
 Our `Stream` class and the `stream` helper have been replaced by native iterators. If you implemented your own `Arbitrary`, its `shrink` method has to return an `IteratorObject`:
 
@@ -492,7 +492,7 @@ The interfaces `IRawProperty`, `IProperty`, `IAsyncProperty` and their `WithHook
 | `isAsync`                          | Removed                                                                                                           |
 | `runBeforeEach` and `runAfterEach` | Removed                                                                                                           |
 | `run`                              | Receives the execution context as its second argument and returns its result either directly or through a promise |
-| `shrink`                           | Returns a native iterator, see [Replace `Stream` with native iterators](#replace-stream-with-native-iterators)    |
+| `shrink`                           | Returns a native iterator, see [Replace `Stream`](#replace-stream)                                                |
 
 ### Custom plugins
 
@@ -511,13 +511,13 @@ In the past, fast-check captured the globals and built-in methods it relies on, 
 
 ### Fewer runtime checks
 
-We removed runtime checks already covered by our typings. Make sure your code does not break type definitions otherwise fast-check may silently accept to run with broken inputs.
+We removed runtime checks already covered by our typings. Make sure your code respects our type definitions, otherwise fast-check may silently run with broken inputs.
 
 ## Drop deprecated APIs
 
 Some APIs are deprecated as soon as you land on 5.x. They will still work for the whole life of 5.x, but they may be removed in a future major version.
 
-### Replace `asyncProperty` with `property`
+### Drop `asyncProperty`
 
 Since 5.x, `asyncProperty` is just an alias of `property`. Both accept synchronous and asynchronous predicates. As such, `asyncProperty` does not make much sense anymore.
 
