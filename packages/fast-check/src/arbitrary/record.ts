@@ -55,21 +55,16 @@ export type RecordValue<T, K> = Prettify<Partial<T> & Pick<T, K & keyof T>>;
  */
 function record<T, K extends keyof T = keyof T>(
   model: { [K in keyof T]: Arbitrary<T[K]> },
-  constraints?: Readonly<RecordConstraints<K>>,
-): Arbitrary<RecordValue<T, K>>;
-
-function record<T>(
-  recordModel: { [K in keyof T]: Arbitrary<T[K]> },
-  constraints?: Readonly<RecordConstraints<keyof T>>,
-): unknown {
-  const noNullPrototype = constraints !== undefined && !!constraints.noNullPrototype;
-  const requiredKeys = constraints !== undefined ? constraints.requiredKeys : undefined;
+  constraints: Readonly<RecordConstraints<K>> = {},
+): Arbitrary<RecordValue<T, K>> {
+  const noNullPrototype = !!constraints.noNullPrototype;
+  const requiredKeys = constraints.requiredKeys;
   if (requiredKeys === undefined) {
-    return buildPartialRecordArbitrary(recordModel, undefined, noNullPrototype);
+    return buildPartialRecordArbitrary(model, undefined, noNullPrototype) as Arbitrary<RecordValue<T, K>>;
   }
 
   for (let idx = 0; idx !== requiredKeys.length; ++idx) {
-    const descriptor = Object.getOwnPropertyDescriptor(recordModel, requiredKeys[idx]);
+    const descriptor = Object.getOwnPropertyDescriptor(model, requiredKeys[idx]);
     if (descriptor === undefined) {
       throw new Error(`requiredKeys cannot reference keys that have not been defined in recordModel`);
     }
@@ -78,7 +73,11 @@ function record<T>(
     }
   }
 
-  return buildPartialRecordArbitrary(recordModel, requiredKeys as readonly EnumerableKeyOf<T>[], noNullPrototype);
+  return buildPartialRecordArbitrary(
+    model,
+    requiredKeys as readonly (K & EnumerableKeyOf<T>)[],
+    noNullPrototype,
+  ) as Arbitrary<RecordValue<T, K>>;
 }
 
 export { record };

@@ -74,7 +74,7 @@ export interface IteratorConstraints {
  * @remarks Since 5.0.0 (previously called `infiniteStream` in 1.8.0)
  * @public
  */
-function iterator<T>(
+export function iterator<T>(
   arb: Arbitrary<T>,
   constraints: Readonly<IteratorConstraints> = {},
 ): Arbitrary<IteratorObject<T, undefined>> {
@@ -109,5 +109,3 @@ function iterator<T>(
         );
   return new IteratorArbitrary(arb, history, minLength, maxGeneratedLength, maxLength);
 }
-
-export { iterator };

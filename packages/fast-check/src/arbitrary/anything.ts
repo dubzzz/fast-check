@@ -6,20 +6,6 @@ import { toQualifiedObjectConstraints } from './_internals/helpers/QualifiedObje
 export type { ObjectConstraints };
 
 /**
- * For any type of values
- *
- * You may use {@link sample} to preview the values that will be generated
- *
- * @example
- * ```javascript
- * null, undefined, 42, 6.5, 'Hello', {}, {k: [{}, 1, 2]}
- * ```
- *
- * @remarks Since 0.0.7
- * @public
- */
-function anything(): Arbitrary<unknown>;
-/**
  * For any type of values following the constraints defined by `settings`
  *
  * You may use {@link sample} to preview the values that will be generated
@@ -49,8 +35,6 @@ function anything(): Arbitrary<unknown>;
  * @remarks Since 0.0.7
  * @public
  */
-function anything(constraints: Readonly<ObjectConstraints>): Arbitrary<unknown>;
-function anything(constraints?: Readonly<ObjectConstraints>): Arbitrary<unknown> {
+export function anything(constraints: Readonly<ObjectConstraints> = {}): Arbitrary<unknown> {
   return anyArbitraryBuilder(toQualifiedObjectConstraints(constraints));
 }
-export { anything };
