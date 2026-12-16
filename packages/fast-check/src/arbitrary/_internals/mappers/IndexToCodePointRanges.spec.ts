@@ -6,7 +6,12 @@ import { convertGraphemeRangeToMapToConstantEntry } from '../helpers/GraphemeRan
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { fullAlphabetRanges } from '../data/GraphemeRanges.js';
 
-const ranges: GraphemeRange[] = [[0x41, 0x43], [0x61], [0xd7ff, 0xe000], [0x1f600, 0x1f601]];
+const ranges: GraphemeRange[] = [
+  [0x41, 0x43],
+  [0x61, 0x61],
+  [0xd7ff, 0xe000],
+  [0x1f600, 0x1f601],
+];
 
 describe('indexToCodePointRangesUnmapperFor', () => {
   it.each`
@@ -66,7 +71,7 @@ describe('indexToCodePointRangesUnmapperFor (equivalence)', () => {
       const sorted = offsets.map((offset) => windowStart + offset).sort((a, b) => a - b);
       const ranges: GraphemeRange[] = [];
       for (let index = 0; index < sorted.length; index += 2) {
-        ranges.push(index + 1 < sorted.length ? [sorted[index], sorted[index + 1]] : [sorted[index]]);
+        ranges.push([sorted[index], index + 1 < sorted.length ? sorted[index + 1] : sorted[index]]);
       }
       return ranges;
     });
