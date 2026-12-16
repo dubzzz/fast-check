@@ -1,13 +1,14 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { integer } from './integer.js';
 import { noBias } from './noBias.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function booleanMapper(v: number): boolean {
   return v === 1;
 }
 
 function booleanUnmapper(v: unknown): number {
-  if (typeof v !== 'boolean') throw new Error('Unsupported input type');
+  assertUnmappable(typeof v === 'boolean');
   return v === true ? 1 : 0;
 }
 

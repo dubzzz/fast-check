@@ -6,19 +6,35 @@ Codemods to help upgrade projects using `fast-check`.
 
 ## Getting Started
 
-Requires Node.js 20.19.0 or later. Run a transform on a file or directory:
+Requires Node.js 22.12.0 or later. Run a transform on a file or directory:
 
 ```sh
 npx @fast-check/codemod@latest <transform> <path>
+pnpm dlx @fast-check/codemod@latest <transform> <path>
+yarn dlx @fast-check/codemod@latest <transform> <path>
 ```
 
 Add `--dry --print` to preview changes without writing files. Commit your work before running a codemod, then review the diff.
 
 Patterns that require manual migration are left unchanged and reported with their file, line, column and an explanation. These warnings do not fail the codemod.
 
+Transforms that add `await` inside a synchronous test callback make that callback `async`. They recognize tests declared with Vitest, Jest, Mocha, Jasmine, Bun, `node:test`, `Deno.test` and `@std/testing/bdd`, through globals or imports. A callback that takes a `done` parameter is reported instead.
+
 ## Transforms
 
 ### Migrate to v5
+
+**Presets**
+
+Run a preset to apply multiple transforms in order:
+
+- `v5/preUpgrade` (≥4.11.0): all v5 transforms usable before upgrading.
+- `v5/minimal` (≥5.0.0): all v5 transforms.
+- `v5/recommended` (≥5.0.0): all v5 transforms plus `v6/asyncPropertyToProperty`.
+
+For example: `npx @fast-check/codemod@latest v5/recommended .`.
+
+**Unitary rules**
 
 <details><summary><code>v5/defaultImport</code> (≥1.0.0)<sup><a href="#minimum-fast-check-version">(1)</a></sup> — Replaces default imports with namespace imports</summary>
 
@@ -82,6 +98,43 @@ This codemod updates how you customize the random generator used by fast-check, 
 
 </details>
 
+<details><summary><code>v5/lifecyclePlugins</code> (≥4.10.0) — Moves property hooks into runner plugins</summary>
+
+**What is doing this codemod?**
+
+This codemod moves local before and after hooks into runner plugins. It also migrates one-time global hook configuration.
+
+**Warning:** If another file installs a global before hook, review local hooks that call `previous()` last or omit it. A global before plugin runs first. A global after plugin runs last, so review local after hooks that call `previous()` first or omit it.
+
+**Example of code change:**
+
+```diff
+-fc.assert(fc.property(arb, predicate).beforeEach(setup));
++fc.assert(fc.property(arb, predicate), { plugins: [fc.beforeEach(setup)] });
+```
+
+</details>
+
+<details><summary><code>v5/checkToAssert</code> (≥4.11.0) — Preserves RunDetails when migrating check to assert</summary>
+
+**What is doing this codemod?**
+
+This codemod replaces `check` calls with inline `assert` calls using `noDefaultPlugins: true` and captures `RunDetails` through a plugin’s `onAllRunsComplete` hook. It handles bot hsynchronous and asynchronous forms given both are eligible in `4.x`.
+
+**Example of code change:**
+
+```diff
+-const details = await fc.check(property);
++let details!: fc.RunDetails<ReturnType<typeof property.generate>['value']>;
++await fc.assert(property, {
++  noDefaultPlugins: true,
++  plugins: [() => ({ onAllRunsComplete(result) { details = result; } })],
++});
+ if (details.failed) console.log(details.counterexample);
+```
+
+</details>
+
 <details><summary><code>v5/propertyToAsyncProperty</code> (≥4.11.0) — Renames property to asyncProperty</summary>
 
 **What is doing this codemod?**
@@ -111,24 +164,6 @@ This codemod moves local runner options and custom reporters into plugins. For a
 ```diff
 -fc.assert(property, { timeout: 500 });
 +fc.assert(property, { plugins: [fc.timeout(500)] });
-```
-
-</details>
-
-<details><summary><code>v5/checkToAssert</code> (≥5.0.0) — Preserves RunDetails when migrating check to assert</summary>
-
-**What is doing this codemod?**
-
-This codemod replaces `check` calls with `assert` calls using `noDefaultPlugins: true`. It preserves access to `RunDetails` by adding a helper that captures them through a plugin’s `onAllRunsComplete` hook.
-
-Assumes fast-check v5 after `v5/propertyToAsyncProperty`, where `check` always returns a promise. Synchronous or uncertain usages are left unchanged with a warning.
-
-**Example of code change:**
-
-```diff
--const details = await fc.check(property);
-+const details = await assertAndGetRunDetails(property);
- if (details.failed) console.log(details.counterexample);
 ```
 
 </details>

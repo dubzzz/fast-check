@@ -11,6 +11,7 @@ export const generatedTestsDirectory: string = path.join(import.meta.dirname, '.
 
 const specFileName = `generated.spec.cjs`;
 const jestConfigName = `jest.config.cjs`;
+const jestCacheDirectory = path.join(generatedTestsDirectory, '.jest-cache');
 
 let num = -1;
 
@@ -53,7 +54,11 @@ export async function writeToFile(
   const jestConfigPath = path.join(specDirectory, jestConfigName);
   const jestConfig = {
     testMatch: [`<rootDir>/${specFileName}`],
-    transform: { '^.+\\.[t|j]sx?$': 'babel-jest' },
+    // Same id and cache directory for all generated configs, so that they share one transform cache: otherwise every
+    // single run of Jest would have to transpile the whole bundle of fast-check again
+    id: 'fast-check-jest-e2e',
+    cacheDirectory: jestCacheDirectory,
+    transform: { '^.+\\.[t|j]sx?$': path.join(import.meta.dirname, 'BabelJestWithSharedCache.cjs') },
     ...(useWorkers ? { transformIgnorePatterns: ['/node_modules/(?!(?:@fast-check/worker)/)'] } : {}),
     testTimeout: options.testTimeoutConfig,
     testRunner: options.testRunner !== undefined ? 'jest-jasmine2' : undefined,
@@ -104,6 +109,16 @@ export async function runSpec(
   } catch (err) {
     return (err as any).stderr;
   }
+}
+
+// Fill the shared transform cache with a single run of Jest, instead of letting the first specs running concurrently
+// all transpile fast-check at the same time
+export async function warmUpJestTransformCache(): Promise<void> {
+  const specDirectory = await writeToFile('test', { useWorkers: true }, () => {
+    test('warm-up', () => {});
+  });
+  const out = await runSpec(specDirectory);
+  expectPass(out);
 }
 
 export function expectPass(out: string): void {

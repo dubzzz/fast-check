@@ -1,4 +1,4 @@
-import { PreconditionFailure } from 'fast-check';
+import { PreconditionFailure } from '../precondition/PreconditionFailure.js';
 import { setLongTimeout } from '../../utils/setLongTimeout.js';
 import type { PredicateExecutionContext } from '../property/types/PredicateExecutionContext.js';
 import type { Property } from '../property/types/Property.js';

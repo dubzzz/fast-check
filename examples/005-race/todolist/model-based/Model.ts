@@ -26,10 +26,10 @@ export const listTodos = async (): Promise<ExtractedTodoItem[]> => {
     const toggleHtmlElement = dom.getElementsByTagName('input')[0];
     const removeHtmlElement = dom.getElementsByTagName('button')[0];
     const toggle = async () => {
-      await userEvent.click(toggleHtmlElement);
+      await userEvent.click(toggleHtmlElement, { delay: null });
     };
     const remove = async () => {
-      await userEvent.click(removeHtmlElement);
+      await userEvent.click(removeHtmlElement, { delay: null });
     };
     return {
       actions: { toggle, remove },

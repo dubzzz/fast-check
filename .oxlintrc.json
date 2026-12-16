@@ -71,6 +71,22 @@
   },
   "overrides": [
     {
+      "files": ["packages/fast-check/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "fast-check",
+                "message": "Use a relative import: the bundler keeps bare specifiers external, so the published bundle would import fast-check from itself."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "**/*.spec.ts",
         "**/__test-helpers__/**/*.ts",
@@ -96,7 +112,8 @@
         "typescript/no-meaningless-void-operator": "off",
         "typescript/require-array-sort-compare": "off",
         "typescript/no-unsafe-unary-minus": "off",
-        "no-unexpected-multiline": "off"
+        "no-unexpected-multiline": "off",
+        "no-restricted-imports": "off"
       }
     },
     {

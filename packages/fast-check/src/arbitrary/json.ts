@@ -1,13 +1,12 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { jsonValue } from './jsonValue.js';
 import type { JsonSharedConstraints, JsonValue } from './_internals/helpers/JsonConstraintsBuilder.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 export type { JsonSharedConstraints };
 
 function jsonStringUnmapper(value: unknown): JsonValue {
-  if (typeof value !== 'string') {
-    throw new Error('Cannot unmap the passed value');
-  }
+  assertUnmappable(typeof value === 'string');
   return JSON.parse(value) as JsonValue;
 }
 

@@ -3,6 +3,7 @@ export const RegexesOfInterest: {
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
   unmatchable?: boolean; // no string can match
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
+  unsupportedByRegexpTree?: boolean; // rejected by `regexp-tree`, eg.: Unicode properties more recent than its own tables
 }[] = [
   // Characters
   { regex: /./ },
@@ -190,6 +191,8 @@ export const RegexesOfInterest: {
   { regex: /\p{Alpha}/u },
   { regex: /[\P{Letter}]/u },
   { regex: /[^\p{Letter}]/u },
+  { regex: /^\p{Script=Vithkuqi}+$/u, unsupportedByRegexpTree: true }, // Unicode 14
+  { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, unsupportedByRegexpTree: true }, // Unicode 15
 
   // NUL
   { regex: /\0/ },
