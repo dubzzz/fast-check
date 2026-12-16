@@ -21,13 +21,12 @@ export function appendRangesForRegex(regex: RegExp, from: number, to: number, ra
         currentRangeStart = cp;
       }
     } else if (currentRangeStart !== -1) {
-      const rangeEnd = cp - 1;
-      ranges.push(currentRangeStart === rangeEnd ? [rangeEnd] : [currentRangeStart, rangeEnd]);
+      ranges.push([currentRangeStart, cp - 1]);
       currentRangeStart = -1;
     }
   }
   if (currentRangeStart !== -1) {
-    ranges.push(currentRangeStart === to ? [to] : [currentRangeStart, to]);
+    ranges.push([currentRangeStart, to]);
   }
 }
 

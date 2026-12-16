@@ -8,7 +8,7 @@ function buildCodePointRanges(ranges: GraphemeRange[]): CodePointRange[] {
   const codePointRanges: CodePointRange[] = [];
   for (const range of ranges) {
     const first = range[0];
-    const last = range.length === 1 ? range[0] : range[1];
+    const last = range[1];
     codePointRanges.push({ from, first, last });
     from += last - first + 1;
   }

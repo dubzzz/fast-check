@@ -7,7 +7,7 @@ import {
 } from './GraphemeRanges.js';
 
 describe('getAutonomousGraphemeRanges ', () => {
-  const expected: GraphemeRange[] = [
+  const expected: GraphemeRange[] = withBothEnds([
     [0x20, 0x7e],
     [0xa0, 0xac],
     [0xae, 0x2ff],
@@ -787,7 +787,7 @@ describe('getAutonomousGraphemeRanges ', () => {
     [0x3134a],
     [0x31350],
     [0x323af],
-  ];
+  ]);
 
   it('should always return the same instance', () => {
     // Arrange
@@ -818,7 +818,7 @@ describe('getAutonomousGraphemeRanges ', () => {
 });
 
 describe('getAutonomousDecomposableGraphemeRanges ', () => {
-  const expected: GraphemeRange[] = [
+  const expected: GraphemeRange[] = withBothEnds([
     [0xc0, 0xc5],
     [0xc7, 0xcf],
     [0xd1, 0xd6],
@@ -1016,7 +1016,7 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
     [0x110ab],
     [0x1d15e, 0x1d164],
     [0x1d1bb, 0x1d1c0],
-  ];
+  ]);
 
   it('should always return the same instance', () => {
     // Arrange
@@ -1034,7 +1034,7 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
     const computed = getAutonomousDecomposableGraphemeRanges();
 
     // Assert
-    expect(computed).toEqual(withBothEnds(expected));
+    expect(computed).toEqual(expected);
   });
 
   it('should pack and un-pack to self', () => {
@@ -1042,7 +1042,7 @@ describe('getAutonomousDecomposableGraphemeRanges ', () => {
     const computed = unpackRanges(packRanges(expected));
 
     // Assert
-    expect(computed).toEqual(withBothEnds(expected));
+    expect(computed).toEqual(expected);
   });
 
   it('should only contain code points being autonomous graphemes', () => {
@@ -1082,7 +1082,7 @@ function packRanges(ranges: GraphemeRange[]): string {
   for (const range of ranges) {
     const start = range[0];
     const gap = start - previousEnd - 2;
-    const length = rangeEnd(range) - start;
+    const length = range[1] - start;
     if (!Number.isInteger(gap) || gap < 0 || !Number.isInteger(length) || length < 0) {
       throw new Error(`Unable to encode [${range.join(', ')}], ranges must be sorted, disjoint and non-adjacent`);
     }
@@ -1112,7 +1112,7 @@ function packRanges(ranges: GraphemeRange[]): string {
       encoded += String.fromCharCode(114 + digit);
     }
     encoded += String.fromCharCode(last);
-    previousEnd = rangeEnd(range);
+    previousEnd = range[1];
   }
   return encoded;
 }
@@ -1125,17 +1125,13 @@ function bijectiveDigits(value: number, base: number): number[] {
   return digits;
 }
 
-function rangeEnd(range: GraphemeRange): number {
-  return range.length === 1 ? range[0] : range[1];
-}
-
-function withBothEnds(ranges: GraphemeRange[]): GraphemeRange[] {
-  return ranges.map((range) => [range[0], rangeEnd(range)]);
+function withBothEnds(ranges: ([number] | [number, number])[]): GraphemeRange[] {
+  return ranges.map((range) => [range[0], range.length === 1 ? range[0] : range[1]]);
 }
 
 function* codePointsOf(ranges: GraphemeRange[]): Generator<number> {
   for (const range of ranges) {
-    for (let codePoint = range[0]; codePoint <= rangeEnd(range); ++codePoint) {
+    for (let codePoint = range[0]; codePoint <= range[1]; ++codePoint) {
       yield codePoint;
     }
   }

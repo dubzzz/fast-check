@@ -1,4 +1,4 @@
-export type GraphemeRange = [number] | [number, number];
+export type GraphemeRange = [number, number];
 
 export const asciiAlphabetRanges: GraphemeRange[] = [[0x00, 0x7f]];
 

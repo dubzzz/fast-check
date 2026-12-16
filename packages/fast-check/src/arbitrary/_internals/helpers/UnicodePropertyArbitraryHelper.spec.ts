@@ -4,7 +4,7 @@ import type { GraphemeRange } from '../data/GraphemeRanges.js';
 
 describe('appendRangesForRegex', () => {
   it.each([
-    { regex: /^a$/u, expected: [[97]] }, // singleton range
+    { regex: /^a$/u, expected: [[97, 97]] }, // singleton range
     { regex: /^[a-z]$/u, expected: [[97, 122]] }, // single range
     {
       regex: /^[A-CU-Z]$/u, // multiple ranges
