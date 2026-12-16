@@ -49,6 +49,14 @@ npx @fast-check/codemod@latest v5/minimal <path>
 
 Run both commands before checking your CI. Upgrading to v5 requires a few last changes on top of the version bump. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the ones already applied by `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-v5x).
 
+### Step 4. Drop deprecated APIs
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/recommended <path>
+```
+
+This step is optional as your code already works with 5.x. This last codemod preset replaces the deprecated `asyncProperty` with `property`, including the calls renamed by step 2. For more details, see [Drop deprecated APIs](#drop-deprecated-apis).
+
 ## Update to latest v4.x
 
 Version 5 of fast-check introduces significant changes as part of its major release, including breaking changes. However, many of these changes can be addressed while still using the latest minor release of version 4.
