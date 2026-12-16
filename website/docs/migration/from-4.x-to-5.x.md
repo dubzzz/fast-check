@@ -296,6 +296,30 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/randomTypeFactory <path>
 ```
 
+### Fewer methods on `Random`
+
+This one only affects users having implemented their own `Arbitrary`. Several methods will be dropped from the instance of `Random` passed to `generate`. All of them can already be replaced by `nextInt` with explicit bounds:
+
+```diff
+-mrng.next(8);
++mrng.nextInt(0, 255);
+
+-mrng.nextBoolean();
++mrng.nextInt(0, 1) === 1;
+
+-mrng.nextInt();
++mrng.nextInt(-2147483648, 2147483647);
+
+-mrng.nextDouble();
++(mrng.nextInt(0, 2 ** 26 - 1) * 2 ** 27 + mrng.nextInt(0, 2 ** 27 - 1)) / 2 ** 53;
+```
+
+You can automate part of this change with the following codemod. It only considers variables explicitly typed as `Random`:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/randomMethods <path>
+```
+
 ## Update to 5.x
 
 After applying the recommendations for migrating to the latest 4.x, it's time for 5.x. You can move to it by running the following command:
@@ -423,6 +447,71 @@ Bigints are not opt-in anymore for `falsy`. As such, `0n` is now always part of 
 ### Bigint values in `object` and `anything`
 
 As soon as `withTypedArray` is enabled, `object` and `anything` can now generate `BigInt64Array` and `BigUint64Array`, even without `withBigInt`.
+
+### Custom reporters
+
+If you wrote your own reporter, you may have to adapt the way it reads `failed` and `interrupted` from `RunDetails`.
+
+| Outcome of the run                     | `failed` | `interrupted` | In 4.x                                                                         |
+| -------------------------------------- | -------- | ------------- | ------------------------------------------------------------------------------ |
+| Interrupted without any failure        | `false`  | `true`        | `failed` was `true` if `markInterruptAsFailure` was set or if no run succeeded |
+| Too many skipped values                | `true`   | `true`        | `interrupted` was `false`                                                      |
+| Failure in the `beforeAll` of a plugin | `true`   | `false`       | `beforeAll` did not exist                                                      |
+
+As such, the type `RunDetailsFailureInterrupted` has been removed. Failures in `beforeAll` come with a new type called `RunDetailsFailurePluginSetup` and do not have any counterexample.
+
+### Replace `Stream` with native iterators
+
+Our `Stream` class and the `stream` helper have been replaced by native iterators. If you implemented your own `Arbitrary`, its `shrink` method has to return an `IteratorObject`:
+
+```diff
+-shrink(value: T, context: unknown): fc.Stream<fc.Value<T>> {
+-  return fc.Stream.nil();
++shrink(value: T, context: unknown): IteratorObject<fc.Value<T>> {
++  return Iterator.from<fc.Value<T>>([]);
+ }
+```
+
+Here is a mapping for the most common usages:
+
+| Previous expression       | Replacement               |
+| ------------------------- | ------------------------- |
+| `fc.Stream.nil()`         | `Iterator.from([])`       |
+| `fc.Stream.of(a, b)`      | `Iterator.from([a, b])`   |
+| `fc.stream(iterator)`     | `Iterator.from(iterator)` |
+| `new fc.Stream(iterator)` | `Iterator.from(iterator)` |
+
+Methods such as `map`, `filter`, `flatMap`, `take`, `drop` or `every` exist on native iterators. The others, `join`, `takeWhile`, `dropWhile`, `has` and `getNthOrLast`, have to be rewritten on your side, with a generator function for instance.
+
+### Custom properties
+
+The interfaces `IRawProperty`, `IProperty`, `IAsyncProperty` and their `WithHooks` variants have been merged into `Property`. If you have your own implementation of a property or your own runner, you may have to adapt it to the following changes.
+
+| Method                             | In 5.x                                                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `isAsync`                          | Removed                                                                                                           |
+| `runBeforeEach` and `runAfterEach` | Removed                                                                                                           |
+| `run`                              | Receives the execution context as its second argument and returns its result either directly or through a promise |
+| `shrink`                           | Returns a native iterator, see [Replace `Stream` with native iterators](#replace-stream-with-native-iterators)    |
+
+### Custom plugins
+
+Plugins defining `decorateRun` have to forward the execution context, as predicates and other plugins rely on it:
+
+```diff
+ const myPlugin: fc.UniversalPlugin = () => ({
+-  decorateRun: (nestedRun) => (value) => nestedRun(value),
++  decorateRun: (nestedRun) => (value, executionContext) => nestedRun(value, executionContext),
+ });
+```
+
+### Altered globals
+
+In the past, fast-check captured the globals and built-in methods it relies on, to resist tests altering them. Most of these captures have been dropped. If your tests may alter globals, we recommend [`@fast-check/poisoning`](https://npmx.dev/package/@fast-check/poisoning) to detect it and restore them.
+
+### Fewer runtime checks
+
+We removed runtime checks already covered by our typings. Make sure your code does not break type definitions otherwise fast-check may silently accept to run with broken inputs.
 
 ## Drop deprecated APIs
 
