@@ -220,6 +220,26 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/runnerPlugins <path>
 ```
 
+### Replace `reporter` and `asyncReporter`
+
+The `reporter` and `asyncReporter` parameters are not available anymore in 5.x. As such, you have to move your reporter into a plugin:
+
+```diff
+ await fc.assert(property, {
+-  asyncReporter: myReporter,
++  noDefaultPlugins: true,
++  plugins: [() => ({ onAllRunsComplete: myReporter })],
+ });
+```
+
+Please note that without `noDefaultPlugins: true`, the default reporter would still run in addition to yours. That said, it's fine as long as your own reporter throws at least in the same cases as the default one. Errors thrown by your own reporter will be the ones reported.
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v5/runnerPlugins <path>
+```
+
 ### Changes on Unicode string constraints
 
 The deprecated `noUnicodeString` and `withUnicodeString` constraints will finally be dropped in 5.x. Replace them with the corresponding value of `stringUnit`:
