@@ -407,7 +407,7 @@ Since 5.x, `asyncProperty` is just an alias of `property`. Both accept synchrono
 +await fc.assert(fc.property(arb, predicate));
 ```
 
-The diff shown above somehow reverts the renaming made while on 4.x, see [Move to `asyncProperty`](#move-to-asyncproperty). We decided to go through `asyncProperty` because `assert` does not return any promise for synchronous properties in 4.x. Awaiting it directly would have been reported as an error for users of the [`@typescript-eslint/await-thenable`](https://typescript-eslint.io/rules/await-thenable/) linting rule. Proposing a move to `asyncProperty` was a smoother choice with an explicit flagging of what has been migrated or not.
+In a way, the diff shown above reverts the renaming made while on 4.x, see [Move to `asyncProperty`](#move-to-asyncproperty). We decided to go through `asyncProperty` because `assert` does not return any promise for synchronous properties in 4.x. Awaiting it directly would have been reported as an error for users of the [`@typescript-eslint/await-thenable`](https://typescript-eslint.io/rules/await-thenable/) linting rule. Proposing a move to `asyncProperty` was a smoother choice, as it explicitly flags what has been migrated and what has not.
 
 You can automate this change with the following codemod:
 
