@@ -193,8 +193,8 @@ importers:
   .:
     devDependencies:
       '@atproto/api':
-        specifier: ^0.33.3
-        version: 0.33.3
+        specifier: ^0.34.1
+        version: 0.34.1
       '@changesets/cli':
         specifier: ^3.1.0
         version: 3.1.0
@@ -723,8 +723,8 @@ packages:
     peerDependencies:
       ajv: '>=8'
 
-  '@atproto/api@0.33.3':
-    resolution: {integrity: sha512-Hir9SCUhS7w61zM+F0wz15j7fu2thk0v6yZv7MN2cL6T21xo8wY2JXDFQnLb285lIyUibvoyW8pDc/lDXiwNNg==}
+  '@atproto/api@0.34.1':
+    resolution: {integrity: sha512-CMgPMOaICWVh4d1qCnguuHKxtb6Phkqz5DdJ86yrapHpH9ET+z6exFGceR/rFGx4uL4zdG2I8m/LSB3DToak4A==}
     engines: {node: '>=22'}
 
   '@atproto/common-web@0.5.22':
@@ -747,8 +747,8 @@ packages:
     resolution: {integrity: sha512-CSpz8dMBY3dRiIPHtsrT6252dfn4AAHFynqhQqQoqKwht++ZD7PbGgrwfbxB5TgkkfeTz0IEOLmNh/gEgkSWDA==}
     engines: {node: '>=22'}
 
-  '@atproto/xrpc@0.8.23':
-    resolution: {integrity: sha512-L1i+bL3anuIh6xcbN1KJod6EGXnVYsOlnAA1j365F2cDC7HVQF2jihmOPTias3R9V03qTqE4vXNfkB0wCMKuFQ==}
+  '@atproto/xrpc@0.9.0':
+    resolution: {integrity: sha512-KlPpGKalbV0RiPmBRP0m+1sX1AnKSx9ilt8/5nMsvFZpnbQbSt83Cm67/0K6jk1NIH0MiOuHFlaZ22CHhNRdHg==}
     engines: {node: '>=22'}
 
   '@babel/code-frame@7.29.7':
@@ -10795,12 +10795,12 @@ snapshots:
       jsonpointer: 5.0.1
       leven: 3.1.0
 
-  '@atproto/api@0.33.3':
+  '@atproto/api@0.34.1':
     dependencies:
       '@atproto/common-web': 0.5.22
       '@atproto/lexicon': 0.7.24
       '@atproto/syntax': 0.8.0
-      '@atproto/xrpc': 0.8.23
+      '@atproto/xrpc': 0.9.0
       await-lock: 3.0.0
       multiformats: 13.4.2
       tlds: 1.261.0
@@ -10838,7 +10838,7 @@ snapshots:
       iso-datestring-validator: 2.2.2
       tslib: 2.9.1
 
-  '@atproto/xrpc@0.8.23':
+  '@atproto/xrpc@0.9.0':
     dependencies:
       '@atproto/lexicon': 0.7.24
       zod: 3.25.76
