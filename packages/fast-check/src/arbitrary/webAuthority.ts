@@ -92,8 +92,8 @@ export interface WebAuthorityConstraints {
  * @remarks Since 1.14.0
  * @public
  */
-export function webAuthority(constraints?: Readonly<WebAuthorityConstraints>): Arbitrary<string> {
-  const c = constraints || {};
+export function webAuthority(constraints: Readonly<WebAuthorityConstraints> = {}): Arbitrary<string> {
+  const c = constraints;
   const size = c.size;
   const hostnameArbs = [
     domain({ size }),

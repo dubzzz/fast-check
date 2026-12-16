@@ -9,13 +9,13 @@ export type { Scheduler, SchedulerReportItem, SchedulerSequenceItem } from './_i
  * @remarks Since 2.2.0
  * @public
  */
-export interface SchedulerConstraints {
+export type SchedulerConstraints = {
   /**
    * Ensure that all scheduled tasks will be executed in the right context (for instance it can be the `act` of React)
    * @remarks Since 1.21.0
    */
-  act: (f: () => Promise<void>) => Promise<unknown>;
-}
+  act?: (f: () => Promise<void>) => Promise<unknown>;
+};
 
 /**
  * For scheduler of promises
@@ -23,10 +23,9 @@ export interface SchedulerConstraints {
  * @public
  */
 export function scheduler<TMetaData = unknown>(
-  constraints?: Readonly<SchedulerConstraints>,
+  constraints: Readonly<SchedulerConstraints> = {},
 ): Arbitrary<Scheduler<TMetaData>> {
-  const { act = (f: () => Promise<void>) => f() } = constraints || {};
-  return new SchedulerArbitrary<TMetaData>(act);
+  return new SchedulerArbitrary<TMetaData>(constraints.act ?? ((f: () => Promise<void>) => f()));
 }
 
 /**

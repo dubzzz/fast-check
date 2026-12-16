@@ -75,7 +75,7 @@ export interface ArrayConstraintsInternal<T> extends ArrayConstraints {
  * @remarks Since 0.0.1
  * @public
  */
-function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstraints> = {}): Arbitrary<T[]> {
+export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstraints> = {}): Arbitrary<T[]> {
   const size = constraints.size;
   const minLength = constraints.minLength || 0;
   const maxLengthOrUnset = constraints.maxLength;
@@ -96,4 +96,3 @@ function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstraints> = {
     customSlices,
   );
 }
-export { array };

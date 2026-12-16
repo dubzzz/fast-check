@@ -40,7 +40,7 @@ function base64() {
  * @remarks Since 0.0.1
  * @public
  */
-function base64String(constraints: Readonly<StringSharedConstraints> = {}): Arbitrary<string> {
+export function base64String(constraints: Readonly<StringSharedConstraints> = {}): Arbitrary<string> {
   const { minLength: unscaledMinLength = 0, maxLength: unscaledMaxLength = MaxLengthUpperBound, size } = constraints;
 
   const minLength = unscaledMinLength + 3 - ((unscaledMinLength + 3) % 4);
@@ -63,4 +63,3 @@ function base64String(constraints: Readonly<StringSharedConstraints> = {}): Arbi
     .map(codePointsToStringMapper, codePointsToStringUnmapper)
     .map(stringToBase64Mapper, stringToBase64Unmapper);
 }
-export { base64String };
