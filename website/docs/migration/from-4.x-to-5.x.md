@@ -394,4 +394,23 @@ Bigints are not opt-in anymore for `falsy`. As such, `0n` is now always part of 
 
 As soon as `withTypedArray` is enabled, `object` and `anything` can now generate `BigInt64Array` and `BigUint64Array`, even without `withBigInt`.
 
+## Drop deprecated APIs
+
+Some APIs are deprecated as soon as you land on 5.x. But they will still work for the whole life of 5.x. They may be removed in a future major version.
+
+### Replace `asyncProperty` with `property`
+
+Since 5.x, `asyncProperty` is just an alias of `property`. Both accept synchronous and asynchronous predicates. As such `asyncProperty` does not make much sense now.
+
+```diff
+-await fc.assert(fc.asyncProperty(arb, predicate));
++await fc.assert(fc.property(arb, predicate));
+```
+
+This also reverts the renaming made while on 4.x, see [...put name...](#move-to-asyncproperty) for why it was needed. ...tell that we did that renaiming on v4 as users having the https://typescript-eslint.io/rules/await-thenable/ would have troubled if we asked them to add await to each assert on sync property as it would have been raised as a lint error, as such we went for the all to asyncProperty then back to property
+
+You can automate this change with the following codemod:
+
+```bash npm2yarn
+npx @fast-check/codemod@latest v6/asyncPropertyToProperty <path>
 ```
