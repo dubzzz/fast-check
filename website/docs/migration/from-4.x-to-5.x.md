@@ -15,8 +15,6 @@ Simple migration guide to fast-check v5 starting from fast-check v4
 | ECMAScript specification | ES2025          | ES2020               |
 | TypeScript _(optional)_  | ≥5.8            | ≥5.0                 |
 
-Related pull requests: TODO
-
 ## Quick migration path
 
 If you are lucky enough, these steps should make the migration just a matter of executing a few commands. At each step of this quick migration path, we highly recommend reviewing, then committing your work and finally confirming that all your CI still passes. This simplified migration path can help you do most of the required changes. But you can still switch to the detailed sections below at any step.
@@ -220,6 +218,19 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/runnerPlugins <path>
 ```
 
+### Drop `skipAllAfterTimeLimit`
+
+The `skipAllAfterTimeLimit` parameter will be dropped in 5.x without any strict equivalent. The closest alternative is the `interruptAfterTimeLimit` plugin, which stops the execution instead of skipping all the remaining runs:
+
+```diff
+ await fc.assert(property, {
+-  skipAllAfterTimeLimit: 1000,
++  plugins: [fc.interruptAfterTimeLimit(1000, { failOnInterrupt: true })],
+ });
+```
+
+Without `failOnInterrupt: true`, reaching the limit is not a failure as long as at least one run succeeded and none failed.
+
 ### Replace `reporter` and `asyncReporter`
 
 The `reporter` and `asyncReporter` parameters are not available anymore in 5.x. As such, you have to move your reporter into a plugin:
@@ -295,6 +306,12 @@ npm install --save-dev fast-check@5
 
 But you may not be done yet! Some of the breaking changes coming in 5.x cannot be patched from 4.x and require dedicated handling.
 
+### ES Modules only
+
+We dropped the CommonJS build of fast-check. CommonJS projects can still call `require('fast-check')`, as Node supports requiring ES Modules since 22.12.0. But you may have to check that your test runner or bundler is able to load them too.
+
+If you use TypeScript, the legacy `node` mode of `moduleResolution` cannot find our types anymore. Prefer `nodenext` or `bundler`.
+
 ### Always await `assert`
 
 Normally, this one has already been handled if you carefully followed [Move to `asyncProperty`](#move-to-asyncproperty) in the previous section.
@@ -307,6 +324,15 @@ The `assert` runner now always returns a `Promise<void>`.
 +test('checks the property', async () => {
 +  await fc.assert(fc.property(fc.integer(), predicate));
  });
+```
+
+### Extra argument passed to predicates
+
+Predicates now receive an execution context after the generated values. You only have to care about it if your predicate uses rest parameters, `arguments` or optional parameters:
+
+```diff
+-fc.property(fc.string(), isValid); // with isValid: (value: string, options?: Options) => boolean
++fc.property(fc.string(), (value) => isValid(value));
 ```
 
 ### Changes on `sample`
@@ -369,6 +395,10 @@ In case you were setting it using our global settings, a similar change has to b
 ```
 
 The helpers `defaultReportMessage` and `asyncDefaultReportMessage` have also been dropped. If you were using them to report failures, use `defaultReporter` instead.
+
+### Synchronous predicates and `timeout`
+
+The `timeout` plugin had no effect on synchronous predicates. It now marks them as failed when they exceed the limit. Same as before, it still cannot stop them. It reports the failure once the predicate returns.
 
 ### Replace `infiniteStream` with `iterator`
 
