@@ -35,7 +35,7 @@ Minor releases being backward compatible, this step should not require any chang
 npx @fast-check/codemod@latest v5/preUpgrade <path>
 ```
 
-While still running on 4.x, this codemod applies all the changes of version 5 that 4.x already supports. Patterns it cannot migrate are left unchanged and reported with their location. For any advanced details on what can be done manually at this stage, see [Update to latest v4.x](#update-to-latest-v4x).
+While still running on 4.x, this codemod applies all the changes of version 5 that 4.x already supports. Patterns it cannot migrate are left unchanged and reported with their location. For any advanced details on what can be done manually at this stage, see [Update to latest v4.x](#update-to-latest-4x).
 
 ### Step 3. Upgrade to 5.x
 
@@ -47,7 +47,7 @@ npm install --save-dev fast-check@5
 npx @fast-check/codemod@latest v5/minimal <path>
 ```
 
-Run both commands before checking your CI. Upgrading to v5 requires a few last changes on top of the version bump. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the ones already applied by `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-v5x).
+Run both commands before checking your CI. Upgrading to v5 requires a few last changes on top of the version bump. Our `v5/minimal` codemod applies the changes that are required for 5.x. It also includes the ones already applied by `v5/preUpgrade`. For more details, see [Update to v5.x](#update-to-5x).
 
 ### Step 4. Drop deprecated APIs
 
@@ -57,13 +57,13 @@ npx @fast-check/codemod@latest v5/recommended <path>
 
 This step is optional as your code already works with 5.x. This last codemod preset replaces the deprecated `asyncProperty` with `property`, including the calls renamed by step 2. For more details, see [Drop deprecated APIs](#drop-deprecated-apis).
 
-## Update to latest v4.x
+## Update to latest 4.x
 
-Version 5 of fast-check introduces significant changes as part of its major release, including breaking changes. However, many of these changes can be addressed while still using the latest minor release of version 4.
+Version 5.x of fast-check introduces significant changes including breaking changes. However, many of these changes can be addressed while still running against version 4.x.
 
-To ensure a smoother migration to version 5, we recommend first upgrading to the latest minor release of version 4. Then, review and address the following deprecation notices to align your codebase with supported patterns.
+To ensure a smooth migration to 5.x, we highly recommend you to first upgrading to the latest release of 4.x. Then, review and address the following deprecation notices to align your codebase with supported patterns. And finally jump to [next section](#update-to-v5x) to deal with the last remaining changes not addressable from 4.x.
 
-Bumping to the latest minor of version 4 can be achieved by running the following command:
+So the very first part is to make sure you run against the last release of 4.x, it can be achieved by running the following command:
 
 ```bash npm2yarn
 npm install --save-dev fast-check@4
