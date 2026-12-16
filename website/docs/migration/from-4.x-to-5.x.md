@@ -296,6 +296,15 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/randomTypeFactory <path>
 ```
 
+### Generics of `dictionary`
+
+If you explicitly pass generics to `dictionary`, 5.x will also require the type of the keys:
+
+```diff
+-fc.dictionary<number>(fc.string(), fc.nat());
++fc.dictionary<string, number>(fc.string(), fc.nat());
+```
+
 ### Fewer methods on `Random`
 
 This one only affects users having implemented their own `Arbitrary`. Several methods will be dropped from the instance of `Random` passed to `generate`. All of them can already be replaced by `nextInt` with explicit bounds:
