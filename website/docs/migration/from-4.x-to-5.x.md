@@ -19,21 +19,23 @@ Related pull requests: TODO
 
 ## Quick migration path
 
-If you are lucky enough these steps should make the migration just a matter of executing a few commands. At each step of this quick migration path we highly recommend commiting your work and confirming that all your CI still passes. This simplified migration path can help you into doing most of the required changes and you can still go back to the detailed version at any step.
+If you are lucky enough, these steps should make the migration just a matter of executing a few commands. At each step of this quick migration path, we highly recommend reviewing, then committing your work and finally confirming that all your CI still passes. This simplified migration path can help you do most of the required changes. But you can still switch to the detailed sections below at any step.
 
-### Step 1. Update to latest v4.x - bump only
+### Step 1. Bump to the latest 4.x
 
 ```bash npm2yarn
 npm install --save-dev fast-check@4
 ```
 
-### Step 2. Update to latest v4.x - codemod
+Minor releases being backward compatible, this step should not require any change in your code. That said, make sure that your CI still passes.
+
+### Step 2. Run the pre-upgrade codemod from v4
 
 ```bash npm2yarn
 npx @fast-check/codemod@latest v5/preUpgrade <path>
 ```
 
-For advanced details on what can be done manually at this stage, see [Update to latest v4.x](#update-to-latest-v4x).
+While still running on 4.x, this codemod applies all the changes of version 5 that 4.x already supports. Patterns it cannot migrate are left unchanged and reported with their location. For any advanced details on what can be done manually at this stage, see [Update to latest v4.x](#update-to-latest-v4x).
 
 ## Update to latest v4.x
 
