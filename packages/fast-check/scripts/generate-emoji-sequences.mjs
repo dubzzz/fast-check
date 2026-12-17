@@ -7,7 +7,10 @@ const anyTone = '\u{1F3FB}';
 const tones = /[\u{1F3FB}-\u{1F3FF}]/gu;
 const withOrWithoutTones = (shape) => {
   const [first, ...rest] = shape.split(anyTone);
-  return rest.reduce((acc, part) => acc.flatMap((a) => ['', ...Array.from('🏻🏼🏽🏾🏿')].map((t) => a + t + part)), [first]);
+  return rest.reduce(
+    (acc, part) => acc.flatMap((a) => ['', ...Array.from('🏻🏼🏽🏾🏿')].map((t) => a + t + part)),
+    [first],
+  );
 };
 
 const sequences = await readEmojiSequences();
