@@ -10,26 +10,24 @@
  * - wait act defined on `s.waitX` wraps local one
  * - local act defined on `s.scheduleX(...)` wraps the trigger function
  *
- * @remarks Since 3.9.0
- * @public
+ * @since 3.9.0
  */
 export type SchedulerAct = (f: () => Promise<void>) => Promise<void>;
 
 /**
  * Instance able to reschedule the ordering of promises for a given app
- * @remarks Since 1.20.0
- * @public
+ * @since 1.20.0
  */
 export interface Scheduler<TMetaData = unknown> {
   /**
    * Wrap a new task using the Scheduler
-   * @remarks Since 1.20.0
+   * @since 1.20.0
    */
   schedule: <T>(task: Promise<T>, label?: string, metadata?: TMetaData, customAct?: SchedulerAct) => Promise<T>;
 
   /**
    * Automatically wrap function output using the Scheduler
-   * @remarks Since 1.20.0
+   * @since 1.20.0
    */
   scheduleFunction: <TArgs extends any[], T>(
     asyncFunction: (...args: TArgs) => Promise<T>,
@@ -48,7 +46,7 @@ export interface Scheduler<TMetaData = unknown> {
    * - done if all the promises have been executed properly
    * - faulty if one of the promises within the sequence throws
    *
-   * @remarks Since 1.20.0
+   * @since 1.20.0
    */
   scheduleSequence(
     sequenceBuilders: readonly SchedulerSequenceItem<TMetaData>[],
@@ -61,14 +59,14 @@ export interface Scheduler<TMetaData = unknown> {
 
   /**
    * Count of pending scheduled tasks
-   * @remarks Since 1.20.0
+   * @since 1.20.0
    */
   count(): number;
 
   /**
    * Wait one scheduled task to be executed
    * @throws Whenever there is no task scheduled
-   * @remarks Since 1.20.0
+   * @since 1.20.0
    * @deprecated Use `waitNext(1)` instead, it comes with a more predictable behavior
    */
   waitOne: (customAct?: SchedulerAct) => Promise<void>;
@@ -76,14 +74,14 @@ export interface Scheduler<TMetaData = unknown> {
   /**
    * Wait all scheduled tasks,
    * including the ones that might be created by one of the resolved task
-   * @remarks Since 1.20.0
+   * @since 1.20.0
    * @deprecated Use `waitIdle()` instead, it comes with a more predictable behavior awaiting all scheduled and reachable tasks to be completed
    */
   waitAll: (customAct?: SchedulerAct) => Promise<void>;
 
   /**
    * Wait and schedule exactly `count` scheduled tasks.
-   * @remarks Since 4.2.0
+   * @since 4.2.0
    */
   waitNext: (count: number, customAct?: SchedulerAct) => Promise<void>;
 
@@ -98,7 +96,7 @@ export interface Scheduler<TMetaData = unknown> {
    * If you want to wait for a precise event to happen you should rather opt for `waitFor` or `waitNext`
    * given they offer you a more granular control on what you are exactly waiting for.
    *
-   * @remarks Since 4.2.0
+   * @since 4.2.0
    */
   waitIdle: (customAct?: SchedulerAct) => Promise<void>;
 
@@ -116,7 +114,7 @@ export interface Scheduler<TMetaData = unknown> {
    * having uncontrolled tasks triggering stuff required for `unscheduledTask` might be a source a uncontrollable
    * and not reproducible randomness as those triggers cannot be handled and scheduled by fast-check.
    *
-   * @remarks Since 2.24.0
+   * @since 2.24.0
    */
   waitFor: <T>(unscheduledTask: Promise<T>, customAct?: SchedulerAct) => Promise<T>;
 
@@ -126,31 +124,30 @@ export interface Scheduler<TMetaData = unknown> {
    *
    * Tasks will be returned in the order they get executed by the scheduler.
    *
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   report: () => SchedulerReportItem<TMetaData>[];
 }
 
 /**
  * Define an item to be passed to `scheduleSequence`
- * @remarks Since 1.20.0
- * @public
+ * @since 1.20.0
  */
 export type SchedulerSequenceItem<TMetaData = unknown> =
   | {
       /**
        * Builder to start the task
-       * @remarks Since 1.20.0
+       * @since 1.20.0
        */
       builder: () => Promise<any>;
       /**
        * Label
-       * @remarks Since 1.20.0
+       * @since 1.20.0
        */
       label: string;
       /**
        * Metadata to be attached into logs
-       * @remarks Since 1.25.0
+       * @since 1.25.0
        */
       metadata?: TMetaData;
     }
@@ -158,8 +155,7 @@ export type SchedulerSequenceItem<TMetaData = unknown> =
 
 /**
  * Describe a task for the report produced by the scheduler
- * @remarks Since 1.25.0
- * @public
+ * @since 1.25.0
  */
 export interface SchedulerReportItem<TMetaData = unknown> {
   /**
@@ -168,7 +164,7 @@ export interface SchedulerReportItem<TMetaData = unknown> {
    * - rejected: task released by the scheduler but with errors
    * - pending:  task still pending in the scheduler, not released yet
    *
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   status: 'resolved' | 'rejected' | 'pending';
   /**
@@ -177,27 +173,27 @@ export interface SchedulerReportItem<TMetaData = unknown> {
    * - function: scheduleFunction
    * - sequence: scheduleSequence
    *
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   schedulingType: 'promise' | 'function' | 'sequence';
   /**
    * Incremental id for the task, first received task has taskId = 1
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   taskId: number;
   /**
    * Label of the task
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   label: string;
   /**
    * Metadata linked when scheduling the task
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   metadata?: TMetaData;
   /**
    * Stringified version of the output or error computed using fc.stringify
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   outputValue?: string;
 }

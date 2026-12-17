@@ -187,8 +187,7 @@ function lifeCycleHooksRunner(
  *
  * @param fn - Hook to be executed before each execution of the predicate
  *
- * @remarks Since 4.10.0
- * @public
+ * @since 4.10.0
  */
 export function beforeEach(fn: BeforeEachHook): UniversalPlugin {
   return (pluginIndex, pluginStore) => {
@@ -228,8 +227,7 @@ export function beforeEach(fn: BeforeEachHook): UniversalPlugin {
  *
  * @param fn - Hook to be executed after each execution of the predicate
  *
- * @remarks Since 4.10.0
- * @public
+ * @since 4.10.0
  */
 export function afterEach(fn: AfterEachHook): UniversalPlugin {
   return (pluginIndex, pluginStore) => {

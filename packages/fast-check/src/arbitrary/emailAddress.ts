@@ -38,13 +38,12 @@ function atUnmapper(value: unknown): [string, string] {
 
 /**
  * Constraints to be applied on {@link emailAddress}
- * @remarks Since 2.22.0
- * @public
+ * @since 2.22.0
  */
 export interface EmailAddressConstraints {
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: Exclude<SizeForArbitrary, 'max'>;
 }
@@ -58,8 +57,7 @@ export interface EmailAddressConstraints {
  *
  * @param constraints - Constraints to apply when building instances (since 2.22.0)
  *
- * @remarks Since 1.14.0
- * @public
+ * @since 1.14.0
  */
 export function emailAddress(constraints: Readonly<EmailAddressConstraints> = {}): Arbitrary<string> {
   const atextArb = getOrCreateLowerAlphaNumericArbitrary("!#$%&'*+-/=?^_`{|}~");

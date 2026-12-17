@@ -7,8 +7,7 @@ import type { Parameters } from '../configuration/Parameters.js';
  *
  * A failing property can easily detected by checking the `failed` flag of this structure
  *
- * @remarks Since 0.0.7
- * @public
+ * @since 0.0.7
  */
 export type RunDetails<Ts> =
   | RunDetailsFailureProperty<Ts>
@@ -24,8 +23,7 @@ export type RunDetails<Ts> =
  *
  * Refer to {@link RunDetailsCommon} for more details
  *
- * @remarks Since 5.0.0
- * @public
+ * @since 5.0.0
  */
 export interface RunDetailsFailurePluginSetup<Ts> extends RunDetailsCommon<Ts> {
   failed: true;
@@ -44,8 +42,7 @@ export interface RunDetailsFailurePluginSetup<Ts> extends RunDetailsCommon<Ts> {
  *
  * Refer to {@link RunDetailsCommon} for more details
  *
- * @remarks Since 1.25.0
- * @public
+ * @since 1.25.0
  */
 export interface RunDetailsFailureProperty<Ts> extends RunDetailsCommon<Ts> {
   failed: true;
@@ -61,8 +58,7 @@ export interface RunDetailsFailureProperty<Ts> extends RunDetailsCommon<Ts> {
  *
  * Refer to {@link RunDetailsCommon} for more details
  *
- * @remarks Since 1.25.0
- * @public
+ * @since 1.25.0
  */
 export interface RunDetailsFailureTooManySkips<Ts> extends RunDetailsCommon<Ts> {
   failed: true;
@@ -77,8 +73,7 @@ export interface RunDetailsFailureTooManySkips<Ts> extends RunDetailsCommon<Ts> 
  *
  * Refer to {@link RunDetailsCommon} for more details
  *
- * @remarks Since 1.25.0
- * @public
+ * @since 1.25.0
  */
 export interface RunDetailsSuccess<Ts> extends RunDetailsCommon<Ts> {
   failed: false;
@@ -90,20 +85,19 @@ export interface RunDetailsSuccess<Ts> extends RunDetailsCommon<Ts> {
 
 /**
  * Shared part between variants of RunDetails
- * @remarks Since 2.2.0
- * @public
+ * @since 2.2.0
  */
 export interface RunDetailsCommon<Ts> {
   /**
    * Did the run fail during the execution of {@link assert}?
    * This includes plugin setup failures occuring before any execution of the predicate.
-   * @remarks Since 0.0.1
+   * @since 0.0.1
    */
   failed: boolean;
   /**
    * Was the assessment of the predicate interrupted?
    * Plugin setup failures do not count as interruptions as they occur even before the assessment starts.
-   * @remarks Since 1.19.0
+   * @since 1.19.0
    */
   interrupted: boolean;
   /**
@@ -112,7 +106,7 @@ export interface RunDetailsCommon<Ts> {
    * - In case of failed property: Number of runs up to the first failure (including the failure run)
    * - Otherwise: Number of successful executions
    *
-   * @remarks Since 1.0.0
+   * @since 1.0.0
    */
   numRuns: number;
   /**
@@ -121,29 +115,29 @@ export interface RunDetailsCommon<Ts> {
    * As `numRuns` it only takes into account the skipped values that occured before the first failure.
    * Refer to {@link pre} to add such pre-conditions.
    *
-   * @remarks Since 1.3.0
+   * @since 1.3.0
    */
   numSkips: number;
   /**
    * Number of shrinks required to get to the minimal failing case (aka counterexample)
-   * @remarks Since 1.0.0
+   * @since 1.0.0
    */
   numShrinks: number;
   /**
    * Seed that have been used by the run
    *
    * It can be forced in {@link assert}, {@link sample} and {@link statistics} using `Parameters`
-   * @remarks Since 0.0.1
+   * @since 0.0.1
    */
   seed: number;
   /**
    * In case of failure: the counterexample contains the minimal failing case (first failure after shrinking)
-   * @remarks Since 0.0.1
+   * @since 0.0.1
    */
   counterexample: Ts | null;
   /**
    * In case of failure: it contains the error that has been thrown if any
-   * @remarks Since 3.0.0
+   * @since 3.0.0
    */
   errorInstance: unknown | null;
   /**
@@ -151,7 +145,7 @@ export interface RunDetailsCommon<Ts> {
    *
    * For replay purposes, it can be forced in {@link assert}, {@link sample} and {@link statistics} using `Parameters`
    *
-   * @remarks Since 1.0.0
+   * @since 1.0.0
    */
   counterexamplePath: string | null;
   /**
@@ -160,7 +154,7 @@ export interface RunDetailsCommon<Ts> {
    * You must enable verbose with at least `Verbosity.Verbose` in `Parameters`
    * in order to have values in it
    *
-   * @remarks Since 1.1.0
+   * @since 1.1.0
    */
   failures: Ts[];
   /**
@@ -174,12 +168,12 @@ export interface RunDetailsCommon<Ts> {
    * - Verbose: Only failures
    * - VeryVerbose: Failures, Successes and Skipped
    *
-   * @remarks Since 1.9.0
+   * @since 1.9.0
    */
   executionSummary: ExecutionTree<Ts>[];
   /**
    * Verbosity level required by the user
-   * @remarks Since 1.9.0
+   * @since 1.9.0
    */
   verbose: VerbosityLevel;
   /**
@@ -188,7 +182,7 @@ export interface RunDetailsCommon<Ts> {
    * It includes both local parameters set on {@link assert}
    * and global ones specified using {@link configureGlobal}
    *
-   * @remarks Since 1.25.0
+   * @since 1.25.0
    */
   runConfiguration: Parameters<Ts>;
 }

@@ -213,19 +213,16 @@ export type { DefaultReporterOptions } from './check/plugin/DefaultReporterPlugi
 // Explicit cast into string to avoid to have __type: "process.env.__PACKAGE_TYPE__"
 /**
  * Type of module (commonjs or module)
- * @remarks Since 1.22.0
- * @public
+ * @since 1.22.0
  */
 export const __type = process.env.__PACKAGE_TYPE__ as string;
 /**
  * Version of fast-check used by your project (eg.: process.env.__PACKAGE_VERSION__)
- * @remarks Since 1.22.0
- * @public
+ * @since 1.22.0
  */
 export const __version = process.env.__PACKAGE_VERSION__ as string;
 /**
  * Commit hash of the current code (eg.: process.env.__COMMIT_HASH__)
- * @remarks Since 2.7.0
- * @public
+ * @since 2.7.0
  */
 export const __commitHash = process.env.__COMMIT_HASH__ as string;

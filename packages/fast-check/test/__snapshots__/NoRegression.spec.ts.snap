@@ -4597,6 +4597,92 @@ Execution summary:
 . . [32m√[0m ["CB"]]
 `;
 
+exports[`NoRegression > stringMatching (no flag) 1`] = `
+[Error: Property failed after 2 tests
+{ seed: 42, path: "1:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["Aa 0xa\\u0000"]
+Shrunk 6 time(s)
+
+Execution summary:
+[32m√[0m ["Zvx_0x4a1￼A"]
+[31m×[0m ["Cc 0x43e\\u0000é"]
+. [31m×[0m ["Ac 0x43e\\u0000é"]
+. . [31m×[0m ["Aa 0x43e\\u0000é"]
+. . . [31m×[0m ["Aa 0x43e\\u0000é"]
+. . . . [31m×[0m ["Aa 0xe\\u0000é"]
+. . . . . [31m×[0m ["Aa 0xa\\u0000é"]
+. . . . . . [31m×[0m ["Aa 0xa\\u0000"]]
+`;
+
+exports[`NoRegression > stringMatching (u flag) 1`] = `
+[Error: Property failed after 5 tests
+{ seed: 42, path: "4:0:0:1:0:12:0:8:3:0", endOnFailure: true }
+Counterexample: ["🐱😀00"]
+Shrunk 9 time(s)
+
+Execution summary:
+[32m√[0m ["🐱😁31d7"]
+[32m√[0m ["🐱😇😘3"]
+[32m√[0m ["🐱😖😫b14d29🐴"]
+[32m√[0m ["🐱😅68😀"]
+[31m×[0m ["🐱😖🙋0168b1fccbB"]
+. [31m×[0m ["🐱🙋0168b1fccbB"]
+. . [31m×[0m ["🐱😀0168b1fccbB"]
+. . . [32m√[0m ["🐱😀B"]
+. . . [31m×[0m ["🐱😀1fccbB"]
+. . . . [31m×[0m ["🐱😀ccbB"]
+. . . . . [32m√[0m ["🐱😀cbB"]
+. . . . . [32m√[0m ["🐱😀0cbB"]
+. . . . . [32m√[0m ["🐱😀9cbB"]
+. . . . . [32m√[0m ["🐱😀EcbB"]
+. . . . . [32m√[0m ["🐱😀acbB"]
+. . . . . [32m√[0m ["🐱😀bcbB"]
+. . . . . [32m√[0m ["🐱😀cB"]
+. . . . . [32m√[0m ["🐱😀cbB"]
+. . . . . [32m√[0m ["🐱😀c0bB"]
+. . . . . [32m√[0m ["🐱😀c9bB"]
+. . . . . [32m√[0m ["🐱😀cEbB"]
+. . . . . [32m√[0m ["🐱😀cabB"]
+. . . . . [31m×[0m ["🐱😀cbbB"]
+. . . . . . [31m×[0m ["🐱😀bbB"]
+. . . . . . . [32m√[0m ["🐱😀bB"]
+. . . . . . . [32m√[0m ["🐱😀abB"]
+. . . . . . . [32m√[0m ["🐱😀bB"]
+. . . . . . . [32m√[0m ["🐱😀b0B"]
+. . . . . . . [32m√[0m ["🐱😀b9B"]
+. . . . . . . [32m√[0m ["🐱😀bDB"]
+. . . . . . . [32m√[0m ["🐱😀bFB"]
+. . . . . . . [32m√[0m ["🐱😀baB"]
+. . . . . . . [31m×[0m ["🐱😀bb0"]
+. . . . . . . . [32m√[0m ["🐱😀b0"]
+. . . . . . . . [32m√[0m ["🐱😀ab0"]
+. . . . . . . . [32m√[0m ["🐱😀b0"]
+. . . . . . . . [31m×[0m ["🐱😀b00"]
+. . . . . . . . . [31m×[0m ["🐱😀00"]
+. . . . . . . . . . [32m√[0m ["🐱😀0"]]
+`;
+
+exports[`NoRegression > stringMatching (v flag) 1`] = `
+[Error: Property failed after 6 tests
+{ seed: 42, path: "5:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["bb-Aabc"]
+Shrunk 6 time(s)
+
+Execution summary:
+[32m√[0m ["bg-uabcabcdeabcabcde0️⃣"]
+[32m√[0m ["kwc-udeabc"]
+[32m√[0m ["tbq-Vfdedefdeabc2abc9️⃣"]
+[32m√[0m ["bg-ufdeabcde4️⃣"]
+[32m√[0m ["wdp-Ode"]
+[31m×[0m ["xflk-Bdeabcdeabcff0deabc3️⃣"]
+. [31m×[0m ["lk-Bdeabcdeabcff0deabc3️⃣"]
+. . [31m×[0m ["bk-Bdeabcdeabcff0deabc3️⃣"]
+. . . [31m×[0m ["bb-Bdeabcdeabcff0deabc3️⃣"]
+. . . . [31m×[0m ["bb-Adeabcdeabcff0deabc3️⃣"]
+. . . . . [31m×[0m ["bb-Aabc3️⃣"]
+. . . . . . [31m×[0m ["bb-Aabc"]]
+`;
+
 exports[`NoRegression > stringMatching 1`] = `
 [Error: Property failed after 3 tests
 { seed: 42, path: "2:1:0:1:1:1:1", endOnFailure: true }

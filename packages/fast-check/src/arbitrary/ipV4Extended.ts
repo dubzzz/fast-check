@@ -20,8 +20,7 @@ function dotJoinerUnmapper(value: unknown): string[] {
  *
  * There is no equivalent for IP v6 according to the {@link https://url.spec.whatwg.org/#concept-ipv6-parser | IP v6 parser}
  *
- * @remarks Since 1.17.0
- * @public
+ * @since 1.17.0
  */
 export function ipV4Extended(): Arbitrary<string> {
   return oneof(

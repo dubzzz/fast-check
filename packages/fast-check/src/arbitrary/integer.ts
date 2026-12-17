@@ -3,20 +3,19 @@ import { IntegerArbitrary } from './_internals/IntegerArbitrary.js';
 
 /**
  * Constraints to be applied on {@link integer}
- * @remarks Since 2.6.0
- * @public
+ * @since 2.6.0
  */
 export interface IntegerConstraints {
   /**
    * Lower bound for the generated integers (included)
    * @defaultValue -0x80000000
-   * @remarks Since 2.6.0
+   * @since 2.6.0
    */
   min?: number;
   /**
    * Upper bound for the generated integers (included)
    * @defaultValue 0x7fffffff
-   * @remarks Since 2.6.0
+   * @since 2.6.0
    */
   max?: number;
 }
@@ -35,8 +34,7 @@ function buildCompleteIntegerConstraints(constraints: Readonly<IntegerConstraint
  *
  * @param constraints - Constraints to apply when building instances (since 2.6.0)
  *
- * @remarks Since 0.0.1
- * @public
+ * @since 0.0.1
  */
 export function integer(constraints: Readonly<IntegerConstraints> = {}): Arbitrary<number> {
   const fullConstraints = buildCompleteIntegerConstraints(constraints);

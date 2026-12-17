@@ -5,8 +5,7 @@ import { typedIntArrayArbitraryArbitraryBuilder } from './_internals/builders/Ty
 
 /**
  * For Uint8Array
- * @remarks Since 2.9.0
- * @public
+ * @since 2.9.0
  */
 export function uint8Array(constraints: Readonly<IntArrayConstraints> = {}): Arbitrary<Uint8Array<ArrayBuffer>> {
   return typedIntArrayArbitraryArbitraryBuilder<Uint8Array<ArrayBuffer>, number>(

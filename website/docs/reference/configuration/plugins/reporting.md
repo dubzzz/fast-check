@@ -34,4 +34,5 @@ await fc.assert(
 This plugin is part of fast-check's default plugins. As such, `fc.assert` and other built-in runners enable it by default.
 :::
 
-Resources: [API reference](/docs/api/functions/defaultReporter).
+Resources: [API reference](/docs/api/functions/defaultReporter).  
+Available since 5.0.0.

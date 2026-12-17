@@ -76,7 +76,8 @@ Example featuring all the possible variants with or without teardown, synchronou
 
 All these variants can be used together. They have the same ordering priorities.
 
-Resources: [API reference](/docs/api/functions/beforeEach).
+Resources: [API reference](/docs/api/functions/beforeEach).  
+Available since 4.10.0.
 
 ## `afterEach`
 
@@ -86,7 +87,8 @@ Similarly to `beforeEach`, it expects to receive a function returning either `vo
 
 Contrary to `beforeEach`, `afterEach` will always be executed no matter the execution status of other hooks. As such, if one `beforeEach` or one `afterEach` rejects, other `afterEach` will still be executed.
 
-Resources: [API reference](/docs/api/functions/afterEach).
+Resources: [API reference](/docs/api/functions/afterEach).  
+Available since 4.10.0.
 
 ## Execution flow
 

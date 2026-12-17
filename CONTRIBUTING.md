@@ -65,6 +65,8 @@ Once done with your development you can check it follow the recommended code sty
 
 You should also check for linting by running `pnpm lint:check` and fix lint problems with `pnpm lint`.
 
+Unused files, dependencies and exports are detected by Knip: run `pnpm knip` to check for them.
+
 #### GitHub Actions integration
 
 All pull requests will trigger GitHub Actions checks.
@@ -255,7 +257,7 @@ The spec is responsible to check that the typings are correct. It also ensures t
 
 ✔️ _Document the arbitrary_
 
-- Provide a minimal JSDoc on top of your new arbitrary and use the `/** @internal */` tag to hide internals - otherwise they would get published into the generated documentation
+- Provide a minimal JSDoc on top of your new arbitrary, ending with a `@since X.Y.Z` tag giving the version that will introduce it (`pnpm --filter fast-check run api-extractor` fails on any exported declaration without one), and use the `/** @internal */` tag to hide internals - otherwise they would get published into the generated documentation
 
 - Add the arbitrary into the list of Built-in Arbitraries - see https://fast-check.dev/docs/reference/arbitraries/
 

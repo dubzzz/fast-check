@@ -17,8 +17,7 @@ function jsonStringUnmapper(value: unknown): JsonValue {
  *
  * @param constraints - Constraints to be applied onto the generated instance (since 2.5.0)
  *
- * @remarks Since 0.0.7
- * @public
+ * @since 0.0.7
  */
 export function json(constraints: Readonly<JsonSharedConstraints> = {}): Arbitrary<string> {
   const arb = jsonValue(constraints);

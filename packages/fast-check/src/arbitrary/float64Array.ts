@@ -7,25 +7,24 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link float64Array}
- * @remarks Since 2.9.0
- * @public
+ * @since 2.9.0
  */
 export type Float64ArrayConstraints = {
   /**
    * Lower bound of the generated array size
    * @defaultValue 0
-   * @remarks Since 2.9.0
+   * @since 2.9.0
    */
   minLength?: number;
   /**
    * Upper bound of the generated array size
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.9.0
+   * @since 2.9.0
    */
   maxLength?: number;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: SizeForArbitrary;
 } & DoubleConstraints;
@@ -41,8 +40,7 @@ function fromTypedUnmapper(value: unknown): number[] {
 
 /**
  * For Float64Array
- * @remarks Since 2.9.0
- * @public
+ * @since 2.9.0
  */
 export function float64Array(
   constraints: Readonly<Float64ArrayConstraints> = {},
