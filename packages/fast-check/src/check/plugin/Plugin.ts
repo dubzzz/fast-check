@@ -5,7 +5,7 @@ import type { RunDetails } from '../runner/reporter/RunDetails.js';
  * Storage shared by all the plugins instantiated for one call to {@link assert}.
  * Use it to cooperate across plugins.
  *
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export type PluginStore = {
@@ -13,12 +13,12 @@ export type PluginStore = {
    * Read the value registered for `key`, if any.
    *
    * WARNING: `T` is declared by the caller, never checked by the store.
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   get: <T>(key: symbol) => T | undefined;
   /**
    * Register `value` for `key`, replacing any previous value.
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   set: <T>(key: symbol, value: T) => void;
 };
@@ -31,7 +31,7 @@ export type PluginStore = {
  *
  * All the hooks are optional.
  *
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export type PluginInstance<Ts> = {
@@ -40,7 +40,7 @@ export type PluginInstance<Ts> = {
    *
    * WARNING: `nestedGenerate` never throws and neither should the function returned by `decorateGenerate`.
    *
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   decorateGenerate?: (nestedGenerate: Property<Ts>['generate']) => Property<Ts>['generate'];
 
@@ -50,7 +50,7 @@ export type PluginInstance<Ts> = {
    *
    * WARNING: `nestedRun` never throws and neither should the function returned by `decorateRun`.
    *
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   decorateRun?: (nestedRun: Property<Ts>['run']) => Property<Ts>['run'];
   /**
@@ -61,7 +61,7 @@ export type PluginInstance<Ts> = {
    * Every `onAllRunsComplete` is guaranteed to run, even if another `onAllRunsComplete` threw.
    * In case several of them throw, only the first failure is reported, the others will be swallowed.
    *
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   onAllRunsComplete?: (runDetails: RunDetails<Ts>) => Promise<void> | void;
   /**
@@ -70,7 +70,7 @@ export type PluginInstance<Ts> = {
    * Every `beforeAll` is guaranteed to run, even if another `beforeAll` threw.
    * In case of failure, the predicate won't be executed and the run will be reported as {@link RunDetailsFailurePluginSetup}.
    *
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   beforeAll?: () => Promise<void> | void;
   /**
@@ -80,7 +80,7 @@ export type PluginInstance<Ts> = {
    * Every `afterAll` is guaranteed to run, even if an `onAllRunsComplete` or another `afterAll` threw.
    * In case several `onAllRunsComplete` or `afterAll` throw, only the first failure is reported, the others will be swallowed.
    *
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   afterAll?: () => Promise<void> | void;
 };
@@ -95,7 +95,7 @@ export type PluginInstance<Ts> = {
  * - 2nd argument or pluginStore: Context parameter shared across all builders.
  *   The store can be leveraged to exchange insights with other builders.
  *
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export type Plugin<Ts> = (pluginIndex: number, pluginStore: PluginStore) => PluginInstance<Ts>;
@@ -106,7 +106,7 @@ export type Plugin<Ts> = (pluginIndex: number, pluginStore: PluginStore) => Plug
  *
  * It's just a syntaxic sugar!
  *
- * @remarks Since 4.10.3
+ * @since 4.10.3
  * @public
  */
 export type UniversalPlugin = <Ts>(pluginIndex: number, pluginStore: PluginStore) => PluginInstance<Ts>;

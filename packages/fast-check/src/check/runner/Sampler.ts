@@ -26,7 +26,7 @@ import { property as fcProperty } from '../property/Property.js';
  * @param arbitrary - {@link Arbitrary} to extract the values from
  * @param params - {@link SampleParameters} to customize sampling
  *
- * @remarks Since 0.0.6
+ * @since 0.0.6
  * @public
  */
 function sample<Ts>(arbitrary: Arbitrary<Ts>, params?: SampleParameters<Ts, 'arbitrary'>): Promise<Ts[]>;
@@ -49,7 +49,7 @@ function sample<Ts>(arbitrary: Arbitrary<Ts>, params?: SampleParameters<Ts, 'arb
  * @param property - {@link Property} to extract the values from
  * @param params - {@link SampleParameters} to customize sampling
  *
- * @remarks Since 0.0.6
+ * @since 0.0.6
  * @public
  */
 function sample<Ts>(property: Property<Ts>, params?: SampleParameters<Ts, 'property'>): Promise<Ts[]>;
@@ -77,7 +77,7 @@ function round2(n: number): string {
 /**
  * Category counts collected by {@link statistics}.
  *
- * @remarks Since 5.0.0
+ * @since 5.0.0
  * @public
  */
 export type StatisticsResult = {
@@ -134,7 +134,7 @@ async function statisticsFromProperty<Ts extends unknown[]>(
  * @param args - One or more arbitraries, a classifier receiving their generated values in order,
  * and {@link StatisticsParameters} to customize statistics
  *
- * @remarks Since 0.0.6
+ * @since 0.0.6
  * @public
  */
 function statistics<Ts extends [unknown, ...unknown[]]>(
@@ -165,7 +165,7 @@ function statistics<Ts extends [unknown, ...unknown[]]>(
  *
  * @param args - One or more arbitraries followed by a classifier receiving their generated values in order
  *
- * @remarks Since 0.0.6
+ * @since 0.0.6
  * @public
  */
 function statistics<Ts extends [unknown, ...unknown[]]>(
@@ -201,7 +201,7 @@ function statistics<Ts extends [unknown, ...unknown[]]>(
  * @param classify - Classifier function that can classify the generated values in zero, one or more categories (with free labels)
  * @param params - {@link StatisticsParameters} to customize statistics
  *
- * @remarks Since 0.0.6
+ * @since 0.0.6
  * @public
  */
 function statistics<Ts extends unknown[]>(
@@ -248,7 +248,7 @@ function statistics<Ts extends [unknown, ...unknown[]]>(...args: unknown[]): Pro
  * @param stats - Category counts and number of sampled values returned by {@link statistics}
  * @param logger - Function receiving each line, `console.log` by default
  *
- * @remarks Since 5.0.0
+ * @since 5.0.0
  * @public
  */
 function logStatistics(stats: StatisticsResult, logger: (line: string) => void = console.log): void {

@@ -32,7 +32,7 @@ export type { ObjectConstraints };
  *
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 0.0.7
+ * @since 0.0.7
  * @public
  */
 export function anything(constraints: Readonly<ObjectConstraints> = {}): Arbitrary<unknown> {

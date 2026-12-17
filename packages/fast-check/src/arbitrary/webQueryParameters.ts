@@ -4,13 +4,13 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 
 /**
  * Constraints to be applied on {@link webQueryParameters}
- * @remarks Since 2.22.0
+ * @since 2.22.0
  * @public
  */
 export interface WebQueryParametersConstraints {
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: Exclude<SizeForArbitrary, 'max'>;
 }
@@ -24,7 +24,7 @@ export interface WebQueryParametersConstraints {
  *
  * @param constraints - Constraints to apply when building instances (since 2.22.0)
  *
- * @remarks Since 1.14.0
+ * @since 1.14.0
  * @public
  */
 export function webQueryParameters(constraints: Readonly<WebQueryParametersConstraints> = {}): Arbitrary<string> {

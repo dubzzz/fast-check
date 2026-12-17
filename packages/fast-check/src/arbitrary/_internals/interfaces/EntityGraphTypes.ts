@@ -12,7 +12,7 @@ import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js
  * { firstName: fc.string(), lastName: fc.string() }
  * ```
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type ArbitraryStructure<TFields> = { [TField in keyof TFields]: Arbitrary<TFields[TField]> };
@@ -32,7 +32,7 @@ export type ArbitraryStructure<TFields> = { [TField in keyof TFields]: Arbitrary
  * }
  * ```
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type Arbitraries<TEntityFields> = {
@@ -50,7 +50,7 @@ export type Arbitraries<TEntityFields> = {
  * - `'many'`: Multi-valued relationship — references an array of target entities (may be empty, no duplicates)
  * - `'inverse'`: Inverse relationship — automatically computed array of entities that reference this entity through a specified forward relationship
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type Arity = '0-1' | '1' | 'many' | 'inverse';
@@ -63,7 +63,7 @@ export type Arity = '0-1' | '1' | 'many' | 'inverse';
  * - `'successor'`: Target must appear later in the entity list (prevents cycles)
  *
  * @defaultValue 'any'
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type Strategy = 'any' | 'exclusive' | 'successor';
@@ -86,7 +86,7 @@ export type Strategy = 'any' | 'exclusive' | 'successor';
  * { arity: 'many', type: 'competency' }
  * ```
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type Relationship<TTypeNames> = {
@@ -98,7 +98,7 @@ export type Relationship<TTypeNames> = {
    * - `'many'`: Multi-valued — produces an array of target instances (may be empty, contains no duplicates)
    * - `'inverse'`: Inverse — automatically produces an array of entities that reference this entity via the specified forward relationship
    *
-   * @remarks Since 4.5.0
+   * @since 4.5.0
    */
   arity: Arity;
   /**
@@ -106,7 +106,7 @@ export type Relationship<TTypeNames> = {
    *
    * Must be one of the entity type names defined in the first argument to {@link entityGraph}.
    *
-   * @remarks Since 4.5.0
+   * @since 4.5.0
    */
   type: TTypeNames;
 } & (
@@ -120,7 +120,7 @@ export type Relationship<TTypeNames> = {
        * - `'successor'`: Target must appear after the source in the entity array — prevents self-references and cycles
        *
        * @defaultValue 'any'
-       * @remarks Since 4.5.0
+       * @since 4.5.0
        */
       strategy?: Strategy;
     }
@@ -136,7 +136,7 @@ export type Relationship<TTypeNames> = {
        * // Then 'team' can have 'members: { arity: "inverse", type: "employee", forwardRelationship: "team" }'
        * ```
        *
-       * @remarks Since 4.5.0
+       * @since 4.5.0
        */
       forwardRelationship: string;
     }
@@ -159,7 +159,7 @@ export type Relationship<TTypeNames> = {
  * }
  * ```
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type EntityRelations<TEntityFields> = {
@@ -193,7 +193,7 @@ export type EntityGraphSingleValue<TEntityFields, TEntityRelations extends Entit
  * of entities of that type. Each entity contains both its data fields (from arbitraries) and
  * relationship fields (from relations), with relationships resolved to actual entity references.
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export type EntityGraphValue<TEntityFields, TEntityRelations extends EntityRelations<TEntityFields>> = {

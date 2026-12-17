@@ -6,7 +6,7 @@ type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
 /**
  * Constraints to be applied on {@link record}
- * @remarks Since 0.0.12
+ * @since 0.0.12
  * @public
  */
 export type RecordConstraints<T = unknown> = {
@@ -18,13 +18,13 @@ export type RecordConstraints<T = unknown> = {
    * With something like `{ requiredKeys: [mySymbol1, 'a'] as [typeof mySymbol1, 'a'] }` when both `mySymbol1` and `a` are required.
    *
    * @defaultValue Array containing all keys of recordModel
-   * @remarks Since 2.11.0
+   * @since 2.11.0
    */
   requiredKeys?: readonly T[];
   /**
    * Do not generate records with null prototype
    * @defaultValue false
-   * @remarks Since 3.13.0
+   * @since 3.13.0
    */
   noNullPrototype?: boolean;
 };
@@ -33,7 +33,7 @@ export type RecordConstraints<T = unknown> = {
  * Infer the type of the Arbitrary produced by record
  * given the type of the source arbitrary and constraints to be applied
  *
- * @remarks Since 2.2.0
+ * @since 2.2.0
  * @public
  */
 export type RecordValue<T, K> = Prettify<Partial<T> & Pick<T, K & keyof T>>;
@@ -50,7 +50,7 @@ export type RecordValue<T, K> = Prettify<Partial<T> & Pick<T, K & keyof T>>;
  * @param recordModel - Schema of the record
  * @param constraints - Contraints on the generated record
  *
- * @remarks Since 0.0.12
+ * @since 0.0.12
  * @public
  */
 function record<T, K extends keyof T = keyof T>(

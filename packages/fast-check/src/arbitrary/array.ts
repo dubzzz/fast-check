@@ -10,20 +10,20 @@ import type { DepthIdentifier } from './_internals/helpers/DepthContext.js';
 
 /**
  * Constraints to be applied on {@link array}
- * @remarks Since 2.4.0
+ * @since 2.4.0
  * @public
  */
 export interface ArrayConstraints {
   /**
    * Lower bound of the generated array size
    * @defaultValue 0
-   * @remarks Since 2.4.0
+   * @since 2.4.0
    */
   minLength?: number;
   /**
    * Upper bound of the generated array size
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.4.0
+   * @since 2.4.0
    */
   maxLength?: number;
   /**
@@ -33,7 +33,7 @@ export interface ArrayConstraints {
    * the upper bound of the generated array size while `maxLength` will be used
    * to define and document the general maximal length allowed for this case.
    *
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: SizeForArbitrary;
   /**
@@ -47,7 +47,7 @@ export interface ArrayConstraints {
    * The deeper the structure is, the more chances the arbitrary will have to generate
    * an array having the minimal accepted length.
    *
-   * @remarks Since 2.25.0
+   * @since 2.25.0
    */
   depthIdentifier?: DepthIdentifier | string;
 }
@@ -72,7 +72,7 @@ export interface ArrayConstraintsInternal<T> extends ArrayConstraints {
  * @param arb - Arbitrary used to generate the values inside the array
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
- * @remarks Since 0.0.1
+ * @since 0.0.1
  * @public
  */
 export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstraints> = {}): Arbitrary<T[]> {

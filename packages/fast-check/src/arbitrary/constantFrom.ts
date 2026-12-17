@@ -11,7 +11,7 @@ type Elem<T> = T extends any[] ? T[number] : T;
  *
  * @param values - Constant values to be produced (all values shrink to the first one)
  *
- * @remarks Since 0.0.12
+ * @since 0.0.12
  * @public
  */
 function constantFrom<const T = never>(...values: T[]): Arbitrary<T>;
@@ -23,7 +23,7 @@ function constantFrom<const T = never>(...values: T[]): Arbitrary<T>;
  *
  * @param values - Constant values to be produced (all values shrink to the first one)
  *
- * @remarks Since 2.0.0
+ * @since 2.0.0
  * @public
  */
 function constantFrom<TArgs extends any[] | [any]>(...values: TArgs): Arbitrary<TArgs[number]>;

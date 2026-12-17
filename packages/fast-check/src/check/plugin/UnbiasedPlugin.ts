@@ -12,7 +12,7 @@ import type { UniversalPlugin } from './Plugin.js';
  * )
  * ```
  *
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export function unbiased(): UniversalPlugin {
