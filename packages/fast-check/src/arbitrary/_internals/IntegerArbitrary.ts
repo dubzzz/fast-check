@@ -6,7 +6,7 @@ import { shrinkInteger, shrinkIntegerMagnitudeFirst } from './helpers/ShrinkInte
 
 /**
  * Minimal range (max - min) for the shrinker to bisect on the magnitude first.
- * In smaller ranges (lengths of arrays, characters...), the smallest failing value is rarely orders of magnitude
+ * In smaller ranges (lengths of arrays, most characters...), the smallest failing value is rarely orders of magnitude
  * closer to the target than the generated one: the arithmetic bisection alone costs fewer runs there.
  */
 const MagnitudeFirstMinRange = 2 ** 20;
