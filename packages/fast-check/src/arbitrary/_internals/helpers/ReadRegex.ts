@@ -25,7 +25,7 @@ function isDigit(char: string): boolean {
  * Find the index of the last character of a squared-bracket "[]" block.
  * The returned index corresponds to the one of the ] closing the block.
  */
-function squaredBracketBlockContentEndFrom(text: string, from: number, nested?: boolean): number {
+function squaredBracketBlockContentEndFrom(text: string, from: number, nested: boolean): number {
   for (let index = from; index !== text.length; ++index) {
     const char = text[index];
     if (char === '\\') {
@@ -55,7 +55,7 @@ function parenthesisBlockContentEndFrom(text: string, from: number): number {
       }
       numExtraOpened -= 1;
     } else if (char === '[') {
-      index = squaredBracketBlockContentEndFrom(text, index);
+      index = squaredBracketBlockContentEndFrom(text, index, false);
     } else if (char === '(') {
       numExtraOpened += 1;
     }
