@@ -4598,20 +4598,20 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (no flag) 1`] = `
-[Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["Aa_0x0\\u0000"]
-Shrunk 7 time(s)
+[Error: Property failed after 2 tests
+{ seed: 42, path: "1:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["Aa 0xa\\u0000"]
+Shrunk 6 time(s)
 
 Execution summary:
-[31m×[0m ["Zvx_0x4a1\\u0013A"]
-. [31m×[0m ["Avx_0x4a1\\u0013A"]
-. . [31m×[0m ["Ax_0x4a1\\u0013A"]
-. . . [31m×[0m ["Aa_0x4a1\\u0013A"]
-. . . . [31m×[0m ["Aa_0x1\\u0013A"]
-. . . . . [31m×[0m ["Aa_0x0\\u0013A"]
-. . . . . . [31m×[0m ["Aa_0x0\\u0000A"]
-. . . . . . . [31m×[0m ["Aa_0x0\\u0000"]]
+[32m√[0m ["Zvx_0x4a1￼A"]
+[31m×[0m ["Cc 0x43e\\u0000é"]
+. [31m×[0m ["Ac 0x43e\\u0000é"]
+. . [31m×[0m ["Aa 0x43e\\u0000é"]
+. . . [31m×[0m ["Aa 0x43e\\u0000é"]
+. . . . [31m×[0m ["Aa 0xe\\u0000é"]
+. . . . . [31m×[0m ["Aa 0xa\\u0000é"]
+. . . . . . [31m×[0m ["Aa 0xa\\u0000"]]
 `;
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `

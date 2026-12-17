@@ -4,6 +4,7 @@ import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
+import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
 import {
@@ -53,10 +54,7 @@ const spaceCharsSet = new Set(spaceChars);
 const terminatorCharsSet = new Set(terminatorChars);
 const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
 
-const defaultChar = (unicode: boolean) =>
-  unicode
-    ? string({ unit: 'binary', minLength: 1, maxLength: 1 })
-    : string({ unit: 'binary', minLength: 1, maxLength: 1 }).filter((c) => c.length === 1); // a single code unit
+const defaultChar = (unicode: boolean) => stringUnit('binary', unicode ? 'full' : 'bmp');
 
 function raiseUnsupportedASTNode(astNode: never): Error {
   return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
