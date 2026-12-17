@@ -103,6 +103,7 @@ export const RegexesOfInterest: {
   { regex: /[^]/ },
   { regex: /[\s\S]/ },
   { regex: /[abc]/ },
+  { regex: /[[a]]/, invalidInUnicodeMode: true }, // [[a] followed by ], nested class only with the /v flag
   { regex: /[{]/, invalidInUnicodeSetsMode: true },
   { regex: /[(]/, invalidInUnicodeSetsMode: true },
   { regex: /[.*]/ },
@@ -211,6 +212,24 @@ export const RegexesOfInterest: {
   { regex: /[^\p{Letter}]/u },
   { regex: /^\p{Script=Vithkuqi}+$/u, skipAstComparison: true }, // Unicode 14, too recent for regexp-tree
   { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, skipAstComparison: true }, // Unicode 15, too recent for regexp-tree
+
+  // Unicode sets: nested classes, difference and intersection
+  { regex: /[\w--\d]/v },
+  { regex: /^[[a-z][0-9]]+$/v },
+  { regex: /^[^[a-z]]+$/v },
+  { regex: /^[\p{L}--[a-z]]+$/v },
+  { regex: /^[\w--\d]+$/v },
+  { regex: /^[\p{L}&&\p{ASCII}]+$/v },
+  { regex: /^[[a-z]--[aeiou]]+$/v },
+  { regex: /^[^\w--\d]+$/v },
+  { regex: /^[\p{L}--\p{Lu}]+$/v },
+  { regex: /^[[a-z]&&[^aeiou]]+$/v },
+  { regex: /^[[[a-z]--[a-c]]&&[b-e]]+$/v },
+  { regex: /^(a|[\w--\d])+$/v },
+  { regex: /^x[[a-c]--b]{2,3}y$/v },
+  { regex: /^([[a-z][0-9]]|x)+$/v }, // nested classes within a group
+  { regex: /^[[\]a]--a]+$/v }, // escaped closing bracket within a nested class
+  { regex: /^[[a-c]\[]+$/v }, // escaped opening bracket next to a nested class
 
   // NUL
   { regex: /\0/ },
