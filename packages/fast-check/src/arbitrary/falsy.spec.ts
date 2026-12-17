@@ -41,27 +41,6 @@ describe('falsy', () => {
     expect(possibleValues).not.toHaveLength(0);
     for (const v of possibleValues) {
       expect(!v).toBe(true);
-      expect(typeof v).not.toBe('bigint');
     }
-  });
-
-  it('should only produce falsy values even with withBigInt', () => {
-    // Arrange
-    const { instance } = fakeArbitrary();
-    const constantFrom = vi.spyOn(ConstantFromMock, 'constantFrom');
-    constantFrom.mockImplementation(function () {
-      return instance;
-    });
-
-    // Act
-    falsy({ withBigInt: true });
-    const possibleValues = constantFrom.mock.calls[0] as unknown[];
-
-    // Assert
-    expect(possibleValues).not.toHaveLength(0);
-    for (const v of possibleValues) {
-      expect(!v).toBe(true);
-    }
-    expect(possibleValues).toContain(0n);
   });
 });

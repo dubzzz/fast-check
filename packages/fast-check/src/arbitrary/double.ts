@@ -6,6 +6,7 @@ import {
   refineConstraintsForDoubleOnly,
 } from './_internals/helpers/DoubleOnlyHelpers.js';
 import { bigInt } from './bigInt.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link double}
@@ -71,7 +72,7 @@ function safeDoubleToIndex(d: number, constraintsLabel: keyof DoubleConstraints)
 }
 
 function unmapperDoubleToIndex(value: unknown): bigint {
-  if (typeof value !== 'number') throw new Error('Unsupported type');
+  assertUnmappable(typeof value === 'number');
   return doubleToIndex(value);
 }
 
@@ -79,7 +80,7 @@ function numberIsNotInteger(value: number): boolean {
   return !Number.isInteger(value);
 }
 
-function anyDouble(constraints: Omit<DoubleConstraints, 'noInteger'>): Arbitrary<number> {
+function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>): Arbitrary<number> {
   const {
     noDefaultInfinity = false,
     noNaN = false,
@@ -115,7 +116,7 @@ function anyDouble(constraints: Omit<DoubleConstraints, 'noInteger'>): Arbitrary
       else return indexToDouble(index);
     },
     (value) => {
-      if (typeof value !== 'number') throw new Error('Unsupported type');
+      assertUnmappable(typeof value === 'number');
       if (Number.isNaN(value)) return maxIndex !== maxIndexWithNaN ? maxIndexWithNaN : minIndexWithNaN;
       return doubleToIndex(value);
     },
@@ -133,7 +134,7 @@ function anyDouble(constraints: Omit<DoubleConstraints, 'noInteger'>): Arbitrary
  * @remarks Since 0.0.6
  * @public
  */
-export function double(constraints: DoubleConstraints = {}): Arbitrary<number> {
+export function double(constraints: Readonly<DoubleConstraints> = {}): Arbitrary<number> {
   if (!constraints.noInteger) {
     return anyDouble(constraints);
   }

@@ -7,9 +7,13 @@ function QuoteBlock(props) {
   return (
     <div className={styles.quoteBlock}>
       <div className={styles.quoteBlockMessage}>
-        <a href={props.messageUrl} target="_blank" rel="noopener">
-          {props.message}
-        </a>
+        {props.messageUrl !== undefined ? (
+          <a href={props.messageUrl} target="_blank" rel="noopener">
+            {props.message}
+          </a>
+        ) : (
+          props.message
+        )}
       </div>
       <div className={styles.quoteBlockAuthor}>
         <a className={styles.avatar} href={props.profileUrl} target="_blank" rel="noopener noreferrer">
@@ -75,7 +79,8 @@ export default function HomepageQuotes(props) {
           profileUrl="https://twitter.com/emilianbold"
           name="Emilian Bold"
           jobDescription={'Software engineer'}
-          messageUrl="https://twitter.com/emilianbold/status/1623036880555020300"
+          // The tweet is no longer available:
+          // messageUrl="https://twitter.com/emilianbold/status/1623036880555020300"
           message={
             <>
               <b>@ndubien</b>'s fast-check is unit testing on steroids.

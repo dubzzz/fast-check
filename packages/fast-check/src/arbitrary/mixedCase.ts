@@ -40,8 +40,9 @@ function defaultToggleCase(rawChar: string) {
  * @remarks Since 1.17.0
  * @public
  */
-export function mixedCase(stringArb: Arbitrary<string>, constraints?: MixedCaseConstraints): Arbitrary<string> {
-  const toggleCase = (constraints && constraints.toggleCase) || defaultToggleCase;
-  const untoggleAll = constraints && constraints.untoggleAll;
-  return new MixedCaseArbitrary(stringArb, toggleCase, untoggleAll);
+export function mixedCase(
+  stringArb: Arbitrary<string>,
+  constraints: Readonly<MixedCaseConstraints> = {},
+): Arbitrary<string> {
+  return new MixedCaseArbitrary(stringArb, constraints.toggleCase ?? defaultToggleCase, constraints.untoggleAll);
 }

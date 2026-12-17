@@ -1,5 +1,5 @@
 import type { VerbosityLevel } from './VerbosityLevel.js';
-import type { RandomGenerator } from '../../../random/generator/RandomGenerator.js';
+import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 import type { Plugin } from '../../plugin/Plugin.js';
 
 /**
@@ -23,13 +23,13 @@ export interface Parameters<T = void> {
    * Random number generator: `xorshift128plus` by default
    *
    * Random generator is the core element behind the generation of random values - changing it might directly impact the quality and performances of the generation of random values.
-   * It can be any function able to build a `RandomGenerator` based on a seed.
+   * It can be any function able to build a `JumpableRandomGenerator` based on a seed.
    *
    * As required since pure-rand v6.0.0, the random number generator must generate values between -0x80000000 and 0x7fffffff.
    *
    * @remarks Since 1.6.0
    */
-  randomType?: (seed: number) => RandomGenerator;
+  randomType?: (seed: number) => JumpableRandomGenerator;
   /**
    * Number of runs before success: 100 by default
    * @remarks Since 1.0.0
@@ -53,11 +53,6 @@ export interface Parameters<T = void> {
    */
   path?: string;
   /**
-   * Logger (see {@link statistics}): `console.log` by default
-   * @remarks Since 0.0.6
-   */
-  logger?(v: string): void;
-  /**
    * Enable verbose mode: {@link VerbosityLevel.None} by default
    *
    * Using `verbose: true` is equivalent to `verbose: VerbosityLevel.Verbose`
@@ -75,7 +70,7 @@ export interface Parameters<T = void> {
    *
    * @remarks Since 1.4.0
    */
-  examples?: T[];
+  examples?: readonly T[];
   /**
    * Stop run on failure
    *
@@ -95,7 +90,7 @@ export interface Parameters<T = void> {
    * {@link installGlobalPlugin} are still executed and may throw, unless
    * globally installed plugins are disabled with `noGlobalPlugins`.
    *
-   * @remarks Since 5.0.0
+   * @remarks Since 4.11.0
    */
   noDefaultPlugins?: boolean;
   /**
@@ -105,7 +100,7 @@ export interface Parameters<T = void> {
    * at either the `'pre'` or `'post'` position are not instantiated for this run. Plugins passed through `plugins` and
    * default plugins are unaffected. Use `noDefaultPlugins` to disable defaults.
    *
-   * @remarks Since 5.0.0
+   * @remarks Since 4.11.0
    */
   noGlobalPlugins?: boolean;
   /**
@@ -121,5 +116,5 @@ export interface Parameters<T = void> {
    *
    * @remarks Since 4.10.0
    */
-  plugins?: Plugin<T>[];
+  plugins?: readonly Plugin<T>[];
 }

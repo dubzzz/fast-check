@@ -1,9 +1,11 @@
 export { pre } from './check/precondition/Pre.js';
-export { property } from './check/property/Property.js';
+export { property, asyncProperty } from './check/property/Property.js';
 export type { PredicateExecutionContext } from './check/property/types/PredicateExecutionContext.js';
 export type { PropertyFailure } from './check/property/types/PropertyFailure.js';
 export type { Property } from './check/property/types/Property.js';
 export type { Parameters } from './check/runner/configuration/Parameters.js';
+export type { SampleParameters } from './check/runner/configuration/SampleParameters.js';
+export type { StatisticsParameters } from './check/runner/configuration/StatisticsParameters.js';
 export type {
   RunDetails,
   RunDetailsFailureProperty,
@@ -13,7 +15,8 @@ export type {
   RunDetailsCommon,
 } from './check/runner/reporter/RunDetails.js';
 export { assert } from './check/runner/assert.js';
-export { sample, statistics } from './check/runner/Sampler.js';
+export { sample, statistics, logStatistics } from './check/runner/Sampler.js';
+export type { StatisticsResult } from './check/runner/Sampler.js';
 
 export type { GeneratorValue } from './arbitrary/gen.js';
 export { gen } from './arbitrary/gen.js';
@@ -22,7 +25,7 @@ export { array } from './arbitrary/array.js';
 export type { BigIntConstraints } from './arbitrary/bigInt.js';
 export { bigInt } from './arbitrary/bigInt.js';
 export { boolean } from './arbitrary/boolean.js';
-export type { FalsyContraints, FalsyValue } from './arbitrary/falsy.js';
+export type { FalsyValue } from './arbitrary/falsy.js';
 export { falsy } from './arbitrary/falsy.js';
 export { constant } from './arbitrary/constant.js';
 export { constantFrom } from './arbitrary/constantFrom.js';
@@ -196,7 +199,6 @@ export { stringMatching } from './arbitrary/stringMatching.js';
 export { noShrink } from './arbitrary/noShrink.js';
 export { noBias } from './arbitrary/noBias.js';
 export { limitShrink } from './arbitrary/limitShrink.js';
-export type { RandomGenerator } from './random/generator/RandomGenerator.js';
 export type { Plugin, PluginInstance, PluginStore, UniversalPlugin } from './check/plugin/Plugin.js';
 export { installGlobalPlugin } from './check/runner/configuration/GlobalPlugins.js';
 export { beforeEach, afterEach } from './check/plugin/LifeCyclePlugins.js';
