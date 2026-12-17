@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parse } from 'regexp-tree';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { RegexesOfInterest } from './__test-helpers__/RegexesOfInterest.js';
+import { tokenizeRegexWithRegexpp } from './__test-helpers__/TokenizeRegexWithRegexpp.js';
 
 describe('tokenizeRegex', () => {
   describe('non-unicode regex', () => {
@@ -11,7 +11,7 @@ describe('tokenizeRegex', () => {
       ),
     )('should properly tokenize the regex $regex', ({ regex }) => {
       const tokenized = tokenizeRegex(regex);
-      expect(tokenized).toEqual(parse(regex).body);
+      expect(tokenized).toEqual(tokenizeRegexWithRegexpp(regex));
     });
   });
 
@@ -21,24 +21,17 @@ describe('tokenizeRegex', () => {
     )('should properly tokenize the regex $regex in unicode mode', ({ regex }) => {
       const unicodeRegex = new RegExp(regex, 'u');
       const tokenized = tokenizeRegex(unicodeRegex);
-      expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(unicodeRegex).body));
+      expect(tokenized).toEqual(tokenizeRegexWithRegexpp(unicodeRegex));
     });
   });
 
   describe('unicode sets regex', () => {
     it.each(
-      RegexesOfInterest.filter(
-        (i) =>
-          !i.invalidInUnicodeMode &&
-          !i.invalidInUnicodeSetsMode &&
-          !i.regex.flags.includes('v') &&
-          !i.skipAstComparison,
-      ),
+      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison),
     )('should properly tokenize the regex $regex in unicode sets mode', ({ regex }) => {
       const unicodeSetsRegex = new RegExp(regex, 'v');
       const tokenized = tokenizeRegex(unicodeSetsRegex);
-      // regexp-tree does not support the /v flag, but on the syntax shared with /u both flags share the same AST
-      expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(new RegExp(regex, 'u')).body));
+      expect(tokenized).toEqual(tokenizeRegexWithRegexpp(unicodeSetsRegex));
     });
 
     it.each`
@@ -124,25 +117,3 @@ describe('tokenizeRegex', () => {
     });
   });
 });
-
-// Helpers
-
-/**
- * Drop the canonical names and values of Unicode properties from a regexp-tree AST.
- * Our tokenizer leaves aliases unresolved: the JS engine already resolves them for us.
- */
-function withoutCanonicalUnicodeProperties(node: unknown): unknown {
-  if (Array.isArray(node)) {
-    return node.map(withoutCanonicalUnicodeProperties);
-  }
-  if (node === null || typeof node !== 'object') {
-    return node;
-  }
-  const cleaned: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(node)) {
-    if (key !== 'canonicalName' && key !== 'canonicalValue') {
-      cleaned[key] = withoutCanonicalUnicodeProperties(value);
-    }
-  }
-  return cleaned;
-}
