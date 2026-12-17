@@ -65,6 +65,8 @@ Once done with your development you can check it follow the recommended code sty
 
 You should also check for linting by running `pnpm lint:check` and fix lint problems with `pnpm lint`.
 
+Unused files, dependencies and exports are detected by Knip: run `pnpm knip` to check for them.
+
 #### GitHub Actions integration
 
 All pull requests will trigger GitHub Actions checks.
