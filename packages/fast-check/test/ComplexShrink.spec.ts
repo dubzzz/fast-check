@@ -98,9 +98,10 @@ describe(`ComplexShrink (seed: ${seed})`, () => {
   });
 
   it('Should shrink two linked integers together instead of zig-zagging between them', async () => {
-    // Same property as above. Moving one integer at a time, each move of one of them unlocks a move of the other one
-    // by about the width of the window (here 1000): reaching [1000,1010] used to take between 30,000 and 130,000 runs
-    // of the predicate. Moving both of them by the same amount at once makes it a matter of a hundred runs or so.
+    // Same property as the first test of this file. Moving one integer at a time, each move of one of them unlocks
+    // a move of the other one by about the width of the window (here 1000): reaching [1000,1010] used to take from
+    // about 25,000 to 130,000 runs of the predicate. Moving both of them by the same amount at once makes it a matter
+    // of a hundred runs or so.
     let numRuns = 0;
     let numRunsBeforeShrink = -1;
     const MaximalValue = 1000000;
