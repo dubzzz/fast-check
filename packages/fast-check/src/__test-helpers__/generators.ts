@@ -81,16 +81,10 @@ class CounterRandomGenerator implements JumpableRandomGenerator {
   }
 }
 
-const raw = {
-  counter: (value: number): JumpableRandomGenerator => new CounterRandomGenerator(value),
-  nocall: (): JumpableRandomGenerator => new NoCallGenerator(),
-  fastincrease: (value: number): JumpableRandomGenerator => new FastIncreaseRandomGenerator(value),
-};
-
 const mutable = {
   counter: (value: number): Random => new Random(new CounterRandomGenerator(value)),
   nocall: (): Random => new Random(new NoCallGenerator()),
   fastincrease: (value: number): Random => new Random(new FastIncreaseRandomGenerator(value)),
 };
 
-export { mutable, raw };
+export { mutable };
