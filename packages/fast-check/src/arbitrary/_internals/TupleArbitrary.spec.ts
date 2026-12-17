@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import * as fc from 'fast-check';
 import { nil } from '../../utils/iterator.js';
 import { TupleArbitrary } from './TupleArbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
@@ -192,8 +193,9 @@ describe('TupleArbitrary', () => {
       const shrinks = [...arb.shrink(g.value, g.context)];
 
       // Assert
-      expect(shrinks).toHaveLength(2 /* A */ + 1 /* B */ + 3 /* C */);
+      expect(shrinks).toHaveLength(1 /* all */ + 2 /* A */ + 1 /* B */ + 3 /* C */);
       expect(shrinks.map((v) => v.value)).toEqual([
+        [shrinkA1, shrinkB1, shrinkC1],
         [shrinkA1, vB, vC],
         [shrinkA2, vB, vC],
         [vA, shrinkB1, vC],
@@ -201,8 +203,11 @@ describe('TupleArbitrary', () => {
         [vA, vB, shrinkC2],
         [vA, vB, shrinkC3],
       ]);
+      expect(shrinkA).toHaveBeenCalledTimes(1);
       expect(shrinkA).toHaveBeenCalledWith(vA, contextA);
+      expect(shrinkB).toHaveBeenCalledTimes(1);
       expect(shrinkB).toHaveBeenCalledWith(vB, contextB);
+      expect(shrinkC).toHaveBeenCalledTimes(1);
       expect(shrinkC).toHaveBeenCalledWith(vC, contextC);
     });
 
@@ -256,8 +261,9 @@ describe('TupleArbitrary', () => {
         const shrinks = [...shrinkLazy];
 
         // Assert
-        expect(shrinks).toHaveLength(numShrinksA + numShrinksB + numShrinksC);
+        expect(shrinks).toHaveLength(1 + numShrinksA + numShrinksB + numShrinksC);
         // Let consider #0 to be the initial value and #n with n>0 to be the subsequent values (shrinks), we would have:
+        // - [a#1, b#1, c#1]  -> no clone needed, b#1 is already a fresh instance
         // - [a#1, b#0, c#0]  -> we have to clone b#0
         // - ...              -> we have to clone b#0
         // - [a#n, b#0, c#0]  -> we have to clone b#0
@@ -270,6 +276,171 @@ describe('TupleArbitrary', () => {
         expect(cloneMethodImpl).toHaveBeenCalledTimes(numShrinksA + numShrinksC);
       },
     );
+  });
+
+  describe('shrink (group phase)', () => {
+    const tupleOfCountdowns = (n: number) =>
+      new TupleArbitrary(Array.from({ length: n }, () => new CountdownArbitrary()));
+    const valuesOf = (shrinks: IteratorObject<Value<number[]>>) => [...shrinks].map((v) => v.value);
+
+    it.each`
+      origin
+      ${'generated value'}
+      ${'value without context'}
+    `('should start by shrinking all the items at once on a $origin', ({ origin }) => {
+      // Arrange
+      const items = [new CountdownArbitrary(5), new CountdownArbitrary(0), new CountdownArbitrary(3)];
+      const arb = new TupleArbitrary<number[]>(items);
+      const { instance: mrng } = fakeRandom();
+      const g = origin === 'generated value' ? arb.generate(mrng, undefined) : new Value([5, 0, 3], undefined);
+
+      // Act
+      const shrinks = valuesOf(arb.shrink(g.value, g.context));
+
+      // Assert
+      expect(g.value).toEqual([5, 0, 3]);
+      expect(shrinks).toEqual([
+        [0, 0, 0], // all the items that can be shrunk, replaced by their first shrink
+        [0, 0, 3], // then item by item
+        [4, 0, 3],
+        [5, 0, 0],
+        [5, 0, 2],
+      ]);
+    });
+
+    it('should try both halves of a range when its candidate did not fail', () => {
+      // Arrange
+      const arb = tupleOfCountdowns(8);
+
+      // Act
+      const shrinks = valuesOf(arb.shrink([5, 5, 5, 5, 5, 5, 5, 5], undefined));
+
+      // Assert
+      expect(shrinks.slice(0, 8)).toEqual([
+        [0, 0, 0, 0, 0, 0, 0, 0], // [0,8)
+        [0, 0, 0, 0, 5, 5, 5, 5], // [0,4)
+        [0, 0, 5, 5, 5, 5, 5, 5], // [0,2)
+        [5, 5, 0, 0, 5, 5, 5, 5], // [2,4)
+        [5, 5, 5, 5, 0, 0, 0, 0], // [4,8)
+        [5, 5, 5, 5, 0, 0, 5, 5], // [4,6)
+        [5, 5, 5, 5, 5, 5, 0, 0], // [6,8)
+        [0, 5, 5, 5, 5, 5, 5, 5], // then item by item
+      ]);
+    });
+
+    it('should go on with the ranges still pending after the success of a range', () => {
+      // Arrange
+      const arb = tupleOfCountdowns(8);
+      const firstHalf = [...arb.shrink([5, 5, 5, 5, 5, 5, 5, 5], undefined)][1];
+
+      // Act
+      const shrinks = valuesOf(arb.shrink(firstHalf.value, firstHalf.context));
+
+      // Assert
+      expect(firstHalf.value).toEqual([0, 0, 0, 0, 5, 5, 5, 5]);
+      expect(shrinks.slice(0, 4)).toEqual([
+        [0, 0, 0, 0, 0, 0, 0, 0], // [4,8)
+        [0, 0, 0, 0, 0, 0, 5, 5], // [4,6)
+        [0, 0, 0, 0, 5, 5, 0, 0], // [6,8)
+        [0, 0, 0, 0, 0, 5, 5, 5], // then item by item
+      ]);
+    });
+
+    it('should not shrink items by groups anymore after the success of a single item', () => {
+      // Arrange
+      const arb = tupleOfCountdowns(8);
+      const firstItem = [...arb.shrink([5, 5, 5, 5, 5, 5, 5, 5], undefined)][7];
+
+      // Act
+      const shrinks = valuesOf(arb.shrink(firstItem.value, firstItem.context));
+
+      // Assert
+      expect(firstItem.value).toEqual([0, 5, 5, 5, 5, 5, 5, 5]);
+      expect(shrinks).toHaveLength(7 * 2);
+      for (const shrink of shrinks) {
+        expect(shrink.filter((v, idx) => v !== firstItem.value[idx])).toHaveLength(1);
+      }
+    });
+
+    it('should skip the ranges changing less than two items or the same items as the range they come from', () => {
+      // Arrange
+      const arb = tupleOfCountdowns(8);
+
+      // Act
+      const shrinks = valuesOf(arb.shrink([5, 5, 0, 0, 0, 0, 0, 5], undefined));
+
+      // Assert
+      expect(shrinks).toEqual([
+        [0, 0, 0, 0, 0, 0, 0, 0], // [0,8)
+        [0, 0, 0, 0, 0, 0, 0, 5], // [0,4), then [0,2) changes the same items, [2,4) and [4,8) less than two items
+        [0, 5, 0, 0, 0, 0, 0, 5], // then item by item
+        [4, 5, 0, 0, 0, 0, 0, 5],
+        [5, 0, 0, 0, 0, 0, 0, 5],
+        [5, 4, 0, 0, 0, 0, 0, 5],
+        [5, 5, 0, 0, 0, 0, 0, 0],
+        [5, 5, 0, 0, 0, 0, 0, 4],
+      ]);
+    });
+
+    it('should only shrink item by item when less than two items can be shrunk', () => {
+      // Arrange
+      const arb = tupleOfCountdowns(3);
+
+      // Act
+      const shrinks = valuesOf(arb.shrink([0, 3, 0], undefined));
+
+      // Assert
+      expect(shrinks).toEqual([
+        [0, 0, 0],
+        [0, 2, 0],
+      ]);
+    });
+
+    it('should call the shrinker of each item at most once per shrink and only when needed', () => {
+      // Arrange
+      const items = Array.from({ length: 4 }, () => new CountdownArbitrary());
+      const arb = new TupleArbitrary(items);
+
+      // Act / Assert
+      const shrinks = arb.shrink([5, 5, 5, 5], undefined);
+      expect(items.map((item) => item.numShrinkCalls)).toEqual([0, 0, 0, 0]);
+      const firstShrink = shrinks.next();
+      expect(firstShrink.done ? undefined : firstShrink.value.value).toEqual([0, 0, 0, 0]);
+      expect(items.map((item) => item.numShrinkCalls)).toEqual([1, 1, 1, 1]);
+      expect([...shrinks]).toHaveLength(2 /* [0,2) and [2,4) */ + 4 * 2 /* item by item */);
+      expect(items.map((item) => item.numShrinkCalls)).toEqual([1, 1, 1, 1]);
+    });
+
+    it('should not try more than n-1 group candidates along the whole shrink of n items', async () => {
+      await fc.assert(
+        fc.property(fc.integer({ min: 2, max: 40 }), fc.uniqueArray(fc.nat(39)), (n, relevantItems) => {
+          // Arrange
+          const arb = tupleOfCountdowns(n);
+          const isRelevant = (idx: number) => relevantItems.includes(idx);
+          const isCounterexample = (t: number[]) => t.every((v, idx) => !isRelevant(idx) || v !== 0);
+          const initialValue = Array.from({ length: n }, () => 3);
+          let current = new Value(initialValue, undefined);
+          let numGroupCandidates = 0;
+
+          // Act
+          let shrinks = arb.shrink(current.value, current.context);
+          for (let next = shrinks.next(); !next.done; next = shrinks.next()) {
+            const candidate = next.value;
+            if (candidate.value.filter((v, idx) => v !== current.value[idx]).length >= 2) {
+              ++numGroupCandidates;
+            }
+            if (isCounterexample(candidate.value)) {
+              current = candidate;
+              shrinks = arb.shrink(current.value, current.context);
+            }
+          }
+
+          // Assert
+          expect(numGroupCandidates).toBeLessThanOrEqual(n - 1);
+          expect(current.value).toEqual(Array.from({ length: n }, (_, idx) => (isRelevant(idx) ? 1 : 0)));
+        }),
+      );
+    });
   });
 });
 
@@ -316,6 +487,8 @@ describe('TupleArbitrary (integration)', () => {
     expect(g.value).toEqual([expectedFirst, expectedSecond]);
     expect(renderedTree).toMatchInlineSnapshot(`
       "[4,97]
+      ├> [2,99]
+      |  └> [0,99]
       ├> [2,97]
       |  ├> [0,97]
       |  |  ├> [0,99]
@@ -447,6 +620,27 @@ class SecondArbitrary extends Arbitrary<number> {
       ...(value + currentStep <= 100 ? [new Value(value + currentStep, { step: nextStep })] : []),
       ...(value + currentStep - 1 <= 100 ? [new Value(value + currentStep - 1, { step: nextStep })] : []),
     ]);
+  }
+}
+
+/** Shrinks any positive integer towards zero: zero first, then the value minus one */
+class CountdownArbitrary extends Arbitrary<number> {
+  numShrinkCalls = 0;
+  constructor(readonly generatedValue: number = 5) {
+    super();
+  }
+  generate(_mrng: Random): Value<number> {
+    return new Value(this.generatedValue, undefined);
+  }
+  canShrinkWithoutContext(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+  }
+  shrink(value: number, _context?: unknown): IteratorObject<Value<number>> {
+    ++this.numShrinkCalls;
+    if (value === 0) {
+      return nil;
+    }
+    return Iterator.from([new Value(0, undefined), ...(value - 1 !== 0 ? [new Value(value - 1, undefined)] : [])]);
   }
 }
 

@@ -29,7 +29,7 @@ Hint: Increase the verbosity level to see more details about the run]
 
 exports[`NoRegressionStack > return false (with cause) 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "1:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
 Counterexample: [0,1]
 Shrunk 32 time(s)
 
@@ -38,7 +38,7 @@ Hint: Increase the verbosity level to see more details about the run]
 
 exports[`NoRegressionStack > return false 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "1:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
 Counterexample: [0,1]
 Shrunk 32 time(s)
 Got error: Property failed by returning false
@@ -55,7 +55,7 @@ Hint: Increase the verbosity level to see more details about the run]
 
 exports[`NoRegressionStack > throw (with cause) 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "1:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
 Counterexample: [0,1]
 Shrunk 32 time(s)
 
@@ -64,7 +64,7 @@ Hint: Increase the verbosity level to see more details about the run]
 
 exports[`NoRegressionStack > throw 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "1:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
 Counterexample: [0,1]
 Shrunk 32 time(s)
 Got error: a must be >= b
