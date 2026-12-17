@@ -157,6 +157,18 @@ export const RegexesOfInterest: {
   { regex: /(a(b)c)/ },
   { regex: /(?<la>a(?<lb>b)c)/ },
 
+  // Empty groups
+  { regex: new RegExp('') },
+  { regex: /^(?:)$/ },
+  { regex: /^()$/ },
+  { regex: /^(?<empty>)$/ },
+  { regex: /^(?:(?:))$/ },
+  { regex: /^(?:)*$/ },
+  { regex: /^()+$/ },
+  { regex: /^(?:){2,4}$/ },
+  { regex: /^(?:a|(?:))$/ },
+  { regex: /^x(?:)$/ },
+
   // Alternation
   { regex: /a|b/ }, // 'or' with only two operands containing a single token each
   { regex: /a|b|c/ }, // 'or' with strictly more than two operands containing a single token each
