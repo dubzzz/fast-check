@@ -61,6 +61,7 @@ export function getDepthContextFor(contextMeta: DepthContext | DepthIdentifier |
 /**
  * Create a new and unique instance of DepthIdentifier
  * that can be shared across multiple arbitraries if needed
+ * @since 2.25.0
  */
 export function createDepthIdentifier(): DepthIdentifier {
   const identifier: DepthContext = { depth: 0 };
