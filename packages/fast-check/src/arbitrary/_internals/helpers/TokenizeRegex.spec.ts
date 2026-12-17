@@ -23,6 +23,31 @@ describe('tokenizeRegex', () => {
         expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(unicodeRegex).body));
       },
     );
+  });
+
+  describe('unicode sets regex', () => {
+    it.each(
+      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison),
+    )('should properly tokenize the regex $regex in unicode sets mode', ({ regex }) => {
+      const unicodeSetsRegex = new RegExp(regex, 'v');
+      const tokenized = tokenizeRegex(unicodeSetsRegex);
+      // regexp-tree does not support the /v flag, but on the syntax shared with /u both flags share the same AST
+      expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(new RegExp(regex, 'u')).body));
+    });
+
+    it.each`
+      regex
+      ${/[[a-z]]/v}
+      ${/[^[a-z]]/v}
+      ${/[\p{L}--[a-z]]/v}
+      ${/[\w--\d]/v}
+      ${/[\p{L}&&\p{Lu}]/v}
+      ${/[\q{abc}]/v}
+      ${/[a\q{bc|d}]/v}
+      ${/(a|[\w--\d])+/v}
+    `('should reject the syntax specific to unicode sets mode in $regex', ({ regex }) => {
+      expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
+    });
 
     it.each`
       regex

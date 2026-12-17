@@ -266,6 +266,7 @@ function pushTokens(
   tokens: RegexToken[],
   regexSource: string,
   unicodeMode: boolean,
+  unicodeSetsMode: boolean,
   groups: { lastIndex: number; named: Map<string, number> },
 ): void {
   let disjunctions: (RegexToken | null)[] | null = null;
@@ -339,6 +340,7 @@ function pushTokens(
 
         let negative: true | undefined = undefined;
         let previousWasSimpleDash = false;
+        let previousSubBlock = '';
         for (
           let subIndex = 0, subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
           subIndex !== blockContent.length;
@@ -349,6 +351,15 @@ function pushTokens(
             negative = true;
             continue;
           }
+          if (
+            unicodeSetsMode &&
+            (subBlock === '[' || // nested class
+              subBlock === '\\q' || // string literals
+              ((subBlock === '-' || subBlock === '&') && subBlock === previousSubBlock)) // difference or intersection
+          ) {
+            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
+          }
+          previousSubBlock = subBlock;
           const newToken = blockToCharToken(subBlock);
           if (subBlock === '-') {
             subTokens.push(newToken);
@@ -378,14 +389,14 @@ function pushTokens(
         const subTokens: RegexToken[] = [];
         if (blockContent[0] === '?') {
           if (blockContent[1] === ':') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, groups);
+            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
             tokens.push({
               type: 'Group',
               capturing: false,
               expression: toSingleToken(subTokens),
             });
           } else if (blockContent[1] === '=' || blockContent[1] === '!') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, groups);
+            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
             tokens.push({
               type: 'Assertion',
               kind: 'Lookahead',
@@ -393,7 +404,7 @@ function pushTokens(
               assertion: toSingleToken(subTokens),
             });
           } else if (blockContent[1] === '<' && (blockContent[2] === '=' || blockContent[2] === '!')) {
-            pushTokens(subTokens, blockContent.substring(3), unicodeMode, groups);
+            pushTokens(subTokens, blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
             tokens.push({
               type: 'Assertion',
               kind: 'Lookbehind',
@@ -408,7 +419,7 @@ function pushTokens(
             const groupIndex = ++groups.lastIndex;
             const nameRaw = chunks[0].substring(2);
             groups.named.set(nameRaw, groupIndex);
-            pushTokens(subTokens, chunks.slice(1).join('>'), unicodeMode, groups);
+            pushTokens(subTokens, chunks.slice(1).join('>'), unicodeMode, unicodeSetsMode, groups);
             tokens.push({
               type: 'Group',
               capturing: true,
@@ -420,7 +431,7 @@ function pushTokens(
           }
         } else {
           const groupIndex = ++groups.lastIndex;
-          pushTokens(subTokens, blockContent, unicodeMode, groups);
+          pushTokens(subTokens, blockContent, unicodeMode, unicodeSetsMode, groups);
           tokens.push({
             type: 'Group',
             capturing: true,
@@ -480,9 +491,11 @@ function pushTokens(
  * Build the AST corresponding to the passed instance of RegExp
  */
 export function tokenizeRegex(regex: RegExp): RegexToken {
-  const unicodeMode = [...regex.flags].indexOf('u') !== -1;
+  const flags = [...regex.flags];
+  const unicodeSetsMode = flags.indexOf('v') !== -1;
+  const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
   const regexSource = regex.source;
   const tokens: RegexToken[] = [];
-  pushTokens(tokens, regexSource, unicodeMode, { lastIndex: 0, named: new Map<string, number>() });
+  pushTokens(tokens, regexSource, unicodeMode, unicodeSetsMode, { lastIndex: 0, named: new Map<string, number>() });
   return toSingleToken(tokens);
 }

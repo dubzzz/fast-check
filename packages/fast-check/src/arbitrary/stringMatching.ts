@@ -266,10 +266,11 @@ export function stringMatching(
     //   m - multiline
     //   s - dot matches newline character
     //   u - unicode support
+    //   v - unicode sets support (only the syntax shared with u, no set notation)
     // Not supported:
     //   i - case-insensitive
     //   y - search at the exact position in the text or sticky mode
-    if (flag !== 'd' && flag !== 'g' && flag !== 'm' && flag !== 's' && flag !== 'u') {
+    if (flag !== 'd' && flag !== 'g' && flag !== 'm' && flag !== 's' && flag !== 'u' && flag !== 'v') {
       throw new Error(`Unable to use "stringMatching" against a regex using the flag ${flag}`);
     }
   }

@@ -41,6 +41,17 @@ describe('stringMatching (integration)', () => {
       await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
     },
   );
+
+  it.each(
+    RegexesOfInterest.filter(
+      (i) => !i.unmatchable && !i.unsupportedByStringMatching && !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode,
+    ),
+  )('should only produce correct values for the regex $regex in unicode sets mode', async ({ regex }) => {
+    const unicodeSetsRegex = new RegExp(regex, 'v');
+    const arb = stringMatching(unicodeSetsRegex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && unicodeSetsRegex.test(value);
+    await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
+  });
 });
 
 // Helpers
