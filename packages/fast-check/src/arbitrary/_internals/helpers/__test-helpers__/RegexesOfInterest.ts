@@ -136,12 +136,20 @@ export const RegexesOfInterest: {
   { regex: /[A-Z][a-z]*/ },
   { regex: /[a\-z]/ },
   { regex: /[.-f]/ },
-  { regex: /[\w-z]/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches any character from A–Z, a–z, 0–9, _ or - ; tokenized as a range
+  { regex: /[\w-z]/, invalidInUnicodeMode: true }, // matches any character from A–Z, a–z, 0–9, _ or -
   { regex: /[-az]/, invalidInUnicodeSetsMode: true },
   { regex: /[\x41-\x5a]/ },
   { regex: /[\u{1f431}-\u{1f434}]/u },
   { regex: /[\u{100000}-\u{10ffff}]/u },
   { regex: /[\uD83D\uDC31-\uD83D\uDC34]/u },
+
+  // Legacy class-escape ranges: a dash next to a class escape is a literal dash
+  { regex: new RegExp('^[\\s-a]$'), invalidInUnicodeMode: true },
+  ...['d', 'D', 's', 'S', 'w', 'W'].flatMap((escape) =>
+    [`[\\${escape}-z]`, `[a-\\${escape}]`, `[\\${escape}-\\d]`, `[^\\${escape}-z]`, `[^a-\\${escape}]`].map(
+      (source) => ({ regex: new RegExp(`^${source}$`), invalidInUnicodeMode: true }),
+    ),
+  ),
 
   // Groups
   { regex: /(foo)/ }, // capturing group

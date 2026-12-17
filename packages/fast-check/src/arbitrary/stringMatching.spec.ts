@@ -64,13 +64,6 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
-  it.each([{ regex: /[^\b]/ }, { regex: /[^a-\d]/ }])(
-    'should reject the negated class with unsupported members in $regex',
-    ({ regex }) => {
-      expect(() => stringMatching(regex)).toThrowError(/Unsupported member of a negated class/);
-    },
-  );
-
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
