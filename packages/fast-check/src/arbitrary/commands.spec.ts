@@ -291,9 +291,203 @@ describe('commands (integration)', () => {
       ),
     );
   });
+
+  it('should shrink the same way when based on replay data even after several shrinks', async () => {
+    await fc.assert(
+      fc.property(
+        fc.noShrink(fc.integer()),
+        fc.array(fc.nat(20), { minLength: 1, maxLength: 10 }),
+        fc.option(fc.integer({ min: 2 }), { nil: undefined }),
+        (seed, path, biasFactor) => {
+          // create unused logOnCheck
+          const logOnCheck: { data: string[] } = { data: [] };
+          const buildCommandsArb = (replayPath?: string) =>
+            commands(
+              [
+                new FakeConstant(new SuccessCommand(logOnCheck)),
+                new FakeConstant(new SkippedCommand(logOnCheck)),
+                new FakeConstant(new FailureCommand(logOnCheck)),
+                nat().map((v) => new SuccessIdCommand(v)),
+              ],
+              { replayPath },
+            );
+
+          // generate scenario and walk along a shrink path, simulating the execution of each value
+          const rng = xorshift128plus(seed);
+          const refArbitrary = buildCommandsArb();
+          let refValue: Value<Iterable<Cmd>> = refArbitrary.generate(new Random(rng), biasFactor);
+          simulateCommands(refValue.value_);
+          const refShrinks: string[][][] = [];
+          for (const index of path) {
+            const shrinks = [...refArbitrary.shrink(refValue.value_, refValue.context).take(index + 1)];
+            if (shrinks.length === 0) break;
+            refShrinks.push(shrinks.map((s) => commandsToStrings(s.value_)));
+            refValue = shrinks[shrinks.length - 1];
+            simulateCommands(refValue.value_);
+          }
+
+          // extract replayPath
+          const replayPath = /\/\*replayPath=['"](.*)['"]\*\//.exec(String(refValue.value_))![1];
+
+          // walk along the same shrink path without simulating any execution
+          const noExecArbitrary = buildCommandsArb(replayPath);
+          let noExecValue: Value<Iterable<Cmd>> = noExecArbitrary.generate(new Random(rng), biasFactor);
+          const noExecShrinks: string[][][] = [];
+          for (const index of path.slice(0, refShrinks.length)) {
+            const shrinks = [...noExecArbitrary.shrink(noExecValue.value_, noExecValue.context).take(index + 1)];
+            noExecShrinks.push(shrinks.map((s) => commandsToStrings(s.value_)));
+            noExecValue = shrinks[shrinks.length - 1];
+          }
+          expect(noExecShrinks).toEqual(refShrinks);
+        },
+      ),
+    );
+  });
+
+  it('should resume shrinking with the removals at the index of the removal that produced the shrunk commands', async () => {
+    await fc.assert(
+      fc.property(
+        fc.integer(),
+        fc.option(fc.integer({ min: 2 }), { nil: undefined }),
+        fc.nat(),
+        fc.array(fc.boolean()),
+        (seed, biasFactor, shrinkIndex, notExecutedMask) => {
+          // Arrange
+          const commandsArb = commands([nat().map((id) => new SuccessIdCommand(id))]);
+          const baseCommands = commandsArb.generate(new Random(xorshift128plus(seed)), biasFactor);
+          simulateCommands(baseCommands.value_);
+          const baseItems = commandsToStrings(baseCommands.value_);
+          // Distinct commands, so that the commands kept at the start of a shrunk value tell where the removal applied
+          fc.pre(new Set(baseItems).size === baseItems.length);
+          const removalsKeepingFirst = [...commandsArb.shrink(baseCommands.value_, baseCommands.context)].filter(
+            (s) => {
+              const items = commandsToStrings(s.value_);
+              return items.length < baseItems.length && items[0] === baseItems[0];
+            },
+          );
+          fc.pre(removalsKeepingFirst.length !== 0);
+          const shrunkCommands = removalsKeepingFirst[shrinkIndex % removalsKeepingFirst.length];
+          const removedAt = commonPrefixLength(commandsToStrings(shrunkCommands.value_), baseItems);
+          // Some commands may not be executed, next shrinks only consider the executed ones
+          const executedItems: string[] = [];
+          let numExecutedBeforeRemovedAt = 0;
+          [...shrunkCommands.value_].forEach((c, index) => {
+            if (notExecutedMask[index]) return;
+            c.run(model, real);
+            executedItems.push(c.toString());
+            if (index < removedAt) ++numExecutedBeforeRemovedAt;
+          });
+          fc.pre(numExecutedBeforeRemovedAt !== 0 && numExecutedBeforeRemovedAt < executedItems.length - 1);
+
+          // Act
+          const [firstShrink] = commandsArb.shrink(shrunkCommands.value_, shrunkCommands.context).take(1);
+
+          // Assert
+          // First shrink keeps the executed commands before removedAt and drops some of the following ones
+          expect(firstShrink).toBeDefined();
+          const firstItems = commandsToStrings(firstShrink.value_);
+          const numKeptAtTheEnd = firstItems.length - numExecutedBeforeRemovedAt;
+          expect(numKeptAtTheEnd).toBeGreaterThan(0);
+          expect(firstItems.length).toBeLessThan(executedItems.length);
+          expect(firstItems).toEqual([
+            ...executedItems.slice(0, numExecutedBeforeRemovedAt),
+            ...executedItems.slice(executedItems.length - numKeptAtTheEnd),
+          ]);
+        },
+      ),
+    );
+  });
+
+  it('should resume shrinking with the shrinks of the command whose shrink produced the shrunk commands', async () => {
+    await fc.assert(
+      fc.property(
+        fc.integer(),
+        fc.option(fc.integer({ min: 2 }), { nil: undefined }),
+        fc.nat(),
+        (seed, biasFactor, shrinkIndex) => {
+          // Arrange
+          const commandsArb = commands([nat().map((id) => new SuccessIdCommand(id))]);
+          const baseCommands = commandsArb.generate(new Random(xorshift128plus(seed)), biasFactor);
+          simulateCommands(baseCommands.value_);
+          const baseItems = commandsToStrings(baseCommands.value_);
+          fc.pre(baseItems.length >= 2); // with a single command, there is nothing to remove before shrinking it
+          // Shrinks of one command keep all the commands, the shrunk one can be shrunk again if not custom(0)
+          const shrinksOfOneCommand = [...commandsArb.shrink(baseCommands.value_, baseCommands.context)].filter((s) => {
+            const items = commandsToStrings(s.value_);
+            return items.length === baseItems.length && items[commonPrefixLength(items, baseItems)] !== 'custom(0)';
+          });
+          fc.pre(shrinksOfOneCommand.length !== 0);
+          const shrunkCommands = shrinksOfOneCommand[shrinkIndex % shrinksOfOneCommand.length];
+          const shrunkItems = commandsToStrings(shrunkCommands.value_);
+          const shrunkAt = commonPrefixLength(shrunkItems, baseItems);
+          simulateCommands(shrunkCommands.value_);
+
+          // Act
+          const [firstShrink] = commandsArb.shrink(shrunkCommands.value_, shrunkCommands.context).take(1);
+
+          // Assert
+          // First shrink only shrinks the command at shrunkAt further
+          expect(firstShrink).toBeDefined();
+          const firstItems = commandsToStrings(firstShrink.value_);
+          expect(firstItems).toHaveLength(shrunkItems.length);
+          expect(firstItems[shrunkAt]).not.toBe(shrunkItems[shrunkAt]);
+          expect(firstItems.filter((_, index) => index !== shrunkAt)).toEqual(
+            shrunkItems.filter((_, index) => index !== shrunkAt),
+          );
+        },
+      ),
+    );
+  });
+
+  it('should shrink into the same candidates as when not resuming, in another order', async () => {
+    await fc.assert(
+      fc.property(
+        fc.integer(),
+        fc.option(fc.integer({ min: 2 }), { nil: undefined }),
+        fc.nat(),
+        fc.array(fc.boolean()),
+        (seed, biasFactor, shrinkIndex, notExecutedMask) => {
+          // Arrange
+          const commandsArb = commands([nat().map((id) => new SuccessIdCommand(id))]);
+          const baseCommands = commandsArb.generate(new Random(xorshift128plus(seed)), biasFactor);
+          simulateCommands(baseCommands.value_);
+          const shrinks = [...commandsArb.shrink(baseCommands.value_, baseCommands.context)];
+          fc.pre(shrinks.length !== 0);
+          const shrunkCommands = shrinks[shrinkIndex % shrinks.length];
+          [...shrunkCommands.value_].forEach((c, index) => {
+            if (!notExecutedMask[index]) c.run(model, real);
+          });
+          const shrunkContext = shrunkCommands.context as { lastShrink: unknown };
+          fc.pre(shrunkContext.lastShrink !== undefined); // the empty commands have nothing to resume from
+          const notResumingContext = { ...shrunkContext, lastShrink: undefined };
+
+          // Act
+          const resumingShrinks = [...commandsArb.shrink(shrunkCommands.value_, shrunkContext)];
+          const notResumingShrinks = [...commandsArb.shrink(shrunkCommands.value_, notResumingContext)];
+
+          // Assert
+          const toSortedItems = (shrinks: Value<Iterable<Cmd>>[]) =>
+            shrinks.map((s) => commandsToStrings(s.value_).join(',')).sort();
+          expect(toSortedItems(resumingShrinks)).toEqual(toSortedItems(notResumingShrinks));
+        },
+      ),
+    );
+  });
 });
 
 // Helpers
+
+function commandsToStrings(cmds: Iterable<Cmd>): string[] {
+  return [...cmds].map((c) => c.toString());
+}
+
+function commonPrefixLength(a: string[], b: string[]): number {
+  let length = 0;
+  while (length < a.length && length < b.length && a[length] === b[length]) {
+    ++length;
+  }
+  return length;
+}
 
 class FakeConstant extends Arbitrary<Cmd> {
   constructor(private readonly cmd: Cmd) {
