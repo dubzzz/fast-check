@@ -73,9 +73,6 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
-/**
- * Build an arbitrary producing characters matching a character class relying on the syntax specific to the `v` flag.
- */
 export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
   let arbitrary = cache.get(classSource);
   if (arbitrary === undefined) {
