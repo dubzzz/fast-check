@@ -57,24 +57,6 @@ await fc.assert(
 
 The default reporter throws for any run with `failed: true` and ignores all other outcomes. Your plugin runs before it: if your plugin throws or rejects, its error takes precedence over any error subsequently thrown by the default reporter. When multiple plugins report errors, the first error wins. Returning normally from your plugin leaves the default reporting in place.
 
-:::info[Deprecated `reporter`]
-Before the introduction of plugins, custom reporting used to be achieved by passing a custom `reporter` to `assert`:
-
-```js
-await fc.assert(fc.property(...), {
-  async reporter(out) {
-    if (out.failed) {
-      throw new Error(`Property failed after ${out.numRuns} tests`, {
-        cause: out.errorInstance,
-      });
-    }
-  }
-});
-```
-
-`reporter` is now deprecated: prefer a plugin relying on the `onAllRunsComplete` hook.
-:::
-
 ### Disable the default report
 
 Set `noDefaultPlugins: true` to drop the default report and eventually come with your own reporting.

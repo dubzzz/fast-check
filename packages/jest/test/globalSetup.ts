@@ -3,11 +3,11 @@ import { generatedTestsDirectory, warmUpJestTransformCache } from './__test-help
 
 export async function setup(): Promise<void> {
   // Start from scratch: never reuse a Jest cache left behind by an interrupted run
-  await fs.rm(generatedTestsDirectory, { recursive: true, force: true });
+  await fs.rm(generatedTestsDirectory, { recursive: true, force: true, maxRetries: 10 });
   await fs.mkdir(generatedTestsDirectory, { recursive: true });
   await warmUpJestTransformCache();
 }
 
 export async function teardown(): Promise<void> {
-  await fs.rm(generatedTestsDirectory, { recursive: true });
+  await fs.rm(generatedTestsDirectory, { recursive: true, maxRetries: 10 });
 }

@@ -6,25 +6,24 @@ import { arrayToSetMapper, arrayToSetUnmapper } from './_internals/mappers/Array
 
 /**
  * Constraints to be applied on {@link set}
- * @remarks Since 4.4.0
- * @public
+ * @since 4.4.0
  */
 export type SetConstraints = {
   /**
    * Lower bound of the generated set size
    * @defaultValue 0
-   * @remarks Since 4.4.0
+   * @since 4.4.0
    */
   minLength?: number;
   /**
    * Upper bound of the generated set size
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 4.4.0
+   * @since 4.4.0
    */
   maxLength?: number;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 4.4.0
+   * @since 4.4.0
    */
   size?: SizeForArbitrary;
   /**
@@ -38,7 +37,7 @@ export type SetConstraints = {
    * The deeper the structure is, the more chances the arbitrary will have to generate
    * a set having the minimal accepted length.
    *
-   * @remarks Since 4.4.0
+   * @since 4.4.0
    */
   depthIdentifier?: DepthIdentifier | string;
 };
@@ -52,8 +51,7 @@ export type SetConstraints = {
  * @param arb - Arbitrary used to generate the values inside the set
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 4.4.0
- * @public
+ * @since 4.4.0
  */
 export function set<T>(arb: Arbitrary<T>, constraints: Readonly<SetConstraints> = {}): Arbitrary<Set<T>> {
   return uniqueArray(arb, {

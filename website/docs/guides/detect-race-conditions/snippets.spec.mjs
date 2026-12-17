@@ -57,7 +57,7 @@ beforeAll(async () => {
   await fs.mkdir(generatedTestsDirectory, { recursive: true });
 });
 afterAll(async () => {
-  await fs.rm(generatedTestsDirectory, { recursive: true });
+  await fs.rm(generatedTestsDirectory, { recursive: true, maxRetries: 10 });
 });
 
 describe('Playground', () => {
@@ -92,7 +92,7 @@ describe('Playground', () => {
               expect(specOutput).toContain('1 failed');
             }
           } finally {
-            await fs.rm(testDirectoryPath, { recursive: true });
+            await fs.rm(testDirectoryPath, { recursive: true, maxRetries: 10 });
           }
         });
       }

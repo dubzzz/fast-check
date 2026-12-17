@@ -22,7 +22,7 @@ Check [`Parameters`](/docs/api/interfaces/Parameters) to run `assert` with advan
 :::
 
 Resources: [API reference](/docs/api/functions/assert).  
-Available since 0.0.1.
+Available since 0.0.1 (asynchronous properties supported since 0.0.7; return type changed in 5.0.0).
 
 ### Run details
 
@@ -172,8 +172,7 @@ const stats = await fc.statistics(
 );
 ```
 
-Resources: [API reference](/docs/api/functions/statistics).
-
+Resources: [API reference](/docs/api/functions/statistics).  
 Available since 0.0.6.
 
 ## logStatistics
@@ -209,6 +208,5 @@ fc.logStatistics(stats);
 
 The logger function passed to `logStatistics` is optional. It defaults to `console.log`, which prints the formatted statistics to the console.
 
-Resources: [API reference](/docs/api/functions/logStatistics).
-
+Resources: [API reference](/docs/api/functions/logStatistics).  
 Available since 5.0.0.

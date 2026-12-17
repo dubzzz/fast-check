@@ -15,8 +15,7 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 
 /**
  * Constraints to be applied on {@link lorem}
- * @remarks Since 2.5.0
- * @public
+ * @since 2.5.0
  */
 export interface LoremConstraints {
   /**
@@ -25,7 +24,7 @@ export interface LoremConstraints {
    * - maximal number of sentences in case mode is 'sentences'
    *
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.5.0
+   * @since 2.5.0
    */
   maxCount?: number;
   /**
@@ -34,12 +33,12 @@ export interface LoremConstraints {
    * - sentences: multiple sentences
    *
    * @defaultValue 'words'
-   * @remarks Since 2.5.0
+   * @since 2.5.0
    */
   mode?: 'words' | 'sentences';
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: SizeForArbitrary;
 }
@@ -229,8 +228,7 @@ function loremWord() {
  *
  * @param constraints - Constraints to be applied onto the generated value (since 2.5.0)
  *
- * @remarks Since 0.0.1
- * @public
+ * @since 0.0.1
  */
 export function lorem(constraints: Readonly<LoremConstraints> = {}): Arbitrary<string> {
   const { maxCount, mode = 'words', size } = constraints;

@@ -6,14 +6,13 @@ import { buildVersionsAppliersForUuid } from './_internals/mappers/VersionsAppli
 
 /**
  * Constraints to be applied on {@link uuid}
- * @remarks Since 3.21.0
- * @public
+ * @since 3.21.0
  */
 export interface UuidConstraints {
   /**
    * Define accepted versions in the [1-15] according to {@link https://datatracker.ietf.org/doc/html/rfc9562#name-version-field | RFC 9562}
    * @defaultValue [1,2,3,4,5,6,7,8]
-   * @remarks Since 3.21.0
+   * @since 3.21.0
    */
   version?:
     | (1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15)
@@ -41,8 +40,7 @@ function assertValidVersions(versions: readonly number[]) {
  *
  * No mixed case, only lower case digits (0-9a-f)
  *
- * @remarks Since 1.17.0
- * @public
+ * @since 1.17.0
  */
 export function uuid(constraints: Readonly<UuidConstraints> = {}): Arbitrary<string> {
   // According to RFC 4122: Set the two most significant bits (bits 6 and 7) of the clock_seq_hi_and_reserved to zero and one, respectively

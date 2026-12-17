@@ -17,16 +17,14 @@ export const MaxLengthUpperBound = 0x7fffffff;
  * The default in fast-check is 'small' but it could be increased (resp. decreased)
  * to ask arbitraries for larger (resp. smaller) values.
  *
- * @remarks Since 2.22.0
- * @public
+ * @since 2.22.0
  */
 export type Size = 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
 
 const orderedSize = ['xsmall', 'small', 'medium', 'large', 'xlarge'] as const;
 
 /**
- * @remarks Since 2.22.0
- * @public
+ * @since 2.22.0
  */
 export type RelativeSize = '-4' | '-3' | '-2' | '-1' | '=' | '+1' | '+2' | '+3' | '+4';
 
@@ -34,8 +32,7 @@ const orderedRelativeSize = ['-4', '-3', '-2', '-1', '=', '+1', '+2', '+3', '+4'
 
 /**
  * Superset of {@link Size} to override the default defined for size
- * @remarks Since 2.22.0
- * @public
+ * @since 2.22.0
  */
 export type SizeForArbitrary = RelativeSize | Size | 'max' | undefined;
 
@@ -54,8 +51,7 @@ export type SizeForArbitrary = RelativeSize | Size | 'max' | undefined;
  *
  * Using `max` or `Number.POSITIVE_INFINITY` is fully equivalent.
  *
- * @remarks Since 3.0.0 (previously called `DepthFactorSizeForArbitrary` in 2.25.0)
- * @public
+ * @since 3.0.0 (previously called `DepthFactorSizeForArbitrary` in 2.25.0)
  */
 export type DepthSize = RelativeSize | Size | 'max' | number | undefined;
 

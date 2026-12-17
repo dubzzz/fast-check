@@ -13,8 +13,7 @@ import { escapeForMultilineComments } from './_internals/helpers/TextEscaper.js'
  *
  * @param arb - Arbitrary responsible to produce the values
  *
- * @remarks Since 1.6.0
- * @public
+ * @since 1.6.0
  */
 export function func<TArgs extends any[], TOut>(arb: Arbitrary<TOut>): Arbitrary<(...args: TArgs) => TOut> {
   return tuple(array(arb, { minLength: 1 }), noShrink(integer())).map(([outs, seed]) => {

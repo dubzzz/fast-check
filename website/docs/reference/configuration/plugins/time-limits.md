@@ -22,7 +22,8 @@ The `timeout` plugin marks the current execution of your predicate as failed if 
 
 The countdown restarts for every execution of the predicate, shrinking phase included. A timed-out execution gets reported like any other failure, it's just a failure.
 
-Resources: [API reference](/docs/api/functions/timeout).
+Resources: [API reference](/docs/api/functions/timeout).  
+Available since 4.10.0.
 
 ## `interruptAfterTimeLimit`
 
@@ -48,7 +49,8 @@ An interrupted property is not necessarily considered to be a failure. By defaul
 }
 ```
 
-Resources: [API reference](/docs/api/functions/interruptAfterTimeLimit).
+Resources: [API reference](/docs/api/functions/interruptAfterTimeLimit).  
+Available since 4.10.0.
 
 ## Limitations
 
