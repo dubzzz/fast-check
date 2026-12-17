@@ -93,7 +93,7 @@ test('the name of your test', ({ g }) => {
 
 What’s more unpredictable than random values? Race conditions. They’re among the hardest bugs to detect and reproduce. But what if this new primitive could help you catch them for free?
 
-Consider a `queue` function that ensures function calls are executed sequentially. This is our prime candidate for race conditions, and we provide a full guide on detecting them with property-based testing [here](https://fast-check.dev/docs/tutorials/detect-race-conditions/).
+Consider a `queue` function that ensures function calls are executed sequentially. This is our prime candidate for race conditions, and we provide a full guide on detecting them with property-based testing [here](https://fast-check.dev/docs/guides/detect-race-conditions/).
 
 So let’s build a simple test that looks like a standard unit test but catching race conditions with no tears:
 

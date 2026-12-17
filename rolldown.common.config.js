@@ -30,6 +30,7 @@ export default function buildConfigFor(pkg, dirname, replacementsFor) {
         const relativeFilePathWithTsExtension = chunkInfo.facadeModuleId.substring(cwdAndInputDirLength);
         return `${relativeFilePathWithTsExtension.replace(/\.ts$/, '')}.js`;
       },
+      comments: { legal: true, annotation: true, jsdoc: false },
     },
     external: /^[^./]/, // as recommended by https://rolldown.rs/reference/InputOptions.external#avoid-node-modules-for-npm-packages
     treeshake: {

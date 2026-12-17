@@ -52,7 +52,10 @@ const config: Config = {
           sidebarPath: require.resolve('./sidebars.js'),
           remarkPlugins: [[require('@docusaurus/remark-plugin-npm2yarn'), { sync: true }]],
         },
-        blog: { showReadingTime: true },
+        blog: {
+          showReadingTime: true,
+          remarkPlugins: [[require('@docusaurus/remark-plugin-npm2yarn'), { sync: true }]],
+        },
         sitemap: { lastmod: 'date' },
         theme: { customCss: require.resolve('./src/css/custom.css') },
       } satisfies Preset.Options,
@@ -68,13 +71,22 @@ const config: Config = {
       items: [
         { to: '/docs/introduction/', label: 'Documentation' },
         {
-          to: '/docs/tutorials/quick-start/basic-setup/',
+          to: '/docs/get-started/quick-start/basic-setup/',
           label: 'Quick Start',
         },
-        { to: '/docs/tutorials/', label: 'All Tutorials' },
+        { to: '/docs/guides/', label: 'Guides' },
         { to: '/docs/support-us/', 'aria-label': 'Support us', label: '❤️' },
         { to: '/blog', label: 'Blog', position: 'right' },
         { to: '/docs/api/', label: 'API', position: 'right' },
+        {
+          type: 'dropdown',
+          label: '5.x',
+          position: 'right',
+          items: [
+            { label: '5.x', to: '/docs/introduction/', activeBasePath: '/docs/' },
+            { label: '4.x', href: 'https://v4.fast-check.dev/' },
+          ],
+        },
         {
           href: 'https://bsky.app/profile/fast-check.dev',
           'aria-label': 'Bluesky account',
@@ -118,9 +130,9 @@ const config: Config = {
             { label: 'Documentation', to: '/docs/introduction/' },
             {
               label: 'Quick Start',
-              to: '/docs/tutorials/quick-start/basic-setup/',
+              to: '/docs/get-started/quick-start/basic-setup/',
             },
-            { label: 'All Tutorials', to: '/docs/tutorials/' },
+            { label: 'Guides', to: '/docs/guides/' },
           ],
         },
         {

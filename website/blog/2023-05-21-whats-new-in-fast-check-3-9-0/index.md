@@ -164,7 +164,7 @@ While it was the only approach available in the past, we now recommend users to 
 :::
 
 :::tip[Not restricted to React]
-The `act` pattern is not restricted to React. While it was initially designed for React, it can be highly beneficial whenever you need to encapsulate calls and introduce a specific context around them. For example, we used it to manipulate timers in the new documentation, as demonstrated in [the section on scheduling native timers](/docs/advanced/race-conditions/#scheduling-native-timers).
+The `act` pattern is not restricted to React. While it was initially designed for React, it can be highly beneficial whenever you need to encapsulate calls and introduce a specific context around them. For example, we used it to manipulate timers in the new documentation, as demonstrated in [the section on scheduling native timers](/docs/guides/race-conditions/#scheduling-native-timers).
 :::
 
 ## Bug fixes

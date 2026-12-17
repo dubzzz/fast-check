@@ -5,8 +5,6 @@ import type { ExtraContext } from './types.js';
 import { TestRunner } from 'vitest';
 import * as fc from 'fast-check';
 
-const property = (fc as { asyncProperty?: typeof fc.property }).asyncProperty ?? fc.property;
-
 type TestCollectorOptions = Omit<TestOptions, 'shuffle'>;
 
 // oxlint-disable-next-line typescript/no-unsafe-function-type
@@ -32,17 +30,17 @@ function taskCollectorBuilder(this: any, ...args: Sig1 | Sig2 | Sig3) {
             let calledOnce = false;
             const config = fc.readConfigureGlobal();
             try {
-              const parameters: Parameters<unknown> = {
+              const parameters: Parameters<unknown> & { includeErrorInReport: boolean; errorWithCause: boolean } = {
                 // Remark: We should turn it back to 1 in case g never gets called by the first execution of the predicate
                 numRuns: config.numRuns ?? 1,
                 endOnFailure: config.endOnFailure ?? true,
-                // @ts-expect-error - Added for backward compatibility with fast-check@4
+                // Added for backward compatibility with fast-check@4
                 includeErrorInReport: false,
                 // Added for backward compatibility with fast-check@3
                 errorWithCause: true,
               };
               await fc.assert(
-                property(fc.gen(), (g) => {
+                fc.asyncProperty(fc.gen(), (g) => {
                   const refinedG: GeneratorValue = Object.assign(
                     <T, TArgs extends unknown[]>(arb: (...params: TArgs) => Arbitrary<T>, ...args: TArgs): T => {
                       calledOnce = true;
@@ -50,7 +48,7 @@ function taskCollectorBuilder(this: any, ...args: Sig1 | Sig2 | Sig3) {
                     },
                     { values: () => g.values() },
                   );
-                  return fn({ ...context, g: refinedG });
+                  return Promise.resolve(fn({ ...context, g: refinedG }));
                 }),
                 parameters,
               );

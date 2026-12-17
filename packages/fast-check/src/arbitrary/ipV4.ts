@@ -2,15 +2,14 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { nat } from './nat.js';
 import { tuple } from './tuple.js';
 import { tryParseStringifiedNat } from './_internals/mappers/NatToStringifiedNat.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function dotJoinerMapper(data: number[]): string {
   return data.join('.');
 }
 
 function dotJoinerUnmapper(value: unknown): number[] {
-  if (typeof value !== 'string') {
-    throw new Error('Invalid type');
-  }
+  assertUnmappable(typeof value === 'string');
   return value.split('.').map((v) => tryParseStringifiedNat(v, 10));
 }
 

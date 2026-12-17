@@ -1,6 +1,6 @@
 {
   "name": "fast-check",
-  "version": "4.10.2",
+  "version": "5.0.1",
   "description": "Property based testing framework for JavaScript (like QuickCheck)",
   "type": "module",
   "exports": {
@@ -31,20 +31,20 @@
   },
   "homepage": "https://fast-check.dev/",
   "engines": {
-    "node": ">=12.17.0"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "pure-rand": "^8.0.0"
   },
   "devDependencies": {
     "@fast-check/poisoning": "workspace:*",
-    "@microsoft/api-extractor": "^7.60.1",
-    "@types/node": "^26.6.6",
+    "@microsoft/api-extractor": "^7.61.0",
+    "@types/node": "^26.6.12",
     "fast-check": "workspace:*",
     "not-node-buffer": "npm:buffer@^6.0.3",
     "regexp-tree": "^0.1.27",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "property-based testing",
