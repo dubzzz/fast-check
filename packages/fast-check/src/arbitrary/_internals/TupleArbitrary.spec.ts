@@ -270,6 +270,116 @@ describe('TupleArbitrary', () => {
         expect(cloneMethodImpl).toHaveBeenCalledTimes(numShrinksA + numShrinksC);
       },
     );
+
+    it('should check only once per call to shrink whether items have to be cloned when none of them is cloneable', () => {
+      // Arrange
+      const numItems = 10;
+      const numShrinksPerItem = 5;
+      const cloneMethodGetter = vi.fn(); // never returns a function: items are checked but never cloneable
+      const items = [...Array(numItems)].map(() => Object.defineProperty({}, cloneMethod, { get: cloneMethodGetter }));
+      const arbs = items.map(() => {
+        const { instance, shrink } = fakeArbitrary<unknown>();
+        shrink.mockReturnValue(
+          Iterator.from([...Array(numShrinksPerItem)].map((_, index) => new Value(index, undefined))),
+        );
+        return instance;
+      });
+
+      // Act
+      const arb = new TupleArbitrary(arbs);
+      const shrinks = [...arb.shrink(items, undefined)];
+
+      // Assert
+      expect(shrinks).toHaveLength(numItems * numShrinksPerItem);
+      // None of the items is cloneable: shrunk tuples are built by copying them, without checking them again
+      expect(cloneMethodGetter).toHaveBeenCalledTimes(numItems);
+    });
+
+    it('should attach the contexts of the items left untouched to each shrunk tuple', () => {
+      // Arrange
+      const vA = Symbol();
+      const vB = Symbol();
+      const contextA = Symbol();
+      const contextB = Symbol();
+      const shrinkA1 = Symbol();
+      const shrinkB1 = Symbol();
+      const contextA1 = Symbol();
+      const contextB1 = Symbol();
+      const { instance: instanceA, generate: generateA, shrink: shrinkA } = fakeArbitrary<symbol>();
+      const { instance: instanceB, generate: generateB, shrink: shrinkB } = fakeArbitrary<symbol>();
+      generateA.mockReturnValueOnce(new Value(vA, contextA));
+      generateB.mockReturnValueOnce(new Value(vB, contextB));
+      shrinkA.mockReturnValueOnce(Iterator.from([new Value(shrinkA1 as symbol, contextA1)]));
+      shrinkB.mockReturnValueOnce(Iterator.from([new Value(shrinkB1 as symbol, contextB1)]));
+      const { instance: mrng } = fakeRandom();
+
+      // Act
+      const arb = new TupleArbitrary([instanceA, instanceB]);
+      const g = arb.generate(mrng, undefined);
+      const shrinks = [...arb.shrink(g.value, g.context)];
+
+      // Assert
+      expect(shrinks.map((v) => v.value)).toEqual([
+        [shrinkA1, vB],
+        [vA, shrinkB1],
+      ]);
+      expect(shrinks.map((v) => v.context)).toEqual([
+        [contextA1, contextB],
+        [contextA, contextB1],
+      ]);
+    });
+
+    it('should produce a cloneable instance if the shrunk item is cloneable even if no other item is', () => {
+      // Arrange
+      const cloneMethodImpl = vi
+        .fn()
+        .mockImplementation(() => Object.defineProperty([], cloneMethod, { value: cloneMethodImpl }));
+      const { instance: instanceA, generate: generateA, shrink: shrinkA } = fakeArbitrary<string[]>();
+      const { instance: instanceB, generate: generateB, shrink: shrinkB } = fakeArbitrary<string[]>();
+      generateA.mockReturnValue(new Value([], undefined));
+      generateB.mockReturnValue(new Value([], undefined));
+      shrinkA.mockReturnValue(
+        Iterator.from([new Value(Object.defineProperty([], cloneMethod, { value: cloneMethodImpl }), undefined)]),
+      );
+      shrinkB.mockReturnValue(nil);
+      const { instance: mrng } = fakeRandom();
+
+      // Act
+      const arb = new TupleArbitrary([instanceA, instanceB]);
+      const g = arb.generate(mrng, undefined);
+      const shrinks = [...arb.shrink(g.value, g.context)];
+      const firstAccess = shrinks[0].value;
+      const secondAccess = shrinks[0].value;
+
+      // Assert
+      expect(shrinks).toHaveLength(1);
+      expect(shrinks[0].hasToBeCloned).toBe(true);
+      expect(hasCloneMethod(shrinks[0].value_)).toBe(true);
+      expect(secondAccess).not.toBe(firstAccess);
+      expect(cloneMethodImpl).toHaveBeenCalledTimes(1);
+    });
+
+    it.each`
+      description                      | buildValue
+      ${'holes'}                       | ${() => Object.assign([], { 1: 5 })}
+      ${'more items than arbitraries'} | ${() => [undefined, 5, 6]}
+      ${'a sub-class of Array'}        | ${() => Object.assign(new (class CustomArray extends Array {})(), [undefined, 5])}
+    `('should shrink into plain arrays with one item per arbitrary given $description', ({ buildValue }) => {
+      // Arrange
+      const { instance: instanceA, shrink: shrinkA } = fakeArbitrary<unknown>();
+      const { instance: instanceB, shrink: shrinkB } = fakeArbitrary<unknown>();
+      shrinkA.mockReturnValue(nil);
+      shrinkB.mockReturnValue(Iterator.from([new Value(0, undefined)]));
+
+      // Act
+      const arb = new TupleArbitrary([instanceA, instanceB]);
+      const shrinks = [...arb.shrink(buildValue(), undefined)];
+
+      // Assert
+      expect(shrinks).toHaveLength(1);
+      expect(shrinks[0].value).toStrictEqual([undefined, 0]); // no hole, no extra item and an instance of Array
+      expect(shrinks[0].context).toStrictEqual([undefined, undefined]);
+    });
   });
 });
 
