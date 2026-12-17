@@ -1487,7 +1487,7 @@ Execution summary:
 
 exports[`NoRegression > base64String 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:3:5:5", endOnFailure: true }
+{ seed: 42, path: "2:3:0:0", endOnFailure: true }
 Counterexample: ["AA=="]
 Shrunk 3 time(s)
 
@@ -1498,18 +1498,8 @@ Execution summary:
 . [32m√[0m [""]
 . [32m√[0m ["rFx="]
 . [32m√[0m ["9rFx"]
-. [31m×[0m ["AW9rFx=="]
-. . [32m√[0m ["rFx="]
-. . [32m√[0m ["9rFx"]
-. . [32m√[0m [""]
-. . [32m√[0m ["ArFx"]
-. . [32m√[0m ["9rFx"]
-. . [31m×[0m ["AA9rFx=="]
-. . . [32m√[0m ["rFx="]
-. . . [32m√[0m ["9rFx"]
-. . . [32m√[0m [""]
-. . . [32m√[0m ["ArFx"]
-. . . [32m√[0m ["9rFx"]
+. [31m×[0m ["AAAAAA=="]
+. . [31m×[0m ["AAA="]
 . . . [31m×[0m ["AA=="]
 . . . . [32m√[0m [""]
 . . . . [32m√[0m [""]]
@@ -2811,9 +2801,9 @@ Execution summary:
 
 exports[`NoRegression > emailAddress 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0:0:0:5:3:0", endOnFailure: true }
+{ seed: 42, path: "0:0:0:0:0:0:1:0", endOnFailure: true }
 Counterexample: ["a@a.aa"]
-Shrunk 8 time(s)
+Shrunk 7 time(s)
 
 Execution summary:
 [31m×[0m ["8i_p#6u@3.ch99e2ux9i70.ccz"]
@@ -2823,16 +2813,8 @@ Execution summary:
 . . . . [31m×[0m ["a@ah99e2ux9i70.ccz"]
 . . . . . [31m×[0m ["a@a.ccz"]
 . . . . . . [32m√[0m ["a@a.cz"]
-. . . . . . [32m√[0m ["a@a.acz"]
-. . . . . . [32m√[0m ["a@a.bcz"]
-. . . . . . [32m√[0m ["a@a.caz"]
-. . . . . . [32m√[0m ["a@a.cbz"]
-. . . . . . [31m×[0m ["a@a.cca"]
-. . . . . . . [32m√[0m ["a@a.ca"]
-. . . . . . . [32m√[0m ["a@a.aca"]
-. . . . . . . [32m√[0m ["a@a.bca"]
-. . . . . . . [31m×[0m ["a@a.caa"]
-. . . . . . . . [31m×[0m ["a@a.aa"]]
+. . . . . . [31m×[0m ["a@a.aaa"]
+. . . . . . . [31m×[0m ["a@a.aa"]]
 `;
 
 exports[`NoRegression > float 1`] = `
@@ -3560,9 +3542,9 @@ Execution summary:
 
 exports[`NoRegression > json 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:10", endOnFailure: true }
-Counterexample: ["[\\"\\\\\\\\\\"]"]
-Shrunk 1 time(s)
+{ seed: 42, path: "0:4:1:1", endOnFailure: true }
+Counterexample: ["[\\"  \\"]"]
+Shrunk 3 time(s)
 
 Execution summary:
 [31m×[0m ["[\\"\\\\\\\\;mRs\\"]"]
@@ -3570,28 +3552,21 @@ Execution summary:
 . [32m√[0m ["[\\"\\"]"]
 . [32m√[0m ["[\\"mRs\\"]"]
 . [32m√[0m ["[\\";mRs\\"]"]
-. [32m√[0m ["[\\" ;mRs\\"]"]
-. [32m√[0m ["[\\">;mRs\\"]"]
-. [32m√[0m ["[\\"M;mRs\\"]"]
-. [32m√[0m ["[\\"U;mRs\\"]"]
-. [32m√[0m ["[\\"Y;mRs\\"]"]
-. [32m√[0m ["[\\"[;mRs\\"]"]
-. [31m×[0m ["[\\"\\\\\\\\\\"]"]
+. [31m×[0m ["[\\"     \\"]"]
 . . [32m√[0m ["[]"]
-. . [32m√[0m ["[\\"\\"]"]
-. . [32m√[0m ["[\\" \\"]"]
-. . [32m√[0m ["[\\">\\"]"]
-. . [32m√[0m ["[\\"M\\"]"]
-. . [32m√[0m ["[\\"U\\"]"]
-. . [32m√[0m ["[\\"Y\\"]"]
-. . [32m√[0m ["[\\"[\\"]"]]
+. . [31m×[0m ["[\\"   \\"]"]
+. . . [32m√[0m ["[]"]
+. . . [31m×[0m ["[\\"  \\"]"]
+. . . . [32m√[0m ["[]"]
+. . . . [32m√[0m ["[\\" \\"]"]
+. . . . [32m√[0m ["[\\" \\"]"]]
 `;
 
 exports[`NoRegression > jsonValue 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:10", endOnFailure: true }
-Counterexample: [["\\\\"]]
-Shrunk 1 time(s)
+{ seed: 42, path: "0:4:1:1", endOnFailure: true }
+Counterexample: [["  "]]
+Shrunk 3 time(s)
 
 Execution summary:
 [31m×[0m [["\\\\;mRs"]]
@@ -3599,21 +3574,14 @@ Execution summary:
 . [32m√[0m [[""]]
 . [32m√[0m [["mRs"]]
 . [32m√[0m [[";mRs"]]
-. [32m√[0m [[" ;mRs"]]
-. [32m√[0m [[">;mRs"]]
-. [32m√[0m [["M;mRs"]]
-. [32m√[0m [["U;mRs"]]
-. [32m√[0m [["Y;mRs"]]
-. [32m√[0m [["[;mRs"]]
-. [31m×[0m [["\\\\"]]
+. [31m×[0m [["     "]]
 . . [32m√[0m [[]]
-. . [32m√[0m [[""]]
-. . [32m√[0m [[" "]]
-. . [32m√[0m [[">"]]
-. . [32m√[0m [["M"]]
-. . [32m√[0m [["U"]]
-. . [32m√[0m [["Y"]]
-. . [32m√[0m [["["]]]
+. . [31m×[0m [["   "]]
+. . . [32m√[0m [[]]
+. . . [31m×[0m [["  "]]
+. . . . [32m√[0m [[]]
+. . . . [32m√[0m [[" "]]
+. . . . [32m√[0m [[" "]]]
 `;
 
 exports[`NoRegression > letrec (oneof:depthSize) 1`] = `
@@ -3947,9 +3915,9 @@ Execution summary:
 
 exports[`NoRegression > mixedCase(string(constantFrom)) 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:6:2", endOnFailure: true }
+{ seed: 42, path: "2:3:0:0:2", endOnFailure: true }
 Counterexample: ["aa"]
-Shrunk 2 time(s)
+Shrunk 4 time(s)
 
 Execution summary:
 [32m√[0m [""]
@@ -3958,15 +3926,14 @@ Execution summary:
 . [32m√[0m [""]
 . [32m√[0m ["CBC"]
 . [32m√[0m ["aACBC"]
-. [32m√[0m ["A"]
-. [32m√[0m ["ACBC"]
-. [32m√[0m ["aACBC"]
-. [31m×[0m ["AA"]
-. . [32m√[0m ["A"]
-. . [32m√[0m ["A"]
-. . [31m×[0m ["aa"]
-. . . [32m√[0m ["a"]
-. . . [32m√[0m ["a"]]
+. [31m×[0m ["aaAAAA"]
+. . [31m×[0m ["AAA"]
+. . . [31m×[0m ["AA"]
+. . . . [32m√[0m ["A"]
+. . . . [32m√[0m ["A"]
+. . . . [31m×[0m ["aa"]
+. . . . . [32m√[0m ["a"]
+. . . . . [32m√[0m ["a"]]
 `;
 
 exports[`NoRegression > nat 1`] = `
@@ -4833,7 +4800,7 @@ Execution summary:
 
 exports[`NoRegression > uint8Array 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:7:2:3:3", endOnFailure: true }
+{ seed: 42, path: "2:8:2:3:3", endOnFailure: true }
 Counterexample: [Uint8Array.from([110])]
 Shrunk 4 time(s)
 
@@ -4844,6 +4811,7 @@ Execution summary:
 . [32m√[0m [Uint8Array.from([])]
 . [32m√[0m [Uint8Array.from([171,69,241])]
 . [32m√[0m [Uint8Array.from([86,61,171,69,241])]
+. [32m√[0m [Uint8Array.from([0,0,0,0,0,0])]
 . [32m√[0m [Uint8Array.from([0,86,61,171,69,241])]
 . [32m√[0m [Uint8Array.from([61,86,61,171,69,241])]
 . [32m√[0m [Uint8Array.from([92,86,61,171,69,241])]
@@ -4866,7 +4834,7 @@ Execution summary:
 
 exports[`NoRegression > uint8ClampedArray 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:7:2:3:3", endOnFailure: true }
+{ seed: 42, path: "2:8:2:3:3", endOnFailure: true }
 Counterexample: [Uint8ClampedArray.from([110])]
 Shrunk 4 time(s)
 
@@ -4877,6 +4845,7 @@ Execution summary:
 . [32m√[0m [Uint8ClampedArray.from([])]
 . [32m√[0m [Uint8ClampedArray.from([171,69,241])]
 . [32m√[0m [Uint8ClampedArray.from([86,61,171,69,241])]
+. [32m√[0m [Uint8ClampedArray.from([0,0,0,0,0,0])]
 . [32m√[0m [Uint8ClampedArray.from([0,86,61,171,69,241])]
 . [32m√[0m [Uint8ClampedArray.from([61,86,61,171,69,241])]
 . [32m√[0m [Uint8ClampedArray.from([92,86,61,171,69,241])]
@@ -5224,18 +5193,15 @@ Execution summary:
 
 exports[`NoRegression > webAuthority 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:0", endOnFailure: true }
-Counterexample: ["a.cc"]
-Shrunk 1 time(s)
+{ seed: 42, path: "1:0:0", endOnFailure: true }
+Counterexample: ["a.aa"]
+Shrunk 2 time(s)
 
 Execution summary:
 [32m√[0m ["bz089axab-ea.ia"]
 [31m×[0m ["ac.cc"]
 . [31m×[0m ["a.cc"]
-. . [32m√[0m ["a.ac"]
-. . [32m√[0m ["a.bc"]
-. . [32m√[0m ["a.ca"]
-. . [32m√[0m ["a.cb"]]
+. . [31m×[0m ["a.aa"]]
 `;
 
 exports[`NoRegression > webFragments 1`] = `
@@ -5354,14 +5320,13 @@ Execution summary:
 
 exports[`NoRegression > webUrl 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "0:0:0:0", endOnFailure: true }
 Counterexample: ["http://a.aa"]
-Shrunk 4 time(s)
+Shrunk 3 time(s)
 
 Execution summary:
 [31m×[0m ["http://e.pv//"]
 . [31m×[0m ["http://a.pv//"]
-. . [31m×[0m ["http://a.av//"]
-. . . [31m×[0m ["http://a.aa//"]
-. . . . [31m×[0m ["http://a.aa"]]
+. . [31m×[0m ["http://a.aa//"]
+. . . [31m×[0m ["http://a.aa"]]
 `;

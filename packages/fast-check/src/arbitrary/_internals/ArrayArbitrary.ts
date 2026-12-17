@@ -270,7 +270,31 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     return joinAll(shrinks);
   }
 
-  private shrinkImpl(value: T[], context?: unknown): IteratorObject<[Value<T>[], unknown, number]> {
+  private shrinkAllItemsAtOnce(
+    value: T[],
+    safeContext: ArrayArbitraryContext,
+  ): IteratorObject<[Value<T>[], unknown, number]> {
+    let numShrunkItems = 0;
+    const items: Value<T>[] = [];
+    for (let index = 0; index !== value.length; ++index) {
+      // The first shrunk value of an item is usually its simplest one
+      const firstShrink = this.arb.shrink(value[index], safeContext.itemsContexts[index]).next();
+      if (firstShrink.done) {
+        items.push(new Value(cloneIfNeeded(value[index]), safeContext.itemsContexts[index]));
+      } else {
+        items.push(firstShrink.value);
+        ++numShrunkItems;
+      }
+    }
+    if (numShrunkItems < 2) {
+      // We would either produce the value itself or the value produced anyway when shrinking its only shrinkable item
+      return nil;
+    }
+    const allItemsShrunk: [Value<T>[], unknown, number] = [items, undefined, 0];
+    return Iterator.from([allItemsShrunk]);
+  }
+
+  private shrinkImpl(value: T[], context: unknown, isRoot: boolean): IteratorObject<[Value<T>[], unknown, number]> {
     if (value.length === 0) {
       return nil;
     }
@@ -305,6 +329,11 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
             0,
           ];
         }),
+      // On the first shrink of a value, we try to shrink all its items at once before shrinking them one by one:
+      // items having no impact on the failure then cost a single run instead of one run (and one restart) each.
+      // It comes after the lengths so that we keep trying to remove items first, and only at the root because the
+      // tails shrunk by the recursion below always start with shrunkOnce=false: we would emit it again at each depth.
+      isRoot && !safeContext.shrunkOnce ? makeLazy(() => this.shrinkAllItemsAtOnce(value, safeContext)) : nil,
       // Length context value will be set to undefined for remaining shrinking values
       // as they are outside of our shrinking process focused on items.length.
       // None of our computed contexts will apply for them.
@@ -323,7 +352,7 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
               itemsContexts: safeContext.itemsContexts.slice(1),
               startIndex: 0,
             };
-            return this.shrinkImpl(value.slice(1), subContext)
+            return this.shrinkImpl(value.slice(1), subContext, false)
               .filter((v) => this.minLength <= v[0].length + 1)
               .map((v): [Value<T>[], unknown, number] => {
                 return [[new Value(cloneIfNeeded(value[0]), safeContext.itemsContexts[0]), ...v[0]], undefined, 0];
@@ -334,7 +363,7 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
   }
 
   shrink(value: T[], context?: unknown): IteratorObject<Value<T[]>> {
-    return this.shrinkImpl(value, context).map((contextualValue) =>
+    return this.shrinkImpl(value, context, true).map((contextualValue) =>
       this.wrapper(contextualValue[0], true, contextualValue[1], contextualValue[2]),
     );
   }

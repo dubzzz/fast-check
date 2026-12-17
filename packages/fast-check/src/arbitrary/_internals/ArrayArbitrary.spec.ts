@@ -7,6 +7,7 @@ import { ArrayArbitrary } from './ArrayArbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { MaxLengthUpperBound } from './helpers/MaxLengthFromMinLength.js';
 import type { CustomSet } from './interfaces/CustomSet.js';
+import { SameValueSet } from './helpers/SameValueSet.js';
 import { cloneMethod, hasCloneMethod } from '../../check/symbols.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Random } from '../../random/generator/Random.js';
@@ -622,6 +623,163 @@ describe('ArrayArbitrary', () => {
       );
     });
   });
+
+  describe('shrink', () => {
+    it('should try all items at their first shrunk value after shorter arrays and before items one by one', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+
+      // Act
+      const shrinks = [...arb.shrink([3, 5, 7], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks.slice(0, 4)).toEqual([
+        [], // shorter arrays...
+        [5, 7],
+        [1, 2, 3], // ...then all items at once...
+        [1, 5, 7], // ...then items one by one
+      ]);
+    });
+
+    it('should try all items at once a single time when shrinking a value for the first time', () => {
+      // Arrange
+      const value = [3, 5, 7, 9];
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+
+      // Act
+      const shrinks = [...arb.shrink(value, undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks.filter((s) => numChangedItems(value, s) >= 2)).toEqual([[1, 2, 3, 4]]);
+    });
+
+    it('should not try all items at once when shrinking an already shrunk value', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+      const firstShrinks = [...arb.shrink([3, 5, 7, 9], undefined)];
+
+      // Act / Assert
+      for (const shrunk of firstShrinks) {
+        const shrinks = [...arb.shrink(shrunk.value, shrunk.context)].map((v) => v.value);
+        expect(shrinks.filter((s) => numChangedItems(shrunk.value, s) >= 2)).toEqual([]);
+      }
+    });
+
+    it('should not try all items at once when it would produce the value itself', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+
+      // Act
+      const shrinks = [...arb.shrink([0, 0, 0], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).not.toContainEqual([0, 0, 0]);
+    });
+
+    it('should not try all items at once when only one item can be shrunk', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+
+      // Act
+      const shrinks = [...arb.shrink([0, 5, 0], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks.filter((s) => s.length === 3 && s[1] === 2)).toEqual([[0, 2, 0]]); // only produced by shrinking the 5
+    });
+
+    it('should keep the items having nothing to shrink when trying all items at once', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+
+      // Act
+      const shrinks = [...arb.shrink([0, 6, 0, 10], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toContainEqual([0, 3, 0, 5]);
+    });
+
+    it('should try all items at once first for arrays having their minimal length', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 3, 3, 3, undefined, 0, undefined, []);
+
+      // Act
+      const shrinks = [...arb.shrink([3, 5, 7], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks.slice(0, 2)).toEqual([
+        [1, 2, 3],
+        [1, 5, 7],
+      ]);
+    });
+
+    it('should only pull the first shrunk value of each item when reaching the attempt to shrink all items at once', () => {
+      // Arrange
+      let numPulledFromItems = 0;
+      const { instance, shrink } = fakeArbitrary<number>();
+      shrink.mockImplementation(function* (value: number) {
+        for (let next = value - 1; next >= 0; --next) {
+          ++numPulledFromItems;
+          yield new Value(next, undefined);
+        }
+      });
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+      const shrinks = arb.shrink([3, 5, 7], undefined);
+
+      // Act
+      const shorterArrays = [shrinks.next().value, shrinks.next().value];
+      const numShrinkCallsForShorterArrays = shrink.mock.calls.length;
+      const allItemsShrunk = shrinks.next().value;
+
+      // Assert
+      expect(shorterArrays.map((v) => (v as Value<number[]>).value)).toEqual([[], [5, 7]]);
+      expect(numShrinkCallsForShorterArrays).toBe(0);
+      expect((allItemsShrunk as Value<number[]>).value).toEqual([2, 4, 6]);
+      expect(shrink).toHaveBeenCalledTimes(3);
+      expect(numPulledFromItems).toBe(3);
+    });
+
+    it('should attach the contexts of the first shrunk values to the items when trying all items at once', () => {
+      // Arrange
+      const { instance, shrink } = fakeHalvingArbitrary();
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, undefined, []);
+      const allItemsShrunk = [...arb.shrink([3, 5, 7], undefined)][2];
+      shrink.mockClear();
+
+      // Act
+      const shrinks = [...arb.shrink(allItemsShrunk.value, allItemsShrunk.context)];
+
+      // Assert
+      expect(allItemsShrunk.value).toEqual([1, 2, 3]);
+      expect(shrinks).not.toHaveLength(0);
+      expect(shrink).toHaveBeenCalledWith(1, '3>half');
+      expect(shrink).toHaveBeenCalledWith(2, '5>half');
+      expect(shrink).toHaveBeenCalledWith(3, '7>half');
+    });
+
+    it('should remove duplicated items when trying all items at once on arrays with set constraints', () => {
+      // Arrange
+      const { instance } = fakeHalvingArbitrary();
+      const setBuilder = () => new SameValueSet((v: Value<number>) => v.value_);
+      const arb = new ArrayArbitrary(instance, 0, 10, 100, undefined, 0, setBuilder, []);
+
+      // Act
+      const shrinks = [...arb.shrink([2, 3, 7], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks.slice(0, 3)).toEqual([
+        [],
+        [3, 7],
+        [1, 3], // [1, 1, 3] without its duplicated 1
+      ]);
+    });
+  });
 });
 
 describe('ArrayArbitrary (integration)', () => {
@@ -705,6 +863,24 @@ function extractLengths(minLengthSeed: number, aLength: number, bLength: number,
   const [maxGeneratedLength, maxLength] = aLength < bLength ? [aLength, bLength] : [bLength, aLength];
   fc.pre(maxGeneratedLength >= acceptedValues.size);
   return { minLength, maxGeneratedLength, maxLength };
+}
+
+function fakeHalvingArbitrary() {
+  // Any n > 0 shrinks to floor(n/2) then n-1, contexts tell where shrunk values come from
+  const { instance, shrink } = fakeArbitrary<number>();
+  shrink.mockImplementation((value: number) =>
+    Iterator.from(
+      value > 0 ? [new Value(Math.floor(value / 2), `${value}>half`), new Value(value - 1, `${value}>dec`)] : [],
+    ),
+  );
+  return { instance, shrink };
+}
+
+function numChangedItems(value: number[], shrunk: number[]): number {
+  if (shrunk.length !== value.length) {
+    return 0;
+  }
+  return shrunk.filter((item, index) => item !== value[index]).length;
 }
 
 class CloneableArbitrary extends Arbitrary<number[]> {
