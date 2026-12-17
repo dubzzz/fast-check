@@ -2,7 +2,7 @@ export const RegexesOfInterest: {
   regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
   unmatchable?: boolean; // no string can match
-  skipAstComparison?: boolean; // AST differs from regexp-tree or cannot be parsed by it
+  skipAstComparison?: boolean; // AST differs from the one produced by `regexp-tree`
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
   unsupportedByRegexpTree?: boolean; // rejected by `regexp-tree`, eg.: Unicode properties more recent than its own tables
 }[] = [
@@ -67,10 +67,10 @@ export const RegexesOfInterest: {
   { regex: /\u{00000000000061}/u },
 
   // Control escapes: regexp-tree leaves the decoded symbol and code point unset
-  ...Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ').flatMap((letter) => [
-    { regex: new RegExp(`^\\c${letter}$`), skipAstComparison: true },
-    { regex: new RegExp(`^[\\c${letter}]$`), skipAstComparison: true },
-  ]),
+  { regex: /^\cj$/, skipAstComparison: true },
+  { regex: /^\cJ$/, skipAstComparison: true },
+  { regex: /^[\cj]$/, skipAstComparison: true },
+  { regex: /^[\cJ]$/, skipAstComparison: true },
   { regex: /^\cj+$/, skipAstComparison: true },
   { regex: /^[\cA-\cZ]+$/, skipAstComparison: true },
   { regex: /^[^\cJ]+$/, skipAstComparison: true },
