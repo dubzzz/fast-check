@@ -8,7 +8,6 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 /**
  * Constraints to be applied on {@link float32Array}
  * @since 2.9.0
- * @public
  */
 export type Float32ArrayConstraints = {
   /**
@@ -42,7 +41,6 @@ function fromTypedUnmapper(value: unknown): number[] {
 /**
  * For Float32Array
  * @since 2.9.0
- * @public
  */
 export function float32Array(
   constraints: Readonly<Float32ArrayConstraints> = {},

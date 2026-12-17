@@ -7,14 +7,12 @@ import { scheduleCommands } from './commands/ScheduledCommand.js';
 /**
  * Synchronous definition of model and real
  * @since 2.2.0
- * @public
  */
 export type ModelRunSetup<Model, Real> = () => { model: Model; real: Real };
 
 /**
  * Asynchronous definition of model and real
  * @since 2.2.0
- * @public
  */
 export type ModelRunAsyncSetup<Model, Real> = () => Promise<{ model: Model; real: Real }>;
 
@@ -102,7 +100,6 @@ const internalAsyncModelRun = async <Model extends object, Real, CheckAsync exte
  * @param cmds - Synchronous commands to be executed
  *
  * @since 1.5.0
- * @public
  */
 export function modelRun<Model extends object, Real, InitialModel extends Model>(
   s: ModelRunSetup<InitialModel, Real>,
@@ -120,7 +117,6 @@ export function modelRun<Model extends object, Real, InitialModel extends Model>
  * @param cmds - Asynchronous commands to be executed
  *
  * @since 1.5.0
- * @public
  */
 export async function asyncModelRun<Model extends object, Real, CheckAsync extends boolean, InitialModel extends Model>(
   s: ModelRunSetup<InitialModel, Real> | ModelRunAsyncSetup<InitialModel, Real>,
@@ -139,7 +135,6 @@ export async function asyncModelRun<Model extends object, Real, CheckAsync exten
  * @param cmds - Asynchronous commands to be executed
  *
  * @since 1.24.0
- * @public
  */
 export async function scheduledModelRun<
   Model extends object,

@@ -4,7 +4,6 @@ import { IntegerArbitrary } from './_internals/IntegerArbitrary.js';
 /**
  * Constraints to be applied on {@link nat}
  * @since 2.6.0
- * @public
  */
 export interface NatConstraints {
   /**
@@ -18,7 +17,6 @@ export interface NatConstraints {
 /**
  * For positive integers between 0 (included) and 2147483647 (included)
  * @since 0.0.1
- * @public
  */
 function nat(): Arbitrary<number>;
 /**
@@ -28,7 +26,6 @@ function nat(): Arbitrary<number>;
  *
  * @remarks You may prefer to use `fc.nat({max})` instead.
  * @since 0.0.1
- * @public
  */
 function nat(max: number): Arbitrary<number>;
 /**
@@ -37,7 +34,6 @@ function nat(max: number): Arbitrary<number>;
  * @param constraints - Constraints to apply when building instances
  *
  * @since 2.6.0
- * @public
  */
 function nat(constraints: Readonly<NatConstraints>): Arbitrary<number>;
 /**
@@ -46,7 +42,6 @@ function nat(constraints: Readonly<NatConstraints>): Arbitrary<number>;
  * @param arg - Either a maximum number or constraints to apply when building instances
  *
  * @since 4.3.0
- * @public
  */
 function nat(arg?: number | Readonly<NatConstraints>): Arbitrary<number>;
 function nat(arg?: number | Readonly<NatConstraints>): Arbitrary<number> {

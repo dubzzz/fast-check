@@ -19,7 +19,6 @@ import { LimitedShrinkArbitrary } from './_internals/LimitedShrinkArbitrary.js';
  *
  * @returns Create another arbitrary with limited number of shrink values
  * @since 3.20.0
- * @public
  */
 export function limitShrink<T>(arbitrary: Arbitrary<T>, maxShrinks: number): Arbitrary<T> {
   return new LimitedShrinkArbitrary(arbitrary, maxShrinks);

@@ -5,7 +5,6 @@ import type { Plugin } from '../../plugin/Plugin.js';
 /**
  * Customization of the parameters used to run the properties
  * @since 0.0.7
- * @public
  */
 export interface Parameters<T = void> {
   /**

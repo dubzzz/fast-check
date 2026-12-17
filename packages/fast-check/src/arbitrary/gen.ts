@@ -35,7 +35,6 @@ export type { GeneratorValue as GeneratorValue };
  * It also does not support custom examples.
  *
  * @since 3.8.0
- * @public
  */
 export function gen(): Arbitrary<GeneratorValue> {
   return new GeneratorArbitrary();

@@ -6,7 +6,6 @@ import { cloneMethod, hasCloneMethod } from '../../symbols.js';
  * and its associated context
  *
  * @since 3.0.0 (previously called `NextValue` in 2.15.0)
- * @public
  */
 export class Value<T> {
   /**

@@ -9,7 +9,6 @@ import type { DepthSize } from './_internals/helpers/MaxLengthFromMinLength.js';
  * in order to generate values
  *
  * @since 1.18.0
- * @public
  */
 export interface WeightedArbitrary<T> {
   /**
@@ -27,7 +26,6 @@ export interface WeightedArbitrary<T> {
 /**
  * Either an `Arbitrary<T>` or a `WeightedArbitrary<T>`
  * @since 3.0.0
- * @public
  */
 export type MaybeWeightedArbitrary<T> = Arbitrary<T> | WeightedArbitrary<T>;
 
@@ -36,7 +34,6 @@ export type MaybeWeightedArbitrary<T> = Arbitrary<T> | WeightedArbitrary<T>;
  * given the type of the source arbitraries
  *
  * @since 2.2.0
- * @public
  */
 export type OneOfValue<Ts extends readonly MaybeWeightedArbitrary<unknown>[]> = {
   [K in keyof Ts]: Ts[K] extends MaybeWeightedArbitrary<infer U> ? U : never;
@@ -45,7 +42,6 @@ export type OneOfValue<Ts extends readonly MaybeWeightedArbitrary<unknown>[]> = 
 /**
  * Constraints to be applied on {@link oneof}
  * @since 2.14.0
- * @public
  */
 export type OneOfConstraints = {
   /**
@@ -115,7 +111,6 @@ function toWeightedArbitrary<T>(maybeWeightedArbitrary: MaybeWeightedArbitrary<T
  * @param arbs - Arbitraries that might be called to produce a value
  *
  * @since 0.0.1
- * @public
  */
 function oneof<Ts extends MaybeWeightedArbitrary<unknown>[]>(...arbs: Ts): Arbitrary<OneOfValue<Ts>>;
 /**
@@ -127,7 +122,6 @@ function oneof<Ts extends MaybeWeightedArbitrary<unknown>[]>(...arbs: Ts): Arbit
  * @param arbs - Arbitraries that might be called to produce a value
  *
  * @since 2.14.0
- * @public
  */
 function oneof<Ts extends MaybeWeightedArbitrary<unknown>[]>(
   constraints: Readonly<OneOfConstraints>,

@@ -5,7 +5,6 @@ import type { ICommand } from './ICommand.js';
  * an asynchronous command
  *
  * @since 1.5.0
- * @public
  */
 export interface AsyncCommand<Model extends object, Real, CheckAsync extends boolean = false> extends ICommand<
   Model,

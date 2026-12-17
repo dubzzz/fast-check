@@ -20,7 +20,6 @@ import { tuple } from './tuple.js';
 /**
  * Constraints to be applied on the arbitrary {@link stringMatching}
  * @since 3.10.0
- * @public
  */
 export type StringMatchingConstraints = {
   /**
@@ -259,7 +258,6 @@ function toMatchingArbitrary(
  * @param constraints - Constraints to apply when building instances
  *
  * @since 3.10.0
- * @public
  */
 export function stringMatching(
   regex: RegExp,

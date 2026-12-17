@@ -3,7 +3,6 @@ import type { SizeForArbitrary } from '../_internals/helpers/MaxLengthFromMinLen
 /**
  * Constraints to be applied on arbitraries for strings
  * @since 2.4.0
- * @public
  */
 export interface StringSharedConstraints {
   /**

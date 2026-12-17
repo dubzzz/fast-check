@@ -10,7 +10,6 @@ import {
 /**
  * Constraints to be applied on {@link date}
  * @since 3.3.0
- * @public
  */
 export interface DateConstraints {
   /**
@@ -39,7 +38,6 @@ export interface DateConstraints {
  * @param constraints - Constraints to apply when building instances
  *
  * @since 1.17.0
- * @public
  */
 export function date(constraints: Readonly<DateConstraints> = {}): Arbitrary<Date> {
   // Date min and max in ECMAScript specification : https://stackoverflow.com/a/11526569/3707828

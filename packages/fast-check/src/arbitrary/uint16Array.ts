@@ -6,7 +6,6 @@ import { typedIntArrayArbitraryArbitraryBuilder } from './_internals/builders/Ty
 /**
  * For Uint16Array
  * @since 2.9.0
- * @public
  */
 export function uint16Array(constraints: Readonly<IntArrayConstraints> = {}): Arbitrary<Uint16Array<ArrayBuffer>> {
   return typedIntArrayArbitraryArbitraryBuilder<Uint16Array<ArrayBuffer>, number>(

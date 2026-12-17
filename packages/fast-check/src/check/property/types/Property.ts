@@ -12,7 +12,6 @@ import type { PropertyFailure } from './PropertyFailure.js';
  * - Predicate: how to confirm the algorithm succeeded?
  *
  * @since 5.0.0 (previously called `IAsyncProperty` in 1.19.0)
- * @public
  */
 export interface Property<Ts> {
   /**

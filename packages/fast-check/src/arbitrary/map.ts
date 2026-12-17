@@ -12,7 +12,6 @@ function mapKeyExtractor<K, V>(entry: [K, V]): K {
 /**
  * Constraints to be applied on {@link map}
  * @since 4.4.0
- * @public
  */
 export interface MapConstraints {
   /**
@@ -51,7 +50,6 @@ export interface MapConstraints {
  * @param constraints - Constraints to apply when building instances
  *
  * @since 4.4.0
- * @public
  */
 export function map<K, V>(
   keyArb: Arbitrary<K>,

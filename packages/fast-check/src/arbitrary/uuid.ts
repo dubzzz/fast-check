@@ -7,7 +7,6 @@ import { buildVersionsAppliersForUuid } from './_internals/mappers/VersionsAppli
 /**
  * Constraints to be applied on {@link uuid}
  * @since 3.21.0
- * @public
  */
 export interface UuidConstraints {
   /**
@@ -42,7 +41,6 @@ function assertValidVersions(versions: readonly number[]) {
  * No mixed case, only lower case digits (0-9a-f)
  *
  * @since 1.17.0
- * @public
  */
 export function uuid(constraints: Readonly<UuidConstraints> = {}): Arbitrary<string> {
   // According to RFC 4122: Set the two most significant bits (bits 6 and 7) of the clock_seq_hi_and_reserved to zero and one, respectively

@@ -3,7 +3,6 @@ import type { SizeForArbitrary } from '../../../arbitrary/_internals/helpers/Max
 /**
  * Parameters for {@link commands}
  * @since 2.2.0
- * @public
  */
 export interface CommandsContraints {
   /**

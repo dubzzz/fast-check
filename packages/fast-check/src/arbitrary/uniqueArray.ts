@@ -48,7 +48,6 @@ function buildUniqueArraySetBuilder<T, U>(
 /**
  * Shared constraints to be applied on {@link uniqueArray}
  * @since 2.23.0
- * @public
  */
 export type UniqueArraySharedConstraints = {
   /**
@@ -89,7 +88,6 @@ export type UniqueArraySharedConstraints = {
  * to be applied on {@link uniqueArray}
  *
  * @since 2.23.0
- * @public
  */
 export type UniqueArrayConstraintsRecommended<T, U> = UniqueArraySharedConstraints & {
   /**
@@ -118,7 +116,6 @@ export type UniqueArrayConstraintsRecommended<T, U> = UniqueArraySharedConstrain
  * WARNING - Imply an extra performance cost whenever you want to generate large arrays
  *
  * @since 2.23.0
- * @public
  */
 export type UniqueArrayConstraintsCustomCompare<T> = UniqueArraySharedConstraints & {
   /**
@@ -140,7 +137,6 @@ export type UniqueArrayConstraintsCustomCompare<T> = UniqueArraySharedConstraint
  * WARNING - Imply an extra performance cost whenever you want to generate large arrays
  *
  * @since 2.23.0
- * @public
  */
 export type UniqueArrayConstraintsCustomCompareSelect<T, U> = UniqueArraySharedConstraints & {
   /**
@@ -162,7 +158,6 @@ export type UniqueArrayConstraintsCustomCompareSelect<T, U> = UniqueArraySharedC
  * The defaults relies on the defaults specified by {@link UniqueArrayConstraintsRecommended}
  *
  * @since 2.23.0
- * @public
  */
 export type UniqueArrayConstraints<T, U> =
   | UniqueArrayConstraintsRecommended<T, U>
@@ -176,7 +171,6 @@ export type UniqueArrayConstraints<T, U> =
  * @param constraints - Constraints to apply when building instances
  *
  * @since 2.23.0
- * @public
  */
 export function uniqueArray<T, U>(
   arb: Arbitrary<T>,
@@ -189,7 +183,6 @@ export function uniqueArray<T, U>(
  * @param constraints - Constraints to apply when building instances
  *
  * @since 2.23.0
- * @public
  */
 export function uniqueArray<T>(
   arb: Arbitrary<T>,
@@ -202,7 +195,6 @@ export function uniqueArray<T>(
  * @param constraints - Constraints to apply when building instances
  *
  * @since 2.23.0
- * @public
  */
 export function uniqueArray<T, U>(
   arb: Arbitrary<T>,
@@ -215,7 +207,6 @@ export function uniqueArray<T, U>(
  * @param constraints - Constraints to apply when building instances
  *
  * @since 2.23.0
- * @public
  */
 export function uniqueArray<T, U>(
   arb: Arbitrary<T>,

@@ -55,7 +55,6 @@ function runPropertyAndComplete<Ts>(
  * @param params - Optional parameters to customize the execution
  *
  * @since 0.0.7
- * @public
  */
 export function assert<Ts>(property: Property<Ts>, params?: Parameters<Ts>): Promise<void> {
   const qParams: QualifiedParameters<Ts> = read<Ts>({

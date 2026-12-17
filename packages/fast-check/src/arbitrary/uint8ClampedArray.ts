@@ -6,7 +6,6 @@ import { typedIntArrayArbitraryArbitraryBuilder } from './_internals/builders/Ty
 /**
  * For Uint8ClampedArray
  * @since 2.9.0
- * @public
  */
 export function uint8ClampedArray(
   constraints: Readonly<IntArrayConstraints> = {},

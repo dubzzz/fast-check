@@ -39,7 +39,6 @@ function atUnmapper(value: unknown): [string, string] {
 /**
  * Constraints to be applied on {@link emailAddress}
  * @since 2.22.0
- * @public
  */
 export interface EmailAddressConstraints {
   /**
@@ -59,7 +58,6 @@ export interface EmailAddressConstraints {
  * @param constraints - Constraints to apply when building instances (since 2.22.0)
  *
  * @since 1.14.0
- * @public
  */
 export function emailAddress(constraints: Readonly<EmailAddressConstraints> = {}): Arbitrary<string> {
   const atextArb = getOrCreateLowerAlphaNumericArbitrary("!#$%&'*+-/=?^_`{|}~");

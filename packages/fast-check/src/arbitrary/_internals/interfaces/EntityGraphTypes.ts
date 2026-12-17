@@ -13,7 +13,6 @@ import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js
  * ```
  *
  * @since 4.5.0
- * @public
  */
 export type ArbitraryStructure<TFields> = { [TField in keyof TFields]: Arbitrary<TFields[TField]> };
 
@@ -33,7 +32,6 @@ export type ArbitraryStructure<TFields> = { [TField in keyof TFields]: Arbitrary
  * ```
  *
  * @since 4.5.0
- * @public
  */
 export type Arbitraries<TEntityFields> = {
   [TEntityName in keyof TEntityFields]: ArbitraryStructure<TEntityFields[TEntityName]>;
@@ -51,7 +49,6 @@ export type Arbitraries<TEntityFields> = {
  * - `'inverse'`: Inverse relationship — automatically computed array of entities that reference this entity through a specified forward relationship
  *
  * @since 4.5.0
- * @public
  */
 export type Arity = '0-1' | '1' | 'many' | 'inverse';
 
@@ -64,7 +61,6 @@ export type Arity = '0-1' | '1' | 'many' | 'inverse';
  *
  * @defaultValue 'any'
  * @since 4.5.0
- * @public
  */
 export type Strategy = 'any' | 'exclusive' | 'successor';
 /**
@@ -87,7 +83,6 @@ export type Strategy = 'any' | 'exclusive' | 'successor';
  * ```
  *
  * @since 4.5.0
- * @public
  */
 export type Relationship<TTypeNames> = {
   /**
@@ -160,7 +155,6 @@ export type Relationship<TTypeNames> = {
  * ```
  *
  * @since 4.5.0
- * @public
  */
 export type EntityRelations<TEntityFields> = {
   [TEntityName in keyof TEntityFields]: { [TField in string]: Relationship<keyof TEntityFields> };
@@ -194,7 +188,6 @@ export type EntityGraphSingleValue<TEntityFields, TEntityRelations extends Entit
  * relationship fields (from relations), with relationships resolved to actual entity references.
  *
  * @since 4.5.0
- * @public
  */
 export type EntityGraphValue<TEntityFields, TEntityRelations extends EntityRelations<TEntityFields>> = {
   [TEntityName in keyof EntityGraphSingleValue<TEntityFields, TEntityRelations>]: EntityGraphSingleValue<

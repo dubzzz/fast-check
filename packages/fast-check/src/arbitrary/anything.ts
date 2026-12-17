@@ -33,7 +33,6 @@ export type { ObjectConstraints };
  * @param constraints - Constraints to apply when building instances
  *
  * @since 0.0.7
- * @public
  */
 export function anything(constraints: Readonly<ObjectConstraints> = {}): Arbitrary<unknown> {
   return anyArbitraryBuilder(toQualifiedObjectConstraints(constraints));

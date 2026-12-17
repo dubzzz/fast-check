@@ -94,7 +94,6 @@ function timeoutRunner(
  * @param timeMs - Maximal number of milliseconds granted to an execution of the predicate. Use `Infinity` for no timeout.
  *
  * @since 4.10.0
- * @public
  */
 export function timeout(timeMs: number): UniversalPlugin {
   return () => {

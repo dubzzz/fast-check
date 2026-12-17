@@ -14,7 +14,6 @@ import { buildCompareFunctionArbitrary } from './_internals/builders/CompareFunc
  * They also satisfy: `a < b <=> b > a` and `a = b <=> b = a`
  *
  * @since 1.6.0
- * @public
  */
 export function compareFunc<T>(): Arbitrary<(a: T, b: T) => number> {
   return buildCompareFunctionArbitrary(
