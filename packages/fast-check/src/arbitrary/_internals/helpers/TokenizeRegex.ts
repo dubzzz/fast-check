@@ -405,6 +405,10 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
+        if (!unicodeSetsMode) {
+          tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
+          break;
+        }
         if (unicodeSetsOnly) {
           if (alternatives.length !== 0) {
             throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
