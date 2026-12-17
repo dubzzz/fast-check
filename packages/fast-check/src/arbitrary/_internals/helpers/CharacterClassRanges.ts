@@ -63,7 +63,10 @@ function escapeRanges(escape: string): GraphemeRange[] | undefined {
 function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
   switch (astNode.type) {
     case 'ClassRange':
-      return [[astNode.from.codePoint, astNode.to.codePoint]];
+      if (astNode.from.codePoint <= astNode.to.codePoint) {
+        return [[astNode.from.codePoint, astNode.to.codePoint]];
+      }
+      break; // eg.: [^a-\d]
     case 'UnicodeProperty':
       return unicodePropertyRanges(astNode);
     case 'Char': {
@@ -82,6 +85,6 @@ export function negatedClassRanges(expressions: RegexToken[], unicode: boolean):
     [[0, unicode ? 0x10ffff : 0xffff]],
   );
   const rangesWithoutSurrogates = intersectGraphemeRanges(ranges, fullAlphabetRanges);
-  // lone surrogates are only produced when the class matches nothing else
-  return rangesWithoutSurrogates.length !== 0 ? rangesWithoutSurrogates : ranges;
+  // lone surrogates are only produced when the class matches nothing else, and never with u or v as they could pair
+  return rangesWithoutSurrogates.length !== 0 || unicode ? rangesWithoutSurrogates : ranges;
 }

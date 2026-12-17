@@ -66,9 +66,10 @@ describe('stringMatching (integration)', () => {
 
   it('should reject negated classes with unsupported members', () => {
     expect(() => stringMatching(/[^\b]/)).toThrowError(/Unsupported member of a negated class/);
+    expect(() => stringMatching(/[^a-\d]/)).toThrowError(/Unsupported member of a negated class/);
   });
 
-  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }])(
+  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
       expect(() => stringMatching(regex)).toThrowError(/No character matches/);
