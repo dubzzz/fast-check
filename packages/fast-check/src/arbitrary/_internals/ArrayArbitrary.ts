@@ -14,12 +14,12 @@ type ArrayArbitraryContext = {
   /** Context of the integer arbitrary for the number of items following the startIndex first ones */
   lengthContext: unknown;
   itemsContexts: unknown[];
-  /** Index at which the shrink that produced this value happened, the next shrinks start from it */
+  /** Index at which the shrink that produced this value happened, the next shrinks resume from it (see shrinkImpl) */
   startIndex: number;
   /**
    * The shrink that produced this value replaced the item at startIndex, it did not drop items starting there.
-   * The drops starting at startIndex tried before it (the ones of lengthContext, all of them when undefined) do not
-   * involve the replaced item: they give the very same arrays as before
+   * The drops starting at startIndex tried before it (the ones of lengthContext, all of them when undefined) all drop
+   * the replaced item: they give the very same arrays as before
    */
   itemShrunk: boolean;
 };
@@ -382,11 +382,12 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
   }
 
   /**
-   * Shrinks of value, depth by depth (see shrinkAt), starting from the depth of the shrink that produced value.
+   * Shrinks of value, depth by depth (see shrinkAt), resuming at the depth of the shrink that produced value.
    *
    * Starting again from the first item after each successful shrink would re-try all the shrinks of the items before
-   * it, mostly the very values that already did not make the predicate fail. Instead, we go back to these items once
-   * done with the ones after them: they may shrink further given what happened after them.
+   * it, many of them giving the very values that already did not make the predicate fail. Instead, we go back to these
+   * items once done with the ones after them (first, when items have just been dropped): they may shrink further given
+   * what happened after them.
    */
   private *shrinkImpl(value: T[], context: ArrayArbitraryContext): IteratorObject<Value<T[]>> {
     const startIndex = context.startIndex;
