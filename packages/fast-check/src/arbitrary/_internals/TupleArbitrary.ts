@@ -42,7 +42,7 @@ function tupleMakeItCloneable<TValue>(
 /**
  * Build the candidate of the group phase replacing some items of value, and record the ranges still pending.
  * Candidates of the item by item phase do not go through it: they are the bulk of long shrinks, and building them
- * from an array of replacements made long shrinks of small tuples about 10% slower.
+ * from an array of replacements made long shrinks of small tuples over 10% slower.
  */
 function tupleWithReplacements<Ts extends unknown[]>(
   arbs: ArbsArray<Ts>,
