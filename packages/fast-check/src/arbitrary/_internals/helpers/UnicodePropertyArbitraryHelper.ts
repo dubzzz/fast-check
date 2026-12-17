@@ -43,31 +43,44 @@ const emojiRegex = /^\p{Emoji}$/u;
 const emojiComponentRegex = /^\p{Emoji_Component}$/u;
 
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
-  // Each string is an emoji, alone or followed by U+FE0F, by U+FE0F U+20E3 or by an emoji component
-  const regex = new RegExp(`^\\p{${propertySpec}}$`, 'v');
-  const emojiRanges = extractRangesForProperty(emojiRegex);
-  const suffixes = ['', '\uFE0F', '\uFE0F\u20E3'];
-  for (const [from, to] of emojiRanges) {
-    for (let cp = from; cp <= to; ++cp) {
-      const emoji = String.fromCodePoint(cp);
-      if (emojiComponentRegex.test(emoji)) {
-        suffixes.push(emoji);
-      }
+  // RGI_Emoji is the union of the other properties, and is much faster to test as such
+  const specs =
+    propertySpec === 'RGI_Emoji' ? supportedPropertiesOfStrings.filter((p) => p !== 'RGI_Emoji') : [propertySpec];
+  const regex = new RegExp(`^(?:\\p{${specs.join('}|\\p{')}})$`, 'v');
+  const elementRegex = new RegExp('^(?:\\p{Basic_Emoji}|\\p{RGI_Emoji_Modifier_Sequence})$', 'v');
+  const emojis: string[] = [];
+  // Emojis are below U+3300 or between U+1F000 and U+1FFFF
+  for (let cp = 0; cp !== 0x20000; cp = cp !== 0x32ff ? cp + 1 : 0x1f000) {
+    if (emojiRegex.test(String.fromCodePoint(cp))) {
+      emojis.push(String.fromCodePoint(cp));
     }
   }
-  const strings: string[] = [];
-  for (const [from, to] of emojiRanges) {
-    for (let cp = from; cp <= to; ++cp) {
-      const emoji = String.fromCodePoint(cp);
-      for (const suffix of suffixes) {
-        const candidate = emoji + suffix;
-        if (regex.test(candidate)) {
-          strings.push(candidate);
-        }
-      }
-    }
-  }
-  return constantFrom(...strings);
+  const components = emojis.filter((c) => emojiComponentRegex.test(c));
+  // Valid emojis alone, with U+FE0F or with a skin tone: the elements of ZWJ sequences
+  const suffixes = ['', ...Array.from('\uFE0F🏻🏼🏽🏾🏿')];
+  const elements = (chars: string) =>
+    Array.from(chars).flatMap((c) => suffixes.map((s) => c + s).filter((e) => elementRegex.test(e)));
+  const join = (...slots: string[][]) =>
+    slots.reduce((acc, slot) => acc.flatMap((a) => slot.map((s) => (s !== '' ? `${a}\u200D${s}` : a))));
+  const singles = elements(emojis.join(''));
+  const candidates = [
+    ...singles,
+    ...components.flatMap((a) => [...components, '\uFE0F\u20E3'].map((b) => a + b)),
+    // The only RGI tag sequences: flags of England, Scotland and Wales
+    ...['gbeng', 'gbsct', 'gbwls'].map((t) =>
+      `🏴${t}\x7F`.replace(/[^🏴]/gu, (c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))),
+    ),
+    // ZWJ sequences: gendered or moving people, professions, hair and others, couples, families
+    ...join(singles, elements('♀♂➡')),
+    ...join(elements('🏃🚶🧎👨👩🧑'), elements('♀♂🦯🦼🦽'), ['➡\uFE0F']),
+    ...join(
+      elements('👨👩🧑⛓❤🍄🍋🏳🏴🐈🐕🐦🐻👁😮😵😶🙂🫱'),
+      elements('⚕⚖✈🌾🍳🍼🎄🎓🎤🎨🏫🏭💻💼🔧🔬🚀🚒🦯🦼🦽🩰🦰🦱🦲🦳💥🔥🩹🟫🟩⚧🌈☠⬛🦺❄🗨💨💫🌫↔↕🫲'),
+    ),
+    ...join(elements('👨👩🧑'), ['❤\uFE0F', '❤\uFE0F\u200D💋', ...Array.from('🤝🐰🫯')], elements('👨👩🧑')),
+    ...join(Array.from('👨👩🧑'), ['', ...Array.from('👨👩🧑')], Array.from('👦👧🧒'), ['', ...Array.from('👦👧🧒')]),
+  ];
+  return constantFrom(...candidates.filter((c) => regex.test(c)));
 }
 
 function buildArbitraryForProperty(regex: RegExp): Arbitrary<string> | null {

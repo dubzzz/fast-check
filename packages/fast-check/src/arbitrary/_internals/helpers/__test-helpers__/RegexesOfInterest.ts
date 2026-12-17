@@ -217,6 +217,9 @@ export const RegexesOfInterest: {
   { regex: /\p{Emoji_Keycap_Sequence}/v },
   { regex: /\p{RGI_Emoji_Flag_Sequence}/v },
   { regex: /\p{RGI_Emoji_Modifier_Sequence}/v },
+  { regex: /\p{RGI_Emoji_Tag_Sequence}/v },
+  { regex: /\p{RGI_Emoji_ZWJ_Sequence}/v },
+  { regex: /\p{RGI_Emoji}/v },
 
   // Unicode sets: nested classes, difference and intersection
   { regex: /[[a-z][0-9]]/v },

@@ -276,7 +276,7 @@ export function stringMatching(
     //   m - multiline
     //   s - dot matches newline character
     //   u - unicode support
-    //   v - unicode sets support (no string literals \q{...}, no properties of strings)
+    //   v - unicode sets support
     // Not supported:
     //   i - case-insensitive
     //   y - search at the exact position in the text or sticky mode

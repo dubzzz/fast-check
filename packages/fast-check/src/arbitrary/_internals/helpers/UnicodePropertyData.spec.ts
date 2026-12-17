@@ -55,7 +55,6 @@ describe('resolveUnicodeProperty', () => {
     ${'Script=Letter'}
     ${'Unknown=Latin'}
     ${'Alpha=Alpha'}
-    ${'RGI_Emoji'}
   `('should reject $propertySpec', ({ propertySpec }) => {
     // Arrange / Act / Assert
     expect(() => resolveUnicodeProperty(propertySpec, false)).toThrowError(`Invalid Unicode property: ${propertySpec}`);
