@@ -113,6 +113,8 @@ export const RegexesOfInterest: {
   { regex: /[^abc]/ },
   { regex: /[^a-z]/ },
   { regex: /[^\0-\x7F]/ }, // no printable ASCII character can match
+  { regex: /[^\D]/ }, // only digits can match
+  { regex: /[^\0-\uD7FF\uE000-\uFFFF]/ }, // only lone surrogates without /u, also astral characters with /u
   { regex: /[abc^def]/ },
   { regex: /[a-z^A-Z]/ },
   // oxlint-disable-next-line no-useless-escape -- escaping [ is required with the /v flag
@@ -210,6 +212,7 @@ export const RegexesOfInterest: {
   { regex: /\p{Alpha}/u },
   { regex: /[\P{Letter}]/u },
   { regex: /[^\p{Letter}]/u },
+  { regex: /[^\P{ASCII}]/u },
   { regex: /^\p{Script=Vithkuqi}+$/u }, // Unicode 14
   { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u }, // Unicode 15
   // Unicode properties of strings, only valid with the /v flag

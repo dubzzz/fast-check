@@ -64,6 +64,13 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
+  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }])(
+    'should reject the negated class matching no character in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
+    },
+  );
+
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });

@@ -1,6 +1,9 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { stringify } from '../utils/stringify.js';
+import type { GraphemeRange } from './_internals/data/GraphemeRanges.js';
+import { fullAlphabetRanges } from './_internals/data/GraphemeRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
+import { intersectGraphemeRanges } from './_internals/helpers/GraphemeRangesHelpers.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
@@ -8,7 +11,9 @@ import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
 import {
+  buildArbitraryForRanges,
   unicodePropertyArbitrary,
+  unicodePropertyRanges,
   unicodeSetsClassArbitrary,
 } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
@@ -53,6 +58,53 @@ const digitCharsSet = new Set(digitChars);
 const spaceCharsSet = new Set(spaceChars);
 const terminatorCharsSet = new Set(terminatorChars);
 const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
+
+const toRanges = (chars: string[]): GraphemeRange[] =>
+  chars
+    .map((c) => c.charCodeAt(0))
+    .sort((a, b) => a - b)
+    .map((c) => [c, c]);
+
+function complementRanges(ranges: GraphemeRange[]): GraphemeRange[] {
+  const complement: GraphemeRange[] = [];
+  let from = 0;
+  for (const [min, max] of ranges) {
+    if (min > from) {
+      complement.push([from, min - 1]);
+    }
+    from = max + 1;
+  }
+  if (from <= 0x10ffff) {
+    complement.push([from, 0x10ffff]);
+  }
+  return complement;
+}
+
+const escapeRanges = new Map<string, GraphemeRange[]>();
+for (const [escape, chars] of [
+  ['d', digitChars],
+  ['w', wordChars],
+  ['s', spaceChars],
+] as const) {
+  const ranges = toRanges(chars);
+  escapeRanges.set(`\\${escape}`, ranges).set(`\\${escape.toUpperCase()}`, complementRanges(ranges));
+}
+
+function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
+  switch (astNode.type) {
+    case 'ClassRange':
+      return [[astNode.from.codePoint, astNode.to.codePoint]];
+    case 'UnicodeProperty':
+      return unicodePropertyRanges(astNode);
+    case 'Char': {
+      const ranges = escapeRanges.get(astNode.value);
+      if (ranges !== undefined || !Number.isNaN(astNode.codePoint)) {
+        return ranges ?? [[astNode.codePoint, astNode.codePoint]];
+      }
+    }
+  }
+  throw new Error(`Unsupported member of a negated class! Received: ${stringify(astNode)}`);
+}
 
 const defaultChar = (unicode: boolean) => stringUnit('binary', unicode ? 'full' : 'bmp');
 
@@ -176,10 +228,19 @@ function toMatchingArbitrary(
         return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
       }
       if (astNode.negative) {
-        const childrenArbitraries = astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags));
-        return defaultChar(flags.unicode).filter((c) =>
-          childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c)),
+        const ranges = astNode.expressions.reduce<GraphemeRange[]>(
+          (acc, n) => intersectGraphemeRanges(acc, complementRanges(classMemberRanges(n))),
+          [[0, flags.unicode ? 0x10ffff : 0xffff]],
         );
+        const rangesWithoutSurrogates = intersectGraphemeRanges(ranges, fullAlphabetRanges);
+        // lone surrogates are only produced when the class matches nothing else
+        const arbitrary = buildArbitraryForRanges(
+          rangesWithoutSurrogates.length !== 0 ? rangesWithoutSurrogates : ranges,
+        );
+        if (arbitrary === null) {
+          throw new Error(`No character matches the negated class ${stringify(astNode)}`);
+        }
+        return arbitrary;
       }
       return oneof(...astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'ClassRange': {
