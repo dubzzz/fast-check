@@ -113,6 +113,7 @@ export const RegexesOfInterest: {
   { regex: /[\wz]/ },
   { regex: /[^abc]/ },
   { regex: /[^a-z]/ },
+  { regex: /[^\0-\x7F]/ }, // no printable ASCII character can match
   { regex: /[abc^def]/ },
   { regex: /[a-z^A-Z]/ },
   // oxlint-disable-next-line no-useless-escape -- escaping [ is required with the /v flag
