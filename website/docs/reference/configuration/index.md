@@ -15,7 +15,7 @@ There are two levels at which you can set any of these knobs and knowing how the
 
 Per-assertion settings override global ones key by key, so a common pattern is to pin conservative defaults globally (e.g. a modest `numRuns`) and widen them locally for the few tests that need more runs, larger input or a specific seed.
 
-Plugins, such as time limits, do not override each other: globally installed plugins run in addition to the ones passed to `fc.assert`. A global time limit cannot be widened by a local one; an assertion has to opt out of global plugins with `noGlobalPlugins: true` instead.
+Plugins, such as time limits, do not override each other: globally installed plugins run in addition to the ones passed to `fc.assert`. A global time limit cannot be widened by a local one. An assertion has to opt out for all global plugins with `noGlobalPlugins: true` instead.
 
 ```mdx-code-block
 import DocCardList from '@theme/DocCardList';
