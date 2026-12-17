@@ -157,17 +157,17 @@ export const RegexesOfInterest: {
   { regex: /(a(b)c)/ },
   { regex: /(?<la>a(?<lb>b)c)/ },
 
-  // Empty groups: regexp-tree uses null instead of an empty Alternative
-  { regex: new RegExp(''), skipAstComparison: true },
-  { regex: /^(?:)$/, skipAstComparison: true },
-  { regex: /^()$/, skipAstComparison: true },
-  { regex: /^(?<empty>)$/, skipAstComparison: true },
-  { regex: /^(?:(?:))$/, skipAstComparison: true },
-  { regex: /^(?:)*$/, skipAstComparison: true },
-  { regex: /^()+$/, skipAstComparison: true },
-  { regex: /^(?:){2,4}$/, skipAstComparison: true },
-  { regex: /^(?:a|(?:))$/, skipAstComparison: true },
-  { regex: /^x(?:)$/, skipAstComparison: true },
+  // Empty groups
+  { regex: new RegExp('') },
+  { regex: /^(?:)$/ },
+  { regex: /^()$/ },
+  { regex: /^(?<empty>)$/ },
+  { regex: /^(?:(?:))$/ },
+  { regex: /^(?:)*$/ },
+  { regex: /^()+$/ },
+  { regex: /^(?:){2,4}$/ },
+  { regex: /^(?:a|(?:))$/ },
+  { regex: /^x(?:)$/ },
 
   // Alternation
   { regex: /a|b/ }, // 'or' with only two operands containing a single token each
