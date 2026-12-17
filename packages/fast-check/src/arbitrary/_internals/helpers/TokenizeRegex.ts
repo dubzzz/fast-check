@@ -260,10 +260,6 @@ function blockToCharToken(block: string): CharRegexToken | UnicodePropertyRegexT
   return simpleChar(block);
 }
 
-/**
- * Create a character token based on a full block read within a class, where \b stands for the backspace character.
- * This function does not check the block itself, only call it with valid blocks.
- */
 function blockToClassCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
   return block === '\\b' ? simpleChar('\b') : blockToCharToken(block);
 }
