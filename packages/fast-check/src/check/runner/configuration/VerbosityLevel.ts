@@ -1,7 +1,6 @@
 /**
  * Verbosity level
  * @since 1.9.1
- * @public
  */
 export enum VerbosityLevel {
   /**

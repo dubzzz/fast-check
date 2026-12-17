@@ -3,7 +3,6 @@ import type { Parameters } from './Parameters.js';
 /**
  * Parameters for sampling
  * @since 5.0.0
- * @public
  */
 export type SampleParameters<T, TKind extends 'property' | 'arbitrary'> = TKind extends 'arbitrary'
   ? Parameters<T>

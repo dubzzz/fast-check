@@ -11,7 +11,6 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 /**
  * Constraints to be applied on {@link double}
  * @since 2.6.0
- * @public
  */
 export interface DoubleConstraints {
   /**
@@ -132,7 +131,6 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
  * @param constraints - Constraints to apply when building instances (since 2.6.0)
  *
  * @since 0.0.6
- * @public
  */
 export function double(constraints: Readonly<DoubleConstraints> = {}): Arbitrary<number> {
   if (!constraints.noInteger) {

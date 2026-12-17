@@ -16,7 +16,6 @@
  * ```
  *
  * @since 5.0.0
- * @public
  */
 export interface PredicateExecutionContext {
   /**

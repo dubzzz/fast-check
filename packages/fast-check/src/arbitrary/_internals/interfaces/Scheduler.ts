@@ -11,14 +11,12 @@
  * - local act defined on `s.scheduleX(...)` wraps the trigger function
  *
  * @since 3.9.0
- * @public
  */
 export type SchedulerAct = (f: () => Promise<void>) => Promise<void>;
 
 /**
  * Instance able to reschedule the ordering of promises for a given app
  * @since 1.20.0
- * @public
  */
 export interface Scheduler<TMetaData = unknown> {
   /**
@@ -134,7 +132,6 @@ export interface Scheduler<TMetaData = unknown> {
 /**
  * Define an item to be passed to `scheduleSequence`
  * @since 1.20.0
- * @public
  */
 export type SchedulerSequenceItem<TMetaData = unknown> =
   | {
@@ -159,7 +156,6 @@ export type SchedulerSequenceItem<TMetaData = unknown> =
 /**
  * Describe a task for the report produced by the scheduler
  * @since 1.25.0
- * @public
  */
 export interface SchedulerReportItem<TMetaData = unknown> {
   /**

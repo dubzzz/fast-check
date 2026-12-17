@@ -5,8 +5,6 @@ import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGene
 /**
  * Wrapper around an instance of a `pure-rand`'s random number generator
  * offering a simpler interface to deal with random with impure patterns
- *
- * @public
  */
 export class Random {
   /** @internal */

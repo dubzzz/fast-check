@@ -5,7 +5,6 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 /**
  * Constraints to be applied on {@link webQueryParameters}
  * @since 2.22.0
- * @public
  */
 export interface WebQueryParametersConstraints {
   /**
@@ -25,7 +24,6 @@ export interface WebQueryParametersConstraints {
  * @param constraints - Constraints to apply when building instances (since 2.22.0)
  *
  * @since 1.14.0
- * @public
  */
 export function webQueryParameters(constraints: Readonly<WebQueryParametersConstraints> = {}): Arbitrary<string> {
   return buildUriQueryOrFragmentArbitrary(constraints.size);

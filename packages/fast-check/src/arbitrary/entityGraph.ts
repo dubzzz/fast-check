@@ -12,7 +12,6 @@ export type { EntityGraphValue, Arbitraries as EntityGraphArbitraries, EntityRel
 /**
  * Constraints to be applied on {@link entityGraph}
  * @since 4.9.0 (previously called `EntityGraphContraints` in 4.5.0)
- * @public
  */
 export type EntityGraphConstraints<TEntityFields> = {
   /**
@@ -64,7 +63,6 @@ export type EntityGraphConstraints<TEntityFields> = {
 /**
  * Constraints to be applied on {@link entityGraph}
  * @since 4.5.0
- * @public
  * @deprecated This type has a typo. Use `EntityGraphConstraints` instead.
  */
 export type EntityGraphContraints<TEntityFields> = EntityGraphConstraints<TEntityFields>;
@@ -112,7 +110,6 @@ export type EntityGraphContraints<TEntityFields> = EntityGraphConstraints<TEntit
  * @param constraints - Optional configuration to customize generation behavior
  *
  * @since 4.5.0
- * @public
  */
 export function entityGraph<TEntityFields, TEntityRelations extends EntityRelations<TEntityFields>>(
   arbitraries: Arbitraries<TEntityFields>,

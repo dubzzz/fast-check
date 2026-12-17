@@ -19,7 +19,6 @@ function buildCrc32Table(): Int32Array {
  * @param repr - String value to be hashed
  *
  * @since 2.1.0
- * @public
  */
 export function hash(repr: string): number {
   // Based on https://github.com/SheetJS/js-crc32/blob/master/crc32.js

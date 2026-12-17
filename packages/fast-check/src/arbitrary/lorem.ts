@@ -16,7 +16,6 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 /**
  * Constraints to be applied on {@link lorem}
  * @since 2.5.0
- * @public
  */
 export interface LoremConstraints {
   /**
@@ -230,7 +229,6 @@ function loremWord() {
  * @param constraints - Constraints to be applied onto the generated value (since 2.5.0)
  *
  * @since 0.0.1
- * @public
  */
 export function lorem(constraints: Readonly<LoremConstraints> = {}): Arbitrary<string> {
   const { maxCount, mode = 'words', size } = constraints;

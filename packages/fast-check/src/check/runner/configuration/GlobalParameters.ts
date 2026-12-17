@@ -6,7 +6,6 @@ let globalParameters: GlobalParameters = {};
 /**
  * Type describing the global overrides
  * @since 1.18.0
- * @public
  */
 export type GlobalParameters = Pick<
   Parameters<unknown>,
@@ -53,7 +52,6 @@ export type GlobalParameters = Pick<
  * @param parameters - Global parameters
  *
  * @since 1.18.0
- * @public
  */
 export function configureGlobal(parameters: GlobalParameters): void {
   globalParameters = parameters;
@@ -62,7 +60,6 @@ export function configureGlobal(parameters: GlobalParameters): void {
 /**
  * Read global parameters that will be used by runners
  * @since 1.18.0
- * @public
  */
 export function readConfigureGlobal(): GlobalParameters {
   return globalParameters;
@@ -71,7 +68,6 @@ export function readConfigureGlobal(): GlobalParameters {
 /**
  * Reset global parameters
  * @since 1.18.0
- * @public
  */
 export function resetConfigureGlobal(): void {
   globalParameters = {};

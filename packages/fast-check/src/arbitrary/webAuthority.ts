@@ -42,7 +42,6 @@ function bracketedUnmapper(value: unknown): string {
 /**
  * Constraints to be applied on {@link webAuthority}
  * @since 1.14.0
- * @public
  */
 export interface WebAuthorityConstraints {
   /**
@@ -90,7 +89,6 @@ export interface WebAuthorityConstraints {
  * @param constraints - Constraints to apply when building instances
  *
  * @since 1.14.0
- * @public
  */
 export function webAuthority(constraints: Readonly<WebAuthorityConstraints> = {}): Arbitrary<string> {
   const c = constraints;

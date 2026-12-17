@@ -17,7 +17,6 @@ function dictionaryKeyExtractor<K extends PropertyKey>(entry: [K, unknown]): K {
 /**
  * Constraints to be applied on {@link dictionary}
  * @since 2.22.0
- * @public
  */
 export interface DictionaryConstraints {
   /**
@@ -62,7 +61,6 @@ export interface DictionaryConstraints {
  * @param constraints - Constraints to be applied onto the generated instance
  *
  * @since 1.0.0 (keys limited to strings before 4.4.0)
- * @public
  */
 export function dictionary<K extends PropertyKey, V>(
   keyArb: Arbitrary<K>,

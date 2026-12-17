@@ -3,7 +3,6 @@ import type { ExecutionStatus } from './ExecutionStatus.js';
 /**
  * Summary of the execution process
  * @since 1.9.0
- * @public
  */
 export interface ExecutionTree<Ts> {
   /**

@@ -4,7 +4,6 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 /**
  * Type of the value produced by {@link letrec}
  * @since 3.0.0
- * @public
  */
 export type LetrecValue<T> = {
   [K in keyof T]: Arbitrary<T[K]>;
@@ -15,7 +14,6 @@ export type LetrecValue<T> = {
  * You may want also want to use its loosely typed version {@link LetrecLooselyTypedTie}.
  *
  * @since 3.0.0
- * @public
  */
 export interface LetrecTypedTie<T> {
   <K extends keyof T>(key: K): Arbitrary<T[K]>;
@@ -26,7 +24,6 @@ export interface LetrecTypedTie<T> {
  * You may want also want to use its loosely typed version {@link LetrecLooselyTypedBuilder}.
  *
  * @since 3.0.0
- * @public
  */
 export type LetrecTypedBuilder<T> = (tie: LetrecTypedTie<T>) => LetrecValue<T>;
 
@@ -35,7 +32,6 @@ export type LetrecTypedBuilder<T> = (tie: LetrecTypedTie<T>) => LetrecValue<T>;
  * You may want also want to use its strongly typed version {@link LetrecTypedTie}.
  *
  * @since 3.0.0
- * @public
  */
 export type LetrecLooselyTypedTie = (key: string) => Arbitrary<unknown>;
 /**
@@ -43,7 +39,6 @@ export type LetrecLooselyTypedTie = (key: string) => Arbitrary<unknown>;
  * You may want also want to use its strongly typed version {@link LetrecTypedBuilder}.
  *
  * @since 3.0.0
- * @public
  */
 export type LetrecLooselyTypedBuilder<T> = (tie: LetrecLooselyTypedTie) => LetrecValue<T>;
 
@@ -81,7 +76,6 @@ function createLazyArbsPool<T>() {
  * @param builder - Arbitraries builder based on themselves (through `tie`)
  *
  * @since 3.0.0
- * @public
  */
 export function letrec<T>(builder: T extends Record<string, unknown> ? LetrecTypedBuilder<T> : never): LetrecValue<T>;
 /**
@@ -101,7 +95,6 @@ export function letrec<T>(builder: T extends Record<string, unknown> ? LetrecTyp
  * @param builder - Arbitraries builder based on themselves (through `tie`)
  *
  * @since 1.16.0
- * @public
  */
 export function letrec<T>(builder: LetrecLooselyTypedBuilder<T>): LetrecValue<T>;
 export function letrec<T>(builder: LetrecLooselyTypedBuilder<T> | LetrecTypedBuilder<T>): LetrecValue<T> {

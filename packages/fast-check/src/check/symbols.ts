@@ -9,14 +9,12 @@
  * (mainly required for chrinking process)
  *
  * @since 1.8.0
- * @public
  */
 export const cloneMethod: unique symbol = Symbol.for('fast-check/cloneMethod');
 
 /**
  * Object instance that should be cloned from one generation/shrink to another
  * @since 2.15.0
- * @public
  */
 export interface WithCloneMethod<T> {
   [cloneMethod]: () => T;
@@ -25,7 +23,6 @@ export interface WithCloneMethod<T> {
 /**
  * Check if an instance has to be clone
  * @since 2.15.0
- * @public
  */
 export function hasCloneMethod<T>(instance: T | WithCloneMethod<T>): instance is WithCloneMethod<T> {
   // Valid values for `instanceof Object`:
@@ -43,7 +40,6 @@ export function hasCloneMethod<T>(instance: T | WithCloneMethod<T>): instance is
 /**
  * Clone an instance if needed
  * @since 2.15.0
- * @public
  */
 export function cloneIfNeeded<T>(instance: T): T {
   return hasCloneMethod(instance) ? instance[cloneMethod]() : instance;

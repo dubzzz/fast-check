@@ -6,7 +6,6 @@ import { maxGeneratedLengthFromSizeForArbitrary } from './_internals/helpers/Max
 /**
  * Constraints to be applied on {@link iterator}
  * @since 5.0.0 (previously called `InfiniteStreamConstraints` in 4.3.0)
- * @public
  */
 export interface IteratorConstraints {
   /**
@@ -72,7 +71,6 @@ export interface IteratorConstraints {
  * @param constraints - Constraints to apply when building instances (since 4.3.0 on `infiniteStream`)
  *
  * @since 5.0.0 (previously called `infiniteStream` in 1.8.0)
- * @public
  */
 export function iterator<T>(
   arb: Arbitrary<T>,

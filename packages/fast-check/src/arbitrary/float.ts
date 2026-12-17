@@ -11,7 +11,6 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 /**
  * Constraints to be applied on {@link float}
  * @since 2.6.0
- * @public
  */
 export interface FloatConstraints {
   /**
@@ -136,7 +135,6 @@ function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): A
  * @param constraints - Constraints to apply when building instances (since 2.6.0)
  *
  * @since 0.0.6
- * @public
  */
 export function float(constraints: Readonly<FloatConstraints> = {}): Arbitrary<number> {
   if (!constraints.noInteger) {

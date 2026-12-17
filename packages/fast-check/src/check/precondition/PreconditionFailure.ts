@@ -3,7 +3,6 @@ const SharedFootPrint: symbol = Symbol.for('fast-check/PreconditionFailure');
 /**
  * Error type produced whenever a precondition fails
  * @since 2.2.0
- * @public
  */
 export class PreconditionFailure extends Error {
   /** @internal */

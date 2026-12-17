@@ -8,7 +8,6 @@ import type { Parameters } from '../configuration/Parameters.js';
  * A failing property can easily detected by checking the `failed` flag of this structure
  *
  * @since 0.0.7
- * @public
  */
 export type RunDetails<Ts> =
   | RunDetailsFailureProperty<Ts>
@@ -25,7 +24,6 @@ export type RunDetails<Ts> =
  * Refer to {@link RunDetailsCommon} for more details
  *
  * @since 5.0.0
- * @public
  */
 export interface RunDetailsFailurePluginSetup<Ts> extends RunDetailsCommon<Ts> {
   failed: true;
@@ -45,7 +43,6 @@ export interface RunDetailsFailurePluginSetup<Ts> extends RunDetailsCommon<Ts> {
  * Refer to {@link RunDetailsCommon} for more details
  *
  * @since 1.25.0
- * @public
  */
 export interface RunDetailsFailureProperty<Ts> extends RunDetailsCommon<Ts> {
   failed: true;
@@ -62,7 +59,6 @@ export interface RunDetailsFailureProperty<Ts> extends RunDetailsCommon<Ts> {
  * Refer to {@link RunDetailsCommon} for more details
  *
  * @since 1.25.0
- * @public
  */
 export interface RunDetailsFailureTooManySkips<Ts> extends RunDetailsCommon<Ts> {
   failed: true;
@@ -78,7 +74,6 @@ export interface RunDetailsFailureTooManySkips<Ts> extends RunDetailsCommon<Ts> 
  * Refer to {@link RunDetailsCommon} for more details
  *
  * @since 1.25.0
- * @public
  */
 export interface RunDetailsSuccess<Ts> extends RunDetailsCommon<Ts> {
   failed: false;
@@ -91,7 +86,6 @@ export interface RunDetailsSuccess<Ts> extends RunDetailsCommon<Ts> {
 /**
  * Shared part between variants of RunDetails
  * @since 2.2.0
- * @public
  */
 export interface RunDetailsCommon<Ts> {
   /**

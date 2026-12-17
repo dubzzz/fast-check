@@ -118,7 +118,6 @@ function equalValuesRunner(
  * ```
  *
  * @since 4.10.0
- * @public
  */
 export function ignoreEqualValues(): UniversalPlugin {
   return () => {
@@ -149,7 +148,6 @@ export function ignoreEqualValues(): UniversalPlugin {
  * ```
  *
  * @since 4.10.0
- * @public
  */
 export function skipEqualValues(): UniversalPlugin {
   return () => {

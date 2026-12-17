@@ -13,7 +13,6 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 /**
  * Constraints to be applied on {@link sparseArray}
  * @since 2.13.0
- * @public
  */
 export interface SparseArrayConstraints {
   /**
@@ -83,7 +82,6 @@ function arrayFromItems<T>(length: number, indexesAndValues: [number, T][]) {
  * @param arb - Arbitrary used to generate the values inside the sparse array
  * @param constraints - Constraints to apply when building instances
  * @since 2.13.0
- * @public
  */
 export function sparseArray<T>(arb: Arbitrary<T>, constraints: Readonly<SparseArrayConstraints> = {}): Arbitrary<T[]> {
   const {

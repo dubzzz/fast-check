@@ -9,7 +9,6 @@ import { buildCompareFunctionArbitrary } from './_internals/builders/CompareFunc
  * - `false` otherwise (ie. `a = b` or `a > b`)
  *
  * @since 1.6.0
- * @public
  */
 export function compareBooleanFunc<T>(): Arbitrary<(a: T, b: T) => boolean> {
   return buildCompareFunctionArbitrary(

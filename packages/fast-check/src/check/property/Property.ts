@@ -12,7 +12,6 @@ import type { PredicateExecutionContext } from './types/PredicateExecutionContex
  *
  * @param predicate - Assess the success of the property. Would be considered falsy if it throws or if its output evaluates to false
  * @since 0.0.1 (asynchronous predicates supported since 5.0.0, previously via `asyncProperty` since 0.0.7; execution context since 5.0.0)
- * @public
  */
 function property<Ts extends [unknown, ...unknown[]]>(
   ...args: [
@@ -36,7 +35,6 @@ function property<Ts extends [unknown, ...unknown[]]>(
  * @param predicate - Assess the success of the property. Would be considered falsy if it throws or if its output evaluates to false
  * @since 0.0.7
  * @deprecated Legacy name for {@link property}, starting at 5.0.0 what used to be called `asyncProperty` has replaced `property`
- * @public
  */
 const asyncProperty: <Ts extends [unknown, ...unknown[]]>(
   ...args: [

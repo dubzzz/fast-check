@@ -8,7 +8,6 @@ import type { DepthSize } from './_internals/helpers/MaxLengthFromMinLength.js';
 /**
  * Constraints to be applied on {@link option}
  * @since 2.2.0
- * @public
  */
 export interface OptionConstraints<TNil = null> {
   /**
@@ -54,7 +53,6 @@ export interface OptionConstraints<TNil = null> {
  * @param constraints - Constraints on the option(since 1.17.0)
  *
  * @since 0.0.6
- * @public
  */
 export function option<T, TNil = null>(
   arb: Arbitrary<T>,

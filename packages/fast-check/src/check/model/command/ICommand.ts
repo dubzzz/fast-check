@@ -6,7 +6,6 @@
 /**
  * Interface that should be implemented in order to define a command
  * @since 1.5.0
- * @public
  */
 export interface ICommand<Model extends object, Real, RunResult, CheckAsync extends boolean = false> {
   /**

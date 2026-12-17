@@ -11,7 +11,6 @@ import type { DepthSize, SizeForArbitrary } from './MaxLengthFromMinLength.js';
 
 /**
  * Constraints for {@link anything} and {@link object}
- * @public
  */
 export interface ObjectConstraints {
   /**

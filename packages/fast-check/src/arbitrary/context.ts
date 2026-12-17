@@ -5,7 +5,6 @@ import { constant } from './constant.js';
 /**
  * Execution context attached to one predicate run
  * @since 2.2.0
- * @public
  */
 export interface ContextValue {
   /**
@@ -44,7 +43,6 @@ class ContextImplem implements ContextValue {
 /**
  * Produce a {@link ContextValue} instance
  * @since 1.8.0
- * @public
  */
 export function context(): Arbitrary<ContextValue> {
   return constant(new ContextImplem());

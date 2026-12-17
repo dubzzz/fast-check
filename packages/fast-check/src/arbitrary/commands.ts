@@ -19,7 +19,6 @@ import {
  * @param constraints - Constraints to be applied when generating the commands (since 1.11.0)
  *
  * @since 1.5.0
- * @public
  */
 function commands<Model extends object, Real, CheckAsync extends boolean>(
   commandArbs: readonly Arbitrary<AsyncCommand<Model, Real, CheckAsync>>[],
@@ -35,7 +34,6 @@ function commands<Model extends object, Real, CheckAsync extends boolean>(
  * @param constraints - Constraints to be applied when generating the commands (since 1.11.0)
  *
  * @since 1.5.0
- * @public
  */
 function commands<Model extends object, Real>(
   commandArbs: readonly Arbitrary<Command<Model, Real>>[],

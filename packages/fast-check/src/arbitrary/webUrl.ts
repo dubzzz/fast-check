@@ -15,7 +15,6 @@ import { webPath } from './webPath.js';
 /**
  * Constraints to be applied on {@link webUrl}
  * @since 1.14.0
- * @public
  */
 export interface WebUrlConstraints {
   /**
@@ -58,7 +57,6 @@ export interface WebUrlConstraints {
  * @param constraints - Constraints to apply when building instances
  *
  * @since 1.14.0
- * @public
  */
 export function webUrl(constraints: Readonly<WebUrlConstraints> = {}): Arbitrary<string> {
   const c = constraints;
