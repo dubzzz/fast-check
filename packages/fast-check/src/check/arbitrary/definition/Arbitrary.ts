@@ -2,6 +2,8 @@ import type { Random } from '../../../random/generator/Random.js';
 import { cloneMethod, hasCloneMethod } from '../../symbols.js';
 import { joinAll, nil } from '../../../utils/iterator.js';
 import { Value } from './Value.js';
+import type { NumericHandle } from '../../../arbitrary/_internals/helpers/NumericHandle.js';
+import { getNumericHandle, hasNumericHandle } from '../../../arbitrary/_internals/helpers/NumericHandle.js';
 
 /**
  * Abstract class able to generate values on type `T`
@@ -294,6 +296,25 @@ class MapArbitrary<T, U> extends Arbitrary<U> {
       return this.arb.shrink(unmapped, undefined).map(this.bindValueMapper);
     }
     return nil;
+  }
+  /**
+   * Forward the numeric handles of the source arbitrary, if any (see NumericHandle)
+   * @internal
+   */
+  canHaveNumericHandle(): boolean {
+    return hasNumericHandle(this.arb);
+  }
+  /** @internal */
+  numericHandle(value: U, context: unknown): NumericHandle<U> | undefined {
+    const handle = this.isSafeContext(context)
+      ? getNumericHandle(this.arb, context.originalValue, context.originalContext)
+      : this.unmapper !== undefined && this.canShrinkWithoutContext(value)
+        ? getNumericHandle(this.arb, this.unmapper(value), undefined)
+        : undefined;
+    if (handle === undefined) {
+      return undefined;
+    }
+    return { distance: handle.distance, move: (delta) => this.bindValueMapper(handle.move(delta)) };
   }
   private isSafeContext(context: unknown): context is MapArbitraryContext<T> {
     return (

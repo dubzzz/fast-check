@@ -3,6 +3,7 @@ import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { biasNumericRange, bigIntLogLike } from './helpers/BiasNumericRange.js';
 import { shrinkBigInt } from './helpers/ShrinkBigInt.js';
+import type { NumericHandle } from './helpers/NumericHandle.js';
 
 export class BigIntArbitrary extends Arbitrary<bigint> {
   constructor(
@@ -48,6 +49,23 @@ export class BigIntArbitrary extends Arbitrary<bigint> {
     }
     // Normal shrink process
     return shrinkBigInt(current, context, false);
+  }
+
+  /**
+   * Handle used by containers to move this value and some of its siblings together (see NumericHandle)
+   * @internal
+   */
+  numericHandle(value: bigint): NumericHandle<bigint> | undefined {
+    if (!this.canShrinkWithoutContext(value)) {
+      return undefined;
+    }
+    const target = this.defaultTarget();
+    const sign = value > target ? 1n : -1n;
+    return {
+      distance: sign * (value - target),
+      // Nothing is known about the moved value: it restarts its own shrink from scratch
+      move: (delta) => new Value(value - sign * delta, undefined),
+    };
   }
 
   private defaultTarget(): bigint {

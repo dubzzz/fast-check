@@ -3,6 +3,8 @@ import type { Value } from '../../check/arbitrary/definition/Value.js';
 import type { Random } from '../../random/generator/Random.js';
 import { nil } from '../../utils/iterator.js';
 import { noUndefinedAsContext, UndefinedContextPlaceholder } from './helpers/NoUndefinedAsContext.js';
+import type { NumericHandle } from './helpers/NumericHandle.js';
+import { getNumericHandle, hasNumericHandle } from './helpers/NumericHandle.js';
 
 /**
  * Arbitrary considering any value as shrinkable whatever the received context.
@@ -31,5 +33,26 @@ export class AlwaysShrinkableArbitrary<Ts> extends Arbitrary<Ts> {
     }
     const safeContext = context !== UndefinedContextPlaceholder ? context : undefined;
     return this.arb.shrink(value, safeContext).map(noUndefinedAsContext);
+  }
+
+  /**
+   * Forward the numeric handles of the wrapped arbitrary, if any (see NumericHandle)
+   * @internal
+   */
+  canHaveNumericHandle(): boolean {
+    return hasNumericHandle(this.arb);
+  }
+
+  /** @internal */
+  numericHandle(value: Ts, context: unknown): NumericHandle<Ts> | undefined {
+    if (context === undefined && !this.arb.canShrinkWithoutContext(value)) {
+      return undefined;
+    }
+    const safeContext = context !== UndefinedContextPlaceholder ? context : undefined;
+    const handle = getNumericHandle(this.arb, value, safeContext);
+    if (handle === undefined) {
+      return undefined;
+    }
+    return { distance: handle.distance, move: (delta) => noUndefinedAsContext(handle.move(delta)) };
   }
 }

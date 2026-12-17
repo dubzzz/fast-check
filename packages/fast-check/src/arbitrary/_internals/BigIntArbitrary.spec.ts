@@ -202,6 +202,62 @@ describe('BigIntArbitrary', () => {
         }),
       ));
   });
+
+  describe('numericHandle', () => {
+    it('should measure the distance to the target tried first by shrink without context', async () =>
+      await fc.assert(
+        fc.property(fc.bigInt(), fc.bigInt(), fc.bigInt(), (a, b, c) => {
+          // Arrange
+          const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+          const arb = new BigIntArbitrary(min, max);
+          const [firstShrink] = arb.shrink(mid, undefined).take(1); // the target, unless mid is already the target
+          const target = firstShrink !== undefined ? firstShrink.value : mid;
+
+          // Act
+          const handle = arb.numericHandle(mid)!;
+
+          // Assert
+          expect(handle.distance).toBe(mid > target ? mid - target : target - mid);
+        }),
+      ));
+
+    it('should move the value towards the target by the requested amount and without any context', async () =>
+      await fc.assert(
+        fc.property(fc.bigInt(), fc.bigInt(), fc.bigInt(), fc.bigInt({ min: 0n }), (a, b, c, d) => {
+          // Arrange
+          const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+          const arb = new BigIntArbitrary(min, max);
+          const [firstShrink] = arb.shrink(mid, undefined).take(1); // the target, unless mid is already the target
+          const target = firstShrink !== undefined ? firstShrink.value : mid;
+          const handle = arb.numericHandle(mid)!;
+          fc.pre(handle.distance > 0n);
+          const delta = 1n + (d % handle.distance);
+
+          // Act
+          const moved = handle.move(delta);
+
+          // Assert
+          expect(moved.context).toBe(undefined);
+          expect(arb.canShrinkWithoutContext(moved.value)).toBe(true);
+          expect(moved.value > target ? moved.value - target : target - moved.value).toBe(handle.distance - delta);
+          expect(mid > moved.value ? mid - moved.value : moved.value - mid).toBe(delta);
+        }),
+      ));
+
+    it.each`
+      value
+      ${-1n}
+      ${101n}
+      ${5}
+      ${undefined}
+    `('should not provide any handle for values it could not have produced like $value', ({ value }) => {
+      // Arrange
+      const arb = new BigIntArbitrary(0n, 100n);
+
+      // Act / Assert
+      expect(arb.numericHandle(value)).toBe(undefined);
+    });
+  });
 });
 
 describe('BigIntArbitrary (integration)', () => {

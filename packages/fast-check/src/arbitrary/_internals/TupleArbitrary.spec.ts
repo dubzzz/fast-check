@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { nil } from '../../utils/iterator.js';
-import { TupleArbitrary } from './TupleArbitrary.js';
+import { TupleArbitrary, tupleShrink } from './TupleArbitrary.js';
+import { IntegerArbitrary } from './IntegerArbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { FakeIntegerArbitrary, fakeArbitrary } from '../__test-helpers__/ArbitraryHelpers.js';
 import { fakeRandom } from '../__test-helpers__/RandomHelpers.js';
@@ -15,6 +16,7 @@ import {
 import { buildShrinkTree, renderTree, walkTree } from '../__test-helpers__/ShrinkTree.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import type { Random } from '../../random/generator/Random.js';
+import * as fc from 'fast-check';
 
 describe('TupleArbitrary', () => {
   describe('generate', () => {
@@ -270,6 +272,91 @@ describe('TupleArbitrary', () => {
         expect(cloneMethodImpl).toHaveBeenCalledTimes(numShrinksA + numShrinksC);
       },
     );
+
+    it('should start by moving two numeric items together when one of them moves right after a later one', () => {
+      // Arrange
+      const arb = new TupleArbitrary([new IntegerArbitrary(0, 1000), new IntegerArbitrary(0, 1000)]);
+      const afterSecond = findShrink(arb, new Value<[number, number]>([500, 600], undefined), [500, 300]);
+      const afterFirst = findShrink(arb, afterSecond, [250, 300]); // first item moves again once the second did
+
+      // Act
+      const shrinks = [...arb.shrink(afterFirst.value, afterFirst.context)].map((v) => v.value);
+
+      // Assert
+      const itemByItem = [...tupleShrink(arb.arbs, afterFirst.value, afterFirst.context as TupleContext)].map(
+        (v) => v.value,
+      );
+      expect(shrinks).toEqual([
+        // both items move by the same amount: their difference is kept
+        ...[250, 125, 62, 31, 15, 7, 3, 1].map((delta) => [250 - delta, 300 - delta]),
+        ...itemByItem,
+      ]);
+    });
+
+    it('should not move numeric items together when they move in order', () => {
+      // Arrange
+      const arb = new TupleArbitrary([new IntegerArbitrary(0, 1000), new IntegerArbitrary(0, 1000)]);
+      const afterFirst = findShrink(arb, new Value<[number, number]>([500, 600], undefined), [250, 600]);
+      const afterSecond = findShrink(arb, afterFirst, [250, 300]);
+
+      // Act
+      const shrinks = [...arb.shrink(afterSecond.value, afterSecond.context)].map((v) => v.value);
+
+      // Assert
+      const itemByItem = [...tupleShrink(arb.arbs, afterSecond.value, afterSecond.context as TupleContext)].map(
+        (v) => v.value,
+      );
+      expect(shrinks).toEqual(itemByItem);
+    });
+
+    it('should end by moving numeric items at the same distance from their targets together', () => {
+      // Arrange
+      const arb = new TupleArbitrary([
+        new IntegerArbitrary(0, 100),
+        new IntegerArbitrary(-100, 100),
+        new IntegerArbitrary(0, 100),
+      ]);
+
+      // Act
+      const shrinks = [...arb.shrink([7, -7, 7], undefined)];
+      const lastShrink = shrinks[shrinks.length - 1];
+      const shrinksOfLast = [...arb.shrink(lastShrink.value, lastShrink.context)].map((v) => v.value);
+
+      // Assert
+      const itemByItem = [...tupleShrink(arb.arbs, [7, -7, 7], undefined)].map((v) => v.value);
+      expect(shrinks.map((v) => v.value)).toEqual([...itemByItem, [6, -6, 6]]);
+      // as moving them by the smallest amount failed, try to move them as much as possible
+      expect(shrinksOfLast.slice(0, 3)).toEqual([
+        [0, 0, 0],
+        [3, -3, 3],
+        [5, -5, 5],
+      ]);
+    });
+
+    it('should not move items together when less than two of them are numeric', () => {
+      // Arrange
+      const arb = new TupleArbitrary([new IntegerArbitrary(0, 100), new FakeIntegerArbitrary()]);
+
+      // Act
+      const shrinks = [...arb.shrink([7, 7], undefined)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([...tupleShrink(arb.arbs, [7, 7], undefined)].map((v) => v.value));
+      expect(shrinks).not.toContainEqual([6, 6]);
+    });
+
+    it('should only move items together when asked to (callers losing the context of the tuple from one shrink to the next must not)', () => {
+      // Arrange
+      const arbs = [new IntegerArbitrary(0, 100), new IntegerArbitrary(0, 100)];
+
+      // Act
+      const shrinks = [...tupleShrink(arbs, [7, 7], undefined)].map((v) => v.value);
+      const shrinksWithNumericItems = [...tupleShrink(arbs, [7, 7], undefined, [true, true])].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).not.toContainEqual([6, 6]);
+      expect(shrinksWithNumericItems).toEqual([...shrinks, [6, 6]]);
+    });
   });
 });
 
@@ -400,7 +487,38 @@ describe('TupleArbitrary (integration)', () => {
   });
 });
 
+describe('TupleArbitrary (integration, numeric items)', () => {
+  const isStrictlySmaller = (t1: number[], t2: number[]) =>
+    t1.reduce((acc, v) => acc + Math.abs(v), 0) < t2.reduce((acc, v) => acc + Math.abs(v), 0);
+
+  // Small ranges so that items often end at the same distance from their targets
+  const tupleBuilder = () =>
+    new TupleArbitrary([new IntegerArbitrary(-30, 30), new IntegerArbitrary(0, 30), new IntegerArbitrary(-30, 0)]);
+
+  it('should produce the same values given the same seed', async () => {
+    await assertProduceSameValueGivenSameSeed(tupleBuilder);
+  });
+
+  it('should be able to shrink to the same values without initial context', async () => {
+    await assertShrinkProducesSameValueWithoutInitialContext(tupleBuilder);
+  });
+
+  it('should preserve strictly smaller ordering in shrink', async () => {
+    await assertShrinkProducesStrictlySmallerValue(tupleBuilder, isStrictlySmaller);
+  });
+});
+
 // Helpers
+
+type TupleContext = Parameters<typeof tupleShrink>[2];
+
+function findShrink<T>(arb: Arbitrary<T>, from: Value<T>, expected: NoInfer<T>): Value<T> {
+  const shrink = arb.shrink(from.value, from.context).find((v) => fc.stringify(v.value) === fc.stringify(expected));
+  if (shrink === undefined) {
+    throw new Error(`No shrink ${fc.stringify(expected)} for ${fc.stringify(from.value)}`);
+  }
+  return shrink;
+}
 
 const expectedFirst = 4;
 const expectedSecond = 97;

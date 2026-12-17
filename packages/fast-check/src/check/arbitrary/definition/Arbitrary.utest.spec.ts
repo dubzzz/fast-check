@@ -5,6 +5,7 @@ import { Value } from './Value.js';
 import * as stubRng from '../../../__test-helpers__/generators.js';
 import { cloneMethod, hasCloneMethod } from '../../symbols.js';
 import { Random } from '../../../random/generator/Random.js';
+import { getNumericHandle, hasNumericHandle } from '../../../arbitrary/_internals/helpers/NumericHandle.js';
 
 const mrngNoCall = stubRng.mutable.nocall();
 
@@ -408,6 +409,81 @@ describe('NextArbitrary', () => {
       expect(unmapper).toHaveBeenCalledWith(originalValue);
       expect(shrink).toHaveBeenCalledTimes(1);
       expect(shrink).toHaveBeenCalledWith(unmapperOutput, undefined);
+    });
+
+    it('should not provide numeric handles when the source arbitrary does not', () => {
+      // Arrange
+      class MyNextArbitrary extends Arbitrary<any> {
+        generate = vi.fn();
+        canShrinkWithoutContext = vi.fn() as any as (value: unknown) => value is any;
+        shrink = vi.fn();
+      }
+
+      // Act
+      const arb = new MyNextArbitrary().map((n) => `n=${n}`);
+
+      // Assert
+      expect(hasNumericHandle(arb)).toBe(false);
+    });
+
+    it('should forward the numeric handles of the source arbitrary and map the moved values', () => {
+      // Arrange
+      const sourceContext = Symbol();
+      const movedContext = Symbol();
+      const move = vi.fn().mockReturnValue(new Value(7, movedContext));
+      const numericHandle = vi.fn().mockReturnValue({ distance: 10n, move });
+      const shrink = vi.fn().mockReturnValue(Iterator.from([new Value(6, undefined)]));
+      class MyNumericArbitrary extends Arbitrary<number> {
+        generate = vi.fn().mockReturnValue(new Value(10, sourceContext));
+        canShrinkWithoutContext = vi.fn() as any as (value: unknown) => value is number;
+        shrink = shrink;
+        numericHandle = numericHandle;
+      }
+      const arb = new MyNumericArbitrary().map((n) => `n=${n}`);
+      const g = arb.generate(mrngNoCall, undefined);
+
+      // Act
+      const handle = getNumericHandle(arb, g.value, g.context);
+      const moved = handle!.move(3n);
+      const shrinksOfMoved = [...arb.shrink(moved.value, moved.context)];
+
+      // Assert
+      expect(hasNumericHandle(arb)).toBe(true);
+      expect(numericHandle).toHaveBeenCalledWith(10, sourceContext);
+      expect(handle!.distance).toBe(10n);
+      expect(move).toHaveBeenCalledWith(3n);
+      expect(moved.value).toBe('n=7');
+      expect(shrink).toHaveBeenCalledWith(7, movedContext);
+      expect(shrinksOfMoved.map((v) => v.value)).toEqual(['n=6']);
+    });
+
+    it('should forward the numeric handles of the source arbitrary for values without context thanks to the unmapper', () => {
+      // Arrange
+      const handle = { distance: 10n, move: vi.fn() };
+      const numericHandle = vi.fn().mockReturnValue(handle);
+      const canShrinkWithoutContext = vi.fn().mockImplementation((value: number) => value <= 100);
+      class MyNumericArbitrary extends Arbitrary<number> {
+        generate = vi.fn();
+        canShrinkWithoutContext = canShrinkWithoutContext as any as (value: unknown) => value is number;
+        shrink = vi.fn();
+        numericHandle = numericHandle;
+      }
+      const unmapper = (value: unknown) => Number((value as string).slice(2));
+      const arbWithUnmapper = new MyNumericArbitrary().map((n) => `n=${n}`, unmapper);
+      const arbWithoutUnmapper = new MyNumericArbitrary().map((n) => `n=${n}`);
+
+      // Act
+      const out = getNumericHandle(arbWithUnmapper, 'n=10', undefined);
+      const outNotFromSource = getNumericHandle(arbWithUnmapper, 'n=1000', undefined);
+      const outWithoutUnmapper = getNumericHandle(arbWithoutUnmapper, 'n=10', undefined);
+
+      // Assert
+      expect(out!.distance).toBe(10n);
+      expect(numericHandle).toHaveBeenCalledTimes(1);
+      expect(numericHandle).toHaveBeenCalledWith(10, undefined);
+      expect(canShrinkWithoutContext).toHaveBeenCalledWith(1000);
+      expect(outNotFromSource).toBe(undefined);
+      expect(outWithoutUnmapper).toBe(undefined);
     });
   });
 

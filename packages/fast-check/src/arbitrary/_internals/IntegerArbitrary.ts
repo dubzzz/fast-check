@@ -3,6 +3,7 @@ import { Value } from '../../check/arbitrary/definition/Value.js';
 import type { Random } from '../../random/generator/Random.js';
 import { integerLogLike, biasNumericRange } from './helpers/BiasNumericRange.js';
 import { shrinkInteger } from './helpers/ShrinkInteger.js';
+import type { NumericHandle } from './helpers/NumericHandle.js';
 
 export class IntegerArbitrary extends Arbitrary<number> {
   private readonly ranges: { min: number; max: number }[];
@@ -47,8 +48,7 @@ export class IntegerArbitrary extends Arbitrary<number> {
       //    - min < 0               => shrink towards max (closer to zero)
       //    - otherwise             => shrink towards min (closer to zero)
       //   Try the target on first try
-      const target = this.min <= 0 && this.max >= 0 ? 0 : this.min < 0 ? this.max : this.min;
-      return shrinkInteger(current, target, true);
+      return shrinkInteger(current, this.defaultTarget(), true);
     }
     if (this.isLastChanceTry(current, context)) {
       // Last chance try...
@@ -58,6 +58,27 @@ export class IntegerArbitrary extends Arbitrary<number> {
     }
     // Normal shrink process
     return shrinkInteger(current, context, false);
+  }
+
+  /**
+   * Handle used by containers to move this value and some of its siblings together (see NumericHandle)
+   * @internal
+   */
+  numericHandle(value: number): NumericHandle<number> | undefined {
+    if (!this.canShrinkWithoutContext(value)) {
+      return undefined;
+    }
+    const target = this.defaultTarget();
+    const sign = value > target ? 1 : -1;
+    return {
+      distance: BigInt(sign * (value - target)),
+      // Nothing is known about the moved value: it restarts its own shrink from scratch
+      move: (delta) => new Value(value - sign * Number(delta), undefined),
+    };
+  }
+
+  private defaultTarget(): number {
+    return this.min <= 0 && this.max >= 0 ? 0 : this.min < 0 ? this.max : this.min;
   }
 
   private isLastChanceTry(current: number, context: number): boolean {
