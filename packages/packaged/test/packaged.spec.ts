@@ -299,7 +299,7 @@ async function runPackageTest(runner: (fileSystem: RunnerFileSystem) => Promise<
     await runner(fileSystem);
   } finally {
     process.chdir(initialWorkingDirectory);
-    await fs.rm(packagePath, { recursive: true });
+    await fs.rm(packagePath, { recursive: true, maxRetries: 10 });
   }
   return;
 }
