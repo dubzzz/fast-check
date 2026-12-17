@@ -1,6 +1,7 @@
 export const RegexesOfInterest: {
   regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
+  invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
   skipAstComparison?: boolean; // AST differs from regexp-tree or cannot be parsed by it
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
@@ -102,10 +103,10 @@ export const RegexesOfInterest: {
   { regex: /[^]/ },
   { regex: /[\s\S]/ },
   { regex: /[abc]/ },
-  { regex: /[{]/ },
-  { regex: /[(]/ },
+  { regex: /[{]/, invalidInUnicodeSetsMode: true },
+  { regex: /[(]/, invalidInUnicodeSetsMode: true },
   { regex: /[.*]/ },
-  { regex: /[.*[\\\](){}?]/ },
+  { regex: /[.*[\\\](){}?]/, invalidInUnicodeSetsMode: true },
   // @ts-expect-error Missing unicode mode on Regex
   { regex: /[\u{1f431}]/ },
   { regex: /[\wz]/ },
@@ -118,14 +119,14 @@ export const RegexesOfInterest: {
 
   // Ranges
   { regex: /[a-z]/ },
-  { regex: /[A-Za-z0-9-]/ },
-  { regex: /[A-Za-z0-9-/]/ },
+  { regex: /[A-Za-z0-9-]/, invalidInUnicodeSetsMode: true },
+  { regex: /[A-Za-z0-9-/]/, invalidInUnicodeSetsMode: true },
   { regex: /[ac-ez]/ },
   { regex: /[A-Z][a-z]*/ },
   { regex: /[a\-z]/ },
   { regex: /[.-f]/ },
   { regex: /[\w-z]/, invalidInUnicodeMode: true, unsupportedByStringMatching: true }, // matches any character from A–Z, a–z, 0–9, _ or -
-  { regex: /[-az]/ },
+  { regex: /[-az]/, invalidInUnicodeSetsMode: true },
   { regex: /[\x41-\x5a]/ },
   { regex: /[\u{1f431}-\u{1f434}]/u },
   { regex: /[\u{100000}-\u{10ffff}]/u },
@@ -139,8 +140,8 @@ export const RegexesOfInterest: {
   { regex: /(?:x)/ }, // non-capturing group
   { regex: /(foo) (?:x) (bar)/ }, // non-capturing group with anonymous capturing groups
   { regex: /(\))/ },
-  { regex: /([)])/ },
-  { regex: /([)\]])/ },
+  { regex: /([)])/, invalidInUnicodeSetsMode: true },
+  { regex: /([)\]])/, invalidInUnicodeSetsMode: true },
   { regex: /(function\s+)(?<name>[$_A-Z][$_A-Za-z0-9]*)/ },
   { regex: /(a(b)c)/ },
   { regex: /(?<la>a(?<lb>b)c)/ },
@@ -150,7 +151,7 @@ export const RegexesOfInterest: {
   { regex: /a|b|c/ }, // 'or' with strictly more than two operands containing a single token each
   { regex: /abc|def/ }, // 'or' with only two operands containing a multiple tokens each
   { regex: /abc|def|h|jkl/ }, // 'or' with strictly more than two operands
-  { regex: /abc|[|]/ }, // 'or' with operands having pipe in it
+  { regex: /abc|[|]/, invalidInUnicodeSetsMode: true }, // 'or' with operands having pipe in it
   { regex: /abc|\|/ }, // 'or' with operands having escaped pipe in it
   { regex: /a\w+c|d.*|e[f-k]l/ }, // 'or' with complex operands
   { regex: /(abc|def)/ },
@@ -199,7 +200,7 @@ export const RegexesOfInterest: {
   { regex: /\p{Script=Latin}/u },
   { regex: /\p{sc=Latin}/u },
   { regex: /[\p{Letter}\d]/u },
-  { regex: /[\p{Letter}-]/u },
+  { regex: /[\p{Letter}-]/u, invalidInUnicodeSetsMode: true },
   { regex: /\p{General_Category=Letter}/u },
   { regex: /\p{gc=L}/u },
   { regex: /\p{scx=Latn}/u },

@@ -480,7 +480,8 @@ function pushTokens(
  * Build the AST corresponding to the passed instance of RegExp
  */
 export function tokenizeRegex(regex: RegExp): RegexToken {
-  const unicodeMode = [...regex.flags].indexOf('u') !== -1;
+  const flags = [...regex.flags];
+  const unicodeMode = flags.indexOf('u') !== -1 || flags.indexOf('v') !== -1;
   const regexSource = regex.source;
   const tokens: RegexToken[] = [];
   pushTokens(tokens, regexSource, unicodeMode, { lastIndex: 0, named: new Map<string, number>() });
