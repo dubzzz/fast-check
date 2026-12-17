@@ -659,6 +659,29 @@ describe('ArrayArbitrary (integration)', () => {
       }
     });
   });
+
+  it('should not need a deeper call stack to shrink the last item than to shrink the first one', () => {
+    // Arrange
+    const numItems = 100;
+    const stackDepths: number[] = [];
+    const itemArb = new StackDepthRecorderArbitrary(stackDepths);
+    const arb = new ArrayArbitrary(itemArb, 0, numItems, numItems, undefined, 0, undefined, []);
+    const value = [...Array(numItems)].map(() => 0);
+    const originalStackTraceLimit = Error.stackTraceLimit;
+    Error.stackTraceLimit = Infinity;
+
+    // Act
+    try {
+      arb.shrink(value, undefined).toArray();
+    } finally {
+      Error.stackTraceLimit = originalStackTraceLimit;
+    }
+
+    // Assert
+    expect(stackDepths).toHaveLength(numItems); // the shrinker of each item has been called once
+    // A call stack growing with the index of the shrunk item would overflow on large enough arrays
+    expect(stackDepths[numItems - 1]).toBe(stackDepths[0]);
+  });
 });
 
 // Helpers
@@ -726,5 +749,22 @@ class CloneableArbitrary extends Arbitrary<number[]> {
       return nil;
     }
     return Iterator.from([new Value(this.instance(), { shrunkOnce: true })]);
+  }
+}
+
+class StackDepthRecorderArbitrary extends Arbitrary<number> {
+  constructor(private readonly stackDepths: number[]) {
+    super();
+  }
+  generate(_mrng: Random): Value<number> {
+    return new Value(0, undefined);
+  }
+  canShrinkWithoutContext(value: unknown): value is number {
+    return value === 0;
+  }
+  shrink(_value: number, _context?: unknown): IteratorObject<Value<number>> {
+    // Record the number of frames on the call stack when asked to shrink
+    this.stackDepths.push(new Error().stack!.split('\n').length);
+    return nil;
   }
 }
