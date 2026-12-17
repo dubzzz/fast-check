@@ -37,7 +37,7 @@ function base64() {
  *
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
- * @remarks Since 0.0.1
+ * @since 0.0.1
  * @public
  */
 export function base64String(constraints: Readonly<StringSharedConstraints> = {}): Arbitrary<string> {

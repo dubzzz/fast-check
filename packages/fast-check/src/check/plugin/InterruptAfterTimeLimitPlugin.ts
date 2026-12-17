@@ -83,7 +83,7 @@ const uninitializedPluginErrorMessage = '`interruptAfterTimeLimit` has not been 
 
 /**
  * Options for {@link interruptAfterTimeLimit}
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export type InterruptAfterTimeLimitOptions = {
@@ -92,7 +92,7 @@ export type InterruptAfterTimeLimitOptions = {
    * When set to `true`, a property interrupted before reaching `numRuns` is reported as a failure.
    *
    * @defaultValue `false`
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   failOnInterrupt?: boolean;
 };
@@ -117,7 +117,7 @@ export type InterruptAfterTimeLimitOptions = {
  *
  * @param timeLimitMs - Delay in milliseconds after which runs gets interrupted
  *
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export function interruptAfterTimeLimit(

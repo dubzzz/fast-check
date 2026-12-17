@@ -5,7 +5,7 @@ import { typedIntArrayArbitraryArbitraryBuilder } from './_internals/builders/Ty
 
 /**
  * For BigInt64Array
- * @remarks Since 3.0.0
+ * @since 3.0.0
  * @public
  */
 export function bigInt64Array(

@@ -29,7 +29,7 @@ const globalPlugins: { pre: UniversalPlugin[]; post: UniversalPlugin[] } = { pre
  * @param plugin - Plugin to be installed globally
  * @param position - Install before (`'pre'`, the default) or after (`'post'`) the plugins passed to the runner
  *
- * @remarks Since 4.10.0
+ * @since 4.10.0
  * @public
  */
 export function installGlobalPlugin(plugin: UniversalPlugin | Plugin<unknown>, position: 'pre' | 'post' = 'pre'): void {

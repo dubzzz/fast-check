@@ -34,7 +34,7 @@ export type { GeneratorValue as GeneratorValue };
  * ⚠️ WARNING:
  * It also does not support custom examples.
  *
- * @remarks Since 3.8.0
+ * @since 3.8.0
  * @public
  */
 export function gen(): Arbitrary<GeneratorValue> {

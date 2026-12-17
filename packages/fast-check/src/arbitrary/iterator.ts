@@ -5,7 +5,7 @@ import { maxGeneratedLengthFromSizeForArbitrary } from './_internals/helpers/Max
 
 /**
  * Constraints to be applied on {@link iterator}
- * @remarks Since 5.0.0 (previously called `InfiniteStreamConstraints` in 4.3.0)
+ * @since 5.0.0 (previously called `InfiniteStreamConstraints` in 4.3.0)
  * @public
  */
 export interface IteratorConstraints {
@@ -14,7 +14,7 @@ export interface IteratorConstraints {
    * `Number.POSITIVE_INFINITY` is accepted: it forces every generated iterator to be a never-ending one.
    *
    * @defaultValue 0
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   minLength?: number;
   /**
@@ -23,7 +23,7 @@ export interface IteratorConstraints {
    * while any finite value makes every generated iterator finite.
    *
    * @defaultValue Number.POSITIVE_INFINITY by default, Number.MAX_SAFE_INTEGER when `noDefaultInfinity` is true
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   maxLength?: number;
   /**
@@ -33,7 +33,7 @@ export interface IteratorConstraints {
    * pass `maxLength: Number.POSITIVE_INFINITY`.
    *
    * @defaultValue false
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   noDefaultInfinity?: boolean;
   /**
@@ -44,7 +44,7 @@ export interface IteratorConstraints {
    *
    * It has no impact on never-ending iterators.
    *
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   size?: SizeForArbitrary;
   /**
@@ -71,7 +71,7 @@ export interface IteratorConstraints {
  * @param arb - Arbitrary used to generate the values
  * @param constraints - Constraints to apply when building instances (since 4.3.0 on `infiniteStream`)
  *
- * @remarks Since 5.0.0 (previously called `infiniteStream` in 1.8.0)
+ * @since 5.0.0 (previously called `infiniteStream` in 1.8.0)
  * @public
  */
 export function iterator<T>(

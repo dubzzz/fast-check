@@ -54,7 +54,7 @@ function runPropertyAndComplete<Ts>(
  * @param property - Asynchronous property to be checked
  * @param params - Optional parameters to customize the execution
  *
- * @remarks Since 0.0.7
+ * @since 0.0.7
  * @public
  */
 export function assert<Ts>(property: Property<Ts>, params?: Parameters<Ts>): Promise<void> {

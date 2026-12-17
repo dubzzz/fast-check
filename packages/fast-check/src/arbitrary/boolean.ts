@@ -14,7 +14,7 @@ function booleanUnmapper(v: unknown): number {
 
 /**
  * For boolean values - `true` or `false`
- * @remarks Since 0.0.6
+ * @since 0.0.6
  * @public
  */
 export function boolean(): Arbitrary<boolean> {

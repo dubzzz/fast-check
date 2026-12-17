@@ -8,25 +8,25 @@ import type { DepthSize } from './_internals/helpers/MaxLengthFromMinLength.js';
  * Conjonction of a weight and an arbitrary used by {@link oneof}
  * in order to generate values
  *
- * @remarks Since 1.18.0
+ * @since 1.18.0
  * @public
  */
 export interface WeightedArbitrary<T> {
   /**
    * Weight to be applied when selecting which arbitrary should be used
-   * @remarks Since 0.0.7
+   * @since 0.0.7
    */
   weight: number;
   /**
    * Instance of Arbitrary
-   * @remarks Since 0.0.7
+   * @since 0.0.7
    */
   arbitrary: Arbitrary<T>;
 }
 
 /**
  * Either an `Arbitrary<T>` or a `WeightedArbitrary<T>`
- * @remarks Since 3.0.0
+ * @since 3.0.0
  * @public
  */
 export type MaybeWeightedArbitrary<T> = Arbitrary<T> | WeightedArbitrary<T>;
@@ -35,7 +35,7 @@ export type MaybeWeightedArbitrary<T> = Arbitrary<T> | WeightedArbitrary<T>;
  * Infer the type of the Arbitrary produced by {@link oneof}
  * given the type of the source arbitraries
  *
- * @remarks Since 2.2.0
+ * @since 2.2.0
  * @public
  */
 export type OneOfValue<Ts extends readonly MaybeWeightedArbitrary<unknown>[]> = {
@@ -44,7 +44,7 @@ export type OneOfValue<Ts extends readonly MaybeWeightedArbitrary<unknown>[]> = 
 
 /**
  * Constraints to be applied on {@link oneof}
- * @remarks Since 2.14.0
+ * @since 2.14.0
  * @public
  */
 export type OneOfConstraints = {
@@ -56,7 +56,7 @@ export type OneOfConstraints = {
    * for usages in deep tree-like structures.
    *
    * @defaultValue false
-   * @remarks Since 2.14.0
+   * @since 2.14.0
    */
   withCrossShrink?: boolean;
   /**
@@ -64,7 +64,7 @@ export type OneOfConstraints = {
    * this factor will be used to increase the probability to generate instances
    * of the first passed arbitrary.
    *
-   * @remarks Since 3.0.0 (previously called `depthFactor` in 2.14.0)
+   * @since 3.0.0 (previously called `depthFactor` in 2.14.0)
    */
   depthSize?: DepthSize;
   /**
@@ -72,7 +72,7 @@ export type OneOfConstraints = {
    * Once this depth has been reached only the first arbitrary will be used.
    *
    * @defaultValue Number.POSITIVE_INFINITY — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.14.0
+   * @since 2.14.0
    */
   maxDepth?: number;
   /**
@@ -81,7 +81,7 @@ export type OneOfConstraints = {
    * By default, if not specified, each instance of oneof will have its own depth.
    * In other words: you can have depth=1 in one while you have depth=100 in another one.
    *
-   * @remarks Since 2.14.0
+   * @since 2.14.0
    */
   depthIdentifier?: DepthIdentifier | string;
 };
@@ -114,7 +114,7 @@ function toWeightedArbitrary<T>(maybeWeightedArbitrary: MaybeWeightedArbitrary<T
  *
  * @param arbs - Arbitraries that might be called to produce a value
  *
- * @remarks Since 0.0.1
+ * @since 0.0.1
  * @public
  */
 function oneof<Ts extends MaybeWeightedArbitrary<unknown>[]>(...arbs: Ts): Arbitrary<OneOfValue<Ts>>;
@@ -126,7 +126,7 @@ function oneof<Ts extends MaybeWeightedArbitrary<unknown>[]>(...arbs: Ts): Arbit
  * @param constraints - Constraints to be applied when generating the values
  * @param arbs - Arbitraries that might be called to produce a value
  *
- * @remarks Since 2.14.0
+ * @since 2.14.0
  * @public
  */
 function oneof<Ts extends MaybeWeightedArbitrary<unknown>[]>(

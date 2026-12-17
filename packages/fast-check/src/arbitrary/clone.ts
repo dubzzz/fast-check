@@ -3,7 +3,7 @@ import { CloneArbitrary } from './_internals/CloneArbitrary.js';
 
 /**
  * Type of the value produced by {@link clone}
- * @remarks Since 2.5.0
+ * @since 2.5.0
  * @public
  */
 export type CloneValue<T, N extends number, Rest extends T[] = []> = [number] extends [N] // N is number itself?
@@ -18,7 +18,7 @@ export type CloneValue<T, N extends number, Rest extends T[] = []> = [number] ex
  * @param arb - Source arbitrary
  * @param numValues - Number of values to produce
  *
- * @remarks Since 2.5.0
+ * @since 2.5.0
  * @public
  */
 function clone<T, N extends number>(arb: Arbitrary<T>, numValues: N): Arbitrary<CloneValue<T, N>>;

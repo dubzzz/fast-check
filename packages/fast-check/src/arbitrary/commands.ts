@@ -18,7 +18,7 @@ import {
  * @param commandArbs - Arbitraries responsible to build commands
  * @param constraints - Constraints to be applied when generating the commands (since 1.11.0)
  *
- * @remarks Since 1.5.0
+ * @since 1.5.0
  * @public
  */
 function commands<Model extends object, Real, CheckAsync extends boolean>(
@@ -34,7 +34,7 @@ function commands<Model extends object, Real, CheckAsync extends boolean>(
  * @param commandArbs - Arbitraries responsible to build commands
  * @param constraints - Constraints to be applied when generating the commands (since 1.11.0)
  *
- * @remarks Since 1.5.0
+ * @since 1.5.0
  * @public
  */
 function commands<Model extends object, Real>(

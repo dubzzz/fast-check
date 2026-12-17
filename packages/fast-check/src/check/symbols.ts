@@ -8,14 +8,14 @@
  * the framework to clone it whenever it has to re-use it
  * (mainly required for chrinking process)
  *
- * @remarks Since 1.8.0
+ * @since 1.8.0
  * @public
  */
 export const cloneMethod: unique symbol = Symbol.for('fast-check/cloneMethod');
 
 /**
  * Object instance that should be cloned from one generation/shrink to another
- * @remarks Since 2.15.0
+ * @since 2.15.0
  * @public
  */
 export interface WithCloneMethod<T> {
@@ -24,7 +24,7 @@ export interface WithCloneMethod<T> {
 
 /**
  * Check if an instance has to be clone
- * @remarks Since 2.15.0
+ * @since 2.15.0
  * @public
  */
 export function hasCloneMethod<T>(instance: T | WithCloneMethod<T>): instance is WithCloneMethod<T> {
@@ -42,7 +42,7 @@ export function hasCloneMethod<T>(instance: T | WithCloneMethod<T>): instance is
 
 /**
  * Clone an instance if needed
- * @remarks Since 2.15.0
+ * @since 2.15.0
  * @public
  */
 export function cloneIfNeeded<T>(instance: T): T {

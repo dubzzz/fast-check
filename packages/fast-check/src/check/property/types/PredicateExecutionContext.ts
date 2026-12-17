@@ -15,13 +15,13 @@
  * }
  * ```
  *
- * @remarks Since 5.0.0
+ * @since 5.0.0
  * @public
  */
 export interface PredicateExecutionContext {
   /**
    * Signal supplied by plugins to request a cancellation
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   signal?: AbortSignal | undefined;
 }

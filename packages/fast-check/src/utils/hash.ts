@@ -18,7 +18,7 @@ function buildCrc32Table(): Int32Array {
  *
  * @param repr - String value to be hashed
  *
- * @remarks Since 2.1.0
+ * @since 2.1.0
  * @public
  */
 export function hash(repr: string): number {

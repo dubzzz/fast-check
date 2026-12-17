@@ -11,7 +11,7 @@ export type { EntityGraphValue, Arbitraries as EntityGraphArbitraries, EntityRel
 
 /**
  * Constraints to be applied on {@link entityGraph}
- * @remarks Since 4.9.0 (previously called `EntityGraphContraints` in 4.5.0)
+ * @since 4.9.0 (previously called `EntityGraphContraints` in 4.5.0)
  * @public
  */
 export type EntityGraphConstraints<TEntityFields> = {
@@ -29,7 +29,7 @@ export type EntityGraphConstraints<TEntityFields> = {
    * ```
    *
    * @defaultValue When unspecified, defaults from {@link array} are used for each entity type
-   * @remarks Since 4.5.0
+   * @since 4.5.0
    */
   initialPoolConstraints?: { [EntityName in keyof TEntityFields]?: ArrayConstraints };
   /**
@@ -45,7 +45,7 @@ export type EntityGraphConstraints<TEntityFields> = {
    * ```
    *
    * @defaultValue All entities are considered unique (no deduplication is performed)
-   * @remarks Since 4.5.0
+   * @since 4.5.0
    */
   unicityConstraints?: {
     [EntityName in keyof TEntityFields]?: UniqueArrayConstraintsRecommended<
@@ -56,14 +56,14 @@ export type EntityGraphConstraints<TEntityFields> = {
   /**
    * Do not generate values with null prototype
    * @defaultValue false
-   * @remarks Since 4.5.0
+   * @since 4.5.0
    */
   noNullPrototype?: boolean;
 };
 
 /**
  * Constraints to be applied on {@link entityGraph}
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  * @deprecated This type has a typo. Use `EntityGraphConstraints` instead.
  */
@@ -111,7 +111,7 @@ export type EntityGraphContraints<TEntityFields> = EntityGraphConstraints<TEntit
  * @param relations - Defines how entities reference each other (relational properties)
  * @param constraints - Optional configuration to customize generation behavior
  *
- * @remarks Since 4.5.0
+ * @since 4.5.0
  * @public
  */
 export function entityGraph<TEntityFields, TEntityRelations extends EntityRelations<TEntityFields>>(
