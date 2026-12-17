@@ -2,9 +2,8 @@ export const RegexesOfInterest: {
   regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
   unmatchable?: boolean; // no string can match
-  skipAstComparison?: boolean; // AST differs from the one produced by `regexp-tree`
+  skipAstComparison?: boolean; // AST differs from regexp-tree or cannot be parsed by it
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
-  unsupportedByRegexpTree?: boolean; // rejected by `regexp-tree`, eg.: Unicode properties more recent than its own tables
 }[] = [
   // Characters
   { regex: /./ },
@@ -207,8 +206,8 @@ export const RegexesOfInterest: {
   { regex: /\p{Alpha}/u },
   { regex: /[\P{Letter}]/u },
   { regex: /[^\p{Letter}]/u },
-  { regex: /^\p{Script=Vithkuqi}+$/u, unsupportedByRegexpTree: true }, // Unicode 14
-  { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, unsupportedByRegexpTree: true }, // Unicode 15
+  { regex: /^\p{Script=Vithkuqi}+$/u, skipAstComparison: true }, // Unicode 14, too recent for regexp-tree
+  { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, skipAstComparison: true }, // Unicode 15, too recent for regexp-tree
 
   // NUL
   { regex: /\0/ },
