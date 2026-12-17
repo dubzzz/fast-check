@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
 import { SubarrayArbitrary } from './SubarrayArbitrary.js';
 
@@ -140,6 +140,36 @@ describe('SubarrayArbitrary', () => {
           },
         ),
       );
+    });
+  });
+
+  describe('shrink', () => {
+    it('should not need a deeper call stack to produce the last shrunk values than the first ones', () => {
+      // Arrange
+      const numItems = 100;
+      const originalArray = [...Array(numItems)].map((_, i) => i);
+      const arb = new SubarrayArbitrary(originalArray, true, 0, numItems);
+      const stackDepths: number[] = [];
+      const lengthShrink = arb.lengthArb.shrink.bind(arb.lengthArb);
+      vi.spyOn(arb.lengthArb, 'shrink').mockImplementation((value, context) => {
+        // Record the number of frames on the call stack when asked to shrink a length
+        stackDepths.push(new Error().stack!.split('\n').length);
+        return lengthShrink(value, context);
+      });
+      const originalStackTraceLimit = Error.stackTraceLimit;
+      Error.stackTraceLimit = Infinity;
+
+      // Act
+      try {
+        arb.shrink(originalArray, undefined).toArray();
+      } finally {
+        Error.stackTraceLimit = originalStackTraceLimit;
+      }
+
+      // Assert
+      expect(stackDepths).toHaveLength(numItems); // once per number of leading items kept untouched, from 0 to numItems-1
+      // A call stack growing with the number of leading items kept untouched would overflow on large enough sub-arrays
+      expect(stackDepths[numItems - 1]).toBe(stackDepths[1]);
     });
   });
 });

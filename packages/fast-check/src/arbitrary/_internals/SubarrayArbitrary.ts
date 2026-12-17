@@ -1,7 +1,7 @@
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import type { Random } from '../../random/generator/Random.js';
-import { makeLazy, joinAll, nil } from '../../utils/iterator.js';
+import { nil } from '../../utils/iterator.js';
 import { isSubarrayOf } from './helpers/IsSubarrayOf.js';
 import { IntegerArbitrary } from './IntegerArbitrary.js';
 
@@ -72,20 +72,35 @@ export class SubarrayArbitrary<T> extends Arbitrary<T[]> {
     if (value.length === 0) {
       return nil;
     }
-    return joinAll([
-      this.lengthArb.shrink(value.length, context).map((newSize) => {
-        return new Value(
-          value.slice(value.length - newSize.value), // array of length newSize.value
-          newSize.context, // integer context for value newSize.value (the length)
+    return this.shrinkImpl(value, this.lengthArb.shrink(value.length, context));
+  }
+
+  /**
+   * Shrunk values of value, depth by depth.
+   *
+   * The values produced at a given depth start with the depth first items of value, untouched, and end with its k last
+   * items, for each shrunk value k of the number of items following these depth first ones.
+   *
+   * Looping over the depths, rather than recursing on value.slice(1), keeps the cost of a produced value linear in the
+   * length of value and the depth of the call stack constant.
+   */
+  private *shrinkImpl(value: T[], lengthShrinks: IteratorObject<Value<number>>): IteratorObject<Value<T[]>> {
+    for (const newSize of lengthShrinks) {
+      yield new Value(
+        value.slice(value.length - newSize.value), // array of length newSize.value
+        newSize.context, // integer context for value newSize.value (the length)
+      );
+    }
+    const keptItems: T[] = [];
+    for (let depth = 1; value.length - depth > this.minLength; ++depth) {
+      keptItems.push(value[depth - 1]);
+      for (const newSize of this.lengthArb.shrink(value.length - depth, undefined)) {
+        yield new Value(
+          keptItems.concat(value.slice(value.length - newSize.value)), // array of length depth + newSize.value
+          undefined, // newSize.context refers to the number of items following the kept ones, not to the length
         );
-      }),
-      value.length > this.minLength
-        ? makeLazy(() =>
-            this.shrink(value.slice(1), undefined)
-              .filter((newValue) => this.minLength <= newValue.value.length + 1)
-              .map((newValue) => new Value([value[0], ...newValue.value], undefined)),
-          )
-        : nil,
-    ]);
+      }
+    }
+    return undefined;
   }
 }
