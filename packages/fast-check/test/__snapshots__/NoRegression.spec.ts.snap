@@ -1487,7 +1487,7 @@ Execution summary:
 
 exports[`NoRegression > base64String 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:3:5:5", endOnFailure: true }
+{ seed: 42, path: "2:3:5:4", endOnFailure: true }
 Counterexample: ["AA=="]
 Shrunk 3 time(s)
 
@@ -1509,9 +1509,7 @@ Execution summary:
 . . . [32m√[0m ["9rFx"]
 . . . [32m√[0m [""]
 . . . [32m√[0m ["ArFx"]
-. . . [32m√[0m ["9rFx"]
 . . . [31m×[0m ["AA=="]
-. . . . [32m√[0m [""]
 . . . . [32m√[0m [""]]
 `;
 
@@ -3947,7 +3945,7 @@ Execution summary:
 
 exports[`NoRegression > mixedCase(string(constantFrom)) 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:6:2", endOnFailure: true }
+{ seed: 42, path: "2:5:1", endOnFailure: true }
 Counterexample: ["aa"]
 Shrunk 2 time(s)
 
@@ -3960,12 +3958,9 @@ Execution summary:
 . [32m√[0m ["aACBC"]
 . [32m√[0m ["A"]
 . [32m√[0m ["ACBC"]
-. [32m√[0m ["aACBC"]
 . [31m×[0m ["AA"]
 . . [32m√[0m ["A"]
-. . [32m√[0m ["A"]
 . . [31m×[0m ["aa"]
-. . . [32m√[0m ["a"]
 . . . [32m√[0m ["a"]]
 `;
 
@@ -4588,7 +4583,6 @@ Execution summary:
 . . [32m√[0m ["?C"]
 . . [32m√[0m ["AC"]
 . . [32m√[0m ["BC"]
-. . [32m√[0m ["C"]
 . . [32m√[0m ["C "]
 . . [32m√[0m ["C2"]
 . . [32m√[0m ["C;"]
@@ -4616,7 +4610,7 @@ Execution summary:
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `
 [Error: Property failed after 5 tests
-{ seed: 42, path: "4:0:0:1:0:12:0:8:3:0", endOnFailure: true }
+{ seed: 42, path: "4:0:0:1:0:11:0:7:2:0", endOnFailure: true }
 Counterexample: ["🐱😀00"]
 Shrunk 9 time(s)
 
@@ -4638,7 +4632,6 @@ Execution summary:
 . . . . . [32m√[0m ["🐱😀acbB"]
 . . . . . [32m√[0m ["🐱😀bcbB"]
 . . . . . [32m√[0m ["🐱😀cB"]
-. . . . . [32m√[0m ["🐱😀cbB"]
 . . . . . [32m√[0m ["🐱😀c0bB"]
 . . . . . [32m√[0m ["🐱😀c9bB"]
 . . . . . [32m√[0m ["🐱😀cEbB"]
@@ -4647,7 +4640,6 @@ Execution summary:
 . . . . . . [31m×[0m ["🐱😀bbB"]
 . . . . . . . [32m√[0m ["🐱😀bB"]
 . . . . . . . [32m√[0m ["🐱😀abB"]
-. . . . . . . [32m√[0m ["🐱😀bB"]
 . . . . . . . [32m√[0m ["🐱😀b0B"]
 . . . . . . . [32m√[0m ["🐱😀b9B"]
 . . . . . . . [32m√[0m ["🐱😀bDB"]
@@ -4656,7 +4648,6 @@ Execution summary:
 . . . . . . . [31m×[0m ["🐱😀bb0"]
 . . . . . . . . [32m√[0m ["🐱😀b0"]
 . . . . . . . . [32m√[0m ["🐱😀ab0"]
-. . . . . . . . [32m√[0m ["🐱😀b0"]
 . . . . . . . . [31m×[0m ["🐱😀b00"]
 . . . . . . . . . [31m×[0m ["🐱😀00"]
 . . . . . . . . . . [32m√[0m ["🐱😀0"]]
@@ -5163,7 +5154,7 @@ Execution summary:
 
 exports[`NoRegression > user defined examples 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:17", endOnFailure: true }
+{ seed: 42, path: "1:1:16", endOnFailure: true }
 Counterexample: ["ll"]
 Shrunk 2 time(s)
 
@@ -5181,7 +5172,6 @@ Execution summary:
 . . [32m√[0m ["jlo"]
 . . [32m√[0m ["klo"]
 . . [32m√[0m ["l"]
-. . [32m√[0m ["lo"]
 . . [32m√[0m ["l o"]
 . . [32m√[0m ["lFo"]
 . . [32m√[0m ["lYo"]
@@ -5198,7 +5188,6 @@ Execution summary:
 . . . [32m√[0m ["hl"]
 . . . [32m√[0m ["jl"]
 . . . [32m√[0m ["kl"]
-. . . [32m√[0m ["l"]
 . . . [32m√[0m ["l "]
 . . . [32m√[0m ["lF"]
 . . . [32m√[0m ["lY"]
@@ -5275,7 +5264,6 @@ Execution summary:
 . . [32m√[0m ["/%F2%95%82%AE"]
 . . [32m√[0m ["/"]
 . . [31m×[0m ["//"]
-. . . [32m√[0m ["/"]
 . . . [32m√[0m ["/"]]
 `;
 
@@ -5304,7 +5292,7 @@ Execution summary:
 
 exports[`NoRegression > webSegment 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:2:0:17", endOnFailure: true }
+{ seed: 42, path: "2:2:0:16", endOnFailure: true }
 Counterexample: ["::"]
 Shrunk 3 time(s)
 
@@ -5325,7 +5313,6 @@ Execution summary:
 . . . [32m√[0m [";:0T"]
 . . . [32m√[0m ["=:0T"]
 . . . [32m√[0m [":"]
-. . . [32m√[0m [":0T"]
 . . . [32m√[0m [":a0T"]
 . . . [32m√[0m [":N0T"]
 . . . [32m√[0m [":60T"]
@@ -5342,7 +5329,6 @@ Execution summary:
 . . . . [32m√[0m ["+:"]
 . . . . [32m√[0m [";:"]
 . . . . [32m√[0m ["=:"]
-. . . . [32m√[0m [":"]
 . . . . [32m√[0m [":a"]
 . . . . [32m√[0m [":N"]
 . . . . [32m√[0m [":6"]

@@ -17,11 +17,34 @@ type ArrayArbitraryContext = {
   startIndex: number;
 };
 
+type ShrinkCandidate<T> = [
+  items: Value<T>[],
+  lengthContext: unknown,
+  startIndex: number,
+  shrunkItemIndex: number | undefined, // undefined when the candidate removes items
+];
+
+/** Length shrinks proposed for [firstItem, ...value] before the shrinks of value, as numbers of removed items */
+type ParentLengthShrinks<T> = { firstItem: T; removedCounts: Set<number> };
+
 function biasedMaxLength(minLength: number, maxLength: number): number {
   if (minLength === maxLength) {
     return minLength;
   }
   return minLength + Math.floor(Math.log(maxLength - minLength) / Math.log(2));
+}
+
+/** Check whether items is value without its item at removedIndex (items being compared with Object.is) */
+function isSameAsWithoutItem<T>(items: T[], value: T[], removedIndex: number): boolean {
+  if (items.length !== value.length - 1) {
+    return false;
+  }
+  for (let index = 0; index !== items.length; ++index) {
+    if (!Object.is(items[index], value[index < removedIndex ? index : index + 1])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export class ArrayArbitrary<T> extends Arbitrary<T[]> {
@@ -246,12 +269,12 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     value: T[],
     safeContext: ArrayArbitraryContext,
     endIndex: number,
-  ): IteratorObject<[Value<T>[], unknown, number]> {
-    const shrinks: IteratorObject<[Value<T>[], unknown, number]>[] = [];
+  ): IteratorObject<ShrinkCandidate<T>> {
+    const shrinks: IteratorObject<ShrinkCandidate<T>>[] = [];
     for (let index = safeContext.startIndex; index < endIndex; ++index) {
       shrinks.push(
         makeLazy(() =>
-          this.arb.shrink(value[index], safeContext.itemsContexts[index]).map((v): [Value<T>[], undefined, number] => {
+          this.arb.shrink(value[index], safeContext.itemsContexts[index]).map((v): ShrinkCandidate<T> => {
             const beforeCurrent = value
               .slice(0, index)
               .map((v, i) => new Value(cloneIfNeeded(v), safeContext.itemsContexts[i]));
@@ -262,6 +285,7 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
               [...beforeCurrent, v, ...afterCurrent],
               undefined, // no length context
               index, // avoid shrinking entries before index in sub-shrinks
+              index, // shrunk item
             ];
           }),
         ),
@@ -270,7 +294,11 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     return joinAll(shrinks);
   }
 
-  private shrinkImpl(value: T[], context?: unknown): IteratorObject<[Value<T>[], unknown, number]> {
+  private shrinkImpl(
+    value: T[],
+    context: unknown,
+    parentLengthShrinks: ParentLengthShrinks<T> | undefined,
+  ): IteratorObject<ShrinkCandidate<T>> {
     if (value.length === 0) {
       return nil;
     }
@@ -280,6 +308,9 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
         ? (context as ArrayArbitraryContext)
         : { shrunkOnce: false, lengthContext: undefined, itemsContexts: [], startIndex: 0 };
 
+    // Numbers of items removed by our length shrinks, recorded while they get proposed: complete by the time the
+    // shrinks of value.slice(1) start, so that these shrinks can skip the twins of ours
+    const removedCounts = new Set<number>();
     return joinAll([
       this.lengthArb
         .shrink(
@@ -295,7 +326,18 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
             ? 1
             : 0,
         )
-        .map((lengthValue): [Value<T>[], unknown, number] => {
+        // The parent removing the N first items of [first, ...value] gives [value[N - 1], ...value.slice(N)]:
+        // the same array as removing the N first items of value whenever value[N - 1] is first, no need to try it twice
+        .filter((lengthValue) => {
+          const removedCount = value.length - lengthValue.value;
+          removedCounts.add(removedCount);
+          return (
+            parentLengthShrinks === undefined ||
+            !parentLengthShrinks.removedCounts.has(removedCount) ||
+            !Object.is(parentLengthShrinks.firstItem, value[removedCount - 1])
+          );
+        })
+        .map((lengthValue): ShrinkCandidate<T> => {
           const sliceStart = value.length - lengthValue.value;
           return [
             value
@@ -303,6 +345,7 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
               .map((v, index) => new Value(cloneIfNeeded(v), safeContext.itemsContexts[index + sliceStart])), // array of length lengthValue.value
             lengthValue.context, // integer context for value lengthValue.value (the length)
             0,
+            undefined, // no shrunk item
           ];
         }),
       // Length context value will be set to undefined for remaining shrinking values
@@ -323,10 +366,15 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
               itemsContexts: safeContext.itemsContexts.slice(1),
               startIndex: 0,
             };
-            return this.shrinkImpl(value.slice(1), subContext)
+            return this.shrinkImpl(value.slice(1), subContext, { firstItem: value[0], removedCounts })
               .filter((v) => this.minLength <= v[0].length + 1)
-              .map((v): [Value<T>[], unknown, number] => {
-                return [[new Value(cloneIfNeeded(value[0]), safeContext.itemsContexts[0]), ...v[0]], undefined, 0];
+              .map((v): ShrinkCandidate<T> => {
+                return [
+                  [new Value(cloneIfNeeded(value[0]), safeContext.itemsContexts[0]), ...v[0]],
+                  undefined,
+                  0,
+                  v[3] !== undefined ? v[3] + 1 : undefined,
+                ];
               });
           })
         : nil,
@@ -334,8 +382,30 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
   }
 
   shrink(value: T[], context?: unknown): IteratorObject<Value<T[]>> {
-    return this.shrinkImpl(value, context).map((contextualValue) =>
-      this.wrapper(contextualValue[0], true, contextualValue[1], contextualValue[2]),
-    );
+    const shrinks = this.shrinkImpl(value, context, undefined);
+    if (this.setBuilder === undefined) {
+      // Without set constraints, preFilter never drops any item
+      return shrinks.map((contextualValue) =>
+        this.wrapper(contextualValue[0], true, contextualValue[1], contextualValue[2]),
+      );
+    }
+    return this.shrinkWithSetBuilder(value, shrinks);
+  }
+
+  private *shrinkWithSetBuilder(value: T[], shrinks: IteratorObject<ShrinkCandidate<T>>): IteratorObject<Value<T[]>> {
+    for (const [items, lengthContext, startIndex, shrunkItemIndex] of shrinks) {
+      const shrunk = this.wrapper(items, true, lengthContext, startIndex);
+      // When the shrunk item duplicates another item, preFilter drops one of them: if we get value without the shrunk
+      // item, the length shrinks removing this item alone already proposed it (when it does not go below minLength)
+      if (
+        shrunkItemIndex !== undefined &&
+        value.length - shrunkItemIndex > this.minLength &&
+        isSameAsWithoutItem(shrunk.value_, value, shrunkItemIndex)
+      ) {
+        continue;
+      }
+      yield shrunk;
+    }
+    return undefined;
   }
 }

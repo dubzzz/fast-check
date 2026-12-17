@@ -519,8 +519,6 @@ exports[`uniqueArray (integration) > should be able to shrink [ 2, 8 ] with fc.u
 |  |  |  |  ├> []
 |  |  |  |  └> [0]
 |  |  |  |     └> []
-|  |  |  ├> [0]
-|  |  |  |  └> []
 |  |  |  └> [0]
 |  |  |     └> []
 |  |  └> [0,4]
@@ -530,14 +528,17 @@ exports[`uniqueArray (integration) > should be able to shrink [ 2, 8 ] with fc.u
 |  |     |  |  └> []
 |  |     |  └> [1]
 |  |     |     └> []
-|  |     ├> [0]
-|  |     |  └> []
-|  |     ├> [0]
-|  |     |  └> []
 |  |     └> [0]
 |  |        └> []
 |  └> [0,7]
 |     ├> [7]
+|     |  ├> []
+|     |  ├> [4]
+|     |  |  ├> []
+|     |  |  ├> [0]
+|     |  |  |  └> []
+|     |  |  └> [1]
+|     |  |     └> …
 |     |  └> …
 |     └> …
 └> …"
@@ -618,10 +619,6 @@ exports[`uniqueArray (integration) > should be able to shrink [ 2, 8 ] with fc.u
 |  |  |     |  └> []
 |  |  |     └> [1]
 |  |  |        └> []
-|  |  ├> [0]
-|  |  |  └> []
-|  |  ├> [0]
-|  |  |  └> []
 |  |  └> [0]
 |  |     └> []
 |  └> [0,7]
@@ -641,9 +638,13 @@ exports[`uniqueArray (integration) > should be able to shrink [ 2, 8 ] with fc.u
 |     |        └> []
 |     ├> [0]
 |     |  └> []
-|     ├> [0]
-|     |  └> []
 |     └> [0,5]
+|        ├> [5]
+|        |  ├> []
+|        |  ├> [1]
+|        |  |  └> []
+|        |  └> [2]
+|        |     └> []
 |        └> …
 └> …"
 `;

@@ -12,7 +12,8 @@ import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Random } from '../../random/generator/Random.js';
 
 import * as IntegerMock from '../integer.js';
-import { fakeArbitrary } from '../__test-helpers__/ArbitraryHelpers.js';
+import { CustomEqualSet } from './helpers/CustomEqualSet.js';
+import { fakeArbitrary, FakeIntegerArbitrary } from '../__test-helpers__/ArbitraryHelpers.js';
 import { fakeRandom } from '../__test-helpers__/RandomHelpers.js';
 import { buildShrinkTree, walkTree } from '../__test-helpers__/ShrinkTree.js';
 import * as DepthContextMock from './helpers/DepthContext.js';
@@ -625,6 +626,94 @@ describe('ArrayArbitrary', () => {
 });
 
 describe('ArrayArbitrary (integration)', () => {
+  it('should not propose twice the same array when removing items in runs of equal items', () => {
+    // Arrange
+    const { instance: itemArb, shrink: itemShrink } = fakeArbitrary<number>();
+    itemShrink.mockReturnValue(nil);
+    const arb = new ArrayArbitrary(itemArb, 0, 10, 10, undefined, 0, undefined, []);
+
+    // Act
+    const shrinks = [...arb.shrink([0, 0, 0, 1, 1], undefined)].map((v) => v.value);
+
+    // Assert
+    // Keeping the first 0 then removing the next 2 (or 1) items gives the same array as removing the 2 (or 1) first
+    // items, so it is not proposed again; same when keeping [0,0] then removing one item, or [0,0,0,1] then the last 1
+    expect(shrinks).toEqual([[], [0, 1, 1], [0, 0, 1, 1], [0], [0, 0], [0, 0, 0], [0, 0, 0, 1]]);
+  });
+
+  it('should not propose twice the same array when removing a single item', async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.nat(2), { maxLength: 15 }),
+        fc.nat(),
+        fc.array(fc.nat(), { maxLength: 5 }),
+        (rawValue, minLengthSeed, path) => {
+          // Arrange
+          const minLength = minLengthSeed % (rawValue.length + 1);
+          const arb = new ArrayArbitrary(
+            new FakeIntegerArbitrary(0, 2),
+            minLength,
+            15,
+            15,
+            undefined,
+            0,
+            undefined,
+            [],
+          );
+          const value = shrinkAlongPath(arb, new Value(rawValue, undefined), path);
+
+          // Act
+          const shrinks = [...arb.shrink(value.value, value.context)].map((v) => v.value);
+
+          // Assert
+          const shrinksWithOneItemLess = shrinks
+            .filter((s) => s.length === value.value.length - 1)
+            .map((s) => JSON.stringify(s));
+          expect(shrinksWithOneItemLess).toEqual([...new Set(shrinksWithOneItemLess)]);
+        },
+      ),
+    );
+  });
+
+  it('should not propose again the removal of an item when shrinking it into a duplicate', async () => {
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.nat(20), { comparator: (a, b) => Math.abs(a - b) <= 1, maxLength: 8 }),
+        fc.nat(),
+        fc.array(fc.nat(), { maxLength: 5 }),
+        (rawValue, minLengthSeed, path) => {
+          // Arrange
+          const minLength = minLengthSeed % (rawValue.length + 1);
+          const setBuilder = () => new CustomEqualSet<Value<number>>((a, b) => Math.abs(a.value_ - b.value_) <= 1);
+          const arb = new ArrayArbitrary(
+            new FakeIntegerArbitrary(0, 20),
+            minLength,
+            8,
+            8,
+            undefined,
+            0,
+            setBuilder,
+            [],
+          );
+          // As done by uniqueArray: dropping duplicated items may go below minLength
+          const filteredArb = arb.filter((v) => v.length >= minLength);
+          const value = shrinkAlongPath(filteredArb, new Value(rawValue, undefined), path);
+
+          // Act
+          const shrinks = [...filteredArb.shrink(value.value, value.context)].map((v) => JSON.stringify(v.value));
+
+          // Assert
+          // Shrinking the item at index into a duplicate of another item may give value without this item: already
+          // proposed when removing this item (as long as it does not go below minLength)
+          for (let index = 0; value.value.length - index > minLength; ++index) {
+            const withoutItem = JSON.stringify([...value.value.slice(0, index), ...value.value.slice(index + 1)]);
+            expect(shrinks.filter((s) => s === withoutItem)).toHaveLength(1);
+          }
+        },
+      ),
+    );
+  });
+
   it('should not re-use twice the same instance of cloneable', () => {
     // Arrange
     const alreadySeenCloneable = new Set<unknown>();
@@ -698,6 +787,18 @@ function prepareSetBuilderData(
   const setBuilder = vi.fn();
   setBuilder.mockReturnValue(customSet);
   return { acceptedValues, instance, generate, setBuilder };
+}
+
+function shrinkAlongPath<T>(arb: Arbitrary<T>, value: Value<T>, path: number[]): Value<T> {
+  let current = value;
+  for (const index of path) {
+    const shrinks = [...arb.shrink(current.value, current.context)];
+    if (shrinks.length === 0) {
+      return current;
+    }
+    current = shrinks[index % shrinks.length];
+  }
+  return current;
 }
 
 function extractLengths(minLengthSeed: number, aLength: number, bLength: number, acceptedValues: Set<unknown>) {
