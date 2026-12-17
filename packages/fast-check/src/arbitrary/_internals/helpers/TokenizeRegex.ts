@@ -384,7 +384,7 @@ function pushTokens(
             continue;
           }
           previousSubBlock = subBlock;
-          const newToken = blockToCharToken(subBlock);
+          const newToken = subBlock === '\\b' ? simpleChar('\b') : blockToCharToken(subBlock);
           if (subBlock === '-') {
             subTokens.push(newToken);
             previousWasSimpleDash = true;
