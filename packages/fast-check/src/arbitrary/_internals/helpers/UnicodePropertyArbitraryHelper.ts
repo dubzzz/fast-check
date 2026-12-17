@@ -39,14 +39,31 @@ function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
   return ranges;
 }
 
-function extractStringsForProperty(propertySpec: string): string[] {
+function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
   // Each string is an emoji, alone or followed by U+FE0F, by U+FE0F U+20E3 or by an emoji component
   const regex = new RegExp(`^\\p{${propertySpec}}$`, 'v');
-  const emojis = extractRangesForProperty(/^\p{Emoji}$/u).flatMap(([from, to]) =>
-    Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i)),
-  );
-  const suffixes = ['', '\uFE0F', '\uFE0F\u20E3', ...emojis.filter((c) => /^\p{Emoji_Component}$/u.test(c))];
-  return emojis.flatMap((c) => suffixes.map((s) => c + s)).filter((s) => regex.test(s));
+  const emojiRanges = extractRangesForProperty(/^\p{Emoji}$/u);
+  const suffixes = ['', '\uFE0F', '\uFE0F\u20E3'];
+  for (const [from, to] of emojiRanges) {
+    for (let cp = from; cp <= to; ++cp) {
+      const emoji = String.fromCodePoint(cp);
+      if (/^\p{Emoji_Component}$/u.test(emoji)) {
+        suffixes.push(emoji);
+      }
+    }
+  }
+  const strings: string[] = [];
+  for (const [from, to] of emojiRanges) {
+    for (let cp = from; cp <= to; ++cp) {
+      for (const suffix of suffixes) {
+        const candidate = String.fromCodePoint(cp) + suffix;
+        if (regex.test(candidate)) {
+          strings.push(candidate);
+        }
+      }
+    }
+  }
+  return constantFrom(...strings);
 }
 
 function buildArbitraryForProperty(regex: RegExp): Arbitrary<string> | null {
@@ -77,7 +94,7 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
     arbitrary = supportedPropertiesOfStrings.includes(spec)
-      ? constantFrom(...extractStringsForProperty(spec))
+      ? buildArbitraryForPropertyOfStrings(spec)
       : buildArbitraryForProperty(new RegExp(`^\\${escape}{${spec}}$`, 'u'));
     cache.set(cacheKey, arbitrary);
   }
