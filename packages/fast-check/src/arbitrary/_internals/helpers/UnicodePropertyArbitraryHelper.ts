@@ -41,39 +41,66 @@ function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
 }
 
 const emojiRegex = /^\p{Emoji}$/u;
-const emojiComponentRegex = /^\p{Emoji_Component}$/u;
-const tones = ['', ...Array.from('🏻🏼🏽🏾🏿')];
+const emojiModifierBaseRegex = /^\p{Emoji_Modifier_Base}$/u;
+const skinTones = ['🏻', '🏼', '🏽', '🏾', '🏿'];
 
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
   // RGI_Emoji is the union of the other properties, and is much faster to test as such
   const specs =
     propertySpec === 'RGI_Emoji' ? supportedPropertiesOfStrings.filter((p) => p !== 'RGI_Emoji') : [propertySpec];
   const regex = new RegExp(`^(?:\\p{${specs.join('}|\\p{')}})$`, 'v');
-  const emojis: string[] = [];
-  // Emojis are below U+3300 or between U+1F000 and U+1FFFF
+  const strings: string[] = [];
+  const tryPush = (candidate: string): void => {
+    if (regex.test(candidate)) {
+      strings.push(candidate);
+    }
+  };
+  // Basic_Emoji and RGI_Emoji_Modifier_Sequence: emojis alone, with U+FE0F or with a skin tone,
+  // emojis being below U+3300 or between U+1F000 and U+1FFFF
   for (let cp = 0; cp !== 0x20000; cp = cp !== 0x32ff ? cp + 1 : 0x1f000) {
-    if (emojiRegex.test(String.fromCodePoint(cp))) {
-      emojis.push(String.fromCodePoint(cp));
+    const emoji = String.fromCodePoint(cp);
+    if (emojiRegex.test(emoji)) {
+      tryPush(emoji);
+      tryPush(emoji + '\uFE0F');
+      if (emojiModifierBaseRegex.test(emoji)) {
+        for (const tone of skinTones) {
+          tryPush(emoji + tone);
+        }
+      }
     }
   }
-  const components = emojis.filter((c) => emojiComponentRegex.test(c));
-  const candidates = [
-    // Basic_Emoji and RGI_Emoji_Modifier_Sequence: emojis alone, with U+FE0F or with a skin tone
-    ...emojis.flatMap((c) => ['\uFE0F', ...tones].map((s) => c + s)),
-    // Emoji_Keycap_Sequence and RGI_Emoji_Flag_Sequence
-    ...components.flatMap((a) => [...components, '\uFE0F\u20E3'].map((b) => a + b)),
-    // RGI_Emoji_Tag_Sequence and RGI_Emoji_ZWJ_Sequence
-    ...emojiSequences.flatMap((row) => {
-      const [prefixes, suffixes] = row.replaceAll('-', '\u200D').split(':');
-      return prefixes.split(',').flatMap((prefix) =>
-        suffixes.split(',').flatMap((suffix) => {
-          const [first, ...rest] = (prefix + suffix).split('🏻');
-          return rest.reduce((acc, part) => acc.flatMap((a) => tones.map((t) => a + t + part)), [first]);
-        }),
-      );
-    }),
-  ];
-  return constantFrom(...candidates.filter((c) => regex.test(c)));
+  // Emoji_Keycap_Sequence and RGI_Emoji_Flag_Sequence: [#*0-9] U+FE0F U+20E3 and pairs of regional indicators
+  for (const key of '#*0123456789') {
+    tryPush(key + '\uFE0F\u20E3');
+  }
+  for (let first = 0x1f1e6; first <= 0x1f1ff; ++first) {
+    for (let second = 0x1f1e6; second <= 0x1f1ff; ++second) {
+      tryPush(String.fromCodePoint(first, second));
+    }
+  }
+  // RGI_Emoji_Tag_Sequence and RGI_Emoji_ZWJ_Sequence, where 🏻 stands for any or no skin tone
+  const tryPushWithSkinTones = (shape: string, from: number): void => {
+    const index = shape.indexOf('🏻', from);
+    if (index === -1) {
+      tryPush(shape);
+      return;
+    }
+    const before = shape.slice(0, index);
+    const after = shape.slice(index + 2);
+    tryPushWithSkinTones(before + after, index);
+    for (const tone of skinTones) {
+      tryPushWithSkinTones(before + tone + after, index + 2);
+    }
+  };
+  for (const row of emojiSequences) {
+    const [prefixes, suffixes] = row.replaceAll('-', '\u200D').split(':');
+    for (const prefix of prefixes.split(',')) {
+      for (const suffix of suffixes.split(',')) {
+        tryPushWithSkinTones(prefix + suffix, 0);
+      }
+    }
+  }
+  return constantFrom(...strings);
 }
 
 export function buildArbitraryForRanges(ranges: GraphemeRange[]): Arbitrary<string> | null {
