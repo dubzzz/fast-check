@@ -37,12 +37,12 @@
     "pure-rand": "^8.0.0"
   },
   "devDependencies": {
+    "@eslint-community/regexpp": "^4.12.4",
     "@fast-check/poisoning": "workspace:*",
     "@microsoft/api-extractor": "^7.61.1",
     "@types/node": "^26.6.12",
     "fast-check": "workspace:*",
     "not-node-buffer": "npm:buffer@^6.0.3",
-    "regexp-tree": "^0.1.27",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2"
   },
