@@ -101,7 +101,7 @@ await fc.assert(
 ```
 
 Resources: [API reference](/docs/api/functions/commands).  
-Available since .
+Available since 1.5.0.
 
 ## gen
 

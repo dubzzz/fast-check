@@ -68,7 +68,7 @@ fc.dictionary(fc.string(), fc.string(), { noNullPrototype: true });
 ```
 
 Resources: [API reference](/docs/api/functions/dictionary).  
-Available since 1.0.0.
+Available since 1.0.0 (keys limited to strings before 4.4.0).
 
 ## set
 

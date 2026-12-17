@@ -79,4 +79,4 @@ fc.iterator(fc.nat(9), { noHistory: true });
 ```
 
 Resources: [API reference](/docs/api/functions/iterator).  
-Available since 1.8.0.
+Available since 5.0.0 (previously called `infiniteStream` in 1.8.0).
