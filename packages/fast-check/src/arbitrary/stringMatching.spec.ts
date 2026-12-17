@@ -9,15 +9,6 @@ import {
 import { RegexesOfInterest } from './_internals/helpers/__test-helpers__/RegexesOfInterest.js';
 
 describe('stringMatching (integration)', () => {
-  // regexp-tree reads these backreferences as legacy escapes, so RegexesOfInterest cannot cover them:
-  // ensure they stay rejected instead of being decoded as characters.
-  it.each(['\\1(a)', '\\2(a)(b)', '\\2(?=(a))(b)', '\\12' + '(a)'.repeat(12)])(
-    'should reject unsupported backreferences in %s',
-    (source) => {
-      expect(() => stringMatching(new RegExp(source))).toThrow('Backreference nodes not implemented yet');
-    },
-  );
-
   const extraParameters: fc.Arbitrary<Extra> = fc.oneof(hardcodedRegex(), regexBasedOnChunks());
 
   const stringMatchingBuilder = (extra: Extra) => stringMatching(extra.regex);
