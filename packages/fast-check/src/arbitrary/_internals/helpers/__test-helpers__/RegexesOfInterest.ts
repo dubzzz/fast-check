@@ -212,6 +212,11 @@ export const RegexesOfInterest: {
   { regex: /[^\p{Letter}]/u },
   { regex: /^\p{Script=Vithkuqi}+$/u, skipAstComparison: true }, // Unicode 14, too recent for regexp-tree
   { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, skipAstComparison: true }, // Unicode 15, too recent for regexp-tree
+  // Unicode properties of strings, only valid with the /v flag
+  { regex: /\p{Basic_Emoji}/v },
+  { regex: /\p{Emoji_Keycap_Sequence}/v },
+  { regex: /\p{RGI_Emoji_Flag_Sequence}/v },
+  { regex: /\p{RGI_Emoji_Modifier_Sequence}/v },
 
   // Unicode sets: nested classes, difference and intersection
   { regex: /[[a-z][0-9]]/v },

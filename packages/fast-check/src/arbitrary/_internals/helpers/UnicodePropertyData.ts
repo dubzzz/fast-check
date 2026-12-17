@@ -16,6 +16,13 @@ function isSupportedUnicodeProperty(propertySpec: string): boolean {
   }
 }
 
+export const supportedPropertiesOfStrings: string[] = [
+  'Basic_Emoji',
+  'Emoji_Keycap_Sequence',
+  'RGI_Emoji_Flag_Sequence',
+  'RGI_Emoji_Modifier_Sequence',
+];
+
 /**
  * Resolve a Unicode property escape specification into a structured token
  * that matches the regexp-tree AST format (without canonical names and values).
@@ -24,7 +31,7 @@ function isSupportedUnicodeProperty(propertySpec: string): boolean {
  * @param negative - true for \P\{\}, false for \p\{\}
  */
 export function resolveUnicodeProperty(propertySpec: string, negative: boolean): ResolvedUnicodeProperty {
-  if (!isSupportedUnicodeProperty(propertySpec)) {
+  if (!isSupportedUnicodeProperty(propertySpec) && !supportedPropertiesOfStrings.includes(propertySpec)) {
     throw new Error(`Invalid Unicode property: ${propertySpec}`);
   }
 
