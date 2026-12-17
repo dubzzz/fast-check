@@ -7,8 +7,6 @@ _Properly clone adapted random generators_
 
 - ([PR#7843](https://github.com/dubzzz/fast-check/pull/7843)) Bug: Clone rng when using adapter
 
----
-
 # 4.11.0
 
 _Plugin controls and flexible `asyncProperty` to ease v5 migration_
