@@ -12,37 +12,36 @@ import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link sparseArray}
- * @remarks Since 2.13.0
- * @public
+ * @since 2.13.0
  */
 export interface SparseArrayConstraints {
   /**
    * Upper bound of the generated array size (maximal size: 4294967295)
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.13.0
+   * @since 2.13.0
    */
   maxLength?: number;
   /**
    * Lower bound of the number of non-hole elements
    * @defaultValue 0
-   * @remarks Since 2.13.0
+   * @since 2.13.0
    */
   minNumElements?: number;
   /**
    * Upper bound of the number of non-hole elements
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.13.0
+   * @since 2.13.0
    */
   maxNumElements?: number;
   /**
    * When enabled, all generated arrays will either be the empty array or end by a non-hole
    * @defaultValue false
-   * @remarks Since 2.13.0
+   * @since 2.13.0
    */
   noTrailingHole?: boolean;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: SizeForArbitrary;
   /**
@@ -56,7 +55,7 @@ export interface SparseArrayConstraints {
    * The deeper the structure is, the more chances the arbitrary will have to generate
    * an array having the minimal accepted number of elements.
    *
-   * @remarks Since 2.25.0
+   * @since 2.25.0
    */
   depthIdentifier?: DepthIdentifier | string;
 }
@@ -82,8 +81,7 @@ function arrayFromItems<T>(length: number, indexesAndValues: [number, T][]) {
  * For sparse arrays of values coming from `arb`
  * @param arb - Arbitrary used to generate the values inside the sparse array
  * @param constraints - Constraints to apply when building instances
- * @remarks Since 2.13.0
- * @public
+ * @since 2.13.0
  */
 export function sparseArray<T>(arb: Arbitrary<T>, constraints: Readonly<SparseArrayConstraints> = {}): Arbitrary<T[]> {
   const {

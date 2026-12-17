@@ -2,6 +2,11 @@ export type GraphemeRange = [number, number];
 
 export const asciiAlphabetRanges: GraphemeRange[] = [[0x00, 0x7f]];
 
+export const bmpAlphabetRanges: GraphemeRange[] = [
+  [0x0000, 0xd7ff], // d800-dfff being the range of surrogate pairs
+  [0xe000, 0xffff],
+];
+
 export const fullAlphabetRanges: GraphemeRange[] = [
   [0x0000, 0xd7ff], // d800-dfff being the range of surrogate pairs
   [0xe000, 0x10ffff],

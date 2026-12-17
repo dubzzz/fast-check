@@ -34,8 +34,7 @@ function ulidUnmapper(value: unknown): MapperIn {
  *
  * No mixed case, only upper case digits (0-9A-Z except for: I,L,O,U)
  *
- * @remarks Since 3.11.0
- * @public
+ * @since 3.11.0
  */
 export function ulid(): Arbitrary<string> {
   const timestampPartArbitrary = integer({ min: 0, max: 0xffffffffffff }); // 48 bits

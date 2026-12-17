@@ -68,6 +68,8 @@ jobs:
             run: node --run format:check
           - name: Check lint
             run: node --run lint:check
+          - name: Check unused files, dependencies and exports
+            run: node --run knip
           - name: Check dependency trust and deduplication
             run: pnpm dedupe --check --ignore-scripts
           - name: Typecheck

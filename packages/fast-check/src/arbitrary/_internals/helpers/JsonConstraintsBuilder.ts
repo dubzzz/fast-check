@@ -11,27 +11,26 @@ import type { ObjectConstraints } from './QualifiedObjectConstraints.js';
  * - {@link json},
  * - {@link jsonValue},
  *
- * @remarks Since 2.5.0
- * @public
+ * @since 2.5.0
  */
 export interface JsonSharedConstraints {
   /**
    * Limit the depth of the object by increasing the probability to generate simple values (defined via values)
    * as we go deeper in the object.
    *
-   * @remarks Since 3.0.0 (previously called `depthFactor` in 2.20.0)
+   * @since 3.0.0 (previously called `depthFactor` in 2.20.0)
    */
   depthSize?: DepthSize;
   /**
    * Maximal depth allowed
    * @defaultValue Number.POSITIVE_INFINITY — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.5.0
+   * @since 2.5.0
    */
   maxDepth?: number;
   /**
    * Replace the default unit for strings.
    * @defaultValue undefined
-   * @remarks Since 3.23.0
+   * @since 3.23.0
    */
   stringUnit?: StringConstraints['unit'];
 }
@@ -62,21 +61,18 @@ export function jsonConstraintsBuilder(
 
 /**
  * Typings for a Json array
- * @remarks Since 2.20.0
- * @public
+ * @since 2.20.0
  */
 export type JsonArray = Array<JsonValue>;
 
 /**
  * Typings for a Json object
- * @remarks Since 2.20.0
- * @public
+ * @since 2.20.0
  */
 export type JsonObject = { [key in string]?: JsonValue };
 
 /**
  * Typings for a Json value
- * @remarks Since 2.20.0
- * @public
+ * @since 2.20.0
  */
 export type JsonValue = boolean | number | string | null | JsonArray | JsonObject;

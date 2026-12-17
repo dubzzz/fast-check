@@ -120,6 +120,30 @@ describe(`NoRegression`, () => {
       ),
     );
   });
+  it('stringMatching (no flag)', async () => {
+    await expectPropertyToThrowErrorMatchingSnapshot(
+      fc.property(
+        fc.stringMatching(/^(?<word>[A-Z][a-z]{1,4})(?:\s|-|_)(\d{2,3}|0x[0-9a-f]{1,4})[^a-z\s]\x41?\u00e9?$/),
+        (v) => testFunc(v),
+      ),
+    );
+  });
+  it('stringMatching (u flag)', async () => {
+    await expectPropertyToThrowErrorMatchingSnapshot(
+      fc.property(
+        fc.stringMatching(/^\u{1F431}[\u{1F600}-\u{1F64F}]{1,3}\p{ASCII_Hex_Digit}+(?:[🐱-🐴]|\uD83D\uDE00)?$/u),
+        (v) => testFunc(v),
+      ),
+    );
+  });
+  it('stringMatching (v flag)', async () => {
+    await expectPropertyToThrowErrorMatchingSnapshot(
+      fc.property(
+        fc.stringMatching(/^[[a-z]--[aeiou]]{2,4}-[\w&&[^\d_]][\q{abc|de|f}0-2]+\p{Emoji_Keycap_Sequence}?$/v),
+        (v) => testFunc(v),
+      ),
+    );
+  });
   it('base64String', async () => {
     await expectPropertyToThrowErrorMatchingSnapshot(fc.property(fc.base64String(), (v) => testFunc(v)));
   });

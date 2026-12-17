@@ -4,6 +4,7 @@ import { nat } from '../nat.js';
 import type { GraphemeRange } from './data/GraphemeRanges.js';
 import {
   asciiAlphabetRanges,
+  bmpAlphabetRanges,
   fullAlphabetRanges,
   getAutonomousDecomposableGraphemeRanges,
   getAutonomousGraphemeRanges,
@@ -14,7 +15,7 @@ import { indexToCodePointRangesUnmapperFor } from './mappers/IndexToCodePointRan
 import { indexToMappedConstantMapperFor } from './mappers/IndexToMappedConstant.js';
 
 type StringUnitType = 'grapheme' | 'composite' | 'binary';
-type StringUnitAlphabet = 'full' | 'ascii';
+type StringUnitAlphabet = 'full' | 'ascii' | 'bmp';
 type StringUnitMapKey = `${StringUnitType}:${StringUnitAlphabet}`;
 
 /**
@@ -28,6 +29,8 @@ function getAlphabetRanges(alphabet: StringUnitAlphabet): GraphemeRange[] {
       return fullAlphabetRanges;
     case 'ascii':
       return asciiAlphabetRanges;
+    case 'bmp':
+      return bmpAlphabetRanges;
   }
 }
 

@@ -26,7 +26,7 @@ String matching the passed regex.
 ```js
 fc.stringMatching(/\s(html|php|css|java(script)?)\s/);
 // Note: The regex does not contain ^ or $ assertions, so extra text could be added before and after the match
-// Examples of generated values: "ca\rcss\f", "K7c<:(\"T\"a\nphp\r5M+,q~KPuj", "NXlk\tcss\r", "e\u000bcss\ng", "> css\u000b&appl"…
+// Examples of generated values: "ca css\f", "鐖屑戋ㄎ鐓絏Ꮕ css \b欳\u0003\u0001", "꓁햍뵵เ java \u000f饶펥", "\u0003 css ", "壙 html �೼ኦ"…
 
 fc.stringMatching(/^rgb\((?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\)$/);
 // Note: Regex matching RGB colors
@@ -61,6 +61,16 @@ fc.stringMatching(/^\p{Uppercase_Letter}\p{Lowercase_Letter}+$/u);
 // Note: Regex matching a capitalized word
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
 // Examples of generated values: "Cẜѥթℏ𝑗ᾤỡꚉứꮚȭ", "Hcųᶏϊ𞤿h", "Ҁ𝘪ừ𐐬", "Ꙍḛứꬻx𞤰", "I𝕦ҩꝅﬄ"…
+
+fc.stringMatching(/^[\p{Script_Extensions=Greek}&&\p{Letter}]+$/v);
+// Note: Regex matching a Greek word, via a set intersection only available with the v flag
+// Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
+// Examples of generated values: "ᵠΏͶΌψῶΌ", "ᾖ", "ξΨ", "Ρό", "ᾳῊἲᾇ"…
+
+fc.stringMatching(/^\p{RGI_Emoji_Flag_Sequence}$/v);
+// Note: Regex matching a flag emoji, via a property of strings only available with the v flag
+// Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
+// Examples of generated values: "🇲🇾", "🇲🇲", "🇲🇶", "🇲🇿", "🇻🇳"…
 ```
 
 Some constraints are hard to express with a single regex.

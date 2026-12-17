@@ -32,8 +32,7 @@ function computeNumChoices<T>(options: { num: number; build: (idInGroup: number)
  * )
  * ```
  *
- * @remarks Since 1.14.0
- * @public
+ * @since 1.14.0
  */
 export function mapToConstant<T>(...entries: { num: number; build: (idInGroup: number) => T }[]): Arbitrary<T> {
   const numChoices = computeNumChoices(entries);
