@@ -1,7 +1,6 @@
 import { uniformBigInt } from 'pure-rand/distribution/uniformBigInt';
 import { uniformInt } from 'pure-rand/distribution/uniformInt';
-import { adaptRandomGenerator } from './RandomGenerator.js';
-import type { RandomGenerator, RandomGeneratorInternal } from './RandomGenerator.js';
+import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 
 /**
  * Wrapper around an instance of a `pure-rand`'s random number generator
@@ -11,14 +10,14 @@ import type { RandomGenerator, RandomGeneratorInternal } from './RandomGenerator
  */
 export class Random {
   /** @internal */
-  private internalRng: RandomGeneratorInternal;
+  private internalRng: JumpableRandomGenerator;
 
   /**
    * Create a mutable random number generator by cloning the passed one and mutate it
    * @param sourceRng - Immutable random generator from pure-rand library, will not be altered (a clone will be)
    */
-  constructor(sourceRng: RandomGenerator) {
-    this.internalRng = adaptRandomGenerator(sourceRng.clone());
+  constructor(sourceRng: JumpableRandomGenerator) {
+    this.internalRng = sourceRng.clone();
   }
 
   /**

@@ -1,17 +1,14 @@
-import type { RandomGenerator } from 'pure-rand/types/RandomGenerator';
-
 import { Random } from '../../random/generator/Random.js';
 import type { Property } from '../property/types/Property.js';
 import { Value } from '../arbitrary/definition/Value.js';
-import type { QualifiedRandomGenerator } from './configuration/QualifiedParameters.js';
-import { adaptRandomGenerator } from '../../random/generator/RandomGenerator.js';
+import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 
 /**
  * Extracting tossNext out of toss was dropping some bailout reasons on v8 side
  */
 function tossNext<Ts>(
   generator: Pick<Property<Ts>, 'generate'>,
-  rng: QualifiedRandomGenerator,
+  rng: JumpableRandomGenerator,
   index: number,
 ): Value<Ts> {
   rng.jump();
@@ -21,7 +18,7 @@ function tossNext<Ts>(
 export function* toss<Ts>(
   generator: Pick<Property<Ts>, 'generate'>,
   seed: number,
-  random: (seed: number) => QualifiedRandomGenerator,
+  random: (seed: number) => JumpableRandomGenerator,
   examples: readonly Ts[],
 ): IteratorObject<Value<Ts>> {
   for (let idx = 0; idx !== examples.length; ++idx) {
@@ -34,7 +31,7 @@ export function* toss<Ts>(
 
 function lazyGenerate<Ts>(
   generator: Pick<Property<Ts>, 'generate'>,
-  rng: RandomGenerator,
+  rng: JumpableRandomGenerator,
   idx: number,
 ): () => Value<Ts> {
   return () => generator.generate(new Random(rng), idx);
@@ -43,12 +40,12 @@ function lazyGenerate<Ts>(
 export function* lazyToss<Ts>(
   generator: Pick<Property<Ts>, 'generate'>,
   seed: number,
-  random: (seed: number) => RandomGenerator,
+  random: (seed: number) => JumpableRandomGenerator,
   examples: readonly Ts[],
 ): IteratorObject<() => Value<Ts>> {
   yield* examples.map((e) => () => new Value(e, undefined));
   let idx = 0;
-  const rng = adaptRandomGenerator(random(seed));
+  const rng = random(seed);
   for (;;) {
     rng.jump();
     yield lazyGenerate(generator, rng, idx++);

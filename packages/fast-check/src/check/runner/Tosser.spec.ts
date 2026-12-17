@@ -10,9 +10,8 @@ import { Value } from '../arbitrary/definition/Value.js';
 
 import * as stubArb from '../../__test-helpers__/arbitraries.js';
 import { xorshift128plus } from 'pure-rand/generator/xorshift128plus';
-import type { QualifiedRandomGenerator } from './configuration/QualifiedParameters.js';
 
-const rngProducer = xorshift128plus as (seed: number) => QualifiedRandomGenerator;
+const rngProducer = xorshift128plus;
 
 const wrap = <T>(arb: Arbitrary<T>): Property<T> =>
   new (class implements Property<T> {
