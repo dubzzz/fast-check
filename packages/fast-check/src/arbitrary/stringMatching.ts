@@ -5,11 +5,8 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
-import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
-import {
-  unicodePropertyArbitrary,
-  unicodeSetsClassArbitrary,
-} from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
+import { negativeCharacterClassRegexes, tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
+import { regexCharArbitrary, unicodePropertyArbitrary } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
@@ -53,6 +50,7 @@ const terminatorCharsSet = new Set(terminatorChars);
 const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
 
 const defaultChar = () => string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 });
+const defaultChars = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)); // all the values of defaultChar()
 
 function raiseUnsupportedASTNode(astNode: never): Error {
   return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
@@ -170,11 +168,16 @@ function toMatchingArbitrary(
     }
     case 'CharacterClass':
       if (astNode.unicodeSetsSource !== undefined) {
-        return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
+        return regexCharArbitrary(new RegExp(`^${astNode.unicodeSetsSource}$`, 'v'));
       }
       if (astNode.negative) {
         const childrenArbitraries = astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags));
-        return defaultChar().filter((c) => childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c)));
+        const isAllowed = (c: string) => childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c));
+        if (defaultChars.some(isAllowed)) {
+          return defaultChar().filter(isAllowed);
+        }
+        // Filtering defaultChar() would never end: draw among all the characters matched by the class instead
+        return regexCharArbitrary(negativeCharacterClassRegexes.get(astNode) as RegExp);
       }
       return oneof(...astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'ClassRange': {
