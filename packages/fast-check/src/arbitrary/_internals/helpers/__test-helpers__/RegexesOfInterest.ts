@@ -113,7 +113,7 @@ export const RegexesOfInterest: {
   { regex: /[^abc]/ },
   { regex: /[^a-z]/ },
   { regex: /[^\0-\x7F]/ }, // no printable ASCII character can match
-  { regex: /[^\D]/ }, // only digits can match
+  { regex: /[^\D\W]/ }, // only digits can match
   { regex: /[^\0-\uD7FF\uE000-\uFFFF]/ }, // only lone surrogates without /u, also astral characters with /u
   { regex: /[abc^def]/ },
   { regex: /[a-z^A-Z]/ },
