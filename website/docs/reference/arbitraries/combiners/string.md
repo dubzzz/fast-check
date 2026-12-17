@@ -26,7 +26,7 @@ String matching the passed regex.
 ```js
 fc.stringMatching(/\s(html|php|css|java(script)?)\s/);
 // Note: The regex does not contain ^ or $ assertions, so extra text could be added before and after the match
-// Examples of generated values: "ca\rcss\f", "K7c<:(\"T\"a\nphp\r5M+,q~KPuj", "NXlk\tcss\r", "e\u000bcss\ng", "> css\u000b&appl"…
+// Examples of generated values: "ca css\f", "鐖屑戋ㄎ鐓絏Ꮕ css \b欳\u0003\u0001", "꓁햍뵵เ java \u000f饶펥", "\u0003 css ", "壙 html �೼ኦ"…
 
 fc.stringMatching(/^rgb\((?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\)$/);
 // Note: Regex matching RGB colors
