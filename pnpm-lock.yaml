@@ -358,8 +358,8 @@ importers:
         specifier: workspace:*
         version: link:../poisoning
       '@microsoft/api-extractor':
-        specifier: ^7.61.0
-        version: 7.61.0(@types/node@26.6.12)
+        specifier: ^7.61.1
+        version: 7.61.1(@types/node@26.6.12)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -2818,12 +2818,12 @@ packages:
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
     engines: {node: '>=22.12.0'}
 
-  '@microsoft/api-extractor-model@7.33.18':
-    resolution: {integrity: sha512-RknFY/CDTV3/bLZCPmX91f/iK4BuB3rZICDxQG6gUM9e6d0Cf8/JQ9GAstiI+y3qhZnugEdXmsJNrZB76HPOcQ==}
+  '@microsoft/api-extractor-model@7.33.19':
+    resolution: {integrity: sha512-29EDAd2Dl//5nYHI4PrU3B1Reh/ks2WvkUWsMrZBqdHhRrZP8yZ4CJXRBku0MceuoFN62a2Ay0LgUXm/vosteA==}
     engines: {node: '>=20.9.0'}
 
-  '@microsoft/api-extractor@7.61.0':
-    resolution: {integrity: sha512-WkVdDjKc1jkTBfky89qs5aLQRSbb7qfODNY90p2ltxBGPwLLkpvhc0gAaPd4ACI+Al99DUL9rNDUIVIckkS78w==}
+  '@microsoft/api-extractor@7.61.1':
+    resolution: {integrity: sha512-GXauVaLiLuUGh6v8UPvpxzaCysWCf2CMwiGPNYq3U251Db8p1dj9lxFJQRG1EZ3xwwCFsgRSnYMikpyGoBmr1g==}
     engines: {node: '>=20.9.0'}
     hasBin: true
 
@@ -3735,8 +3735,8 @@ packages:
   '@rspack/lite-tapable@1.1.0':
     resolution: {integrity: sha512-E2B0JhYFmVAwdDiG14+DW0Di4Ze4Jg10Pc4/lILUrd5DRCaklduz2OvJ5HYQ6G+hd+WTzqQb3QnDNfK4yvAFYw==}
 
-  '@rushstack/node-core-library@5.25.4':
-    resolution: {integrity: sha512-j0jLPqWoxowzTmtRZZ5oCaAnVALe48UmV2HsEvTdiEews4Ilh5FcM6QId1X3HRMzlZslaNMTy1PCLf2HHBSk9w==}
+  '@rushstack/node-core-library@5.25.5':
+    resolution: {integrity: sha512-0RcOb+MKJapPpDYdWofVqts/tYF7F3mexkIDqvWsmGfyYs4/tbdKr9HvG+JbISMFL2qTAqTkFSH3FxF4/b3D3A==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       '@types/node': '*'
@@ -3756,8 +3756,8 @@ packages:
     resolution: {integrity: sha512-SHZdzc9b2ptUb5uvRWALtAceD/QKZ4UAnZjcaKviTMPmHBnW14gs7XDocn6sDv2EqgnxxFPFkpV7/I3cUijCbw==}
     engines: {node: '>=20.9.0'}
 
-  '@rushstack/terminal@0.24.10':
-    resolution: {integrity: sha512-OXHYAgEK8FM3UTR2bwLlE+0Ki/JRXfblMrMwHxfTDQXsXhaVaebQO94EQZtfgqpIcT4nLfL7IW/YwGfMVVM4KQ==}
+  '@rushstack/terminal@0.24.11':
+    resolution: {integrity: sha512-1vdLa7klvB0ZpLHw1JOWkmlkkV/m2q+UQ5D/JmjjJjsyUiNcGgMTWP45l4g9y8/9Ccf/aNFGIQB+budScOuclA==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       '@types/node': '*'
@@ -3765,8 +3765,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@rushstack/ts-command-line@5.3.20':
-    resolution: {integrity: sha512-hUnKANoseowG3nbyzi8nZx7L46T8bMZj0BLbbzEHUDwDrIsUHDXN2r7SwMODvh/52oHE0R0zr49MGfmpyxdgSg==}
+  '@rushstack/ts-command-line@5.3.21':
+    resolution: {integrity: sha512-fSgQ3vfz7VGk9UrnmXbl1VHsbAmRZguTFXIQJWd14gdp2KeEB+c35NxUMeeADT9O4KLl1dmBtTrdf5n3J7LVvg==}
     engines: {node: '>=20.9.0'}
 
   '@shikijs/engine-oniguruma@3.23.0':
@@ -14272,23 +14272,23 @@ snapshots:
     dependencies:
       '@chevrotain/types': 13.2.0
 
-  '@microsoft/api-extractor-model@7.33.18(@types/node@26.6.12)':
+  '@microsoft/api-extractor-model@7.33.19(@types/node@26.6.12)':
     dependencies:
       '@microsoft/tsdoc': 0.17.1
       '@microsoft/tsdoc-config': 0.18.3
-      '@rushstack/node-core-library': 5.25.4(@types/node@26.6.12)
+      '@rushstack/node-core-library': 5.25.5(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@types/node'
 
-  '@microsoft/api-extractor@7.61.0(@types/node@26.6.12)':
+  '@microsoft/api-extractor@7.61.1(@types/node@26.6.12)':
     dependencies:
-      '@microsoft/api-extractor-model': 7.33.18(@types/node@26.6.12)
+      '@microsoft/api-extractor-model': 7.33.19(@types/node@26.6.12)
       '@microsoft/tsdoc': 0.17.1
       '@microsoft/tsdoc-config': 0.18.3
-      '@rushstack/node-core-library': 5.25.4(@types/node@26.6.12)
+      '@rushstack/node-core-library': 5.25.5(@types/node@26.6.12)
       '@rushstack/rig-package': 0.7.4
-      '@rushstack/terminal': 0.24.10(@types/node@26.6.12)
-      '@rushstack/ts-command-line': 5.3.20(@types/node@26.6.12)
+      '@rushstack/terminal': 0.24.11(@types/node@26.6.12)
+      '@rushstack/ts-command-line': 5.3.21(@types/node@26.6.12)
       diff: 8.0.4
       minimatch: 11.0.12
       resolve: 1.22.14
@@ -15016,7 +15016,7 @@ snapshots:
 
   '@rspack/lite-tapable@1.1.0': {}
 
-  '@rushstack/node-core-library@5.25.4(@types/node@26.6.12)':
+  '@rushstack/node-core-library@5.25.5(@types/node@26.6.12)':
     dependencies:
       ajv: 8.20.0
       ajv-draft-04: 1.0.0(ajv@8.20.0)
@@ -15038,17 +15038,17 @@ snapshots:
       jju: 1.4.0
       resolve: 1.22.14
 
-  '@rushstack/terminal@0.24.10(@types/node@26.6.12)':
+  '@rushstack/terminal@0.24.11(@types/node@26.6.12)':
     dependencies:
-      '@rushstack/node-core-library': 5.25.4(@types/node@26.6.12)
+      '@rushstack/node-core-library': 5.25.5(@types/node@26.6.12)
       '@rushstack/problem-matcher': 0.2.1(@types/node@26.6.12)
       supports-color: 8.1.1
     optionalDependencies:
       '@types/node': 26.6.12
 
-  '@rushstack/ts-command-line@5.3.20(@types/node@26.6.12)':
+  '@rushstack/ts-command-line@5.3.21(@types/node@26.6.12)':
     dependencies:
-      '@rushstack/terminal': 0.24.10(@types/node@26.6.12)
+      '@rushstack/terminal': 0.24.11(@types/node@26.6.12)
       '@types/argparse': 1.0.38
       argparse: 1.0.10
       string-argv: 0.3.2
