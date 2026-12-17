@@ -76,8 +76,7 @@ function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<str
   return constantFrom(...candidates.filter((c) => regex.test(c)));
 }
 
-function buildArbitraryForProperty(regex: RegExp): Arbitrary<string> | null {
-  const ranges = extractRangesForProperty(regex);
+export function buildArbitraryForRanges(ranges: GraphemeRange[]): Arbitrary<string> | null {
   if (ranges.length === 0) {
     return null;
   }
@@ -93,6 +92,18 @@ function buildArbitraryForProperty(regex: RegExp): Arbitrary<string> | null {
 }
 
 const cache = new Map<string, Arbitrary<string> | null>();
+const rangesCache = new Map<string, GraphemeRange[]>();
+
+export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): GraphemeRange[] {
+  const escape = astNode.negative ? 'P' : 'p';
+  const spec = getPropertySpec(astNode);
+  let ranges = rangesCache.get(`${escape}:${spec}`);
+  if (ranges === undefined) {
+    ranges = extractRangesForProperty(new RegExp(`^\\${escape}{${spec}}$`, 'u'));
+    rangesCache.set(`${escape}:${spec}`, ranges);
+  }
+  return ranges;
+}
 
 /**
  * Build an arbitrary producing characters matching a Unicode property (`\p{…}` / `\P{…}`).
@@ -105,7 +116,7 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   if (arbitrary === undefined) {
     arbitrary = supportedPropertiesOfStrings.includes(spec)
       ? buildArbitraryForPropertyOfStrings(spec)
-      : buildArbitraryForProperty(new RegExp(`^\\${escape}{${spec}}$`, 'u'));
+      : buildArbitraryForRanges(unicodePropertyRanges(astNode));
     cache.set(cacheKey, arbitrary);
   }
   if (arbitrary === null) {
@@ -117,7 +128,7 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
 export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
   let arbitrary = cache.get(classSource);
   if (arbitrary === undefined) {
-    arbitrary = buildArbitraryForProperty(new RegExp(`^${classSource}$`, 'v'));
+    arbitrary = buildArbitraryForRanges(extractRangesForProperty(new RegExp(`^${classSource}$`, 'v')));
     cache.set(classSource, arbitrary);
   }
   if (arbitrary === null) {
