@@ -1,27 +1,50 @@
 import type { Random } from '../../random/generator/Random.js';
 import { cloneIfNeeded, cloneMethod } from '../../check/symbols.js';
 import { integer } from '../integer.js';
-import { makeLazy } from '../../utils/iterator.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import type { CustomSetBuilder } from './interfaces/CustomSet.js';
 import type { DepthContext, DepthIdentifier } from './helpers/DepthContext.js';
 import { getDepthContextFor } from './helpers/DepthContext.js';
 import { buildSlicedGenerator } from './helpers/BuildSlicedGenerator.js';
-import { joinAll, nil } from '../../utils/iterator.js';
+import { nil } from '../../utils/iterator.js';
 
 type ArrayArbitraryContext = {
   shrunkOnce: boolean;
+  /** Context of the integer arbitrary for the number of items following the startIndex first ones */
   lengthContext: unknown;
   itemsContexts: unknown[];
+  /** Index at which the shrink that produced this value happened, the next shrinks start from it */
   startIndex: number;
+  /**
+   * The shrink that produced this value replaced the item at startIndex, it did not drop items starting there.
+   * The drops starting at startIndex tried before it (the ones of lengthContext, all of them when undefined) do not
+   * involve the replaced item: they give the very same arrays as before
+   */
+  itemShrunk: boolean;
 };
+
+/** Drop of the items following the depth first ones, down to lengthValue.value items, already tried before */
+type PostponedLengthShrink = [depth: number, lengthValue: Value<number>];
 
 function biasedMaxLength(minLength: number, maxLength: number): number {
   if (minLength === maxLength) {
     return minLength;
   }
   return minLength + Math.floor(Math.log(maxLength - minLength) / Math.log(2));
+}
+
+/** Check whether items is value without its item at removedIndex (items being compared with Object.is) */
+function isSameAsWithoutItem<T>(items: T[], value: T[], removedIndex: number): boolean {
+  if (items.length !== value.length - 1) {
+    return false;
+  }
+  for (let index = 0; index !== items.length; ++index) {
+    if (!Object.is(items[index], value[index < removedIndex ? index : index + 1])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export class ArrayArbitrary<T> extends Arbitrary<T[]> {
@@ -142,6 +165,7 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     shrunkOnce: boolean,
     itemsRawLengthContext: unknown,
     startIndex: number,
+    itemShrunk: boolean,
   ): Value<T[]> {
     // We need to explicitly apply filtering on shrink items
     // has they might have duplicates (on non shrunk it is not the case by construct)
@@ -166,6 +190,8 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
           : undefined,
       itemsContexts,
       startIndex,
+      // items dropped by preFilter change the length: what we know about the drops tried before does not apply anymore
+      itemShrunk: itemShrunk && itemsRaw.length === items.length,
     };
     return new Value(vs, context);
   }
@@ -219,7 +245,7 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
       this.setBuilder !== undefined
         ? this.safeGenerateNItemsNoDuplicates(this.setBuilder, targetSize, mrng, biasFactorItems)
         : this.safeGenerateNItems(targetSize, mrng, biasFactorItems);
-    return this.wrapper(items, false, undefined, 0);
+    return this.wrapper(items, false, undefined, 0, false);
   }
 
   canShrinkWithoutContext(value: unknown): value is T[] {
@@ -242,35 +268,158 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     return filtered.length === value.length;
   }
 
-  private shrinkItemByItem(
-    value: T[],
-    safeContext: ArrayArbitraryContext,
-    endIndex: number,
-  ): IteratorObject<[Value<T>[], unknown, number]> {
-    const shrinks: IteratorObject<[Value<T>[], unknown, number]>[] = [];
-    for (let index = safeContext.startIndex; index < endIndex; ++index) {
-      shrinks.push(
-        makeLazy(() =>
-          this.arb.shrink(value[index], safeContext.itemsContexts[index]).map((v): [Value<T>[], undefined, number] => {
-            const beforeCurrent = value
-              .slice(0, index)
-              .map((v, i) => new Value(cloneIfNeeded(v), safeContext.itemsContexts[i]));
-            const afterCurrent = value
-              .slice(index + 1)
-              .map((v, i) => new Value(cloneIfNeeded(v), safeContext.itemsContexts[i + index + 1]));
-            return [
-              [...beforeCurrent, v, ...afterCurrent],
-              undefined, // no length context
-              index, // avoid shrinking entries before index in sub-shrinks
-            ];
-          }),
-        ),
-      );
+  /** Shrunk value made of the depth first items of value followed by its lengthValue.value last ones */
+  private droppingShrink(value: T[], itemsContexts: unknown[], depth: number, lengthValue: Value<number>): Value<T[]> {
+    const items: Value<T>[] = [];
+    for (let index = 0; index !== depth; ++index) {
+      items.push(new Value(cloneIfNeeded(value[index]), itemsContexts[index]));
     }
-    return joinAll(shrinks);
+    for (let index = value.length - lengthValue.value; index !== value.length; ++index) {
+      items.push(new Value(cloneIfNeeded(value[index]), itemsContexts[index]));
+    }
+    // integer context for value lengthValue.value (the length of what follows the depth first items)
+    return this.wrapper(items, true, lengthValue.context, depth, false);
   }
 
-  private shrinkImpl(value: T[], context?: unknown): IteratorObject<[Value<T>[], unknown, number]> {
+  /** Shrunk value made of value with its item at index replaced by shrunkItem */
+  private itemShrink(
+    value: T[],
+    itemsContexts: unknown[],
+    index: number,
+    shrunkItem: Value<T>,
+    triedLengthContext: unknown,
+  ): Value<T[]> {
+    const items: Value<T>[] = [];
+    for (let otherIndex = 0; otherIndex !== value.length; ++otherIndex) {
+      items.push(
+        otherIndex === index ? shrunkItem : new Value(cloneIfNeeded(value[otherIndex]), itemsContexts[otherIndex]),
+      );
+    }
+    return this.wrapper(items, true, triedLengthContext, index, true);
+  }
+
+  /**
+   * Shrinks keeping the depth first items of value unchanged: drop some of the items following them, then shrink the
+   * item at index depth. Drops already tried on a previous value are postponed for the end of the stream.
+   */
+  private *shrinkAt(
+    value: T[],
+    context: ArrayArbitraryContext,
+    depth: number,
+    removedCountsPerDepth: (Set<number> | undefined)[],
+    postponed: PostponedLengthShrink[],
+  ): IteratorObject<Value<T[]>> {
+    const remainingLength = value.length - depth;
+    const isStartIndex = depth === context.startIndex;
+    // When the previous shrink dropped items starting at depth, we continue the bisection of the length it started
+    const lengthContext = isStartIndex && !context.itemShrunk ? context.lengthContext : undefined;
+    if (remainingLength > this.minLength) {
+      let lengthShrinks = this.lengthArb.shrink(remainingLength, lengthContext);
+      if (depth === 0 && context.shrunkOnce && lengthContext === undefined && remainingLength > this.minLength + 1) {
+        // in case we already shrunk once but don't have any dedicated context to help the shrinker, we drop the first item
+        // except if reached we have the minimal size +1, in that case we apply a last chance try policy
+        lengthShrinks = lengthShrinks.drop(1);
+      }
+      // Drops that already have been tried on a previous value with the very same items, they will not make the
+      // predicate fail unless something outside of the array changed since then (another entry of a tuple...):
+      // - the ones tried at startIndex before shrinking its item, they do not involve it
+      const triedBeforeItemShrink = isStartIndex && context.itemShrunk;
+      const triedLengths =
+        triedBeforeItemShrink && context.lengthContext !== undefined
+          ? new Set(this.lengthArb.shrink(remainingLength, context.lengthContext).map((v) => v.value))
+          : undefined;
+      // - the one re-issued by the "last chance try" of the integer arbitrary, we got lengthContext from it
+      //   (except for the minimal length at depth 0: it may be the first drop we did not try, see above)
+      const triedLastChance =
+        lengthContext !== undefined &&
+        remainingLength === (lengthContext as number) + 1 &&
+        (depth !== 0 || this.minLength === 0 || lengthContext !== this.minLength);
+      // - the one only keeping the depth first items, tried when we first went through depth: they did not change since
+      const triedKeepingNone =
+        depth !== 0 && depth <= context.startIndex && this.minLength === 0 && lengthContext === undefined;
+      // Dropping N items at depth or at depth-1 gives the same array whenever value[depth-1] and value[depth-1+N] are
+      // equal (same for depth+1): no need to try it twice if the neighbour depth already went through it
+      const removedCounts = new Set<number>();
+      removedCountsPerDepth[depth] = removedCounts;
+      const previousRemovedCounts = depth !== 0 ? removedCountsPerDepth[depth - 1] : undefined;
+      const nextRemovedCounts = removedCountsPerDepth[depth + 1];
+      for (const lengthValue of lengthShrinks) {
+        const removedCount = remainingLength - lengthValue.value;
+        removedCounts.add(removedCount);
+        if (
+          (previousRemovedCounts !== undefined &&
+            previousRemovedCounts.has(removedCount) &&
+            Object.is(value[depth - 1], value[depth - 1 + removedCount])) ||
+          (nextRemovedCounts !== undefined &&
+            nextRemovedCounts.has(removedCount) &&
+            Object.is(value[depth], value[depth + removedCount]))
+        ) {
+          continue;
+        }
+        if (
+          (triedBeforeItemShrink && (triedLengths === undefined || triedLengths.has(lengthValue.value))) ||
+          triedLastChance ||
+          (triedKeepingNone && lengthValue.value === 0)
+        ) {
+          postponed.push([depth, lengthValue]);
+          continue;
+        }
+        yield this.droppingShrink(value, context.itemsContexts, depth, lengthValue);
+      }
+    }
+    // With set constraints, an item shrunk into a duplicate gets dropped by preFilter: we may get value without the item
+    // at depth, which is also one of the drops at depth (when the length allows it)
+    const mayBeSameAsDrop = this.setBuilder !== undefined && remainingLength > this.minLength;
+    for (const shrunkItem of this.arb.shrink(value[depth], context.itemsContexts[depth])) {
+      // lengthContext tells which drops at depth have been tried before this shrink (all of them when undefined)
+      const shrunk = this.itemShrink(value, context.itemsContexts, depth, shrunkItem, lengthContext);
+      if (mayBeSameAsDrop && isSameAsWithoutItem(shrunk.value_, value, depth)) {
+        continue;
+      }
+      yield shrunk;
+    }
+    return undefined;
+  }
+
+  /**
+   * Shrinks of value, depth by depth (see shrinkAt), starting from the depth of the shrink that produced value.
+   *
+   * Starting again from the first item after each successful shrink would re-try all the shrinks of the items before
+   * it, mostly the very values that already did not make the predicate fail. Instead, we go back to these items once
+   * done with the ones after them: they may shrink further given what happened after them.
+   */
+  private *shrinkImpl(value: T[], context: ArrayArbitraryContext): IteratorObject<Value<T[]>> {
+    const startIndex = context.startIndex;
+    const removedCountsPerDepth: (Set<number> | undefined)[] = [];
+    const postponed: PostponedLengthShrink[] = [];
+    // Items have just been dropped: the ones before them may be linked to what follows (indexes, sizes...),
+    // we give them a chance right now instead of waiting for the end
+    const rescanFirst = startIndex !== 0 && !context.itemShrunk;
+    if (rescanFirst) {
+      for (let depth = 0; depth < startIndex && depth < value.length; ++depth) {
+        yield* this.shrinkAt(value, context, depth, removedCountsPerDepth, postponed);
+      }
+    }
+    for (let depth = startIndex; depth < value.length; ++depth) {
+      yield* this.shrinkAt(value, context, depth, removedCountsPerDepth, postponed);
+    }
+    if (value.length === this.minLength) {
+      // Arrays that cannot get shorter never go back to the items before startIndex
+      return undefined;
+    }
+    if (!rescanFirst) {
+      for (let depth = 0; depth < startIndex && depth < value.length; ++depth) {
+        yield* this.shrinkAt(value, context, depth, removedCountsPerDepth, postponed);
+      }
+    }
+    // Last chance for the drops already tried before, in case something outside of the array changed since then
+    for (const [depth, lengthValue] of postponed) {
+      yield this.droppingShrink(value, context.itemsContexts, depth, lengthValue);
+    }
+    return undefined;
+  }
+
+  shrink(value: T[], context?: unknown): IteratorObject<Value<T[]>> {
     if (value.length === 0) {
       return nil;
     }
@@ -278,64 +427,8 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     const safeContext: ArrayArbitraryContext =
       context !== undefined
         ? (context as ArrayArbitraryContext)
-        : { shrunkOnce: false, lengthContext: undefined, itemsContexts: [], startIndex: 0 };
+        : { shrunkOnce: false, lengthContext: undefined, itemsContexts: [], startIndex: 0, itemShrunk: false };
 
-    return joinAll([
-      this.lengthArb
-        .shrink(
-          value.length,
-          // lengthContext is a context returned by a previous call to the integer
-          // arbitrary and the integer value items.length.
-          safeContext.lengthContext,
-        )
-        // in case we already shrunk once but don't have any dedicated context to help the shrinker, we drop the first item
-        // except if reached we have the minimal size +1, in that case we apply a last chance try policy
-        .drop(
-          safeContext.shrunkOnce && safeContext.lengthContext === undefined && value.length > this.minLength + 1
-            ? 1
-            : 0,
-        )
-        .map((lengthValue): [Value<T>[], unknown, number] => {
-          const sliceStart = value.length - lengthValue.value;
-          return [
-            value
-              .slice(sliceStart)
-              .map((v, index) => new Value(cloneIfNeeded(v), safeContext.itemsContexts[index + sliceStart])), // array of length lengthValue.value
-            lengthValue.context, // integer context for value lengthValue.value (the length)
-            0,
-          ];
-        }),
-      // Length context value will be set to undefined for remaining shrinking values
-      // as they are outside of our shrinking process focused on items.length.
-      // None of our computed contexts will apply for them.
-      makeLazy(() =>
-        value.length > this.minLength
-          ? this.shrinkItemByItem(value, safeContext, 1)
-          : this.shrinkItemByItem(value, safeContext, value.length),
-      ),
-      value.length > this.minLength
-        ? makeLazy(() => {
-            // We pass itemsLengthContext=undefined to next shrinker to start shrinking
-            // without any assumptions on the current state (we never explored that one)
-            const subContext: ArrayArbitraryContext = {
-              shrunkOnce: false,
-              lengthContext: undefined,
-              itemsContexts: safeContext.itemsContexts.slice(1),
-              startIndex: 0,
-            };
-            return this.shrinkImpl(value.slice(1), subContext)
-              .filter((v) => this.minLength <= v[0].length + 1)
-              .map((v): [Value<T>[], unknown, number] => {
-                return [[new Value(cloneIfNeeded(value[0]), safeContext.itemsContexts[0]), ...v[0]], undefined, 0];
-              });
-          })
-        : nil,
-    ]);
-  }
-
-  shrink(value: T[], context?: unknown): IteratorObject<Value<T[]>> {
-    return this.shrinkImpl(value, context).map((contextualValue) =>
-      this.wrapper(contextualValue[0], true, contextualValue[1], contextualValue[2]),
-    );
+    return this.shrinkImpl(value, safeContext);
   }
 }

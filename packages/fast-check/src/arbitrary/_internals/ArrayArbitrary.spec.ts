@@ -7,6 +7,7 @@ import { ArrayArbitrary } from './ArrayArbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { MaxLengthUpperBound } from './helpers/MaxLengthFromMinLength.js';
 import type { CustomSet } from './interfaces/CustomSet.js';
+import { SameValueSet } from './helpers/SameValueSet.js';
 import { cloneMethod, hasCloneMethod } from '../../check/symbols.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Random } from '../../random/generator/Random.js';
@@ -659,6 +660,153 @@ describe('ArrayArbitrary (integration)', () => {
       }
     });
   });
+
+  it('should resume shrinking from the item it shrunk last, then go back to the items before it', () => {
+    // Arrange
+    const arb = new ArrayArbitrary(new DecrementArbitrary(), 0, 10, 10, undefined, 0, undefined, []);
+    const shrunk = shrinkInto(arb, new Value([10, 20, 30, 40], undefined), [10, 20, 29, 40]);
+
+    // Act
+    const shrinks = [...arb.shrink(shrunk.value, shrunk.context)].map((v) => v.value);
+
+    // Assert
+    expect(shrinks).toEqual([
+      // the item at index 2 and the ones after it
+      [10, 20, 28, 40],
+      [10, 20, 29],
+      [10, 20, 29, 39],
+      // the items before it, they may shrink further now
+      [29, 40],
+      [20, 29, 40],
+      [9, 20, 29, 40],
+      [10, 29, 40],
+      [10, 19, 29, 40],
+      // drops already tried on [10, 20, 30, 40], none of them involves the item at index 2
+      [10, 20],
+      [10, 20, 40],
+      [10],
+    ]);
+  });
+
+  it('should go back to the items before the ones it dropped last, then continue dropping from where it stopped', () => {
+    // Arrange
+    const arb = new ArrayArbitrary(new DecrementArbitrary(), 0, 10, 10, undefined, 0, undefined, []);
+    const shrunk = shrinkInto(arb, new Value([10, 20, 30, 40, 50, 60], undefined), [10, 20, 50, 60]);
+
+    // Act
+    const shrinks = [...arb.shrink(shrunk.value, shrunk.context)].map((v) => v.value);
+
+    // Assert
+    expect(shrinks).toEqual([
+      // the items before index 2, they may depend on the dropped ones
+      [50, 60],
+      [20, 50, 60],
+      [9, 20, 50, 60],
+      [10, 50, 60],
+      [10, 19, 50, 60],
+      // the items from index 2: dropping all of them, [10, 20], has already been tried on [10, 20, 30, 40, 50, 60]
+      [10, 20, 60],
+      [10, 20, 49, 60],
+      [10, 20, 50],
+      [10, 20, 50, 59],
+      // drop already tried on [10, 20, 30, 40, 50, 60]
+      [10],
+    ]);
+  });
+
+  it('should not go back to the items before the one it shrunk last when the array cannot get shorter', () => {
+    // Arrange
+    const arb = new ArrayArbitrary(new DecrementArbitrary(), 3, 3, 3, undefined, 0, undefined, []);
+    const shrunk = shrinkInto(arb, new Value([10, 20, 30], undefined), [10, 19, 30]);
+
+    // Act
+    const shrinks = [...arb.shrink(shrunk.value, shrunk.context)].map((v) => v.value);
+
+    // Assert
+    expect(shrinks).toEqual([
+      [10, 18, 30],
+      [10, 19, 29],
+    ]);
+  });
+
+  it('should start shrinking from the item it shrunk last', async () => {
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.nat(1000), { minLength: 1, maxLength: 8 }),
+        fc.nat(),
+        fc.array(fc.nat()),
+        (rawValue, minLengthSeed, choices) => {
+          // Arrange
+          const minLength = minLengthSeed % (rawValue.length + 1);
+          const arb = new ArrayArbitrary(new DecrementArbitrary(), minLength, 10, 10, undefined, 0, undefined, []);
+
+          // Act / Assert
+          followShrinks(arb, rawValue, choices, (previous, shrunk) => {
+            const index = shrunkItemIndex(previous, shrunk.value);
+            if (index === -1 || shrunk.value[index] === 0) {
+              return; // not an item shrink or the item cannot shrink anymore
+            }
+            const [firstShrink] = arb.shrink(shrunk.value, shrunk.context);
+            expect(firstShrink.value.slice(0, index)).toEqual(shrunk.value.slice(0, index));
+          });
+        },
+      ),
+    );
+  });
+
+  it('should propose the same values as when shrinking from scratch once an item got shrunk', async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.nat(20), { minLength: 1, maxLength: 8 }),
+        fc.nat(),
+        fc.array(fc.nat()),
+        (rawValue, minLengthSeed, choices) => {
+          // Arrange
+          const minLength = minLengthSeed % (rawValue.length + 1);
+          const arb = new ArrayArbitrary(new DecrementArbitrary(), minLength, 10, 10, undefined, 0, undefined, []);
+
+          // Act / Assert
+          followShrinks(arb, rawValue, choices, (previous, shrunk) => {
+            if (shrunkItemIndex(previous, shrunk.value) === -1 || shrunk.value.length === minLength) {
+              return; // not an item shrink or an array that cannot get shorter (it never goes back to the items before)
+            }
+            const shrinks = new Set([...arb.shrink(shrunk.value, shrunk.context)].map((v) => JSON.stringify(v.value)));
+            const shrinksFromScratch = new Set(
+              [...arb.shrink(shrunk.value, undefined)].map((v) => JSON.stringify(v.value)),
+            );
+            // Once shrunk, the array never tries again to only keep its minLength last items
+            shrinksFromScratch.delete(JSON.stringify(shrunk.value.slice(shrunk.value.length - minLength)));
+            shrinks.delete(JSON.stringify(shrunk.value.slice(shrunk.value.length - minLength)));
+            expect(shrinks).toEqual(shrinksFromScratch);
+          });
+        },
+      ),
+    );
+  });
+
+  it('should not propose twice the same array when dropping items next to equal ones', () => {
+    // Arrange
+    const arb = new ArrayArbitrary(new DecrementArbitrary(), 0, 10, 10, undefined, 0, undefined, []);
+
+    // Act
+    const shrinks = [...arb.shrink([0, 0, 1, 1], undefined)].map((v) => v.value);
+
+    // Assert
+    expect(shrinks).toEqual([[], [1, 1], [0, 1, 1], [0], [0, 0], [0, 0, 1], [0, 0, 0, 1], [0, 0, 1, 0]]);
+  });
+
+  it('should not propose again the drop of an item when shrinking it into a duplicate', () => {
+    // Arrange
+    const setBuilder = () => new SameValueSet((v: Value<number>) => v.value);
+    const arb = new ArrayArbitrary(new DecrementArbitrary(), 0, 10, 10, undefined, 0, setBuilder, []);
+
+    // Act
+    const shrinks = [...arb.shrink([2, 1, 3], undefined)].map((v) => v.value);
+
+    // Assert
+    // [1, 1, 3] and [2, 1, 2] lose one of their duplicated items: they would be [1, 3] and [2, 1] again
+    expect(shrinks).toEqual([[], [1, 3], [2], [2, 3], [2, 0, 3], [2, 1]]);
+  });
 });
 
 // Helpers
@@ -726,5 +874,55 @@ class CloneableArbitrary extends Arbitrary<number[]> {
       return nil;
     }
     return Iterator.from([new Value(this.instance(), { shrunkOnce: true })]);
+  }
+}
+
+/** Natural numbers shrinking one unit at a time, whatever the context */
+class DecrementArbitrary extends Arbitrary<number> {
+  generate(_mrng: Random): Value<number> {
+    throw new Error('No call expected in that scenario');
+  }
+  canShrinkWithoutContext(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+  }
+  shrink(value: number, _context?: unknown): IteratorObject<Value<number>> {
+    return value > 0 ? Iterator.from([new Value(value - 1, undefined)]) : nil;
+  }
+}
+
+/** The shrink of value into target, failing if target is not part of the shrinks of value */
+function shrinkInto<T>(arb: Arbitrary<T[]>, value: Value<T[]>, target: T[]): Value<T[]> {
+  for (const shrunk of arb.shrink(value.value, value.context)) {
+    if (JSON.stringify(shrunk.value) === JSON.stringify(target)) {
+      return shrunk;
+    }
+  }
+  throw new Error(`${JSON.stringify(target)} is not a shrink of ${JSON.stringify(value.value)}`);
+}
+
+/** Index of the only item differing between two arrays of the same length, -1 otherwise */
+function shrunkItemIndex<T>(previous: T[], shrunk: T[]): number {
+  if (previous.length !== shrunk.length) {
+    return -1;
+  }
+  return previous.findIndex((item, index) => !Object.is(item, shrunk[index]));
+}
+
+/** Follow the shrinks of rawValue picked by choices, calling onShrink on each of them */
+function followShrinks<T>(
+  arb: Arbitrary<T[]>,
+  rawValue: T[],
+  choices: number[],
+  onShrink: (previous: T[], shrunk: Value<T[]>) => void,
+): void {
+  let current = new Value(rawValue, undefined);
+  for (const choice of choices) {
+    const shrinks = [...arb.shrink(current.value, current.context)];
+    if (shrinks.length === 0) {
+      return;
+    }
+    const shrunk = shrinks[choice % shrinks.length];
+    onShrink(current.value, shrunk);
+    current = shrunk;
   }
 }

@@ -44,7 +44,7 @@ Execution summary:
 
 exports[`NoRegression (async) > func (to Promise) 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:3:1:1:0:2:0:1:12:5:4:3:4:5:3:5:6:3:3:5:5", endOnFailure: true }
+{ seed: 42, path: "1:3:0:1:0:1:0:1:11:2:1:0:1:2:0:2:3:0:0:2:0", endOnFailure: true }
 Counterexample: [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
@@ -90,12 +90,6 @@ Execution summary:
   const outs = [Promise.resolve(-872008521),Promise.resolve(1594409417),Promise.resolve(-1285903064),Promise.resolve(1752520020),Promise.resolve(-864546692),Promise.resolve(-246443128),Promise.resolve(440518484),Promise.resolve(-730766587),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
-. . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(1594409417),Promise.resolve(-1285903064),Promise.resolve(1752520020),Promise.resolve(-864546692),Promise.resolve(-246443128),Promise.resolve(440518484),Promise.resolve(-730766587),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
 . . [31m×[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
@@ -118,12 +112,6 @@ Execution summary:
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(1752520020),Promise.resolve(-864546692),Promise.resolve(-246443128),Promise.resolve(440518484),Promise.resolve(-730766587),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-864546692),Promise.resolve(-246443128),Promise.resolve(440518484),Promise.resolve(-730766587),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . [32m√[0m [function(...args) {
@@ -154,12 +142,6 @@ Execution summary:
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-730766587),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-730766587),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . [32m√[0m [function(...args) {
@@ -237,24 +219,6 @@ Execution summary:
 . . . . . . . . . [32m√[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729339309),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-728625670),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
@@ -273,24 +237,6 @@ Execution summary:
 . . . . . . . . . . [32m√[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729160900),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729071695),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
@@ -300,46 +246,10 @@ Execution summary:
   const outs = [Promise.resolve(0),Promise.resolve(-729116298),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
-. . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729116298),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
 . . . . . . . . . . . [31m×[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729093997),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729093997),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . . . . . [32m√[0m [function(...args) {
@@ -352,24 +262,6 @@ Execution summary:
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729088422),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729088422),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . . . . . . [32m√[0m [function(...args) {
@@ -390,46 +282,10 @@ Execution summary:
   const outs = [Promise.resolve(0),Promise.resolve(-729087725),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
-. . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087725),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
 . . . . . . . . . . . . . . [31m×[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729087377),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087377),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
@@ -448,24 +304,6 @@ Execution summary:
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729087334),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087334),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
@@ -492,70 +330,16 @@ Execution summary:
   const outs = [Promise.resolve(0),Promise.resolve(-729087332),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
-. . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087332),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
 . . . . . . . . . . . . . . . . . [31m×[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729087331),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
-. . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087331),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
 . . . . . . . . . . . . . . . . . . [31m×[0m [function(...args) {
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729087330),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087330),Promise.resolve(1605711835),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(1605711835),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
@@ -574,36 +358,6 @@ Execution summary:
   // With hash and stringify coming from fast-check
   /* [] => new Promise(() => {/*unknown*\\/}) */
   const outs = [Promise.resolve(0),Promise.resolve(-729087330),Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(-729087330),Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-729087329),Promise.resolve(0),Promise.resolve(-736891290)];
-  return outs[hash('19' + stringify(args)) % outs.length];
-}]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [function(...args) {
-  // With hash and stringify coming from fast-check
-  /* [] => new Promise(() => {/*unknown*\\/}) */
-  const outs = [Promise.resolve(0),Promise.resolve(-729087330),Promise.resolve(-736891290)];
   return outs[hash('19' + stringify(args)) % outs.length];
 }]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [function(...args) {
@@ -1426,7 +1180,7 @@ Execution summary:
 
 exports[`NoRegression > array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:5:4:3:3:1:1:2:1:1:1:1:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:4:3:2:2:0:0:1:0:0:0:0:0", endOnFailure: true }
 Counterexample: [[53219899]]
 Shrunk 18 time(s)
 
@@ -1437,57 +1191,42 @@ Execution summary:
 . [31m×[0m [[1752520020,1282936956,1901040520,440518484]]
 . . [31m×[0m [[1901040520,440518484]]
 . . . [31m×[0m [[440518484]]
-. . . . [32m√[0m [[]]
 . . . . [32m√[0m [[0]]
 . . . . [31m×[0m [[220259242]]
-. . . . . [32m√[0m [[]]
 . . . . . [31m×[0m [[110129621]]
-. . . . . . [32m√[0m [[]]
 . . . . . . [31m×[0m [[55064811]]
-. . . . . . . [32m√[0m [[]]
 . . . . . . . [32m√[0m [[27532406]]
 . . . . . . . [32m√[0m [[41298609]]
 . . . . . . . [32m√[0m [[48181710]]
 . . . . . . . [32m√[0m [[51623261]]
 . . . . . . . [31m×[0m [[53344036]]
-. . . . . . . . [32m√[0m [[]]
 . . . . . . . . [32m√[0m [[52483649]]
 . . . . . . . . [32m√[0m [[52913843]]
 . . . . . . . . [32m√[0m [[53128940]]
 . . . . . . . . [31m×[0m [[53236488]]
-. . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . [32m√[0m [[53182714]]
 . . . . . . . . . [32m√[0m [[53209601]]
 . . . . . . . . . [31m×[0m [[53223045]]
-. . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . [32m√[0m [[53216323]]
 . . . . . . . . . . [32m√[0m [[53219684]]
 . . . . . . . . . . [31m×[0m [[53221365]]
-. . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . [31m×[0m [[53220525]]
-. . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . [31m×[0m [[53220105]]
-. . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . [32m√[0m [[53219895]]
 . . . . . . . . . . . . . [31m×[0m [[53220000]]
-. . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . [31m×[0m [[53219948]]
-. . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . [31m×[0m [[53219922]]
-. . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . [31m×[0m [[53219909]]
-. . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . [31m×[0m [[53219902]]
-. . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . [31m×[0m [[53219899]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [[53219897]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[53219898]]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [[53219898]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]]
 `;
 
 exports[`NoRegression > base64String 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:3:5:5", endOnFailure: true }
+{ seed: 42, path: "2:3:3:0", endOnFailure: true }
 Counterexample: ["AA=="]
 Shrunk 3 time(s)
 
@@ -1499,19 +1238,11 @@ Execution summary:
 . [32m√[0m ["rFx="]
 . [32m√[0m ["9rFx"]
 . [31m×[0m ["AW9rFx=="]
-. . [32m√[0m ["rFx="]
-. . [32m√[0m ["9rFx"]
 . . [32m√[0m [""]
 . . [32m√[0m ["ArFx"]
 . . [32m√[0m ["9rFx"]
 . . [31m×[0m ["AA9rFx=="]
-. . . [32m√[0m ["rFx="]
-. . . [32m√[0m ["9rFx"]
-. . . [32m√[0m [""]
-. . . [32m√[0m ["ArFx"]
-. . . [32m√[0m ["9rFx"]
 . . . [31m×[0m ["AA=="]
-. . . . [32m√[0m [""]
 . . . . [32m√[0m [""]]
 `;
 
@@ -2071,7 +1802,7 @@ Execution summary:
 
 exports[`NoRegression > bigInt64Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:3:1:2:2:2:1:1:1:4:1:2:2:1:1:1:1:1:1:1:2:1:2:2:1:1:1:1:1:1:1:1:1:2:10:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:2:0:1:1:1:0:0:0:3:0:1:1:0:0:0:0:0:0:0:1:0:1:1:0:0:0:0:0:0:0:0:0:1:9:0", endOnFailure: true }
 Counterexample: [BigInt64Array.from([4164375494697153299n])]
 Shrunk 38 time(s)
 
@@ -2082,87 +1813,53 @@ Execution summary:
 . [31m×[0m [BigInt64Array.from([-3138618588421343269n,-3164923987115351210n,1912746360432918456n,7152216477365493069n])]
 . . [31m×[0m [BigInt64Array.from([1912746360432918456n,7152216477365493069n])]
 . . . [31m×[0m [BigInt64Array.from([7152216477365493069n])]
-. . . . [32m√[0m [BigInt64Array.from([])]
 . . . . [32m√[0m [BigInt64Array.from([0n])]
 . . . . [32m√[0m [BigInt64Array.from([3576108238682746535n])]
 . . . . [31m×[0m [BigInt64Array.from([5364162358024119802n])]
-. . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . [31m×[0m [BigInt64Array.from([4470135298353433169n])]
-. . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . [32m√[0m [BigInt64Array.from([4023121768518089852n])]
 . . . . . . [31m×[0m [BigInt64Array.from([4246628533435761511n])]
-. . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . [32m√[0m [BigInt64Array.from([4134875150976925682n])]
 . . . . . . . [31m×[0m [BigInt64Array.from([4190751842206343597n])]
-. . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . [32m√[0m [BigInt64Array.from([4162813496591634640n])]
 . . . . . . . . [31m×[0m [BigInt64Array.from([4176782669398989119n])]
-. . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . [31m×[0m [BigInt64Array.from([4169798082995311880n])]
-. . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . [31m×[0m [BigInt64Array.from([4166305789793473260n])]
-. . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164559643192553950n])]
-. . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4163686569892094295n])]
 . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164123106542324123n])]
 . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164341374867439037n])]
 . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164450509029996494n])]
-. . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164395941948717766n])]
-. . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164368658408078402n])]
 . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164382300178398084n])]
-. . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375479293238243n])]
 . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164378889735818164n])]
-. . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164377184514528204n])]
-. . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164376331903883224n])]
-. . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375905598560734n])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375692445899489n])]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375585869568866n])]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375532581403555n])]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375505937320899n])]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375492615279571n])]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375499276300235n])]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375495945789903n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494280534737n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375495113162320n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494696848529n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494905005425n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494800926977n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494748887753n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494722868141n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494709858335n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494703353432n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494700100981n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494698474755n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494697661642n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494697255086n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697051808n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494697153447n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697102628n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697128038n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697140743n])]
@@ -2173,19 +1870,18 @@ Execution summary:
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153050n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153249n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494697153348n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigInt64Array.from([4164375494697153299n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153274n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153287n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153293n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153296n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153298n])]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([4164375494697153298n])]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigInt64Array.from([])]]
 `;
 
 exports[`NoRegression > bigUint64Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:1:1:1:2:1:2:2:1:1:1:2:1:1:2:1:1:2:3:1:1:2:3:1:1:3:3:1:1:2:2:1:1:3:1:1:1:1:4:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:0:0:0:1:0:1:1:0:0:0:1:0:0:1:0:0:1:2:0:0:1:2:0:0:2:2:0:0:1:1:0:0:2:0:0:0:0:3:0", endOnFailure: true }
 Counterexample: [BigUint64Array.from([148057437989876990n])]
 Shrunk 45 time(s)
 
@@ -2196,115 +1892,73 @@ Execution summary:
 . [31m×[0m [BigUint64Array.from([6084753448433432539n,6058448049739424598n,11136118397287694264n,16375588514220268877n])]
 . . [31m×[0m [BigUint64Array.from([11136118397287694264n,16375588514220268877n])]
 . . . [31m×[0m [BigUint64Array.from([16375588514220268877n])]
-. . . . [32m√[0m [BigUint64Array.from([])]
 . . . . [32m√[0m [BigUint64Array.from([0n])]
 . . . . [31m×[0m [BigUint64Array.from([8187794257110134439n])]
-. . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . [31m×[0m [BigUint64Array.from([4093897128555067220n])]
-. . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . [31m×[0m [BigUint64Array.from([2046948564277533610n])]
-. . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . [31m×[0m [BigUint64Array.from([1023474282138766805n])]
-. . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . [31m×[0m [BigUint64Array.from([511737141069383403n])]
-. . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . [31m×[0m [BigUint64Array.from([255868570534691702n])]
-. . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . [32m√[0m [BigUint64Array.from([127934285267345851n])]
 . . . . . . . . . . [31m×[0m [BigUint64Array.from([191901427901018777n])]
-. . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . [31m×[0m [BigUint64Array.from([159917856584182314n])]
-. . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([143926070925764083n])]
 . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([151921963754973199n])]
-. . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([147924017340368641n])]
 . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([149922990547670920n])]
-. . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148923503944019781n])]
-. . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148423760642194211n])]
-. . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148173888991281426n])]
-. . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148048953165825034n])]
 . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148111421078553230n])]
-. . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148080187122189132n])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148064570144007083n])]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148056761654916059n])]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148060665899461571n])]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148058713777188815n])]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057737716052437n])]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057249685484248n])]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057493700768343n])]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057371693126296n])]
 . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057432696947320n])]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057463198857832n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057447947902576n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057440322424948n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057436509686134n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057438416055541n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437462870838n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437939463190n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057438177759366n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057438058611278n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437999037234n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437969250212n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437984143723n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437991590479n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437987867101n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989728790n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437990659635n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437990194213n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989961502n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989845146n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989903324n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989874235n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989888780n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989881508n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989877872n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876054n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876963n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989877418n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989877191n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989877077n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989877020n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989876992n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876978n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876985n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876989n])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989876991n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [BigUint64Array.from([148057437989876990n])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876989n])]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([148057437989876989n])]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [BigUint64Array.from([])]]
 `;
 
 exports[`NoRegression > chainUntil 1`] = `
@@ -2628,7 +2282,7 @@ Execution summary:
 
 exports[`NoRegression > dictionary 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:1:1:3:1:1:3:1:1:1:1:1:1:2:3:5:7:7", endOnFailure: true }
+{ seed: 42, path: "1:1:1:0:2:0:0:2:0:0:0:0:0:0:1:2:4:6:7", endOnFailure: true }
 Counterexample: [{"":548742166}]
 Shrunk 18 time(s)
 
@@ -2639,46 +2293,31 @@ Execution summary:
 . [31m×[0m [{__proto__:null,"K":214695477,"B":1003253505,"ka":504691806,"ZhW":31493298}]
 . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . [31m×[0m [{__proto__:null,"B":1003253505,"ka":504691806,"ZhW":31493298}]
-. . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . [31m×[0m [{__proto__:null,"":1003253505,"ka":504691806,"ZhW":31493298}]
-. . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . [32m√[0m [{__proto__:null,"":0,"ka":504691806,"ZhW":31493298}]
 . . . . [32m√[0m [{__proto__:null,"":501626753,"ka":504691806,"ZhW":31493298}]
 . . . . [31m×[0m [{__proto__:null,"":752440129,"ka":504691806,"ZhW":31493298}]
-. . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . [31m×[0m [{__proto__:null,"":627033441,"ka":504691806,"ZhW":31493298}]
-. . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . [31m×[0m [{__proto__:null,"":564330097,"ka":504691806,"ZhW":31493298}]
-. . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . [32m√[0m [{__proto__:null,"":532978425,"ka":504691806,"ZhW":31493298}]
 . . . . . . . [32m√[0m [{__proto__:null,"":548654261,"ka":504691806,"ZhW":31493298}]
 . . . . . . . [31m×[0m [{__proto__:null,"":556492179,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . [31m×[0m [{__proto__:null,"":552573220,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . [31m×[0m [{__proto__:null,"":550613741,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . [31m×[0m [{__proto__:null,"":549634001,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . [31m×[0m [{__proto__:null,"":549144131,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . [31m×[0m [{__proto__:null,"":548899196,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . [31m×[0m [{__proto__:null,"":548776729,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548715495,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . [31m×[0m [{__proto__:null,"":548746112,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548730804,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548738458,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . [31m×[0m [{__proto__:null,"":548742285,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548740372,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548741329,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548741807,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548742046,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . [31m×[0m [{__proto__:null,"":548742166,"ka":504691806,"ZhW":31493298}]
-. . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548742106,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548742136,"ka":504691806,"ZhW":31493298}]
 . . . . . . . . . . . . . . . . . [32m√[0m [{__proto__:null,"":548742151,"ka":504691806,"ZhW":31493298}]
@@ -2705,7 +2344,7 @@ Execution summary:
 
 exports[`NoRegression > domain 1`] = `
 [Error: Property failed after 5 tests
-{ seed: 42, path: "4:0:3:0:0:1:2:1:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "4:0:3:0:0:0:1:1:0:0:0:0", endOnFailure: true }
 Counterexample: ["aa.aa"]
 Shrunk 11 time(s)
 
@@ -2722,10 +2361,8 @@ Execution summary:
 . . [31m×[0m ["aotccbcalm.xsx"]
 . . . [31m×[0m ["atccbcalm.xsx"]
 . . . . [31m×[0m ["accbcalm.xsx"]
-. . . . . [32m√[0m ["acbcalm.xsx"]
 . . . . . [31m×[0m ["aacbcalm.xsx"]
 . . . . . . [32m√[0m ["acalm.xsx"]
-. . . . . . [32m√[0m ["acbcalm.xsx"]
 . . . . . . [31m×[0m ["aam.xsx"]
 . . . . . . . [32m√[0m ["am.xsx"]
 . . . . . . . [31m×[0m ["aaa.xsx"]
@@ -2853,7 +2490,7 @@ Execution summary:
 
 exports[`NoRegression > float32Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:1:1:2:1:1:1:1:1:1:2:1:3:1:2:1:1:1:1:1:1:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:0:0:1:0:0:0:0:0:0:1:0:2:0:1:0:0:0:0:0:0:0", endOnFailure: true }
 Counterexample: [Float32Array.from([9.87484798330909e-39])]
 Shrunk 27 time(s)
 
@@ -2864,67 +2501,43 @@ Execution summary:
 . [31m×[0m [Float32Array.from([9.268429938637068e+24,-3.164997508520173e-8,-2.1745900696991638e-30,8.014495475465287e-23])]
 . . [31m×[0m [Float32Array.from([-2.1745900696991638e-30,8.014495475465287e-23])]
 . . . [31m×[0m [Float32Array.from([8.014495475465287e-23])]
-. . . . [32m√[0m [Float32Array.from([])]
 . . . . [32m√[0m [Float32Array.from([0])]
 . . . . [31m×[0m [Float32Array.from([6.929936985385703e-31])]
-. . . . . [32m√[0m [Float32Array.from([])]
 . . . . . [31m×[0m [Float32Array.from([6.637110297540748e-35])]
-. . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . [31m×[0m [Float32Array.from([6.354203356815929e-37])]
-. . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . [31m×[0m [Float32Array.from([6.322366079914224e-38])]
-. . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . [31m×[0m [Float32Array.from([1.9657901108115655e-38])]
-. . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . [32m√[0m [Float32Array.from([9.82895125470706e-39])]
 . . . . . . . . . [31m×[0m [Float32Array.from([1.474342688206059e-38])]
-. . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . [31m×[0m [Float32Array.from([1.2286189769033056e-38])]
-. . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . [31m×[0m [Float32Array.from([1.1057570511870058e-38])]
-. . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . [31m×[0m [Float32Array.from([1.0443260883288559e-38])]
-. . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . [31m×[0m [Float32Array.from([1.0136106068997809e-38])]
-. . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.982529362501666e-39])]
-. . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.905741009253595e-39])]
-. . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([9.86734683262956e-39])]
 . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.88654462159081e-39])]
-. . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.876945727110184e-39])]
-. . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([9.872146279869872e-39])]
 . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([9.87454670413926e-39])]
 . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.875746215624722e-39])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.875146459881991e-39])]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([9.874846582010626e-39])]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.874996520946309e-39])]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.8749222521277e-39])]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.874884417069163e-39])]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.874866200189126e-39])]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.874856391099876e-39])]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.874852187204483e-39])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.874849384607555e-39])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float32Array.from([9.87484798330909e-39])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([9.874846582010626e-39])]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([9.874846582010626e-39])]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float32Array.from([])]]
 `;
 
 exports[`NoRegression > float64Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:2:1:1:1:2:1:1:1:2:1:1:1:1:2:1:1:3:1:1:1:1:1:2:3:1:1:1:1:2:1:2:1:1:4:2:4:2:2:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:1:0:0:0:1:0:0:0:1:0:0:0:0:1:0:0:2:0:0:0:0:0:1:2:0:0:0:0:1:0:1:0:0:3:1:3:1:1:0", endOnFailure: true }
 Counterexample: [Float64Array.from([8.584968169854399e-278])]
 Shrunk 45 time(s)
 
@@ -2935,113 +2548,71 @@ Execution summary:
 . [31m×[0m [Float64Array.from([-3.4990492030883615e-99,-2.053261919760072e-97,1.653214593993105e-180,2.683636432743499e+170])]
 . . [31m×[0m [Float64Array.from([1.653214593993105e-180,2.683636432743499e+170])]
 . . . [31m×[0m [Float64Array.from([2.683636432743499e+170])]
-. . . . [32m√[0m [Float64Array.from([])]
 . . . . [32m√[0m [Float64Array.from([0])]
 . . . . [31m×[0m [Float64Array.from([1.8030694833441652e-69])]
-. . . . . [32m√[0m [Float64Array.from([])]
 . . . . . [31m×[0m [Float64Array.from([4.588551139951744e-189])]
-. . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . [31m×[0m [Float64Array.from([7.324907177868396e-249])]
-. . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . [32m√[0m [Float64Array.from([9.304103172354145e-279])]
 . . . . . . . [31m×[0m [Float64Array.from([7.856616671255771e-264])]
-. . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . [31m×[0m [Float64Array.from([2.7193715290549937e-271])]
-. . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . [31m×[0m [Float64Array.from([5.009408492166722e-275])]
-. . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . [31m×[0m [Float64Array.from([6.890913399658579e-277])]
-. . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . [32m√[0m [Float64Array.from([8.02846214372827e-278])]
 . . . . . . . . . . . [31m×[0m [Float64Array.from([2.2283336317879087e-277])]
-. . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . [31m×[0m [Float64Array.from([1.352889787809022e-277])]
-. . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . [31m×[0m [Float64Array.from([1.0217071753675486e-277])]
-. . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([9.122766948701878e-278])]
-. . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.575614546215074e-278])]
 . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.849190747458477e-278])]
-. . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.712402646836776e-278])]
-. . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.644008596525926e-278])]
-. . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.609811571370501e-278])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.592713058792788e-278])]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584163802503932e-278])]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.588438430648361e-278])]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.586301116576147e-278])]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.58523245954004e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584698131021987e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584965295281013e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.585098877410527e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.585032086345771e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584998690813392e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584981993047203e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584973644164108e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584969469722561e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584967382501787e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968426112174e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584967904306981e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968165209578e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968295660877e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968230435227e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968197822403e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.58496818151599e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968173362784e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169286182e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968171324484e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968170305333e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169795758e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968170050545e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968169923152e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968169859455e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169827607e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169843531e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169851494e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968169855475e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169853484e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.58496816985448e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169853983e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169854232e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169854356e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968169854419e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169854387e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968169854404e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169854396e-278])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.5849681698544e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [Float64Array.from([8.584968169854399e-278])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169854397e-278])]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([8.584968169854397e-278])]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [Float64Array.from([])]]
 `;
 
 exports[`NoRegression > func 1`] = `
@@ -3292,7 +2863,7 @@ Execution summary:
 
 exports[`NoRegression > int8Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0", endOnFailure: true }
 Counterexample: [Int8Array.from([-11])]
 Shrunk 5 time(s)
 
@@ -3303,20 +2874,18 @@ Execution summary:
 . [31m×[0m [Int8Array.from([-44,-4,8,-44])]
 . . [31m×[0m [Int8Array.from([8,-44])]
 . . . [31m×[0m [Int8Array.from([-44])]
-. . . . [32m√[0m [Int8Array.from([])]
 . . . . [32m√[0m [Int8Array.from([0])]
 . . . . [31m×[0m [Int8Array.from([-22])]
-. . . . . [32m√[0m [Int8Array.from([])]
 . . . . . [31m×[0m [Int8Array.from([-11])]
-. . . . . . [32m√[0m [Int8Array.from([])]
 . . . . . . [32m√[0m [Int8Array.from([-6])]
 . . . . . . [32m√[0m [Int8Array.from([-9])]
-. . . . . . [32m√[0m [Int8Array.from([-10])]]
+. . . . . . [32m√[0m [Int8Array.from([-10])]
+. . . . . . [32m√[0m [Int8Array.from([])]]
 `;
 
 exports[`NoRegression > int16Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:2:3:2:7", endOnFailure: true }
+{ seed: 42, path: "1:1:0:2:2:1:6", endOnFailure: true }
 Counterexample: [Int16Array.from([2110])]
 Shrunk 6 time(s)
 
@@ -3329,14 +2898,11 @@ Execution summary:
 . . . [32m√[0m [Int16Array.from([18260])]
 . . . [32m√[0m [Int16Array.from([0,18260])]
 . . . [31m×[0m [Int16Array.from([2500,18260])]
-. . . . [32m√[0m [Int16Array.from([18260])]
 . . . . [32m√[0m [Int16Array.from([1250,18260])]
 . . . . [32m√[0m [Int16Array.from([1875,18260])]
 . . . . [31m×[0m [Int16Array.from([2188,18260])]
-. . . . . [32m√[0m [Int16Array.from([18260])]
 . . . . . [32m√[0m [Int16Array.from([2032,18260])]
 . . . . . [31m×[0m [Int16Array.from([2110,18260])]
-. . . . . . [32m√[0m [Int16Array.from([18260])]
 . . . . . . [32m√[0m [Int16Array.from([2071,18260])]
 . . . . . . [32m√[0m [Int16Array.from([2091,18260])]
 . . . . . . [32m√[0m [Int16Array.from([2101,18260])]
@@ -3355,7 +2921,7 @@ Execution summary:
 
 exports[`NoRegression > int32Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:5:4:3:3:1:1:2:1:1:1:1:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:4:3:2:2:0:0:1:0:0:0:0:0", endOnFailure: true }
 Counterexample: [Int32Array.from([53219899])]
 Shrunk 18 time(s)
 
@@ -3366,52 +2932,37 @@ Execution summary:
 . [31m×[0m [Int32Array.from([1752520020,-864546692,-246443128,440518484])]
 . . [31m×[0m [Int32Array.from([-246443128,440518484])]
 . . . [31m×[0m [Int32Array.from([440518484])]
-. . . . [32m√[0m [Int32Array.from([])]
 . . . . [32m√[0m [Int32Array.from([0])]
 . . . . [31m×[0m [Int32Array.from([220259242])]
-. . . . . [32m√[0m [Int32Array.from([])]
 . . . . . [31m×[0m [Int32Array.from([110129621])]
-. . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . [31m×[0m [Int32Array.from([55064811])]
-. . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . [32m√[0m [Int32Array.from([27532406])]
 . . . . . . . [32m√[0m [Int32Array.from([41298609])]
 . . . . . . . [32m√[0m [Int32Array.from([48181710])]
 . . . . . . . [32m√[0m [Int32Array.from([51623261])]
 . . . . . . . [31m×[0m [Int32Array.from([53344036])]
-. . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . [32m√[0m [Int32Array.from([52483649])]
 . . . . . . . . [32m√[0m [Int32Array.from([52913843])]
 . . . . . . . . [32m√[0m [Int32Array.from([53128940])]
 . . . . . . . . [31m×[0m [Int32Array.from([53236488])]
-. . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . [32m√[0m [Int32Array.from([53182714])]
 . . . . . . . . . [32m√[0m [Int32Array.from([53209601])]
 . . . . . . . . . [31m×[0m [Int32Array.from([53223045])]
-. . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . [32m√[0m [Int32Array.from([53216323])]
 . . . . . . . . . . [32m√[0m [Int32Array.from([53219684])]
 . . . . . . . . . . [31m×[0m [Int32Array.from([53221365])]
-. . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . [31m×[0m [Int32Array.from([53220525])]
-. . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . [31m×[0m [Int32Array.from([53220105])]
-. . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . [32m√[0m [Int32Array.from([53219895])]
 . . . . . . . . . . . . . [31m×[0m [Int32Array.from([53220000])]
-. . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . . [31m×[0m [Int32Array.from([53219948])]
-. . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . . . [31m×[0m [Int32Array.from([53219922])]
-. . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . . . . [31m×[0m [Int32Array.from([53219909])]
-. . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . . . . . [31m×[0m [Int32Array.from([53219902])]
-. . . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . . . . . . [31m×[0m [Int32Array.from([53219899])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([53219897])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([53219898])]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([53219898])]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [Int32Array.from([])]]
 `;
 
 exports[`NoRegression > integer 1`] = `
@@ -3577,14 +3128,14 @@ Execution summary:
 . [32m√[0m ["[\\"Y;mRs\\"]"]
 . [32m√[0m ["[\\"[;mRs\\"]"]
 . [31m×[0m ["[\\"\\\\\\\\\\"]"]
-. . [32m√[0m ["[]"]
 . . [32m√[0m ["[\\"\\"]"]
 . . [32m√[0m ["[\\" \\"]"]
 . . [32m√[0m ["[\\">\\"]"]
 . . [32m√[0m ["[\\"M\\"]"]
 . . [32m√[0m ["[\\"U\\"]"]
 . . [32m√[0m ["[\\"Y\\"]"]
-. . [32m√[0m ["[\\"[\\"]"]]
+. . [32m√[0m ["[\\"[\\"]"]
+. . [32m√[0m ["[]"]]
 `;
 
 exports[`NoRegression > jsonValue 1`] = `
@@ -3606,14 +3157,14 @@ Execution summary:
 . [32m√[0m [["Y;mRs"]]
 . [32m√[0m [["[;mRs"]]
 . [31m×[0m [["\\\\"]]
-. . [32m√[0m [[]]
 . . [32m√[0m [[""]]
 . . [32m√[0m [[" "]]
 . . [32m√[0m [[">"]]
 . . [32m√[0m [["M"]]
 . . [32m√[0m [["U"]]
 . . [32m√[0m [["Y"]]
-. . [32m√[0m [["["]]]
+. . [32m√[0m [["["]]
+. . [32m√[0m [[]]]
 `;
 
 exports[`NoRegression > letrec (oneof:depthSize) 1`] = `
@@ -3947,7 +3498,7 @@ Execution summary:
 
 exports[`NoRegression > mixedCase(string(constantFrom)) 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:6:2", endOnFailure: true }
+{ seed: 42, path: "2:5:1", endOnFailure: true }
 Counterexample: ["aa"]
 Shrunk 2 time(s)
 
@@ -3960,12 +3511,9 @@ Execution summary:
 . [32m√[0m ["aACBC"]
 . [32m√[0m ["A"]
 . [32m√[0m ["ACBC"]
-. [32m√[0m ["aACBC"]
 . [31m×[0m ["AA"]
 . . [32m√[0m ["A"]
-. . [32m√[0m ["A"]
 . . [31m×[0m ["aa"]
-. . . [32m√[0m ["a"]
 . . . [32m√[0m ["a"]]
 `;
 
@@ -4013,7 +3561,7 @@ Execution summary:
 
 exports[`NoRegression > object 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:1:2:2:2:1:1:1:1:1:1:1:1:1:1:2:2:1:1:1:1:1:1:1:1:1:1:1:2:1:1:11:1:1:1:2:1:2:2:1:2:2:2", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:0:1:1:1:0:0:0:0:0:0:0:0:0:0:1:1:0:0:0:0:0:0:0:0:0:0:0:1:0:0:10:0:0:0:1:0:1:1:0:1:1:1", endOnFailure: true }
 Counterexample: [{"":-2.83540382109899e-141}]
 Shrunk 45 time(s)
 
@@ -4024,73 +3572,42 @@ Execution summary:
 . [31m×[0m [{"2OVmF4,i":"'LDrI^b","f":{},"B.gE":false,"+/'L)":-5.113072940524435e+227}]
 . . [31m×[0m [{"B.gE":false,"+/'L)":-5.113072940524435e+227}]
 . . . [31m×[0m [{"+/'L)":-5.113072940524435e+227}]
-. . . . [32m√[0m [{}]
 . . . . [31m×[0m [{"":-5.113072940524435e+227}]
-. . . . . [32m√[0m [{}]
 . . . . . [32m√[0m [{"":0}]
 . . . . . [31m×[0m [{"":-7.688879253502177e-41}]
-. . . . . . [32m√[0m [{}]
 . . . . . . [32m√[0m [{"":-9.285376964829543e-175}]
 . . . . . . [31m×[0m [{"":-8.555891465694956e-108}]
-. . . . . . . [32m√[0m [{}]
 . . . . . . . [32m√[0m [{"":-2.746341262451519e-141}]
 . . . . . . . [31m×[0m [{"":-1.561149596017011e-124}]
-. . . . . . . . [32m√[0m [{}]
 . . . . . . . . [31m×[0m [{"":-6.511957059381494e-133}]
-. . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . [31m×[0m [{"":-4.1870531413740766e-137}]
-. . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . [31m×[0m [{"":-3.354131350779621e-139}]
-. . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . [31m×[0m [{"":-3.1948685992178706e-140}]
-. . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . [31m×[0m [{"":-9.364097365992252e-141}]
-. . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . [31m×[0m [{"":-5.02628014998302e-141}]
-. . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . [31m×[0m [{"":-3.8863107062172693e-141}]
-. . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . [31m×[0m [{"":-3.3163259843343944e-141}]
-. . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . [31m×[0m [{"":-3.0313336233929567e-141}]
-. . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.888837442922238e-141}]
-. . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8175893526868787e-141}]
 . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8532133978045585e-141}]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835401375245719e-141}]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.844307386525139e-141}]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.839854380885429e-141}]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.837627878065574e-141}]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8365146266556465e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8359580009506827e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.835679688098201e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.83554053167196e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.83547095345884e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354361643522796e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354187697989995e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354100725223595e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354057238840395e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403549564879e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354046367244596e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354040931446694e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354038213547743e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403685459827e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403753407301e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354037873810376e-141}]
@@ -4102,36 +3619,25 @@ Execution summary:
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403820823935e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354038210893547e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.835403821222065e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.83540382115571e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354038211225327e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354038211059437e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403821097649e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.835403821101797e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.835403821099723e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354038210986864e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.835403821099205e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354038210989456e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354038210990756e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.835403821099011e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403821098978e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354038210989946e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354038210989864e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.8354038210989905e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.835403821098989e-141}]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [{"":-2.83540382109899e-141}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354038210989893e-141}]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{"":-2.8354038210989893e-141}]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [{}]]
 `;
 
 exports[`NoRegression > oneof 1`] = `
@@ -4332,7 +3838,7 @@ Execution summary:
 
 exports[`NoRegression > sparseArray 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:1:3:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:3:3:3", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:0:2:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:2:2:3", endOnFailure: true }
 Counterexample: [[,11]]
 Shrunk 36 time(s)
 
@@ -4343,114 +3849,82 @@ Execution summary:
 . [31m×[0m [[,,,,,,,,,1034110033,,,,,,,,,,,,,,2047925581,1057390520,,,,7087106]]
 . . [31m×[0m [[,,,,,,,,,1034110033,,,,,,,,,,,,,,,,,,,7087106]]
 . . . [31m×[0m [[,,,,,,,,,1034110033,,,,,,,,,,,,,,,,]]
-. . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . [32m√[0m [[1034110033,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . [31m×[0m [[,,,,,1034110033,,,,,,,,,,,,,,,,,,,,]]
-. . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . [31m×[0m [[,,,1034110033,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . [31m×[0m [[,,1034110033,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . [31m×[0m [[,1034110033,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . [32m√[0m [[1034110033,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . [32m√[0m [[,0,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . [31m×[0m [[,517055017,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . [32m√[0m [[517055017,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . [31m×[0m [[,258527509,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . [32m√[0m [[258527509,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . [31m×[0m [[,129263755,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . [32m√[0m [[129263755,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . [31m×[0m [[,64631878,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . [32m√[0m [[64631878,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . [31m×[0m [[,32315939,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . [32m√[0m [[32315939,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . [31m×[0m [[,16157970,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . [32m√[0m [[16157970,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . [31m×[0m [[,8078985,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . [32m√[0m [[8078985,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . [31m×[0m [[,4039493,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . [32m√[0m [[4039493,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . [31m×[0m [[,2019747,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . [32m√[0m [[2019747,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . [31m×[0m [[,1009874,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . [32m√[0m [[1009874,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . [31m×[0m [[,504937,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [[504937,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [[,252469,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . [32m√[0m [[252469,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,126235,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[126235,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,63118,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[63118,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,31559,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[31559,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,15780,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[15780,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,7890,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[7890,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,3945,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[3945,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,1973,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[1973,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,987,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[987,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,494,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[494,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,247,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[247,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,124,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[124,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,62,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[62,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,31,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[31,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,16,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[16,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,8,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,12,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[12,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,11,,,,,,,,,,,,,,,,,,,,,,,,]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[11,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10,,,,,,,,,,,,,,,,,,,,,,,,]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,,,,,,,,,,,,,,,,,,,,,,,,,]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,11]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[11]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10]]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]]
 `;
 
 exports[`NoRegression > sparseArray({noTrailingHole:true}) 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:1:3:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:2:3:3", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:0:2:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:2:2", endOnFailure: true }
 Counterexample: [[,11]]
 Shrunk 35 time(s)
 
@@ -4461,105 +3935,73 @@ Execution summary:
 . [31m×[0m [[,,,,,,,,,1034110033,,,,,,,,,,,,,,2047925581,1057390520,,,,7087106]]
 . . [31m×[0m [[,,,,,,,,,1034110033,,,,,,,,,,,,,,,,,,,7087106]]
 . . . [31m×[0m [[,,,,,,,,,1034110033]]
-. . . . [32m√[0m [[]]
 . . . . [32m√[0m [[1034110033]]
 . . . . [31m×[0m [[,,,,,1034110033]]
-. . . . . [32m√[0m [[]]
 . . . . . [31m×[0m [[,,,1034110033]]
-. . . . . . [32m√[0m [[]]
 . . . . . . [31m×[0m [[,,1034110033]]
-. . . . . . . [32m√[0m [[]]
 . . . . . . . [31m×[0m [[,1034110033]]
-. . . . . . . . [32m√[0m [[]]
 . . . . . . . . [32m√[0m [[1034110033]]
 . . . . . . . . [32m√[0m [[,0]]
 . . . . . . . . [31m×[0m [[,517055017]]
-. . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . [32m√[0m [[517055017]]
 . . . . . . . . . [31m×[0m [[,258527509]]
-. . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . [32m√[0m [[258527509]]
 . . . . . . . . . . [31m×[0m [[,129263755]]
-. . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . [32m√[0m [[129263755]]
 . . . . . . . . . . . [31m×[0m [[,64631878]]
-. . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . [32m√[0m [[64631878]]
 . . . . . . . . . . . . [31m×[0m [[,32315939]]
-. . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . [32m√[0m [[32315939]]
 . . . . . . . . . . . . . [31m×[0m [[,16157970]]
-. . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . [32m√[0m [[16157970]]
 . . . . . . . . . . . . . . [31m×[0m [[,8078985]]
-. . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . [32m√[0m [[8078985]]
 . . . . . . . . . . . . . . . [31m×[0m [[,4039493]]
-. . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . [32m√[0m [[4039493]]
 . . . . . . . . . . . . . . . . [31m×[0m [[,2019747]]
-. . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . [32m√[0m [[2019747]]
 . . . . . . . . . . . . . . . . . [31m×[0m [[,1009874]]
-. . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . [32m√[0m [[1009874]]
 . . . . . . . . . . . . . . . . . . [31m×[0m [[,504937]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [[504937]]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [[,252469]]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . [32m√[0m [[252469]]
 . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,126235]]
-. . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[126235]]
 . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,63118]]
-. . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[63118]]
 . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,31559]]
-. . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[31559]]
 . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,15780]]
-. . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[15780]]
 . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,7890]]
-. . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[7890]]
 . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,3945]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[3945]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,1973]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[1973]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,987]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[987]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,494]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[494]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,247]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[247]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,124]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[124]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,62]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[62]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,31]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[31]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,16]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[16]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,8]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,12]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[12]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [31m×[0m [[,11]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[11]]
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10]]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[,10]]
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . [32m√[0m [[]]]
 `;
 
 exports[`NoRegression > string 1`] = `
@@ -4588,7 +4030,6 @@ Execution summary:
 . . [32m√[0m ["?C"]
 . . [32m√[0m ["AC"]
 . . [32m√[0m ["BC"]
-. . [32m√[0m ["C"]
 . . [32m√[0m ["C "]
 . . [32m√[0m ["C2"]
 . . [32m√[0m ["C;"]
@@ -4616,7 +4057,7 @@ Execution summary:
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `
 [Error: Property failed after 5 tests
-{ seed: 42, path: "4:0:0:1:0:12:0:8:3:0", endOnFailure: true }
+{ seed: 42, path: "4:0:0:1:0:11:6:0:2:0", endOnFailure: true }
 Counterexample: ["🐱😀00"]
 Shrunk 9 time(s)
 
@@ -4638,25 +4079,21 @@ Execution summary:
 . . . . . [32m√[0m ["🐱😀acbB"]
 . . . . . [32m√[0m ["🐱😀bcbB"]
 . . . . . [32m√[0m ["🐱😀cB"]
-. . . . . [32m√[0m ["🐱😀cbB"]
 . . . . . [32m√[0m ["🐱😀c0bB"]
 . . . . . [32m√[0m ["🐱😀c9bB"]
 . . . . . [32m√[0m ["🐱😀cEbB"]
 . . . . . [32m√[0m ["🐱😀cabB"]
 . . . . . [31m×[0m ["🐱😀cbbB"]
-. . . . . . [31m×[0m ["🐱😀bbB"]
-. . . . . . . [32m√[0m ["🐱😀bB"]
-. . . . . . . [32m√[0m ["🐱😀abB"]
-. . . . . . . [32m√[0m ["🐱😀bB"]
-. . . . . . . [32m√[0m ["🐱😀b0B"]
-. . . . . . . [32m√[0m ["🐱😀b9B"]
-. . . . . . . [32m√[0m ["🐱😀bDB"]
-. . . . . . . [32m√[0m ["🐱😀bFB"]
-. . . . . . . [32m√[0m ["🐱😀baB"]
+. . . . . . [32m√[0m ["🐱😀cabB"]
+. . . . . . [32m√[0m ["🐱😀cb0B"]
+. . . . . . [32m√[0m ["🐱😀cb9B"]
+. . . . . . [32m√[0m ["🐱😀cbDB"]
+. . . . . . [32m√[0m ["🐱😀cbFB"]
+. . . . . . [32m√[0m ["🐱😀cbaB"]
+. . . . . . [31m×[0m ["🐱😀cbb0"]
 . . . . . . . [31m×[0m ["🐱😀bb0"]
 . . . . . . . . [32m√[0m ["🐱😀b0"]
 . . . . . . . . [32m√[0m ["🐱😀ab0"]
-. . . . . . . . [32m√[0m ["🐱😀b0"]
 . . . . . . . . [31m×[0m ["🐱😀b00"]
 . . . . . . . . . [31m×[0m ["🐱😀00"]
 . . . . . . . . . . [32m√[0m ["🐱😀0"]]
@@ -4833,7 +4270,7 @@ Execution summary:
 
 exports[`NoRegression > uint8Array 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:7:2:3:3", endOnFailure: true }
+{ seed: 42, path: "2:7:0:1:1", endOnFailure: true }
 Counterexample: [Uint8Array.from([110])]
 Shrunk 4 time(s)
 
@@ -4849,15 +4286,9 @@ Execution summary:
 . [32m√[0m [Uint8Array.from([92,86,61,171,69,241])]
 . [32m√[0m [Uint8Array.from([107,86,61,171,69,241])]
 . [31m×[0m [Uint8Array.from([115,86,61,171,69,241])]
-. . [32m√[0m [Uint8Array.from([171,69,241])]
-. . [32m√[0m [Uint8Array.from([86,61,171,69,241])]
 . . [31m×[0m [Uint8Array.from([111,86,61,171,69,241])]
-. . . [32m√[0m [Uint8Array.from([171,69,241])]
-. . . [32m√[0m [Uint8Array.from([86,61,171,69,241])]
 . . . [32m√[0m [Uint8Array.from([109,86,61,171,69,241])]
 . . . [31m×[0m [Uint8Array.from([110,86,61,171,69,241])]
-. . . . [32m√[0m [Uint8Array.from([171,69,241])]
-. . . . [32m√[0m [Uint8Array.from([86,61,171,69,241])]
 . . . . [32m√[0m [Uint8Array.from([109,86,61,171,69,241])]
 . . . . [31m×[0m [Uint8Array.from([110])]
 . . . . . [32m√[0m [Uint8Array.from([])]
@@ -4866,7 +4297,7 @@ Execution summary:
 
 exports[`NoRegression > uint8ClampedArray 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:7:2:3:3", endOnFailure: true }
+{ seed: 42, path: "2:7:0:1:1", endOnFailure: true }
 Counterexample: [Uint8ClampedArray.from([110])]
 Shrunk 4 time(s)
 
@@ -4882,15 +4313,9 @@ Execution summary:
 . [32m√[0m [Uint8ClampedArray.from([92,86,61,171,69,241])]
 . [32m√[0m [Uint8ClampedArray.from([107,86,61,171,69,241])]
 . [31m×[0m [Uint8ClampedArray.from([115,86,61,171,69,241])]
-. . [32m√[0m [Uint8ClampedArray.from([171,69,241])]
-. . [32m√[0m [Uint8ClampedArray.from([86,61,171,69,241])]
 . . [31m×[0m [Uint8ClampedArray.from([111,86,61,171,69,241])]
-. . . [32m√[0m [Uint8ClampedArray.from([171,69,241])]
-. . . [32m√[0m [Uint8ClampedArray.from([86,61,171,69,241])]
 . . . [32m√[0m [Uint8ClampedArray.from([109,86,61,171,69,241])]
 . . . [31m×[0m [Uint8ClampedArray.from([110,86,61,171,69,241])]
-. . . . [32m√[0m [Uint8ClampedArray.from([171,69,241])]
-. . . . [32m√[0m [Uint8ClampedArray.from([86,61,171,69,241])]
 . . . . [32m√[0m [Uint8ClampedArray.from([109,86,61,171,69,241])]
 . . . . [31m×[0m [Uint8ClampedArray.from([110])]
 . . . . . [32m√[0m [Uint8ClampedArray.from([])]
@@ -4899,7 +4324,7 @@ Execution summary:
 
 exports[`NoRegression > uint16Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:2:1:4:1:6:1:1:2", endOnFailure: true }
+{ seed: 42, path: "1:1:0:2:0:3:0:5:0:0:1", endOnFailure: true }
 Counterexample: [Uint16Array.from([8550])]
 Shrunk 10 time(s)
 
@@ -4912,27 +4337,20 @@ Execution summary:
 . . . [32m√[0m [Uint16Array.from([51028])]
 . . . [32m√[0m [Uint16Array.from([0,51028])]
 . . . [31m×[0m [Uint16Array.from([18884,51028])]
-. . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . [31m×[0m [Uint16Array.from([9442,51028])]
-. . . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . . [32m√[0m [Uint16Array.from([4721,51028])]
 . . . . . [32m√[0m [Uint16Array.from([7082,51028])]
 . . . . . [32m√[0m [Uint16Array.from([8262,51028])]
 . . . . . [31m×[0m [Uint16Array.from([8852,51028])]
-. . . . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . . . [31m×[0m [Uint16Array.from([8557,51028])]
-. . . . . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . . . . [32m√[0m [Uint16Array.from([8410,51028])]
 . . . . . . . [32m√[0m [Uint16Array.from([8484,51028])]
 . . . . . . . [32m√[0m [Uint16Array.from([8521,51028])]
 . . . . . . . [32m√[0m [Uint16Array.from([8539,51028])]
 . . . . . . . [32m√[0m [Uint16Array.from([8548,51028])]
 . . . . . . . [31m×[0m [Uint16Array.from([8553,51028])]
-. . . . . . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . . . . . [31m×[0m [Uint16Array.from([8551,51028])]
-. . . . . . . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . . . . . . [31m×[0m [Uint16Array.from([8550,51028])]
-. . . . . . . . . . [32m√[0m [Uint16Array.from([51028])]
 . . . . . . . . . . [32m√[0m [Uint16Array.from([8549,51028])]
 . . . . . . . . . . [31m×[0m [Uint16Array.from([8550])]
 . . . . . . . . . . . [32m√[0m [Uint16Array.from([])]
@@ -4941,7 +4359,7 @@ Execution summary:
 
 exports[`NoRegression > uint32Array 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:5:1:1:2:4:1:2:1:3:1:4:2:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:4:0:0:1:3:0:1:0:2:0:3:1:0", endOnFailure: true }
 Counterexample: [Uint32Array.from([305109899])]
 Shrunk 19 time(s)
 
@@ -4952,56 +4370,40 @@ Execution summary:
 . [31m×[0m [Uint32Array.from([3900003668,1282936956,1901040520,2588002132])]
 . . [31m×[0m [Uint32Array.from([1901040520,2588002132])]
 . . . [31m×[0m [Uint32Array.from([2588002132])]
-. . . . [32m√[0m [Uint32Array.from([])]
 . . . . [32m√[0m [Uint32Array.from([0])]
 . . . . [31m×[0m [Uint32Array.from([1294001066])]
-. . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . [31m×[0m [Uint32Array.from([647000533])]
-. . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . [31m×[0m [Uint32Array.from([323500267])]
-. . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . [32m√[0m [Uint32Array.from([161750134])]
 . . . . . . . [32m√[0m [Uint32Array.from([242625201])]
 . . . . . . . [32m√[0m [Uint32Array.from([283062734])]
 . . . . . . . [32m√[0m [Uint32Array.from([303281501])]
 . . . . . . . [31m×[0m [Uint32Array.from([313390884])]
-. . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . [31m×[0m [Uint32Array.from([308336193])]
-. . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . [31m×[0m [Uint32Array.from([305808847])]
-. . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . [32m√[0m [Uint32Array.from([304545174])]
 . . . . . . . . . . [31m×[0m [Uint32Array.from([305177011])]
-. . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . [32m√[0m [Uint32Array.from([304861093])]
 . . . . . . . . . . . [32m√[0m [Uint32Array.from([305019052])]
 . . . . . . . . . . . [32m√[0m [Uint32Array.from([305098032])]
 . . . . . . . . . . . [31m×[0m [Uint32Array.from([305137522])]
-. . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305117777])]
-. . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305107905])]
 . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305112841])]
-. . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305110373])]
-. . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109139])]
 . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109756])]
 . . . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305110065])]
-. . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305109911])]
-. . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109834])]
 . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109873])]
 . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109892])]
 . . . . . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305109902])]
-. . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109897])]
 . . . . . . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305109900])]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
 . . . . . . . . . . . . . . . . . . . [31m×[0m [Uint32Array.from([305109899])]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]
-. . . . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109898])]]
+. . . . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([305109898])]
+. . . . . . . . . . . . . . . . . . . . [32m√[0m [Uint32Array.from([])]]
 `;
 
 exports[`NoRegression > ulid 1`] = `
@@ -5019,7 +4421,7 @@ Execution summary:
 
 exports[`NoRegression > uniqueArray 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:5:4:3:3:1:1:2:1:1:1:1:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:4:3:2:2:0:0:1:0:0:0:0:0", endOnFailure: true }
 Counterexample: [[53219899]]
 Shrunk 18 time(s)
 
@@ -5030,57 +4432,42 @@ Execution summary:
 . [31m×[0m [[1752520020,1282936956,1901040520,440518484]]
 . . [31m×[0m [[1901040520,440518484]]
 . . . [31m×[0m [[440518484]]
-. . . . [32m√[0m [[]]
 . . . . [32m√[0m [[0]]
 . . . . [31m×[0m [[220259242]]
-. . . . . [32m√[0m [[]]
 . . . . . [31m×[0m [[110129621]]
-. . . . . . [32m√[0m [[]]
 . . . . . . [31m×[0m [[55064811]]
-. . . . . . . [32m√[0m [[]]
 . . . . . . . [32m√[0m [[27532406]]
 . . . . . . . [32m√[0m [[41298609]]
 . . . . . . . [32m√[0m [[48181710]]
 . . . . . . . [32m√[0m [[51623261]]
 . . . . . . . [31m×[0m [[53344036]]
-. . . . . . . . [32m√[0m [[]]
 . . . . . . . . [32m√[0m [[52483649]]
 . . . . . . . . [32m√[0m [[52913843]]
 . . . . . . . . [32m√[0m [[53128940]]
 . . . . . . . . [31m×[0m [[53236488]]
-. . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . [32m√[0m [[53182714]]
 . . . . . . . . . [32m√[0m [[53209601]]
 . . . . . . . . . [31m×[0m [[53223045]]
-. . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . [32m√[0m [[53216323]]
 . . . . . . . . . . [32m√[0m [[53219684]]
 . . . . . . . . . . [31m×[0m [[53221365]]
-. . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . [31m×[0m [[53220525]]
-. . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . [31m×[0m [[53220105]]
-. . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . [32m√[0m [[53219895]]
 . . . . . . . . . . . . . [31m×[0m [[53220000]]
-. . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . [31m×[0m [[53219948]]
-. . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . [31m×[0m [[53219922]]
-. . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . [31m×[0m [[53219909]]
-. . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . [31m×[0m [[53219902]]
-. . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . [31m×[0m [[53219899]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [[53219897]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[53219898]]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [[53219898]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]]
 `;
 
 exports[`NoRegression > uniqueArray 2`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:0:0:2:1:1:5:4:3:3:1:1:2:1:1:1:1:1", endOnFailure: true }
+{ seed: 42, path: "1:1:0:0:1:0:0:4:3:2:2:0:0:1:0:0:0:0:0", endOnFailure: true }
 Counterexample: [[53219899]]
 Shrunk 18 time(s)
 
@@ -5091,52 +4478,37 @@ Execution summary:
 . [31m×[0m [[1752520020,1282936956,1901040520,440518484]]
 . . [31m×[0m [[1901040520,440518484]]
 . . . [31m×[0m [[440518484]]
-. . . . [32m√[0m [[]]
 . . . . [32m√[0m [[0]]
 . . . . [31m×[0m [[220259242]]
-. . . . . [32m√[0m [[]]
 . . . . . [31m×[0m [[110129621]]
-. . . . . . [32m√[0m [[]]
 . . . . . . [31m×[0m [[55064811]]
-. . . . . . . [32m√[0m [[]]
 . . . . . . . [32m√[0m [[27532406]]
 . . . . . . . [32m√[0m [[41298609]]
 . . . . . . . [32m√[0m [[48181710]]
 . . . . . . . [32m√[0m [[51623261]]
 . . . . . . . [31m×[0m [[53344036]]
-. . . . . . . . [32m√[0m [[]]
 . . . . . . . . [32m√[0m [[52483649]]
 . . . . . . . . [32m√[0m [[52913843]]
 . . . . . . . . [32m√[0m [[53128940]]
 . . . . . . . . [31m×[0m [[53236488]]
-. . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . [32m√[0m [[53182714]]
 . . . . . . . . . [32m√[0m [[53209601]]
 . . . . . . . . . [31m×[0m [[53223045]]
-. . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . [32m√[0m [[53216323]]
 . . . . . . . . . . [32m√[0m [[53219684]]
 . . . . . . . . . . [31m×[0m [[53221365]]
-. . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . [31m×[0m [[53220525]]
-. . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . [31m×[0m [[53220105]]
-. . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . [32m√[0m [[53219895]]
 . . . . . . . . . . . . . [31m×[0m [[53220000]]
-. . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . [31m×[0m [[53219948]]
-. . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . [31m×[0m [[53219922]]
-. . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . [31m×[0m [[53219909]]
-. . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . [31m×[0m [[53219902]]
-. . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . [31m×[0m [[53219899]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]
 . . . . . . . . . . . . . . . . . . . [32m√[0m [[53219897]]
-. . . . . . . . . . . . . . . . . . . [32m√[0m [[53219898]]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [[53219898]]
+. . . . . . . . . . . . . . . . . . . [32m√[0m [[]]]
 `;
 
 exports[`NoRegression > user defined examples (including not shrinkable values) 1`] = `
@@ -5163,7 +4535,7 @@ Execution summary:
 
 exports[`NoRegression > user defined examples 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:17", endOnFailure: true }
+{ seed: 42, path: "1:1:16", endOnFailure: true }
 Counterexample: ["ll"]
 Shrunk 2 time(s)
 
@@ -5181,7 +4553,6 @@ Execution summary:
 . . [32m√[0m ["jlo"]
 . . [32m√[0m ["klo"]
 . . [32m√[0m ["l"]
-. . [32m√[0m ["lo"]
 . . [32m√[0m ["l o"]
 . . [32m√[0m ["lFo"]
 . . [32m√[0m ["lYo"]
@@ -5198,7 +4569,6 @@ Execution summary:
 . . . [32m√[0m ["hl"]
 . . . [32m√[0m ["jl"]
 . . . [32m√[0m ["kl"]
-. . . [32m√[0m ["l"]
 . . . [32m√[0m ["l "]
 . . . [32m√[0m ["lF"]
 . . . [32m√[0m ["lY"]
@@ -5240,7 +4610,7 @@ Execution summary:
 
 exports[`NoRegression > webFragments 1`] = `
 [Error: Property failed after 6 tests
-{ seed: 42, path: "5:1:0:1:1", endOnFailure: true }
+{ seed: 42, path: "5:1:0:1:0", endOnFailure: true }
 Counterexample: ["%00"]
 Shrunk 4 time(s)
 
@@ -5256,7 +4626,6 @@ Execution summary:
 . . [31m×[0m ["%F1%9D%B6%AAB%EB%A2%B1"]
 . . . [32m√[0m ["B%EB%A2%B1"]
 . . . [31m×[0m ["%00B%EB%A2%B1"]
-. . . . [32m√[0m ["B%EB%A2%B1"]
 . . . . [31m×[0m ["%00"]
 . . . . . [32m√[0m [""]]
 `;
@@ -5275,13 +4644,12 @@ Execution summary:
 . . [32m√[0m ["/%F2%95%82%AE"]
 . . [32m√[0m ["/"]
 . . [31m×[0m ["//"]
-. . . [32m√[0m ["/"]
 . . . [32m√[0m ["/"]]
 `;
 
 exports[`NoRegression > webQueryParameters 1`] = `
 [Error: Property failed after 6 tests
-{ seed: 42, path: "5:1:0:1:1", endOnFailure: true }
+{ seed: 42, path: "5:1:0:1:0", endOnFailure: true }
 Counterexample: ["%00"]
 Shrunk 4 time(s)
 
@@ -5297,14 +4665,13 @@ Execution summary:
 . . [31m×[0m ["%F1%9D%B6%AAB%EB%A2%B1"]
 . . . [32m√[0m ["B%EB%A2%B1"]
 . . . [31m×[0m ["%00B%EB%A2%B1"]
-. . . . [32m√[0m ["B%EB%A2%B1"]
 . . . . [31m×[0m ["%00"]
 . . . . . [32m√[0m [""]]
 `;
 
 exports[`NoRegression > webSegment 1`] = `
 [Error: Property failed after 3 tests
-{ seed: 42, path: "2:2:0:17", endOnFailure: true }
+{ seed: 42, path: "2:2:0:15", endOnFailure: true }
 Counterexample: ["::"]
 Shrunk 3 time(s)
 
@@ -5316,7 +4683,6 @@ Execution summary:
 . [32m√[0m [":0T"]
 . [31m×[0m ["4::0T"]
 . . [31m×[0m ["::0T"]
-. . . [32m√[0m [":0T"]
 . . . [32m√[0m ["a:0T"]
 . . . [32m√[0m ["N:0T"]
 . . . [32m√[0m ["6:0T"]
@@ -5325,7 +4691,6 @@ Execution summary:
 . . . [32m√[0m [";:0T"]
 . . . [32m√[0m ["=:0T"]
 . . . [32m√[0m [":"]
-. . . [32m√[0m [":0T"]
 . . . [32m√[0m [":a0T"]
 . . . [32m√[0m [":N0T"]
 . . . [32m√[0m [":60T"]
@@ -5342,7 +4707,6 @@ Execution summary:
 . . . . [32m√[0m ["+:"]
 . . . . [32m√[0m [";:"]
 . . . . [32m√[0m ["=:"]
-. . . . [32m√[0m [":"]
 . . . . [32m√[0m [":a"]
 . . . . [32m√[0m [":N"]
 . . . . [32m√[0m [":6"]
