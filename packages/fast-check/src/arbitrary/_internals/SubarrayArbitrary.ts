@@ -81,7 +81,7 @@ export class SubarrayArbitrary<T> extends Arbitrary<T[]> {
   }
 
   /**
-   * Remove chunks of consecutive items: at each position, from the largest chunk (all the removable items after it)
+   * Remove chunks of consecutive items: at each position, from the largest chunk (all the removable items from there)
    * down to a single item, halving the size of the chunk each time.
    *
    * The scan starts at the position of the last accepted removal and wraps around to the positions before it,
