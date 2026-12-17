@@ -2,17 +2,28 @@ import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import type { Random } from '../../random/generator/Random.js';
 import { integerLogLike, biasNumericRange } from './helpers/BiasNumericRange.js';
-import { shrinkInteger } from './helpers/ShrinkInteger.js';
+import { shrinkInteger, shrinkIntegerMagnitudeFirst } from './helpers/ShrinkInteger.js';
+
+/**
+ * Minimal range (max - min) for the shrinker to bisect on the magnitude first.
+ * In smaller ranges (lengths of arrays, characters...), the smallest failing value is rarely orders of magnitude
+ * closer to the target than the generated one: the arithmetic bisection alone costs fewer runs there.
+ */
+const MagnitudeFirstMinRange = 2 ** 20;
 
 export class IntegerArbitrary extends Arbitrary<number> {
   private readonly ranges: { min: number; max: number }[];
+  private readonly magnitudeFirst: boolean;
   constructor(
     readonly min: number,
     readonly max: number,
+    // Set for integers whose magnitude says nothing about how simple the value they encode is (eg.: indexes of floats)
+    noMagnitudeFirstShrink: boolean = false,
   ) {
     super();
     // Precompute the ranges to be applied in case of biased generate
     this.ranges = biasNumericRange(min, max, integerLogLike);
+    this.magnitudeFirst = !noMagnitudeFirstShrink && max - min >= MagnitudeFirstMinRange;
   }
 
   generate(mrng: Random, biasFactor: number | undefined): Value<number> {
@@ -47,8 +58,10 @@ export class IntegerArbitrary extends Arbitrary<number> {
       //    - min < 0               => shrink towards max (closer to zero)
       //    - otherwise             => shrink towards min (closer to zero)
       //   Try the target on first try
-      const target = this.min <= 0 && this.max >= 0 ? 0 : this.min < 0 ? this.max : this.min;
-      return shrinkInteger(current, target, true);
+      const target = this.defaultTarget();
+      return this.magnitudeFirst
+        ? shrinkIntegerMagnitudeFirst(current, target, undefined)
+        : shrinkInteger(current, target, true);
     }
     if (this.isLastChanceTry(current, context)) {
       // Last chance try...
@@ -57,7 +70,13 @@ export class IntegerArbitrary extends Arbitrary<number> {
       return Iterator.from([new Value(context, undefined)]);
     }
     // Normal shrink process
-    return shrinkInteger(current, context, false);
+    return this.magnitudeFirst
+      ? shrinkIntegerMagnitudeFirst(current, this.defaultTarget(), context)
+      : shrinkInteger(current, context, false);
+  }
+
+  private defaultTarget(): number {
+    return this.min <= 0 && this.max >= 0 ? 0 : this.min < 0 ? this.max : this.min;
   }
 
   private isLastChanceTry(current: number, context: number): boolean {

@@ -276,7 +276,11 @@ describe('float', () => {
 
             // Assert
             expect(integer).toHaveBeenCalledTimes(1);
-            expect(integer).toHaveBeenCalledWith({ min: expectedMinIndex, max: expectedMaxIndex });
+            expect(integer).toHaveBeenCalledWith({
+              min: expectedMinIndex,
+              max: expectedMaxIndex,
+              noMagnitudeFirstShrink: true,
+            });
           },
         ),
       );

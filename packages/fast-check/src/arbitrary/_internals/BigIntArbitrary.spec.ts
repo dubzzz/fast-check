@@ -182,7 +182,32 @@ describe('BigIntArbitrary', () => {
   });
 
   describe('shrink', () => {
-    it('should always call shrink helper when no context provided', async () =>
+    it('should always call shrink helper when no context provided on ranges smaller than 2^20', async () =>
+      await fc.assert(
+        fc.property(
+          fc.bigInt(),
+          fc.bigInt({ min: 0n, max: (1n << 20n) - 1n }),
+          fc.bigInt({ min: 0n, max: (1n << 20n) - 1n }),
+          (a, b, c) => {
+            // Arrange
+            const [min, mid, max] = [a, a + b, a + c].sort((v1, v2) => Number(v1 - v2));
+            const expectedShrinks = nil;
+            const shrinkBigInt = vi.spyOn(ShrinkBigIntMock, 'shrinkBigInt');
+            shrinkBigInt.mockReturnValueOnce(expectedShrinks);
+
+            // Act
+            const arb = new BigIntArbitrary(min, max);
+            const shrinks = arb.shrink(mid, undefined);
+
+            // Assert
+            expect(shrinks).toBe(expectedShrinks);
+            expect(shrinkBigInt).toHaveBeenCalledTimes(1);
+            expect(shrinkBigInt).toHaveBeenCalledWith(mid, expect.any(BigInt), true);
+          },
+        ),
+      ));
+
+    it('should always call shrink helper when no context provided and asked not to shrink on the magnitude first', async () =>
       await fc.assert(
         fc.property(fc.bigInt(), fc.bigInt(), fc.bigInt(), (a, b, c) => {
           // Arrange
@@ -192,13 +217,34 @@ describe('BigIntArbitrary', () => {
           shrinkBigInt.mockReturnValueOnce(expectedShrinks);
 
           // Act
-          const arb = new BigIntArbitrary(min, max);
+          const arb = new BigIntArbitrary(min, max, true);
           const shrinks = arb.shrink(mid, undefined);
 
           // Assert
           expect(shrinks).toBe(expectedShrinks);
           expect(shrinkBigInt).toHaveBeenCalledTimes(1);
           expect(shrinkBigInt).toHaveBeenCalledWith(mid, expect.any(BigInt), true);
+        }),
+      ));
+
+    it('should always call magnitude-first shrink helper when no context provided on ranges of at least 2^20', async () =>
+      await fc.assert(
+        fc.property(fc.bigInt(), fc.bigInt(), fc.bigInt(), (a, b, c) => {
+          // Arrange
+          const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+          fc.pre(max - min >= 1n << 20n);
+          const expectedShrinks = nil;
+          const shrinkBigIntMagnitudeFirst = vi.spyOn(ShrinkBigIntMock, 'shrinkBigIntMagnitudeFirst');
+          shrinkBigIntMagnitudeFirst.mockReturnValueOnce(expectedShrinks);
+
+          // Act
+          const arb = new BigIntArbitrary(min, max);
+          const shrinks = arb.shrink(mid, undefined);
+
+          // Assert
+          expect(shrinks).toBe(expectedShrinks);
+          expect(shrinkBigIntMagnitudeFirst).toHaveBeenCalledTimes(1);
+          expect(shrinkBigIntMagnitudeFirst).toHaveBeenCalledWith(mid, expect.any(BigInt), undefined);
         }),
       ));
   });
@@ -306,6 +352,48 @@ describe('BigIntArbitrary (integration)', () => {
           },
         ),
       ));
+
+    it('should first shrink towards values of smaller magnitudes when far from the target in a large range', () => {
+      // Arrange
+      const arb = new BigIntArbitrary(0n, 1n << 64n);
+
+      // Act
+      const shrinks = [...arb.shrink(10n ** 18n, undefined).take(6)].map((v) => v.value);
+      const shrinksWithContext = [...arb.shrink(10n ** 18n, 931322574n).take(4)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([
+        0n,
+        931322574n,
+        30517578125000n,
+        3906250000000000n,
+        62500000000000000n,
+        531250000000000000n,
+      ]);
+      expect(shrinksWithContext).toEqual([30517578125000n, 3906250000000000n, 62500000000000000n, 531250000000000000n]);
+    });
+
+    it('should only bisect on the value in a range smaller than 2^20', () => {
+      // Arrange
+      const arb = new BigIntArbitrary(0n, (1n << 20n) - 1n);
+
+      // Act
+      const shrinks = [...arb.shrink(1_000_000n, undefined).take(4)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([0n, 500000n, 750000n, 875000n]);
+    });
+
+    it('should only bisect on the value when asked not to shrink on the magnitude first', () => {
+      // Arrange
+      const arb = new BigIntArbitrary(0n, 1n << 64n, true);
+
+      // Act
+      const shrinks = [...arb.shrink(10n ** 18n, undefined).take(4)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([0n, 500000000000000000n, 750000000000000000n, 875000000000000000n]);
+    });
 
     it('should shrink strictly positive value for positive range including zero', () => {
       // Arrange

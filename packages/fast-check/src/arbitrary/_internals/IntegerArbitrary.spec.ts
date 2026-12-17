@@ -189,11 +189,12 @@ describe('IntegerArbitrary', () => {
   });
 
   describe('shrink', () => {
-    it('should always call shrink helper when no context provided', async () =>
+    it('should always call shrink helper when no context provided on ranges smaller than 2^20', async () =>
       await fc.assert(
-        fc.property(fc.maxSafeNat(), fc.maxSafeNat(), fc.maxSafeNat(), (a, b, c) => {
+        fc.property(fc.maxSafeNat(), fc.nat(2 ** 20 - 1), fc.nat(2 ** 20 - 1), (a, b, c) => {
           // Arrange
-          const [min, mid, max] = [a, b, c].sort((v1, v2) => v1 - v2);
+          fc.pre(a + b <= Number.MAX_SAFE_INTEGER && a + c <= Number.MAX_SAFE_INTEGER);
+          const [min, mid, max] = [a, a + b, a + c].sort((v1, v2) => v1 - v2);
           const expectedShrinks = nil;
           const shrinkInteger = vi.spyOn(ShrinkIntegerMock, 'shrinkInteger');
           shrinkInteger.mockReturnValueOnce(expectedShrinks);
@@ -206,6 +207,47 @@ describe('IntegerArbitrary', () => {
           expect(shrinks).toBe(expectedShrinks);
           expect(shrinkInteger).toHaveBeenCalledTimes(1);
           expect(shrinkInteger).toHaveBeenCalledWith(mid, expect.any(Number), true);
+        }),
+      ));
+
+    it('should always call shrink helper when no context provided and asked not to shrink on the magnitude first', async () =>
+      await fc.assert(
+        fc.property(fc.maxSafeNat(), fc.maxSafeNat(), fc.maxSafeNat(), (a, b, c) => {
+          // Arrange
+          const [min, mid, max] = [a, b, c].sort((v1, v2) => v1 - v2);
+          const expectedShrinks = nil;
+          const shrinkInteger = vi.spyOn(ShrinkIntegerMock, 'shrinkInteger');
+          shrinkInteger.mockReturnValueOnce(expectedShrinks);
+
+          // Act
+          const arb = new IntegerArbitrary(min, max, true);
+          const shrinks = arb.shrink(mid, undefined);
+
+          // Assert
+          expect(shrinks).toBe(expectedShrinks);
+          expect(shrinkInteger).toHaveBeenCalledTimes(1);
+          expect(shrinkInteger).toHaveBeenCalledWith(mid, expect.any(Number), true);
+        }),
+      ));
+
+    it('should always call magnitude-first shrink helper when no context provided on ranges of at least 2^20', async () =>
+      await fc.assert(
+        fc.property(fc.maxSafeNat(), fc.maxSafeNat(), fc.maxSafeNat(), (a, b, c) => {
+          // Arrange
+          const [min, mid, max] = [a, b, c].sort((v1, v2) => v1 - v2);
+          fc.pre(max - min >= 2 ** 20);
+          const expectedShrinks = nil;
+          const shrinkIntegerMagnitudeFirst = vi.spyOn(ShrinkIntegerMock, 'shrinkIntegerMagnitudeFirst');
+          shrinkIntegerMagnitudeFirst.mockReturnValueOnce(expectedShrinks);
+
+          // Act
+          const arb = new IntegerArbitrary(min, max);
+          const shrinks = arb.shrink(mid, undefined);
+
+          // Assert
+          expect(shrinks).toBe(expectedShrinks);
+          expect(shrinkIntegerMagnitudeFirst).toHaveBeenCalledTimes(1);
+          expect(shrinkIntegerMagnitudeFirst).toHaveBeenCalledWith(mid, min, undefined);
         }),
       ));
   });
@@ -315,6 +357,41 @@ describe('IntegerArbitrary (integration)', () => {
           },
         ),
       ));
+
+    it('should first shrink towards values of smaller magnitudes when far from the target in a large range', () => {
+      // Arrange
+      const arb = new IntegerArbitrary(0, 2 ** 31 - 1);
+
+      // Act
+      const shrinks = [...arb.shrink(1_000_000_000, undefined).take(5)].map((v) => v.value);
+      const shrinksWithContext = [...arb.shrink(1_000_000_000, 30517).take(3)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([0, 30517, 3906250, 62500000, 531250000]);
+      expect(shrinksWithContext).toEqual([3906250, 62500000, 531250000]);
+    });
+
+    it('should only bisect on the value in a range smaller than 2^20', () => {
+      // Arrange
+      const arb = new IntegerArbitrary(0, 2 ** 20 - 1);
+
+      // Act
+      const shrinks = [...arb.shrink(1_000_000, undefined).take(4)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([0, 500000, 750000, 875000]);
+    });
+
+    it('should only bisect on the value when asked not to shrink on the magnitude first', () => {
+      // Arrange
+      const arb = new IntegerArbitrary(0, 2 ** 31 - 1, true);
+
+      // Act
+      const shrinks = [...arb.shrink(1_000_000_000, undefined).take(4)].map((v) => v.value);
+
+      // Assert
+      expect(shrinks).toEqual([0, 500000000, 750000000, 875000000]);
+    });
 
     it('should shrink strictly positive value for positive range including zero', () => {
       // Arrange

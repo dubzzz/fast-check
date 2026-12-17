@@ -1,3 +1,4 @@
+import type { IntegerConstraintsInternal } from './integer.js';
 import { integer } from './integer.js';
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { floatToIndex, indexToFloat, MAX_VALUE_32 } from './_internals/helpers/FloatHelpers.js';
@@ -100,8 +101,11 @@ function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): A
     // For that reason, we prefer to compare computed index to be safer
     throw new Error('fc.float constraints.min must be smaller or equal to constraints.max');
   }
+  // Indexes are bit patterns: the index of any normal float has 24 to 31 bits,
+  // so bisecting on its magnitude first when shrinking would mostly add runs
   if (noNaN) {
-    return integer({ min: minIndex, max: maxIndex }).map(indexToFloat, unmapperFloatToIndex);
+    const indexConstraints: IntegerConstraintsInternal = { min: minIndex, max: maxIndex, noMagnitudeFirstShrink: true };
+    return integer(indexConstraints).map(indexToFloat, unmapperFloatToIndex);
   }
   // In case maxIndex > 0 or in other words max > 0,
   //   values will be [min, ..., +0, ..., max, NaN]
@@ -110,7 +114,12 @@ function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): A
   //   values will be [NaN, min, ..., max] with max <= +0
   const minIndexWithNaN = maxIndex > 0 ? minIndex : minIndex - 1;
   const maxIndexWithNaN = maxIndex > 0 ? maxIndex + 1 : maxIndex;
-  return integer({ min: minIndexWithNaN, max: maxIndexWithNaN }).map(
+  const indexConstraints: IntegerConstraintsInternal = {
+    min: minIndexWithNaN,
+    max: maxIndexWithNaN,
+    noMagnitudeFirstShrink: true,
+  };
+  return integer(indexConstraints).map(
     (index) => {
       if (index > maxIndex || index < minIndex) return Number.NaN;
       else return indexToFloat(index);

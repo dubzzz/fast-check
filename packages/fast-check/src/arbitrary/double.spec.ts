@@ -204,12 +204,14 @@ describe('double', () => {
             expect(constraintsWithNaN[0]).toEqual({
               min: constraintsNoNaN[0].min,
               max: constraintsNoNaN[0].max! + 1n,
+              noMagnitudeFirstShrink: true,
             });
           } else {
             // max <= 0 --> NaN will be added as the smallest value
             expect(constraintsWithNaN[0]).toEqual({
               min: constraintsNoNaN[0].min! - 1n,
               max: constraintsNoNaN[0].max,
+              noMagnitudeFirstShrink: true,
             });
           }
         }),
@@ -278,7 +280,11 @@ describe('double', () => {
 
             // Assert
             expect(bigInt).toHaveBeenCalledTimes(1);
-            expect(bigInt).toHaveBeenCalledWith({ min: expectedMinIndex, max: expectedMaxIndex });
+            expect(bigInt).toHaveBeenCalledWith({
+              min: expectedMinIndex,
+              max: expectedMaxIndex,
+              noMagnitudeFirstShrink: true,
+            });
           },
         ),
       );

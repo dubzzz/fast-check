@@ -5,6 +5,7 @@ import {
   doubleOnlyUnmapper,
   refineConstraintsForDoubleOnly,
 } from './_internals/helpers/DoubleOnlyHelpers.js';
+import type { BigIntConstraintsInternal } from './bigInt.js';
 import { bigInt } from './bigInt.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
@@ -98,8 +99,11 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
     // For that reason, we prefer to compare computed index to be safer
     throw new Error('fc.double constraints.min must be smaller or equal to constraints.max');
   }
+  // Indexes are bit patterns: the index of any normal double has 53 to 63 bits,
+  // so bisecting on its magnitude first when shrinking would mostly add runs
   if (noNaN) {
-    return bigInt({ min: minIndex, max: maxIndex }).map(indexToDouble, unmapperDoubleToIndex);
+    const indexConstraints: BigIntConstraintsInternal = { min: minIndex, max: maxIndex, noMagnitudeFirstShrink: true };
+    return bigInt(indexConstraints).map(indexToDouble, unmapperDoubleToIndex);
   }
   // In case maxIndex > 0 or in other words max > 0,
   //   values will be [min, ..., +0, ..., max, NaN]
@@ -109,7 +113,12 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
   const positiveMaxIdx = maxIndex > 0n;
   const minIndexWithNaN = positiveMaxIdx ? minIndex : minIndex - 1n;
   const maxIndexWithNaN = positiveMaxIdx ? maxIndex + 1n : maxIndex;
-  return bigInt({ min: minIndexWithNaN, max: maxIndexWithNaN }).map(
+  const indexConstraints: BigIntConstraintsInternal = {
+    min: minIndexWithNaN,
+    max: maxIndexWithNaN,
+    noMagnitudeFirstShrink: true,
+  };
+  return bigInt(indexConstraints).map(
     (index) => {
       if (maxIndex < index || index < minIndex) return Number.NaN;
       else return indexToDouble(index);

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
+import type { IntegerConstraintsInternal } from './integer.js';
 import { integer } from './integer.js';
 
 import { fakeArbitrary } from './__test-helpers__/ArbitraryHelpers.js';
@@ -27,7 +28,7 @@ describe('integer', () => {
     const arb = integer();
 
     // Assert
-    expect(IntegerArbitrary).toHaveBeenCalledWith(-0x80000000, 0x7fffffff);
+    expect(IntegerArbitrary).toHaveBeenCalledWith(-0x80000000, 0x7fffffff, false);
     expect(arb).toBe(instance);
   });
 
@@ -43,7 +44,7 @@ describe('integer', () => {
     const arb = integer({});
 
     // Assert
-    expect(IntegerArbitrary).toHaveBeenCalledWith(-0x80000000, 0x7fffffff);
+    expect(IntegerArbitrary).toHaveBeenCalledWith(-0x80000000, 0x7fffffff, false);
     expect(arb).toBe(instance);
   });
 
@@ -61,7 +62,7 @@ describe('integer', () => {
         const arb = integer({ min });
 
         // Assert
-        expect(IntegerArbitrary).toHaveBeenCalledWith(min, 0x7fffffff);
+        expect(IntegerArbitrary).toHaveBeenCalledWith(min, 0x7fffffff, false);
         expect(arb).toBe(instance);
       }),
     ));
@@ -80,7 +81,7 @@ describe('integer', () => {
         const arb = integer({ max });
 
         // Assert
-        expect(IntegerArbitrary).toHaveBeenCalledWith(-0x80000000, max);
+        expect(IntegerArbitrary).toHaveBeenCalledWith(-0x80000000, max, false);
         expect(arb).toBe(instance);
       }),
     ));
@@ -100,7 +101,28 @@ describe('integer', () => {
         const arb = integer({ min, max });
 
         // Assert
-        expect(IntegerArbitrary).toHaveBeenCalledWith(min, max);
+        expect(IntegerArbitrary).toHaveBeenCalledWith(min, max, false);
+        expect(arb).toBe(instance);
+      }),
+    ));
+
+  it('should instantiate IntegerArbitrary(min, max, true) when asked not to shrink on the magnitude first', async () =>
+    await fc.assert(
+      fc.property(fc.maxSafeInteger(), fc.maxSafeInteger(), (a, b) => {
+        // Arrange
+        const [min, max] = a < b ? [a, b] : [b, a];
+        const instance = fakeIntegerArbitrary();
+        const IntegerArbitrary = vi.spyOn(IntegerArbitraryMock, 'IntegerArbitrary');
+        IntegerArbitrary.mockImplementation(function () {
+          return instance;
+        });
+        const constraints: IntegerConstraintsInternal = { min, max, noMagnitudeFirstShrink: true };
+
+        // Act
+        const arb = integer(constraints);
+
+        // Assert
+        expect(IntegerArbitrary).toHaveBeenCalledWith(min, max, true);
         expect(arb).toBe(instance);
       }),
     ));

@@ -37,6 +37,22 @@ describe(`IntegerArbitrary (seed: ${seed})`, () => {
       expect(out.failed).toBe(true);
       expect(out.counterexample).toEqual([100]);
     });
+    it('Should shrink a large natural number to a small failing one in few runs', async () => {
+      let failed = false;
+      let numShrinkRuns = 0;
+      const out = await assertAndGetRunDetails(
+        fc.property(fc.noBias(fc.maxSafeNat()), (v: number) => {
+          if (failed) ++numShrinkRuns;
+          failed = failed || v >= 1000;
+          return v < 1000;
+        }),
+        { seed: seed },
+      );
+      expect(out.failed).toBe(true);
+      expect(out.counterexample).toEqual([1000]);
+      // Bisecting on the value alone takes about one run per bit of the first failing value (53 bits here)
+      expect(numShrinkRuns).toBeLessThanOrEqual(30);
+    });
     it('Should detect overflow', async () => {
       const out = await assertAndGetRunDetails(
         fc.property(

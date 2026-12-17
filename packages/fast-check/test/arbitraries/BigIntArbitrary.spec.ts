@@ -13,6 +13,24 @@ function bigInt1030() {
 }
 
 describe(`BigIntArbitrary (seed: ${seed})`, () => {
+  describe('bigInt', () => {
+    it('Should shrink a large bigint to a small failing one in few runs', async () => {
+      let failed = false;
+      let numShrinkRuns = 0;
+      const out = await assertAndGetRunDetails(
+        fc.property(fc.noBias(fc.bigInt({ min: 0n, max: 1n << 128n })), (v) => {
+          if (failed) ++numShrinkRuns;
+          failed = failed || v >= 1000n;
+          return v < 1000n;
+        }),
+        { seed: seed },
+      );
+      expect(out.failed).toBe(true);
+      expect(out.counterexample).toEqual([1000n]);
+      // Bisecting on the value alone takes about one run per bit of the first failing value (128 bits here)
+      expect(numShrinkRuns).toBeLessThanOrEqual(30);
+    });
+  });
   describe('bitIntN', () => {
     it('Should be able to generate bigint above the highest positive double', async () => {
       const out = await assertAndGetRunDetails(

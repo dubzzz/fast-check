@@ -21,6 +21,17 @@ export interface IntegerConstraints {
 }
 
 /**
+ * Extra but internal constraints that can be passed to integer
+ */
+export interface IntegerConstraintsInternal extends IntegerConstraints {
+  /**
+   * Shrink by bisecting on the value only, even in large ranges.
+   * For integers whose magnitude says nothing about how simple the value they encode is (eg.: indexes of floats).
+   */
+  noMagnitudeFirstShrink?: boolean;
+}
+
+/**
  * Build fully set IntegerConstraints from a partial data
  */
 function buildCompleteIntegerConstraints(constraints: Readonly<IntegerConstraints>): Required<IntegerConstraints> {
@@ -47,5 +58,6 @@ export function integer(constraints: Readonly<IntegerConstraints> = {}): Arbitra
   if (!Number.isInteger(fullConstraints.max)) {
     throw new Error('fc.integer maximum value should be an integer');
   }
-  return new IntegerArbitrary(fullConstraints.min, fullConstraints.max);
+  const noMagnitudeFirstShrink = (constraints as Readonly<IntegerConstraintsInternal>).noMagnitudeFirstShrink === true;
+  return new IntegerArbitrary(fullConstraints.min, fullConstraints.max, noMagnitudeFirstShrink);
 }

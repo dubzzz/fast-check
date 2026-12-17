@@ -18,6 +18,17 @@ export interface BigIntConstraints {
   max?: bigint;
 }
 
+/**
+ * Extra but internal constraints that can be passed to bigInt
+ */
+export interface BigIntConstraintsInternal extends BigIntConstraints {
+  /**
+   * Shrink by bisecting on the value only, even in large ranges.
+   * For integers whose magnitude says nothing about how simple the value they encode is (eg.: indexes of doubles).
+   */
+  noMagnitudeFirstShrink?: boolean;
+}
+
 /** Build fully set BigIntConstraints from a partial data */
 function buildCompleteBigIntConstraints(constraints: Readonly<BigIntConstraints>): Required<BigIntConstraints> {
   const DefaultMin = -1n << 255n;
@@ -80,10 +91,13 @@ function bigInt(constraints: Readonly<BigIntConstraints>): Arbitrary<bigint>;
  */
 function bigInt(...args: [] | [bigint, bigint] | [Readonly<BigIntConstraints>]): Arbitrary<bigint>;
 function bigInt(...args: [] | [bigint, bigint] | [Readonly<BigIntConstraints>]): Arbitrary<bigint> {
-  const constraints = buildCompleteBigIntConstraints(extractBigIntConstraints(args));
+  const partialConstraints = extractBigIntConstraints(args);
+  const constraints = buildCompleteBigIntConstraints(partialConstraints);
   if (constraints.min > constraints.max) {
     throw new Error('fc.bigInt expects max to be greater than or equal to min');
   }
-  return new BigIntArbitrary(constraints.min, constraints.max);
+  const noMagnitudeFirstShrink =
+    (partialConstraints as Readonly<BigIntConstraintsInternal>).noMagnitudeFirstShrink === true;
+  return new BigIntArbitrary(constraints.min, constraints.max, noMagnitudeFirstShrink);
 }
 export { bigInt };

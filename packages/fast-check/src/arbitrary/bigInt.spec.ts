@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
-import { bigInt, type BigIntConstraints } from './bigInt.js';
+import { bigInt, type BigIntConstraints, type BigIntConstraintsInternal } from './bigInt.js';
 
 import { fakeArbitrary } from './__test-helpers__/ArbitraryHelpers.js';
 import { declareCleaningHooksForSpies } from './__test-helpers__/SpyCleaner.js';
@@ -54,9 +54,31 @@ describe('bigInt', () => {
         expect(BigIntArbitrary).toHaveBeenCalledWith(
           withMin ? min : expect.any(BigInt),
           withMax ? max : expect.any(BigInt),
+          false,
         );
         const argumentsForCall = BigIntArbitrary.mock.calls[0];
         expect(argumentsForCall[0]).toBeLessThanOrEqual(argumentsForCall[1]);
+        expect(arb).toBe(instance);
+      }),
+    ));
+
+  it('should instantiate BigIntArbitrary(min, max, true) when asked not to shrink on the magnitude first', async () =>
+    await fc.assert(
+      fc.property(fc.bigInt(), fc.bigInt(), (a, b) => {
+        // Arrange
+        const [min, max] = a < b ? [a, b] : [b, a];
+        const instance = fakeBigIntArbitrary();
+        const BigIntArbitrary = vi.spyOn(BigIntArbitraryMock, 'BigIntArbitrary');
+        BigIntArbitrary.mockImplementation(function () {
+          return instance;
+        });
+        const constraints: BigIntConstraintsInternal = { min, max, noMagnitudeFirstShrink: true };
+
+        // Act
+        const arb = bigInt(constraints);
+
+        // Assert
+        expect(BigIntArbitrary).toHaveBeenCalledWith(min, max, true);
         expect(arb).toBe(instance);
       }),
     ));
@@ -132,6 +154,7 @@ describe('bigInt', () => {
           expect(BigIntArbitrary).toHaveBeenCalledWith(
             expectedMin ?? expect.any(BigInt),
             expectedMax ?? expect.any(BigInt),
+            false,
           );
           expect(arb).toBe(instance);
         },

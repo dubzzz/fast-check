@@ -2,14 +2,23 @@ import type { Random } from '../../random/generator/Random.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { biasNumericRange, bigIntLogLike } from './helpers/BiasNumericRange.js';
-import { shrinkBigInt } from './helpers/ShrinkBigInt.js';
+import { shrinkBigInt, shrinkBigIntMagnitudeFirst } from './helpers/ShrinkBigInt.js';
+
+/**
+ * Minimal range (max - min) for the shrinker to bisect on the magnitude first (same as for integers, see IntegerArbitrary.ts)
+ */
+const MagnitudeFirstMinRange = 1n << 20n;
 
 export class BigIntArbitrary extends Arbitrary<bigint> {
+  private readonly magnitudeFirst: boolean;
   constructor(
     readonly min: bigint,
     readonly max: bigint,
+    // Set for integers whose magnitude says nothing about how simple the value they encode is (eg.: indexes of doubles)
+    noMagnitudeFirstShrink: boolean = false,
   ) {
     super();
+    this.magnitudeFirst = !noMagnitudeFirstShrink && max - min >= MagnitudeFirstMinRange;
   }
 
   generate(mrng: Random, biasFactor: number | undefined): Value<bigint> {
@@ -38,7 +47,9 @@ export class BigIntArbitrary extends Arbitrary<bigint> {
       //   Take default target and shrink towards it
       //   Try the target on first try
       const target = this.defaultTarget();
-      return shrinkBigInt(current, target, true);
+      return this.magnitudeFirst
+        ? shrinkBigIntMagnitudeFirst(current, target, undefined)
+        : shrinkBigInt(current, target, true);
     }
     if (this.isLastChanceTry(current, context)) {
       // Last chance try...
@@ -47,7 +58,9 @@ export class BigIntArbitrary extends Arbitrary<bigint> {
       return Iterator.from([new Value(context, undefined)]);
     }
     // Normal shrink process
-    return shrinkBigInt(current, context, false);
+    return this.magnitudeFirst
+      ? shrinkBigIntMagnitudeFirst(current, this.defaultTarget(), context)
+      : shrinkBigInt(current, context, false);
   }
 
   private defaultTarget(): bigint {

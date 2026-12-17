@@ -10,25 +10,25 @@ exports[`LimitedShrinkArbitrary (integration) > should be able to shrink 251 giv
 exports[`LimitedShrinkArbitrary (integration) > should be able to shrink 251 given constraints maxShrinks:2 1`] = `
 "251
 ├> 0
-└> 126"
+└> 15"
 `;
 
 exports[`LimitedShrinkArbitrary (integration) > should be able to shrink 251 given constraints maxShrinks:3 1`] = `
 "251
 ├> 0
-├> 126
-|  └> 63
-└> 189"
+├> 15
+|  └> 8
+└> 133"
 `;
 
 exports[`LimitedShrinkArbitrary (integration) > should be able to shrink 251 given constraints maxShrinks:4 1`] = `
 "251
 ├> 0
-├> 126
-|  ├> 63
-|  |  └> 32
-|  └> 95
-├> 189
-|  └> 158
-└> 220"
+├> 15
+|  ├> 8
+|  |  └> 4
+|  └> 12
+├> 133
+|  └> 74
+└> 192"
 `;
