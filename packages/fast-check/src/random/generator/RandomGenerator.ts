@@ -51,7 +51,7 @@ function adaptRandomGeneratorToInternal(rng: RandomGenerator8x | JumpableRandomG
     return rng;
   }
   return {
-    clone: () => adaptRandomGeneratorToInternal(rng.clone()),
+    clone: () => adaptRandomGeneratorToInternal(rng),
     next: () => rng.next(),
     jump: () => skipN(rng, 42),
     getState: () => rng.getState(),
