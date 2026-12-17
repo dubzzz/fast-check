@@ -9,8 +9,9 @@ import {
 import { RegexesOfInterest } from './_internals/helpers/__test-helpers__/RegexesOfInterest.js';
 
 describe('stringMatching (integration)', () => {
-  // RegexesOfInterest skips unsupported constructs; explicitly ensure numeric backreferences stay rejected.
-  it.each(['(a)\\1', '\\1(a)', '\\2(a)(b)', '(?<a>a)\\1', '\\2(?=(a))(b)', '\\12' + '(a)'.repeat(12)])(
+  // regexp-tree reads these backreferences as legacy escapes, so RegexesOfInterest cannot cover them:
+  // ensure they stay rejected instead of being decoded as characters.
+  it.each(['\\1(a)', '\\2(a)(b)', '\\2(?=(a))(b)', '\\12' + '(a)'.repeat(12)])(
     'should reject unsupported backreferences in %s',
     (source) => {
       expect(() => stringMatching(new RegExp(source))).toThrow('Backreference nodes not implemented yet');

@@ -200,6 +200,7 @@ export const RegexesOfInterest: {
 
   // Backreferences
   { regex: /(a)\1/, unsupportedByStringMatching: true },
+  { regex: /(?<a>a)\1/, unsupportedByStringMatching: true },
   { regex: /(?<label>[A-Z][a-z]*) \k<label>/, unsupportedByStringMatching: true },
   { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
   { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
