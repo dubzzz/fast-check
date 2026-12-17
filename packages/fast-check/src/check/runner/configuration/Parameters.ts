@@ -4,8 +4,7 @@ import type { Plugin } from '../../plugin/Plugin.js';
 
 /**
  * Customization of the parameters used to run the properties
- * @remarks Since 0.0.7
- * @public
+ * @since 0.0.7
  */
 export interface Parameters<T = void> {
   /**
@@ -16,7 +15,7 @@ export interface Parameters<T = void> {
    * In theory, seeds are supposed to be 32-bit integers.
    * In case of double value, the seed will be rescaled into a valid 32-bit integer (eg.: values between 0 and 1 will be evenly spread into the range of possible seeds).
    *
-   * @remarks Since 0.0.1
+   * @since 0.0.1
    */
   seed?: number;
   /**
@@ -27,12 +26,12 @@ export interface Parameters<T = void> {
    *
    * As required since pure-rand v6.0.0, the random number generator must generate values between -0x80000000 and 0x7fffffff.
    *
-   * @remarks Since 1.6.0
+   * @since 1.6.0
    */
   randomType?: (seed: number) => JumpableRandomGenerator;
   /**
    * Number of runs before success: 100 by default
-   * @remarks Since 1.0.0
+   * @since 1.0.0
    */
   numRuns?: number;
   /**
@@ -43,13 +42,13 @@ export interface Parameters<T = void> {
    *
    * See {@link pre} for more details on pre-conditions
    *
-   * @remarks Since 1.3.0
+   * @since 1.3.0
    */
   maxSkipsPerRun?: number;
   /**
    * Way to replay a failing property directly with the counterexample.
    * It can be fed with the counterexamplePath returned by the failing test (requires `seed` too).
-   * @remarks Since 1.0.0
+   * @since 1.0.0
    */
   path?: string;
   /**
@@ -60,7 +59,7 @@ export interface Parameters<T = void> {
    * It can prove very useful to troubleshoot issues.
    * See {@link VerbosityLevel} for more details on each level.
    *
-   * @remarks Since 1.1.0
+   * @since 1.1.0
    */
   verbose?: boolean | VerbosityLevel;
   /**
@@ -68,7 +67,7 @@ export interface Parameters<T = void> {
    *
    * It enables users to come with examples they want to test at every run
    *
-   * @remarks Since 1.4.0
+   * @since 1.4.0
    */
   examples?: readonly T[];
   /**
@@ -79,7 +78,7 @@ export interface Parameters<T = void> {
    * When used in complement to `seed` and `path`,
    * it replays only the minimal counterexample.
    *
-   * @remarks Since 1.11.0
+   * @since 1.11.0
    */
   endOnFailure?: boolean;
   /**
@@ -90,7 +89,7 @@ export interface Parameters<T = void> {
    * {@link installGlobalPlugin} are still executed and may throw, unless
    * globally installed plugins are disabled with `noGlobalPlugins`.
    *
-   * @remarks Since 4.11.0
+   * @since 4.11.0
    */
   noDefaultPlugins?: boolean;
   /**
@@ -100,7 +99,7 @@ export interface Parameters<T = void> {
    * at either the `'pre'` or `'post'` position are not instantiated for this run. Plugins passed through `plugins` and
    * default plugins are unaffected. Use `noDefaultPlugins` to disable defaults.
    *
-   * @remarks Since 4.11.0
+   * @since 4.11.0
    */
   noGlobalPlugins?: boolean;
   /**
@@ -114,7 +113,7 @@ export interface Parameters<T = void> {
    * At execution time, the first plugin of the resulting array is entered first while the last one is the closest to the predicate.
    * Plugins are instantiated in order.
    *
-   * @remarks Since 4.10.0
+   * @since 4.10.0
    */
   plugins?: readonly Plugin<T>[];
 }

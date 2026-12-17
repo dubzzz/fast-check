@@ -98,8 +98,7 @@ function reportRunDetails<Ts>(out: RunDetails<Ts>, options: DefaultReporterOptio
 /**
  * Options for {@link defaultReporter}.
  *
- * @remarks Since 5.0.0
- * @public
+ * @since 5.0.0
  */
 export type DefaultReporterOptions = {
   /**
@@ -107,7 +106,7 @@ export type DefaultReporterOptions = {
    *
    * @defaultValue `false`
    *
-   * @remarks Since 5.0.0
+   * @since 5.0.0
    */
   includeErrorInReport?: boolean;
 };
@@ -126,8 +125,7 @@ export type DefaultReporterOptions = {
  *
  * @param options - Options controlling how failures are reported
  *
- * @remarks Since 5.0.0
- * @public
+ * @since 5.0.0
  */
 export function defaultReporter(options: DefaultReporterOptions = {}): UniversalPlugin {
   return () => ({ onAllRunsComplete: (runDetails) => reportRunDetails(runDetails, options) });

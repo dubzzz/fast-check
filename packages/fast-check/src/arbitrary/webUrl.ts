@@ -14,37 +14,36 @@ import { webPath } from './webPath.js';
 
 /**
  * Constraints to be applied on {@link webUrl}
- * @remarks Since 1.14.0
- * @public
+ * @since 1.14.0
  */
 export interface WebUrlConstraints {
   /**
    * Enforce specific schemes, eg.: http, https
    * @defaultValue ['http', 'https']
-   * @remarks Since 1.14.0
+   * @since 1.14.0
    */
   validSchemes?: readonly string[];
   /**
    * Settings for {@link webAuthority}
    * @defaultValue &#123;&#125;
-   * @remarks Since 1.14.0
+   * @since 1.14.0
    */
   authoritySettings?: WebAuthorityConstraints;
   /**
    * Enable query parameters in the generated url
    * @defaultValue false
-   * @remarks Since 1.14.0
+   * @since 1.14.0
    */
   withQueryParameters?: boolean;
   /**
    * Enable fragments in the generated url
    * @defaultValue false
-   * @remarks Since 1.14.0
+   * @since 1.14.0
    */
   withFragments?: boolean;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: Exclude<SizeForArbitrary, 'max'>;
 }
@@ -57,8 +56,7 @@ export interface WebUrlConstraints {
  *
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 1.14.0
- * @public
+ * @since 1.14.0
  */
 export function webUrl(constraints: Readonly<WebUrlConstraints> = {}): Arbitrary<string> {
   const c = constraints;

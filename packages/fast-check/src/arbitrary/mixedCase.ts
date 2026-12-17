@@ -3,14 +3,13 @@ import { MixedCaseArbitrary } from './_internals/MixedCaseArbitrary.js';
 
 /**
  * Constraints to be applied on {@link mixedCase}
- * @remarks Since 1.17.0
- * @public
+ * @since 1.17.0
  */
 export interface MixedCaseConstraints {
   /**
    * Transform a character to its upper and/or lower case version
    * @defaultValue try `toUpperCase` on the received code-point, if no effect try `toLowerCase`
-   * @remarks Since 1.17.0
+   * @since 1.17.0
    */
   toggleCase?: (rawChar: string) => string;
   /**
@@ -37,8 +36,7 @@ function defaultToggleCase(rawChar: string) {
  * @param stringArb - Arbitrary able to build string values
  * @param constraints - Constraints to be applied when computing upper/lower case version
  *
- * @remarks Since 1.17.0
- * @public
+ * @since 1.17.0
  */
 export function mixedCase(
   stringArb: Arbitrary<string>,

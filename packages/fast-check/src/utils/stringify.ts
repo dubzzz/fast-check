@@ -2,22 +2,19 @@
  * Use this symbol to define a custom serializer for your instances.
  * Serializer must be a function returning a string (see {@link WithToStringMethod}).
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export const toStringMethod: unique symbol = Symbol.for('fast-check/toStringMethod');
 /**
  * Interface to implement for {@link toStringMethod}
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export type WithToStringMethod = { [toStringMethod]: () => string };
 /**
  * Check if an instance implements {@link WithToStringMethod}
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export function hasToStringMethod<T>(instance: T): instance is T & WithToStringMethod {
   return (
@@ -37,22 +34,19 @@ export function hasToStringMethod<T>(instance: T): instance is T & WithToStringM
  * 2. It has to return barely instantly.
  * 3. When not defined using an async function, it should not throw synchronously.
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export const asyncToStringMethod: unique symbol = Symbol.for('fast-check/asyncToStringMethod');
 /**
  * Interface to implement for {@link asyncToStringMethod}
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export type WithAsyncToStringMethod = { [asyncToStringMethod]: () => Promise<string> };
 /**
  * Check if an instance implements {@link WithAsyncToStringMethod}
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export function hasAsyncToStringMethod<T>(instance: T): instance is T & WithAsyncToStringMethod {
   return (
@@ -304,8 +298,7 @@ const unknownAsyncContentGetter = () => ({ state: 'unknown', value: undefined })
  *
  * @param value - Value to be converted into a string
  *
- * @remarks Since 1.15.0
- * @public
+ * @since 1.15.0
  */
 export function stringify<Ts>(value: Ts): string {
   return stringifyInternal(value, emptySet, unknownAsyncContentGetter);
@@ -416,8 +409,7 @@ export function possiblyAsyncStringify<Ts>(value: Ts): string | Promise<string> 
  *
  * @param value - Value to be converted into a string
  *
- * @remarks Since 2.17.0
- * @public
+ * @since 2.17.0
  */
 export async function asyncStringify<Ts>(value: Ts): Promise<string> {
   return Promise.resolve(possiblyAsyncStringify(value));

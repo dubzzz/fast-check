@@ -24,7 +24,8 @@ Without this plugin, generation is biased by default. Compared with a uniform di
 
 With this plugin enabled, every run draws from the full range of the arbitraries with no special treatment. For `fc.integer()`, `171414468` is then just as likely to be generated as `1` or `2`.
 
-Resources: [API reference](/docs/api/functions/unbiased).
+Resources: [API reference](/docs/api/functions/unbiased).  
+Available since 4.10.0.
 
 ## `ignoreEqualValues`
 
@@ -40,7 +41,8 @@ The `ignoreEqualValues` plugin discards runs on already covered cases.
 
 Discarded runs still count as runs: a run replaying a past success stays a success.
 
-Resources: [API reference](/docs/api/functions/ignoreEqualValues).
+Resources: [API reference](/docs/api/functions/ignoreEqualValues).  
+Available since 4.10.0.
 
 ## `skipEqualValues`
 
@@ -56,4 +58,5 @@ The `skipEqualValues` plugin skips runs on already covered cases.
 
 Contrary to `ignoreEqualValues`, a run replaying a past success gets marked as skipped instead of successful: passed the maximal number of allowed skips the run will be marked as failed. It gives stronger guarantees on the number of distinct values covered by the run at the price of potentially failing on arbitraries unable to produce enough distinct values.
 
-Resources: [API reference](/docs/api/functions/skipEqualValues).
+Resources: [API reference](/docs/api/functions/skipEqualValues).  
+Available since 4.10.0.

@@ -37,8 +37,7 @@ function base64() {
  *
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
- * @remarks Since 0.0.1
- * @public
+ * @since 0.0.1
  */
 export function base64String(constraints: Readonly<StringSharedConstraints> = {}): Arbitrary<string> {
   const { minLength: unscaledMinLength = 0, maxLength: unscaledMaxLength = MaxLengthUpperBound, size } = constraints;

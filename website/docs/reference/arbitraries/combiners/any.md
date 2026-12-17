@@ -193,7 +193,7 @@ Available since 3.20.0.
 Drop shrinking capabilities from an existing arbitrary.
 
 :::warning[Avoid dropping shrinking capabilities]
-Although dropping the shrinking capabilities can speed up your CI when failures occur, we do not recommend this approach. Instead, if you want to reduce the shrinking time for automated jobs or local runs, consider using `endOnFailure` or `interruptAfterTimeLimit`.
+Although dropping the shrinking capabilities can speed up your CI when failures occur, we do not recommend this approach. Instead, if you want to reduce the shrinking time for automated jobs or local runs, consider using `endOnFailure` or the [`interruptAfterTimeLimit` plugin](/docs/reference/configuration/plugins/time-limits/#interruptaftertimelimit).
 
 The only potentially legitimate use of dropping shrinking is when creating new complex arbitraries. In such cases, dropping useless parts of the shrinker may prove useful.
 :::
@@ -221,7 +221,7 @@ Available since 3.20.0.
 Limit shrinking capabilities of an existing arbitrary. Cap the number of potential shrunk values it could produce.
 
 :::warning[Avoid limiting shrinking capabilities]
-Although limiting the shrinking capabilities can speed up your CI when failures occur, we do not recommend this approach. Instead, if you want to reduce the shrinking time for automated jobs or local runs, consider using `endOnFailure` or `interruptAfterTimeLimit`.
+Although limiting the shrinking capabilities can speed up your CI when failures occur, we do not recommend this approach. Instead, if you want to reduce the shrinking time for automated jobs or local runs, consider using `endOnFailure` or the [`interruptAfterTimeLimit` plugin](/docs/reference/configuration/plugins/time-limits/#interruptaftertimelimit).
 
 The only potentially legitimate use of limiting shrinking is when creating new complex arbitraries. In such cases, limiting some less relevant parts may help preserve shrinking capabilities without requiring exhaustive coverage of the shrinker.
 :::

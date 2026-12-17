@@ -1,12 +1,18 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { stringify } from '../utils/stringify.js';
+import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_internals/helpers/CharacterClassRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
+import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
-import { unicodePropertyArbitrary } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
+import {
+  buildArbitraryForRanges,
+  unicodePropertyArbitrary,
+  unicodeSetsClassArbitrary,
+} from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
@@ -16,31 +22,26 @@ import { tuple } from './tuple.js';
 
 /**
  * Constraints to be applied on the arbitrary {@link stringMatching}
- * @remarks Since 3.10.0
- * @public
+ * @since 3.10.0
  */
 export type StringMatchingConstraints = {
   /**
    * Upper bound of the generated string length (included)
    * @defaultValue 0x7fffffff
-   * @remarks Since 4.6.0
+   * @since 4.6.0
    */
   maxLength?: number;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 3.10.0
+   * @since 3.10.0
    */
   size?: SizeForArbitrary;
 };
 
 // Some predefined chars or groups of chars
-// https://www.w3schools.com/jsref/jsref_regexp_whitespace.asp
-const wordChars = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_'];
-const digitChars = [...'0123456789'];
-const spaceChars = [...' \t\r\n\v\f'];
 const newLineChars = [...'\r\n'];
 const terminatorChars = [...'\x1E\x15'];
-const newLineAndTerminatorChars = [...newLineChars, ...terminatorChars];
+const newLineAndTerminatorChars = [...newLineChars, ...terminatorChars, '\u2028', '\u2029'];
 
 // Precomputed membership sets for faster lookups
 const wordCharsSet = new Set(wordChars);
@@ -49,7 +50,7 @@ const spaceCharsSet = new Set(spaceChars);
 const terminatorCharsSet = new Set(terminatorChars);
 const newLineAndTerminatorCharsSet = new Set(newLineAndTerminatorChars);
 
-const defaultChar = () => string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 });
+const defaultChar = (unicode: boolean) => stringUnit('binary', unicode ? 'full' : 'bmp');
 
 function raiseUnsupportedASTNode(astNode: never): Error {
   return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
@@ -58,6 +59,7 @@ function raiseUnsupportedASTNode(astNode: never): Error {
 type RegexFlags = {
   multiline: boolean;
   dotAll: boolean;
+  unicode: boolean;
 };
 
 /**
@@ -76,20 +78,20 @@ function toMatchingArbitrary(
             return constantFrom(...wordChars);
           }
           case '\\W': {
-            return defaultChar().filter((c) => !wordCharsSet.has(c));
+            return defaultChar(flags.unicode).filter((c) => !wordCharsSet.has(c));
           }
           case '\\d': {
             return constantFrom(...digitChars);
           }
           case '\\D': {
-            return defaultChar().filter((c) => !digitCharsSet.has(c));
+            return defaultChar(flags.unicode).filter((c) => !digitCharsSet.has(c));
           }
           case '\\s': {
             return constantFrom(...spaceChars);
           }
 
           case '\\S': {
-            return defaultChar().filter((c) => !spaceCharsSet.has(c));
+            return defaultChar(flags.unicode).filter((c) => !spaceCharsSet.has(c));
           }
           case '\\b':
           case '\\B': {
@@ -97,7 +99,7 @@ function toMatchingArbitrary(
           }
           case '.': {
             const forbiddenChars = flags.dotAll ? terminatorCharsSet : newLineAndTerminatorCharsSet;
-            return defaultChar().filter((c) => !forbiddenChars.has(c));
+            return defaultChar(flags.unicode).filter((c) => !forbiddenChars.has(c));
           }
         }
       }
@@ -166,9 +168,15 @@ function toMatchingArbitrary(
       return tuple(...childrenArbitraries).map((vs) => vs.join(''));
     }
     case 'CharacterClass':
+      if (astNode.unicodeSetsSource !== undefined) {
+        return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
+      }
       if (astNode.negative) {
-        const childrenArbitraries = astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags));
-        return defaultChar().filter((c) => childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c)));
+        const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.expressions, flags.unicode));
+        if (arbitrary === null) {
+          throw new Error(`No character matches the negated class ${stringify(astNode)}`);
+        }
+        return arbitrary;
       }
       return oneof(...astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'ClassRange': {
@@ -209,7 +217,7 @@ function toMatchingArbitrary(
           if (astNode.kind === '^') {
             return oneof(
               constant(''),
-              tuple(string({ unit: defaultChar() }), constantFrom(...newLineChars)).map(
+              tuple(string({ unit: defaultChar(flags.unicode) }), constantFrom(...newLineChars)).map(
                 (t) => `${t[0]}${t[1]}`,
                 (value) => {
                   assertUnmappable(typeof value === 'string' && value.length !== 0);
@@ -220,7 +228,7 @@ function toMatchingArbitrary(
           } else {
             return oneof(
               constant(''),
-              tuple(constantFrom(...newLineChars), string({ unit: defaultChar() })).map(
+              tuple(constantFrom(...newLineChars), string({ unit: defaultChar(flags.unicode) })).map(
                 (t) => `${t[0]}${t[1]}`,
                 (value) => {
                   assertUnmappable(typeof value === 'string' && value.length !== 0);
@@ -252,8 +260,7 @@ function toMatchingArbitrary(
  * @param regex - Arbitrary able to generate random strings (possibly multiple characters)
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 3.10.0
- * @public
+ * @since 3.10.0
  */
 export function stringMatching(
   regex: RegExp,
@@ -266,16 +273,21 @@ export function stringMatching(
     //   m - multiline
     //   s - dot matches newline character
     //   u - unicode support
+    //   v - unicode sets support (no string literals \q{...}, no properties of strings)
     // Not supported:
     //   i - case-insensitive
     //   y - search at the exact position in the text or sticky mode
-    if (flag !== 'd' && flag !== 'g' && flag !== 'm' && flag !== 's' && flag !== 'u') {
+    if (flag !== 'd' && flag !== 'g' && flag !== 'm' && flag !== 's' && flag !== 'u' && flag !== 'v') {
       throw new Error(`Unable to use "stringMatching" against a regex using the flag ${flag}`);
     }
   }
   const maxLength = constraints.maxLength;
   const sanitizedConstraints: StringMatchingConstraints = { size: constraints.size, maxLength };
-  const flags: RegexFlags = { multiline: regex.multiline, dotAll: regex.dotAll };
+  const flags: RegexFlags = {
+    multiline: regex.multiline,
+    dotAll: regex.dotAll,
+    unicode: regex.unicode || regex.unicodeSets,
+  };
   let regexRootToken = addMissingDotStar(tokenizeRegex(regex));
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);

@@ -1,8 +1,9 @@
 export const RegexesOfInterest: {
-  regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests
+  regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests ; if declared with /v flag, they will only be run on unicode sets tests
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
+  invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
-  skipAstComparison?: boolean; // AST differs from regexp-tree or cannot be parsed by it
+  skipAstComparison?: boolean; // tokens differ from the ones derived from regexpp: known defect of the tokenizer
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
 }[] = [
   // Characters
@@ -65,29 +66,28 @@ export const RegexesOfInterest: {
   { regex: /\u{10ffff}/u },
   { regex: /\u{00000000000061}/u },
 
-  // Control escapes: regexp-tree leaves the decoded symbol and code point unset
-  { regex: /^\cj$/, skipAstComparison: true },
-  { regex: /^\cJ$/, skipAstComparison: true },
-  { regex: /^[\cj]$/, skipAstComparison: true },
-  { regex: /^[\cJ]$/, skipAstComparison: true },
-  { regex: /^\cj+$/, skipAstComparison: true },
-  { regex: /^[\cA-\cZ]+$/, skipAstComparison: true },
-  { regex: /^[^\cJ]+$/, skipAstComparison: true },
+  // Control escapes
+  { regex: /^\cj$/ },
+  { regex: /^\cJ$/ },
+  { regex: /^[\cj]$/ },
+  { regex: /^[\cJ]$/ },
+  { regex: /^\cj+$/ },
+  { regex: /^[\cA-\cZ]+$/ },
+  { regex: /^[^\cJ]+$/ },
   { regex: /^\\cJ$/ },
   ...['0', '9', '_'].map((suffix) => ({
     regex: new RegExp(`^[\\c${suffix}]$`),
     invalidInUnicodeMode: true,
-    skipAstComparison: true,
   })),
 
   // Octal
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\125/, invalidInUnicodeMode: true, unsupportedByStringMatching: true }, // matches 'U'
+  { regex: /\125/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches 'U' ; tokenized as decimal instead of octal
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /\1/, invalidInUnicodeMode: true },
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\1000/, invalidInUnicodeMode: true, unsupportedByStringMatching: true }, // in non-unicode: \100 then 0 ; matches '@0'
+  { regex: /\1000/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // in non-unicode: \100 then 0 ; matches '@0' ; tokenized as decimal instead of octal
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /(a)\2/, invalidInUnicodeMode: true }, // in non-unicode: \2 is considered as an octal
@@ -102,30 +102,42 @@ export const RegexesOfInterest: {
   { regex: /[^]/ },
   { regex: /[\s\S]/ },
   { regex: /[abc]/ },
-  { regex: /[{]/ },
-  { regex: /[(]/ },
+  { regex: /[[a]]/, invalidInUnicodeMode: true }, // [[a] followed by ], nested class only with the /v flag
+  { regex: /[{]/, invalidInUnicodeSetsMode: true },
+  { regex: /[(]/, invalidInUnicodeSetsMode: true },
   { regex: /[.*]/ },
-  { regex: /[.*[\\\](){}?]/ },
+  { regex: /[.*[\\\](){}?]/, invalidInUnicodeSetsMode: true },
   // @ts-expect-error Missing unicode mode on Regex
   { regex: /[\u{1f431}]/ },
   { regex: /[\wz]/ },
   { regex: /[^abc]/ },
   { regex: /[^a-z]/ },
+  { regex: /[^\0-\x7F]/ }, // no printable ASCII character can match
+  { regex: /[^\D\W]/ }, // only digits can match
+  { regex: /[^\0-\uD7FF\uE000-\uFFFF]/ }, // only lone surrogates without /u, also astral characters with /u
   { regex: /[abc^def]/ },
   { regex: /[a-z^A-Z]/ },
+  // oxlint-disable-next-line no-useless-escape -- escaping [ is required with the /v flag
+  { regex: /[\\q\-\-\[]/ }, // escaped look-alikes of the unicode sets syntax
   { regex: new RegExp('[\\xZ]'), invalidInUnicodeMode: true },
   { regex: new RegExp('[\\uZ]'), invalidInUnicodeMode: true },
 
+  // Backspace in classes: \b means U+0008
+  { regex: /^[\b]$/ },
+  { regex: /^[a\b]+$/ },
+  { regex: /^[^\b]+$/ },
+  { regex: /^[\b-\r]+$/ },
+
   // Ranges
   { regex: /[a-z]/ },
-  { regex: /[A-Za-z0-9-]/ },
-  { regex: /[A-Za-z0-9-/]/ },
+  { regex: /[A-Za-z0-9-]/, invalidInUnicodeSetsMode: true },
+  { regex: /[A-Za-z0-9-/]/, invalidInUnicodeSetsMode: true },
   { regex: /[ac-ez]/ },
   { regex: /[A-Z][a-z]*/ },
   { regex: /[a\-z]/ },
   { regex: /[.-f]/ },
-  { regex: /[\w-z]/, invalidInUnicodeMode: true, unsupportedByStringMatching: true }, // matches any character from A–Z, a–z, 0–9, _ or -
-  { regex: /[-az]/ },
+  { regex: /[\w-z]/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches any character from A–Z, a–z, 0–9, _ or - ; tokenized as a range
+  { regex: /[-az]/, invalidInUnicodeSetsMode: true },
   { regex: /[\x41-\x5a]/ },
   { regex: /[\u{1f431}-\u{1f434}]/u },
   { regex: /[\u{100000}-\u{10ffff}]/u },
@@ -139,8 +151,8 @@ export const RegexesOfInterest: {
   { regex: /(?:x)/ }, // non-capturing group
   { regex: /(foo) (?:x) (bar)/ }, // non-capturing group with anonymous capturing groups
   { regex: /(\))/ },
-  { regex: /([)])/ },
-  { regex: /([)\]])/ },
+  { regex: /([)])/, invalidInUnicodeSetsMode: true },
+  { regex: /([)\]])/, invalidInUnicodeSetsMode: true },
   { regex: /(function\s+)(?<name>[$_A-Z][$_A-Za-z0-9]*)/ },
   { regex: /(a(b)c)/ },
   { regex: /(?<la>a(?<lb>b)c)/ },
@@ -162,7 +174,7 @@ export const RegexesOfInterest: {
   { regex: /a|b|c/ }, // 'or' with strictly more than two operands containing a single token each
   { regex: /abc|def/ }, // 'or' with only two operands containing a multiple tokens each
   { regex: /abc|def|h|jkl/ }, // 'or' with strictly more than two operands
-  { regex: /abc|[|]/ }, // 'or' with operands having pipe in it
+  { regex: /abc|[|]/, invalidInUnicodeSetsMode: true }, // 'or' with operands having pipe in it
   { regex: /abc|\|/ }, // 'or' with operands having escaped pipe in it
   { regex: /a\w+c|d.*|e[f-k]l/ }, // 'or' with complex operands
   { regex: /(abc|def)/ },
@@ -211,15 +223,38 @@ export const RegexesOfInterest: {
   { regex: /\p{Script=Latin}/u },
   { regex: /\p{sc=Latin}/u },
   { regex: /[\p{Letter}\d]/u },
-  { regex: /[\p{Letter}-]/u },
+  { regex: /[\p{Letter}-]/u, invalidInUnicodeSetsMode: true },
   { regex: /\p{General_Category=Letter}/u },
   { regex: /\p{gc=L}/u },
   { regex: /\p{scx=Latn}/u },
   { regex: /\p{Alpha}/u },
   { regex: /[\P{Letter}]/u },
   { regex: /[^\p{Letter}]/u },
-  { regex: /^\p{Script=Vithkuqi}+$/u, skipAstComparison: true }, // Unicode 14, too recent for regexp-tree
-  { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, skipAstComparison: true }, // Unicode 15, too recent for regexp-tree
+  { regex: /[^\P{ASCII}]/u },
+  { regex: /^\p{Script=Vithkuqi}+$/u }, // Unicode 14
+  { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u }, // Unicode 15
+  // Unicode properties of strings, only valid with the /v flag
+  { regex: /\p{Basic_Emoji}/v },
+  { regex: /\p{Emoji_Keycap_Sequence}/v },
+  { regex: /\p{RGI_Emoji_Flag_Sequence}/v },
+  { regex: /\p{RGI_Emoji_Modifier_Sequence}/v },
+
+  // Unicode sets: nested classes, difference and intersection
+  { regex: /[[a-z][0-9]]/v },
+  { regex: /[^[a-z]]/v },
+  { regex: /[\w--\d]/v },
+  { regex: /[\p{L}&&\p{ASCII}]/v },
+  { regex: /[^\w--\d]/v },
+  { regex: /[[[a-z]--[a-c]]&&[b-e]]/v },
+  { regex: /[[\]\[a]--a]/v }, // escaped brackets within a nested class
+  { regex: /[[a-z]--\q{a|b}]/v }, // one-character strings within a set operation
+
+  // Unicode sets: string literals
+  { regex: /[\q{abc}]/v },
+  { regex: /[a-z\q{xy|z}]/v },
+  { regex: /^[\q{a|}]$/v }, // empty string
+  { regex: /[\q{a\|b}]/v }, // escaped character within a string
+  { regex: /[^\q{a|b}c]/v }, // one-character strings within a negated class
 
   // NUL
   { regex: /\0/ },

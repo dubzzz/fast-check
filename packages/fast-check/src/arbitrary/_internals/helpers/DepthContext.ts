@@ -7,8 +7,7 @@ declare const depthIdentifierSymbol: unique symbol;
  * Type used to strongly type instances of depth identifier while keeping internals
  * what they contain internally
  *
- * @remarks Since 2.25.0
- * @public
+ * @since 2.25.0
  */
 export type DepthIdentifier = {
   /** @internal */
@@ -19,8 +18,7 @@ export type DepthIdentifier = {
  * Instance of depth, can be used to alter the depth perceived by an arbitrary
  * or to bias your own arbitraries based on the current depth
  *
- * @remarks Since 2.25.0
- * @public
+ * @since 2.25.0
  */
 export type DepthContext = {
   /**
@@ -42,8 +40,7 @@ const depthContextCache = new Map<string, DepthContext>();
 
 /**
  * Get back the requested DepthContext
- * @remarks Since 2.25.0
- * @public
+ * @since 2.25.0
  */
 export function getDepthContextFor(contextMeta: DepthContext | DepthIdentifier | string | undefined): DepthContext {
   if (contextMeta === undefined) {
@@ -64,7 +61,7 @@ export function getDepthContextFor(contextMeta: DepthContext | DepthIdentifier |
 /**
  * Create a new and unique instance of DepthIdentifier
  * that can be shared across multiple arbitraries if needed
- * @public
+ * @since 2.25.0
  */
 export function createDepthIdentifier(): DepthIdentifier {
   const identifier: DepthContext = { depth: 0 };

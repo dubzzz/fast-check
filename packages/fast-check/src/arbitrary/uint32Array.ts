@@ -5,8 +5,7 @@ import { typedIntArrayArbitraryArbitraryBuilder } from './_internals/builders/Ty
 
 /**
  * For Uint32Array
- * @remarks Since 2.9.0
- * @public
+ * @since 2.9.0
  */
 export function uint32Array(constraints: Readonly<IntArrayConstraints> = {}): Arbitrary<Uint32Array<ArrayBuffer>> {
   return typedIntArrayArbitraryArbitraryBuilder<Uint32Array<ArrayBuffer>, number>(
