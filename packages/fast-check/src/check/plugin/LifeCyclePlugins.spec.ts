@@ -398,7 +398,7 @@ describe('LifeCyclePlugins', () => {
 // Helpers
 
 function delay0() {
-  return new Promise((r) => setTimeout(r, 0));
+  return new Promise((r) => setImmediate(r));
 }
 
 type HookTypeConfigTypes = 'beforeEach' | 'beforeEach no teardown' | 'beforeEach with teardown' | 'afterEach';

@@ -15,14 +15,13 @@ describe('tokenizeRegex', () => {
   });
 
   describe('unicode regex', () => {
-    it.each(RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.skipAstComparison))(
-      'should properly tokenize the regex $regex in unicode mode',
-      ({ regex }) => {
-        const unicodeRegex = new RegExp(regex, 'u');
-        const tokenized = tokenizeRegex(unicodeRegex);
-        expect(tokenized).toEqual(parse(unicodeRegex).body);
-      },
-    );
+    it.each(
+      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.skipAstComparison && !i.unsupportedByRegexpTree),
+    )('should properly tokenize the regex $regex in unicode mode', ({ regex }) => {
+      const unicodeRegex = new RegExp(regex, 'u');
+      const tokenized = tokenizeRegex(unicodeRegex);
+      expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(unicodeRegex).body));
+    });
 
     it.each`
       regex
@@ -61,3 +60,25 @@ describe('tokenizeRegex', () => {
     });
   });
 });
+
+// Helpers
+
+/**
+ * Drop the canonical names and values of Unicode properties from a regexp-tree AST.
+ * Our tokenizer leaves aliases unresolved: the JS engine already resolves them for us.
+ */
+function withoutCanonicalUnicodeProperties(node: unknown): unknown {
+  if (Array.isArray(node)) {
+    return node.map(withoutCanonicalUnicodeProperties);
+  }
+  if (node === null || typeof node !== 'object') {
+    return node;
+  }
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key !== 'canonicalName' && key !== 'canonicalValue') {
+      cleaned[key] = withoutCanonicalUnicodeProperties(value);
+    }
+  }
+  return cleaned;
+}

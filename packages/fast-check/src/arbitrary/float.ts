@@ -6,6 +6,7 @@ import {
   floatOnlyUnmapper,
   refineConstraintsForFloatOnly,
 } from './_internals/helpers/FloatOnlyHelpers.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link float}
@@ -74,7 +75,7 @@ function safeFloatToIndex(f: number, constraintsLabel: keyof FloatConstraints) {
 }
 
 function unmapperFloatToIndex(value: unknown): number {
-  if (typeof value !== 'number') throw new Error('Unsupported type');
+  assertUnmappable(typeof value === 'number');
   return floatToIndex(value);
 }
 
@@ -82,7 +83,7 @@ function numberIsNotInteger(value: number): boolean {
   return !Number.isInteger(value);
 }
 
-function anyFloat(constraints: Omit<FloatConstraints, 'noInteger'>): Arbitrary<number> {
+function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): Arbitrary<number> {
   const {
     noDefaultInfinity = false,
     noNaN = false,
@@ -116,7 +117,7 @@ function anyFloat(constraints: Omit<FloatConstraints, 'noInteger'>): Arbitrary<n
       else return indexToFloat(index);
     },
     (value) => {
-      if (typeof value !== 'number') throw new Error('Unsupported type');
+      assertUnmappable(typeof value === 'number');
       if (Number.isNaN(value)) return maxIndex !== maxIndexWithNaN ? maxIndexWithNaN : minIndexWithNaN;
       return floatToIndex(value);
     },
@@ -137,7 +138,7 @@ function anyFloat(constraints: Omit<FloatConstraints, 'noInteger'>): Arbitrary<n
  * @remarks Since 0.0.6
  * @public
  */
-export function float(constraints: FloatConstraints = {}): Arbitrary<number> {
+export function float(constraints: Readonly<FloatConstraints> = {}): Arbitrary<number> {
   if (!constraints.noInteger) {
     return anyFloat(constraints);
   }

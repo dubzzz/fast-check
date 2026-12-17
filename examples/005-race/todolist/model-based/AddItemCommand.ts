@@ -18,12 +18,15 @@ export class AddItemCommand implements TodolistCommand {
   async run(m: TodolistModel, r: TodolistReal): Promise<void> {
     const todosBefore = await listTodos();
 
+    // `delay: null` stops user-event from scheduling a setTimeout after each action (costly on Windows runners)
     await act(async () => {
-      await userEvent.clear(screen.getByTestId('todo-new-item-input'));
+      await userEvent.setup({ delay: null }).clear(screen.getByTestId('todo-new-item-input'));
       if (this.label.length !== 0) {
-        await userEvent.type(screen.getByTestId('todo-new-item-input'), escapeKeyboardInput(this.label));
+        await userEvent.type(screen.getByTestId('todo-new-item-input'), escapeKeyboardInput(this.label), {
+          delay: null,
+        });
       }
-      await userEvent.click(screen.getByTestId('todo-new-item-button'));
+      await userEvent.click(screen.getByTestId('todo-new-item-button'), { delay: null });
     });
     const todosAfter = await listTodos();
 

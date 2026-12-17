@@ -1,14 +1,17 @@
 import type { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { mapToConstant } from '../mapToConstant.js';
+import { nat } from '../nat.js';
 import type { GraphemeRange } from './data/GraphemeRanges.js';
 import {
   asciiAlphabetRanges,
-  autonomousDecomposableGraphemeRanges,
-  autonomousGraphemeRanges,
   fullAlphabetRanges,
+  getAutonomousDecomposableGraphemeRanges,
+  getAutonomousGraphemeRanges,
 } from './data/GraphemeRanges.js';
 import type { GraphemeRangeEntry } from './helpers/GraphemeRangesHelpers.js';
 import { convertGraphemeRangeToMapToConstantEntry, intersectGraphemeRanges } from './helpers/GraphemeRangesHelpers.js';
+import { indexToCodePointRangesUnmapperFor } from './mappers/IndexToCodePointRanges.js';
+import { indexToMappedConstantMapperFor } from './mappers/IndexToMappedConstant.js';
 
 type StringUnitType = 'grapheme' | 'composite' | 'binary';
 type StringUnitAlphabet = 'full' | 'ascii';
@@ -35,13 +38,14 @@ function getOrCreateStringUnitInstance(type: StringUnitType, alphabet: StringUni
     return registered;
   }
   const alphabetRanges = getAlphabetRanges(alphabet);
-  const ranges = type === 'binary' ? alphabetRanges : intersectGraphemeRanges(alphabetRanges, autonomousGraphemeRanges);
+  const ranges =
+    type === 'binary' ? alphabetRanges : intersectGraphemeRanges(alphabetRanges, getAutonomousGraphemeRanges());
   const entries: GraphemeRangeEntry[] = [];
   for (const range of ranges) {
     entries.push(convertGraphemeRangeToMapToConstantEntry(range));
   }
   if (type === 'grapheme') {
-    const decomposedRanges = intersectGraphemeRanges(alphabetRanges, autonomousDecomposableGraphemeRanges);
+    const decomposedRanges = intersectGraphemeRanges(alphabetRanges, getAutonomousDecomposableGraphemeRanges());
     for (const range of decomposedRanges) {
       const rawEntry = convertGraphemeRangeToMapToConstantEntry(range);
       entries.push({
@@ -50,7 +54,13 @@ function getOrCreateStringUnitInstance(type: StringUnitType, alphabet: StringUni
       });
     }
   }
-  const stringUnitInstance = mapToConstant(...entries);
+  const stringUnitInstance =
+    type === 'grapheme'
+      ? mapToConstant(...entries)
+      : nat({ max: entries.reduce((acc, entry) => acc + entry.num, 0) - 1 }).map(
+          indexToMappedConstantMapperFor(entries),
+          indexToCodePointRangesUnmapperFor(ranges),
+        );
   registeredStringUnitInstancesMap[key] = stringUnitInstance;
   return stringUnitInstance;
 }

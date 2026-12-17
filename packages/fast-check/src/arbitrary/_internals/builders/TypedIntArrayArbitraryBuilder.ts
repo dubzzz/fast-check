@@ -1,6 +1,7 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { array } from '../../array.js';
 import type { SizeForArbitrary } from '../helpers/MaxLengthFromMinLength.js';
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
 
 type TypedIntArrayBuilderConstraints<TValue> = {
   minLength?: number;
@@ -11,11 +12,11 @@ type TypedIntArrayBuilderConstraints<TValue> = {
 };
 
 export function typedIntArrayArbitraryArbitraryBuilder<TTypedArrayType extends Iterable<TValue>, TValue>(
-  constraints: TypedIntArrayBuilderConstraints<TValue>,
+  constraints: Readonly<TypedIntArrayBuilderConstraints<TValue>>,
   defaultMin: TValue,
   defaultMax: TValue,
   TypedArrayClass: (new () => TTypedArrayType) & { from: (data: TValue[]) => TTypedArrayType },
-  arbitraryBuilder: (constraints: { min?: TValue; max?: TValue }) => Arbitrary<TValue>,
+  arbitraryBuilder: (constraints: Readonly<{ min?: TValue; max?: TValue }>) => Arbitrary<TValue>,
 ): Arbitrary<TTypedArrayType> {
   const generatorName = TypedArrayClass.name;
   const { min = defaultMin, max = defaultMax, ...arrayConstraints } = constraints;
@@ -31,7 +32,7 @@ export function typedIntArrayArbitraryArbitraryBuilder<TTypedArrayType extends I
   return array(arbitraryBuilder({ min, max }), arrayConstraints).map(
     (data) => TypedArrayClass.from(data),
     (value: unknown): TValue[] => {
-      if (!(value instanceof TypedArrayClass)) throw new Error('Invalid type');
+      assertUnmappable(value instanceof TypedArrayClass);
       return [...(value as TTypedArrayType)];
     },
   );

@@ -368,7 +368,7 @@ describe('assert', () => {
     it('Should wait on async properties to complete', async () =>
       await fc.assert(
         fc.property(fc.integer({ min: 1, max: 100 }), fc.integer(), async (num, seed) => {
-          const delay = () => new Promise((resolve) => setTimeout(resolve, 0));
+          const delay = () => new Promise((resolve) => setImmediate(resolve));
 
           let runnerHasCompleted = false;
           const waitingResolve: (() => void)[] = [];

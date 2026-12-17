@@ -1,0 +1,9 @@
+{
+  "position": 5,
+  "label": "Extending",
+  "link": {
+    "type": "generated-index",
+    "slug": "/extending/",
+    "description": "Go beyond the built-in behaviors of fast-check and plug your own logic into it."
+  }
+}

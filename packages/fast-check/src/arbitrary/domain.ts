@@ -12,14 +12,13 @@ import type { Size, SizeForArbitrary } from './_internals/helpers/MaxLengthFromM
 import { resolveSize, relativeSizeToSize } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { AdapterOutput } from './_internals/AdapterArbitrary.js';
 import { adapter } from './_internals/AdapterArbitrary.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function toSubdomainLabelMapper([f, d]: [string, [string, string] | null]): string {
   return d === null ? f : `${f}${d[0]}${d[1]}`;
 }
 function toSubdomainLabelUnmapper(value: unknown): [string, [string, string] | null] {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new Error('Unsupported');
-  }
+  assertUnmappable(typeof value === 'string' && value.length !== 0);
   if (value.length === 1) {
     return [value[0], null];
   }
@@ -54,9 +53,7 @@ function labelsMapper(elements: [string[], string]): string {
   return `${elements[0].join('.')}.${elements[1]}`;
 }
 function labelsUnmapper(value: unknown): [string[], string] {
-  if (typeof value !== 'string') {
-    throw new Error('Unsupported type');
-  }
+  assertUnmappable(typeof value === 'string');
   const lastDotIndex = value.lastIndexOf('.');
   return [value.substring(0, lastDotIndex).split('.'), value.substring(lastDotIndex + 1)];
 }
@@ -105,7 +102,7 @@ export interface DomainConstraints {
  * @remarks Since 1.14.0
  * @public
  */
-export function domain(constraints: DomainConstraints = {}): Arbitrary<string> {
+export function domain(constraints: Readonly<DomainConstraints> = {}): Arbitrary<string> {
   const resolvedSize = resolveSize(constraints.size);
   const resolvedSizeMinusOne = relativeSizeToSize('-1', resolvedSize);
   // A list of public suffixes can be found here: https://publicsuffix.org/list/public_suffix_list.dat
