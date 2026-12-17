@@ -10,7 +10,6 @@ const JsBlockEnd = '```';
 const CommentForGeneratedValues = '// Examples of generated values:';
 const CommentForArbitraryIndicator = '// Use the arbitrary:';
 const CommentForStatistics = '// Computed statistics for 10k generated values:';
-/** "Resources: [API reference](/docs/api/functions/array)." and its "Available since" line, if any */
 const ResourcesRegex =
   /^(Resources: \[API reference\]\(\/docs\/api\/[\w-]+\/([\w$#]+)\)\.) *(?:\n\n?Available since .*)?$/gm;
 const compareVersions = new Intl.Collator('en', { numeric: true }).compare;
