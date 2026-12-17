@@ -13,7 +13,6 @@ const CommentForStatistics = '// Computed statistics for 10k generated values:';
 const ResourcesRegex =
   /^(Resources: \[API reference\]\(\/docs\/api\/[\w-]+\/([\w$#]+)\)\.) *(?:\n\n?Available since .*)?$/gm;
 const compareVersions = new Intl.Collator('en', { numeric: true }).compare;
-/** A JSDoc comment, its indentation and the name of the declaration it documents */
 const DocumentedDeclarationRegex =
   /^([ \t]*)\/\*\*([^*]*(?:\*(?!\/)[^*]*)*)\*\/\s*(?:(?:export|declare|default|abstract|async|function|const|let|class|interface|type|enum|namespace|public|protected|private|static|readonly|override)\s+)*([\w$]+)/gm;
 
