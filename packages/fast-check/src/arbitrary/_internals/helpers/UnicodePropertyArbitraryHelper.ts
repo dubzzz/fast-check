@@ -34,6 +34,10 @@ export function appendRangesForRegex(regex: RegExp, from: number, to: number, ra
 
 function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
   const ranges: GraphemeRange[] = [];
+  if (regex.flags === '') {
+    appendRangesForRegex(regex, 0, 0xffff, ranges); // one code unit, lone surrogates included
+    return ranges;
+  }
   appendRangesForRegex(regex, 0, 0xd7ff, ranges);
   appendRangesForRegex(regex, 0xe000, 0x10ffff, ranges);
   return ranges;
@@ -108,14 +112,15 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
-export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
-  let arbitrary = cache.get(classSource);
+export function regexCharArbitrary(regex: RegExp): Arbitrary<string> {
+  const cacheKey = `${regex}`;
+  let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
-    arbitrary = buildArbitraryForProperty(new RegExp(`^${classSource}$`, 'v'));
-    cache.set(classSource, arbitrary);
+    arbitrary = buildArbitraryForProperty(regex);
+    cache.set(cacheKey, arbitrary);
   }
   if (arbitrary === null) {
-    throw new Error(`No character matches the class ${classSource}`);
+    throw new Error(`No character matches ${regex}`);
   }
   return arbitrary;
 }

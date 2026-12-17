@@ -116,6 +116,8 @@ type BackreferenceRegexToken =
     };
 type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
 
+export const negativeCharacterClassRegexes: WeakMap<RegexToken, RegExp> = new WeakMap();
+
 export type RegexToken =
   | CharRegexToken
   | RepetitionRegexToken
@@ -405,8 +407,15 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
+        const classToken: RegexToken = { type: 'CharacterClass', expressions: subTokens, negative };
+        if (negative) {
+          negativeCharacterClassRegexes.set(
+            classToken,
+            new RegExp(`^${block}$`, unicodeMode ? (unicodeSetsMode ? 'v' : 'u') : ''),
+          );
+        }
         if (!unicodeSetsMode) {
-          tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
+          tokens.push(classToken);
           break;
         }
         if (unicodeSetsOnly) {
@@ -417,7 +426,7 @@ function pushTokens(
           break;
         }
         if (subTokens.length !== 0 || alternatives.length === 0) {
-          alternatives.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
+          alternatives.unshift(classToken);
         }
         tokens.push(alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right })));
         break;

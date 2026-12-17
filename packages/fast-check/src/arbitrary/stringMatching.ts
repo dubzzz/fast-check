@@ -5,11 +5,8 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
-import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
-import {
-  unicodePropertyArbitrary,
-  unicodeSetsClassArbitrary,
-} from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
+import { negativeCharacterClassRegexes, tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
+import { regexCharArbitrary, unicodePropertyArbitrary } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
@@ -169,11 +166,10 @@ function toMatchingArbitrary(
     }
     case 'CharacterClass':
       if (astNode.unicodeSetsSource !== undefined) {
-        return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
+        return regexCharArbitrary(new RegExp(`^${astNode.unicodeSetsSource}$`, 'v'));
       }
       if (astNode.negative) {
-        const childrenArbitraries = astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags));
-        return defaultChar().filter((c) => childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c)));
+        return regexCharArbitrary(negativeCharacterClassRegexes.get(astNode) as RegExp);
       }
       return oneof(...astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'ClassRange': {
