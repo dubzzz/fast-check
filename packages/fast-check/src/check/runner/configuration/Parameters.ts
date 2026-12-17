@@ -82,6 +82,23 @@ export interface Parameters<T = void> {
    */
   endOnFailure?: boolean;
   /**
+   * Execute the predicate on every value tried while shrinking: `false` by default
+   *
+   * Once a counterexample has been found, shrinking tries simpler values one after the other and the same value often comes
+   * back through distinct shrink paths. By default, a value already executed without failing (passed or rejected by
+   * {@link pre}) during the same shrinking is not executed again: neither the predicate nor the hooks of plugins run on it.
+   * Values are compared by structure: primitives, arrays, plain objects, `Date`, `Map`, `Set` and typed arrays. Other values,
+   * such as instances of classes, functions or cloneable values, are always executed. Skipped values do not appear in the
+   * execution summary of {@link VerbosityLevel.VeryVerbose}, and keep their index in the shrink path: replaying a `path`
+   * gives the same counterexample with or without this option.
+   *
+   * Set it to `true` for predicates that may fail on a value they already passed once, such as non-deterministic predicates
+   * or predicates depending on the number of times they have been called.
+   *
+   * @since 5.1.0
+   */
+  noShrinkCache?: boolean;
+  /**
    * Disable the default plugins: `false` by default
    *
    * When set to `true`, {@link assert} skips default failure reporting.

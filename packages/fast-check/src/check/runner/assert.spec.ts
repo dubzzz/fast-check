@@ -356,7 +356,8 @@ describe('assert', () => {
               },
             };
             const expectedFailurePath = failurePoints.join(':');
-            const out = await assertAndGetRunDetails(p, { seed: seed });
+            // All the shrunk values are equal: as the outcome only depends on the number of calls, each of them must be executed
+            const out = await assertAndGetRunDetails(p, { seed: seed, noShrinkCache: true });
             expect(out.failed).toBe(true);
             expect(out.seed).toEqual(seed);
             expect(out.numRuns).toEqual(failurePoints[0] + 1);

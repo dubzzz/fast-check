@@ -22,6 +22,7 @@ export class QualifiedParameters<T> {
   verbose: VerbosityLevel;
   examples: readonly T[];
   endOnFailure: boolean;
+  noShrinkCache: boolean;
   noDefaultPlugins: boolean;
   noGlobalPlugins: boolean;
   plugins: readonly Plugin<T>[];
@@ -36,6 +37,7 @@ export class QualifiedParameters<T> {
     this.path = p.path !== undefined ? p.path : '';
     this.examples = p.examples !== undefined ? p.examples : [];
     this.endOnFailure = p.endOnFailure === true;
+    this.noShrinkCache = p.noShrinkCache === true;
     this.noDefaultPlugins = p.noDefaultPlugins === true;
     this.noGlobalPlugins = p.noGlobalPlugins === true;
     this.plugins = p.plugins !== undefined ? p.plugins : [];
@@ -51,6 +53,7 @@ export class QualifiedParameters<T> {
       verbose: this.verbose,
       examples: this.examples,
       endOnFailure: this.endOnFailure,
+      noShrinkCache: this.noShrinkCache,
       noDefaultPlugins: this.noDefaultPlugins,
       noGlobalPlugins: this.noGlobalPlugins,
       plugins: this.plugins,

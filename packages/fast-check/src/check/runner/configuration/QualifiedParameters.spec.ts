@@ -20,6 +20,7 @@ const parametersArbitrary = fc.record(
     verbose: fc.constantFrom(VerbosityLevel.None, VerbosityLevel.Verbose, VerbosityLevel.VeryVerbose),
     examples: fc.array(fc.nat()),
     endOnFailure: fc.boolean(),
+    noShrinkCache: fc.boolean(),
     noDefaultPlugins: fc.boolean(),
     noGlobalPlugins: fc.boolean(),
     plugins: fc.constant([] satisfies Plugin<any>[]),

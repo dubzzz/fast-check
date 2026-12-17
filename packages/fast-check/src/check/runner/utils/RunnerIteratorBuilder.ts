@@ -4,6 +4,7 @@ import type { QualifiedParameters } from '../configuration/QualifiedParameters.j
 import { RunnerIterator } from '../RunnerIterator.js';
 import { lazyToss, toss } from '../Tosser.js';
 import { pathWalk } from './PathWalker.js';
+import { ShrinkCache } from './ShrinkCache.js';
 
 export function createRunnerIterator<Ts>(
   property: Property<Ts>,
@@ -23,5 +24,6 @@ export function createRunnerIterator<Ts>(
     qParams.verbose,
     maxSkips,
     maxInitialIterations,
+    !qParams.endOnFailure && !qParams.noShrinkCache ? new ShrinkCache() : undefined,
   );
 }
