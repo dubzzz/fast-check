@@ -298,11 +298,13 @@ npx @fast-check/codemod@latest v5/randomTypeFactory <path>
 
 ### Move to pure-rand v8
 
-This one only affects users passing their own random generators, either to `randomType` or to the constructor of `Random`. Generators following the API of pure-rand v7 will not be accepted anymore in 5.x. If they come from pure-rand, you have to upgrade it to v8:
+This one only affects users passing their own random generators, either to `randomType` or to the constructor of `Random`. In 5.x, they must be jumpable generators following the API of pure-rand v8. If they come from pure-rand, upgrade it to v8:
 
 ```bash npm2yarn
 npm install --save-dev pure-rand@8
 ```
+
+Please note that `mersenne` only supports jumps since pure-rand 8.3.0. If you pass it to `randomType`, make sure to use at least this version.
 
 As pure-rand v8 does not expose anything from its root anymore, you also have to adapt your imports:
 
@@ -311,28 +313,28 @@ As pure-rand v8 does not expose anything from its root anymore, you also have to
 +import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus';
 ```
 
-If you implemented your own generator, `next` must now mutate the instance and return the generated value, exactly as `unsafeNext` used to do:
+The type `RandomGenerator` will not be exported by fast-check anymore. Use the one of pure-rand instead:
 
 ```diff
- class MyGenerator {
-   clone(): MyGenerator {
-     /* ... */
-   }
--  next(): [number, MyGenerator] {
--    const nextGenerator = this.clone();
--    return [nextGenerator.unsafeNext(), nextGenerator];
--  }
--  unsafeNext(): number {
-+  next(): number {
-     /* ... */
-   }
-   getState(): readonly number[] {
-     /* ... */
-   }
- }
+-import type { RandomGenerator } from 'fast-check';
++import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 ```
 
-The same goes for `jump` if your generator supports jumps: it takes the place of `unsafeJump` and does not return anything anymore.
+If you implemented your own generator, `next` and `jump` must now mutate the instance, exactly as `unsafeNext` and `unsafeJump` used to do. Contrary to 4.x, `jump` is not optional anymore:
+
+```diff
+-class MyGenerator implements RandomGenerator {
++class MyGenerator implements JumpableRandomGenerator {
+   clone(): MyGenerator { /* ... */ }
+-  next(): [number, MyGenerator] { /* ... */ }
+-  jump(): MyGenerator { /* ... */ }
+-  unsafeNext(): number { /* ... */ }
+-  unsafeJump(): void { /* ... */ }
++  next(): number { /* former unsafeNext */ }
++  jump(): void { /* former unsafeJump */ }
+   getState(): readonly number[] { /* ... */ }
+ }
+```
 
 ### Generics of `dictionary`
 

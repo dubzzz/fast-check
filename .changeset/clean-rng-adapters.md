@@ -2,4 +2,4 @@
 "fast-check": patch
 ---
 
-💥 Drop support for random generators from pure-rand v7
+💥 Only accept jumpable random generators from pure-rand v8 and drop the `RandomGenerator` type
