@@ -6,7 +6,7 @@ import { toQualifiedObjectConstraints } from './_internals/helpers/QualifiedObje
 
 export type { ObjectConstraints };
 
-function objectInternal(constraints: QualifiedObjectConstraints): Arbitrary<Record<string, unknown>> {
+function objectInternal(constraints: Readonly<QualifiedObjectConstraints>): Arbitrary<Record<string, unknown>> {
   return dictionary(constraints.key, anyArbitraryBuilder(constraints), {
     maxKeys: constraints.maxKeys,
     noNullPrototype: !constraints.withNullPrototype,
@@ -14,20 +14,6 @@ function objectInternal(constraints: QualifiedObjectConstraints): Arbitrary<Reco
   });
 }
 
-/**
- * For any objects
- *
- * You may use {@link sample} to preview the values that will be generated
- *
- * @example
- * ```javascript
- * {}, {k: [{}, 1, 2]}
- * ```
- *
- * @remarks Since 0.0.7
- * @public
- */
-function object(): Arbitrary<Record<string, unknown>>;
 /**
  * For any objects following the constraints defined by `settings`
  *
@@ -43,8 +29,6 @@ function object(): Arbitrary<Record<string, unknown>>;
  * @remarks Since 0.0.7
  * @public
  */
-function object(constraints: ObjectConstraints): Arbitrary<Record<string, unknown>>;
-function object(constraints?: ObjectConstraints): Arbitrary<Record<string, unknown>> {
+export function object(constraints: Readonly<ObjectConstraints> = {}): Arbitrary<Record<string, unknown>> {
   return objectInternal(toQualifiedObjectConstraints(constraints));
 }
-export { object };

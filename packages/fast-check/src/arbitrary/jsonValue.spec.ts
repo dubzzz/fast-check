@@ -3,7 +3,11 @@ import * as fc from 'fast-check';
 
 import type { JsonSharedConstraints } from './jsonValue.js';
 import { jsonValue } from './jsonValue.js';
+import { anything } from './anything.js';
+import { string } from './string.js';
+import { jsonConstraintsBuilder } from './_internals/helpers/JsonConstraintsBuilder.js';
 import {
+  assertGenerateEquivalentTo,
   assertProduceCorrectValues,
   assertProduceSameValueGivenSameSeed,
   assertProduceValuesShrinkableWithoutContext,
@@ -57,6 +61,17 @@ describe('jsonValue (integration)', () => {
 
   it('should produce the same values given the same seed', async () => {
     await assertProduceSameValueGivenSameSeed(jsonValueBuilder, { extraParameters });
+  });
+
+  it('should generate the same values as anything with json constraints', async () => {
+    await assertGenerateEquivalentTo(
+      jsonValueBuilder,
+      (extra) => {
+        const constraints = extra !== undefined ? extra : {};
+        return anything(jsonConstraintsBuilder(string({ unit: constraints.stringUnit }), constraints));
+      },
+      { extraParameters, isEqualContext: (c1, c2) => expect(c1).toEqual(c2) },
+    );
   });
 
   it('should only produce correct values', async () => {

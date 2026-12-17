@@ -6,12 +6,12 @@ export type GraphemeRangeEntry = { num: number; build: (idInGroup: number) => st
  * Convert a range into an entry for mapToConstant
  */
 export function convertGraphemeRangeToMapToConstantEntry(range: GraphemeRange): GraphemeRangeEntry {
-  if (range.length === 1) {
-    const codePointString = String.fromCodePoint(range[0]);
+  const start = range[0];
+  if (start === range[1]) {
+    const codePointString = String.fromCodePoint(start);
     return { num: 1, build: () => codePointString };
   }
-  const rangeStart = range[0];
-  return { num: range[1] - range[0] + 1, build: (idInGroup) => String.fromCodePoint(rangeStart + idInGroup) };
+  return { num: range[1] - start + 1, build: (idInGroup) => String.fromCodePoint(start + idInGroup) };
 }
 
 /**
@@ -24,10 +24,10 @@ export function intersectGraphemeRanges(rangesA: GraphemeRange[], rangesB: Graph
   while (cursorA < rangesA.length && cursorB < rangesB.length) {
     const rangeA = rangesA[cursorA];
     const rangeAMin = rangeA[0];
-    const rangeAMax = rangeA.length === 1 ? rangeA[0] : rangeA[1];
+    const rangeAMax = rangeA[1];
     const rangeB = rangesB[cursorB];
     const rangeBMin = rangeB[0];
-    const rangeBMax = rangeB.length === 1 ? rangeB[0] : rangeB[1];
+    const rangeBMax = rangeB[1];
     if (rangeAMax < rangeBMin) {
       cursorA += 1;
     } else if (rangeBMax < rangeAMin) {
@@ -49,13 +49,12 @@ export function intersectGraphemeRanges(rangesA: GraphemeRange[], rangesB: Graph
       const max = Math.min(rangeAMax, rangeBMax);
       if (mergedRanges.length >= 1) {
         const lastMergedRange = mergedRanges[mergedRanges.length - 1];
-        const lastMergedRangeMax = lastMergedRange.length === 1 ? lastMergedRange[0] : lastMergedRange[1];
-        if (lastMergedRangeMax + 1 === min) {
+        if (lastMergedRange[1] + 1 === min) {
           min = lastMergedRange[0];
           mergedRanges.pop();
         }
       }
-      mergedRanges.push(min === max ? [min] : [min, max]);
+      mergedRanges.push([min, max]);
       if (rangeAMax <= max) {
         cursorA += 1;
       }

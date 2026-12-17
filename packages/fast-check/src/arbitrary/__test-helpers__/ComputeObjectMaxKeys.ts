@@ -12,7 +12,9 @@ export function computeObjectMaxKeys(o: unknown): number {
     o instanceof Int32Array ||
     o instanceof Uint32Array ||
     o instanceof Float32Array ||
-    o instanceof Float64Array
+    o instanceof Float64Array ||
+    o instanceof BigInt64Array ||
+    o instanceof BigUint64Array
   ) {
     // Internal convention of our arbitrary of anaything:
     // typed arrays do not follow the constraint maxKeys (as strings)
