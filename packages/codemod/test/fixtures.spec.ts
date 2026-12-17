@@ -22,7 +22,7 @@ describe.concurrent.each(codemods)('Codemod $version/$codemod', ({ version, code
 
   beforeAll(async () => {
     // Prepare a clean working directory with all test snippets for the codemod there
-    await rm(artifactsDirectory, { recursive: true, force: true });
+    await rm(artifactsDirectory, { recursive: true, force: true, maxRetries: 10 });
     await mkdir(once, { recursive: true });
     await Promise.all(
       cases.map((name) => copyFile(join(fixturesDirectory, name, 'actual.ts'), join(once, `${name}.ts`))),
@@ -33,7 +33,7 @@ describe.concurrent.each(codemods)('Codemod $version/$codemod', ({ version, code
   }, 120_000);
 
   afterAll(async () => {
-    await rm(artifactsDirectory, { recursive: true, force: true });
+    await rm(artifactsDirectory, { recursive: true, force: true, maxRetries: 10 });
   });
 
   it.for(cases)('should migrate %s', async (name, { expect }) => {
