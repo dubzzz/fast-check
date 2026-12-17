@@ -12,7 +12,7 @@ Continue reading to explore the detailed updates it brings.
 
 ## Pushing `waitFor` to the next level
 
-The `fc.scheduler` arbitrary was built to help users uncover race conditions in their asynchronous code. We provide a [complete tutorial on how to use it](/docs/tutorials/detect-race-conditions/) in our documentation.
+The `fc.scheduler` arbitrary was built to help users uncover race conditions in their asynchronous code. We provide a [complete tutorial on how to use it](/docs/guides/detect-race-conditions/) in our documentation.
 
 When you use fast-check’s scheduler, you get a tool capable of registering and releasing tasks. Among the various options to release them — `waitOne`, `waitAll` and `waitFor` — we’ve increasingly been encouraging users to rely on `waitFor`. Why? Because it is more explicit and it ensures that what you’re waiting for is truly done.
 

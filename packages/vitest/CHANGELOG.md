@@ -1,3 +1,39 @@
+# 0.6.2
+
+_Fix the order of `afterEach` hooks in `test.prop`_
+[[Code](https://github.com/dubzzz/fast-check/tree/vitest%2Fv0.6.2)][[Diff](https://github.com/dubzzz/fast-check/compare/vitest%2Fv0.6.1...vitest%2Fv0.6.2)]
+
+## Fixes
+
+- ([PR#7762](https://github.com/dubzzz/fast-check/pull/7762)) Bug: The afterEach hook now fires in the correct order.
+- ([PR#7742](https://github.com/dubzzz/fast-check/pull/7742)) CI: Strip JSDoc from emitted JavaScript files
+
+# 0.6.1
+
+_Simplify internal calls to `asyncProperty` and clarify compatibility requirements_
+[[Code](https://github.com/dubzzz/fast-check/tree/vitest%2Fv0.6.1)][[Diff](https://github.com/dubzzz/fast-check/compare/vitest%2Fv0.6.0...vitest%2Fv0.6.1)]
+
+## Fixes
+
+- ([PR#7671](https://github.com/dubzzz/fast-check/pull/7671)) Doc: Update compatibility requirements and README links
+- ([PR#7674](https://github.com/dubzzz/fast-check/pull/7674)) Refactor: Use `fc.asyncProperty` directly
+
+# 0.6.0
+
+_Get ready for fast-check@5_
+[[Code](https://github.com/dubzzz/fast-check/tree/vitest%2Fv0.6.0)][[Diff](https://github.com/dubzzz/fast-check/compare/vitest%2Fv0.5.0...vitest%2Fv0.5.0)]
+
+## Breaking changes
+
+- ([PR#7359](https://github.com/dubzzz/fast-check/pull/7359)) Move to plugins for time-limits
+- ([PR#7364](https://github.com/dubzzz/fast-check/pull/7364)) Switch to life-cycle plugins over methods
+
+## Fixes
+
+- ([PR#7618](https://github.com/dubzzz/fast-check/pull/7618)) Bug: Ensure compatibility with v4/5
+
+---
+
 # 0.5.0
 
 _Support for plugins and for Vitest v5_

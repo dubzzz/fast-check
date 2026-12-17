@@ -3,6 +3,7 @@ import type { DoubleConstraints } from './double.js';
 import { double } from './double.js';
 import { array } from './array.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
  * Constraints to be applied on {@link float64Array}
@@ -34,7 +35,7 @@ function toTypedMapper(data: number[]): Float64Array<ArrayBuffer> {
 }
 
 function fromTypedUnmapper(value: unknown): number[] {
-  if (!(value instanceof Float64Array)) throw new Error('Unexpected type');
+  assertUnmappable(value instanceof Float64Array);
   return [...value];
 }
 
@@ -43,6 +44,8 @@ function fromTypedUnmapper(value: unknown): number[] {
  * @remarks Since 2.9.0
  * @public
  */
-export function float64Array(constraints: Float64ArrayConstraints = {}): Arbitrary<Float64Array<ArrayBuffer>> {
+export function float64Array(
+  constraints: Readonly<Float64ArrayConstraints> = {},
+): Arbitrary<Float64Array<ArrayBuffer>> {
   return array(double(constraints), constraints).map(toTypedMapper, fromTypedUnmapper);
 }

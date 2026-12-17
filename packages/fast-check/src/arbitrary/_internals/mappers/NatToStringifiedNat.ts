@@ -1,3 +1,5 @@
+import { assertUnmappable } from '../helpers/SharedUnmapperError.js';
+
 export function natToStringifiedNatMapper(options: ['dec' | 'oct' | 'hex', number]): string {
   const [style, v] = options;
   switch (style) {
@@ -13,16 +15,12 @@ export function natToStringifiedNatMapper(options: ['dec' | 'oct' | 'hex', numbe
 
 export function tryParseStringifiedNat(stringValue: string, radix: number): number {
   const parsedNat = Number.parseInt(stringValue, radix);
-  if (parsedNat.toString(radix) !== stringValue) {
-    throw new Error('Invalid value');
-  }
+  assertUnmappable(parsedNat.toString(radix) === stringValue);
   return parsedNat;
 }
 
 export function natToStringifiedNatUnmapper(value: unknown): ['dec' | 'oct' | 'hex', number] {
-  if (typeof value !== 'string') {
-    throw new Error('Invalid type');
-  }
+  assertUnmappable(typeof value === 'string');
   if (value.length >= 2 && value[0] === '0') {
     if (value[1] === 'x') {
       return ['hex', tryParseStringifiedNat(value.substring(2), 16)];

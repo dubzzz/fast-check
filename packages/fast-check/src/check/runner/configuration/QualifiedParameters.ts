@@ -1,15 +1,12 @@
 import type { Parameters } from './Parameters.js';
 import { VerbosityLevel } from './VerbosityLevel.js';
 import { xorshift128plus } from 'pure-rand/generator/xorshift128plus';
-import { adaptRandomGenerator } from '../../../random/generator/RandomGenerator.js';
 
-import type { RandomGenerator, RandomGeneratorInternal } from '../../../random/generator/RandomGenerator.js';
+import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 import type { Plugin } from '../../plugin/Plugin.js';
 
 // This helper MUST capture the following globals to avoid test runners to mock our internals and defeat us
 const safeDateNow = Date.now;
-
-export type QualifiedRandomGenerator = RandomGeneratorInternal;
 
 /**
  * Configuration extracted from incoming Parameters
@@ -18,17 +15,16 @@ export type QualifiedRandomGenerator = RandomGeneratorInternal;
  */
 export class QualifiedParameters<T> {
   seed: number;
-  randomType: (seed: number) => QualifiedRandomGenerator;
+  randomType: (seed: number) => JumpableRandomGenerator;
   numRuns: number;
   maxSkipsPerRun: number;
   path: string;
-  logger: (v: string) => void;
   verbose: VerbosityLevel;
-  examples: T[];
+  examples: readonly T[];
   endOnFailure: boolean;
   noDefaultPlugins: boolean;
   noGlobalPlugins: boolean;
-  plugins: Plugin<T>[];
+  plugins: readonly Plugin<T>[];
 
   constructor(op?: Parameters<T>) {
     const p = op || {};
@@ -37,12 +33,6 @@ export class QualifiedParameters<T> {
     this.numRuns = readNumRuns(p);
     this.verbose = readVerbose(p);
     this.maxSkipsPerRun = p.maxSkipsPerRun !== undefined ? p.maxSkipsPerRun : 100;
-    this.logger =
-      p.logger !== undefined
-        ? p.logger
-        : (v: string) => {
-            console.log(v);
-          };
     this.path = p.path !== undefined ? p.path : '';
     this.examples = p.examples !== undefined ? p.examples : [];
     this.endOnFailure = p.endOnFailure === true;
@@ -58,7 +48,6 @@ export class QualifiedParameters<T> {
       numRuns: this.numRuns,
       maxSkipsPerRun: this.maxSkipsPerRun,
       path: this.path,
-      logger: this.logger,
       verbose: this.verbose,
       examples: this.examples,
       endOnFailure: this.endOnFailure,
@@ -68,15 +57,6 @@ export class QualifiedParameters<T> {
     };
     return parameters;
   }
-}
-
-function createQualifiedRandomGenerator(
-  random: (seed: number) => RandomGenerator,
-): (seed: number) => QualifiedRandomGenerator {
-  return (seed) => {
-    const rng = random(seed);
-    return adaptRandomGenerator(rng);
-  };
 }
 
 function readSeed<T>(p: Parameters<T>): number {
@@ -92,8 +72,8 @@ function readSeed<T>(p: Parameters<T>): number {
   return seed32 ^ (gap * 0x100000000);
 }
 
-function readRandomType<T>(p: Parameters<T>): (seed: number) => QualifiedRandomGenerator {
-  if (p.randomType === undefined) return xorshift128plus as (seed: number) => QualifiedRandomGenerator;
+function readRandomType<T>(p: Parameters<T>): (seed: number) => JumpableRandomGenerator {
+  if (p.randomType === undefined) return xorshift128plus;
   const mrng = p.randomType(0);
   if ('min' in mrng && mrng.min !== -0x80000000) {
     throw new Error(`Invalid random number generator: min must equal -0x80000000, got ${String(mrng.min)}`);
@@ -101,10 +81,7 @@ function readRandomType<T>(p: Parameters<T>): (seed: number) => QualifiedRandomG
   if ('max' in mrng && mrng.max !== 0x7fffffff) {
     throw new Error(`Invalid random number generator: max must equal 0x7fffffff, got ${String(mrng.max)}`);
   }
-  if (mrng === adaptRandomGenerator(mrng)) {
-    return p.randomType as (seed: number) => QualifiedRandomGenerator;
-  }
-  return createQualifiedRandomGenerator(p.randomType);
+  return p.randomType;
 }
 
 function readNumRuns<T>(p: Parameters<T>): number {

@@ -1,7 +1,7 @@
 import type { TestAPI } from 'vitest';
 import type {
   Arbitrary,
-  property,
+  asyncProperty,
   assert,
   readConfigureGlobal,
   GeneratorValue,
@@ -10,8 +10,7 @@ import type {
 } from 'fast-check';
 
 export type FcExtra = {
-  asyncProperty?: typeof property;
-  property: typeof property;
+  asyncProperty: typeof asyncProperty;
   assert: typeof assert;
   readConfigureGlobal: typeof readConfigureGlobal;
   beforeEach: typeof beforeEach;

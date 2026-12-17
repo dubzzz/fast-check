@@ -7,6 +7,7 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { AdapterOutput } from './_internals/AdapterArbitrary.js';
 import { adapter } from './_internals/AdapterArbitrary.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function dotAdapter(a: string[]): AdapterOutput<string[]> {
   // According to RFC 2821:
@@ -24,18 +25,14 @@ function dotMapper(a: string[]): string {
   return a.join('.');
 }
 function dotUnmapper(value: unknown): string[] {
-  if (typeof value !== 'string') {
-    throw new Error('Unsupported');
-  }
+  assertUnmappable(typeof value === 'string');
   return value.split('.');
 }
 function atMapper(data: [string, string]): string {
   return `${data[0]}@${data[1]}`;
 }
 function atUnmapper(value: unknown): [string, string] {
-  if (typeof value !== 'string') {
-    throw new Error('Unsupported');
-  }
+  assertUnmappable(typeof value === 'string');
   return value.split('@', 2) as [string, string];
 }
 
@@ -64,7 +61,7 @@ export interface EmailAddressConstraints {
  * @remarks Since 1.14.0
  * @public
  */
-export function emailAddress(constraints: EmailAddressConstraints = {}): Arbitrary<string> {
+export function emailAddress(constraints: Readonly<EmailAddressConstraints> = {}): Arbitrary<string> {
   const atextArb = getOrCreateLowerAlphaNumericArbitrary("!#$%&'*+-/=?^_`{|}~");
   const localPartArb = adapter(
     // Maximal length for the output of dotMapper is 64,

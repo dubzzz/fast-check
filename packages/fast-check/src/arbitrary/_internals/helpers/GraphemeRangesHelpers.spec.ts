@@ -6,18 +6,6 @@ import * as fc from 'fast-check';
 describe('convertGraphemeRangeToMapToConstantEntry', () => {
   it('should be able to deal with ranges made of a single value', () => {
     // Arrange
-    const range: GraphemeRange = [0x32];
-
-    // Act
-    const entry = convertGraphemeRangeToMapToConstantEntry(range);
-
-    // Assert
-    expect(entry.num).toBe(1);
-    expect(entry.build(0)).toBe('\u0032');
-  });
-
-  it('should be able to deal with ranges made of a single repeated value', () => {
-    // Arrange
     const range: GraphemeRange = [0x48, 0x48];
 
     // Act
@@ -44,7 +32,7 @@ describe('convertGraphemeRangeToMapToConstantEntry', () => {
 
   it('should support code-points not being single characters with ranges made of a single value', () => {
     // Arrange
-    const range: GraphemeRange = [0x1f431];
+    const range: GraphemeRange = [0x1f431, 0x1f431];
 
     // Act
     const entry = convertGraphemeRangeToMapToConstantEntry(range);
@@ -122,19 +110,37 @@ describe('intersectGraphemeRanges', () => {
   it('should properly deal with ranges #1 overlapping with ranges #2 on multiple points', () => {
     // Arrange
     const rangesA: GraphemeRange[] = [[1, 100]];
-    const rangesB: GraphemeRange[] = [[10, 20], [30], [40, 50], [90, 110]];
+    const rangesB: GraphemeRange[] = [
+      [10, 20],
+      [30, 30],
+      [40, 50],
+      [90, 110],
+    ];
 
     // Act
     const intersection = intersectGraphemeRanges(rangesA, rangesB);
 
     // Assert
-    expect(intersection).toStrictEqual([[10, 20], [30], [40, 50], [90, 100]]);
+    expect(intersection).toStrictEqual([
+      [10, 20],
+      [30, 30],
+      [40, 50],
+      [90, 100],
+    ]);
   });
 
-  it('should properly intercept with self expressed differently with [number] instead of [number,number]', () => {
+  it('should properly intercept with self expressed differently with contiguous ranges', () => {
     // Arrange
-    const rangesA: GraphemeRange[] = [[1], [2], [5, 6]];
-    const rangesB: GraphemeRange[] = [[1, 2], [5], [6]];
+    const rangesA: GraphemeRange[] = [
+      [1, 1],
+      [2, 2],
+      [5, 6],
+    ];
+    const rangesB: GraphemeRange[] = [
+      [1, 2],
+      [5, 5],
+      [6, 6],
+    ];
 
     // Act
     const intersection = intersectGraphemeRanges(rangesA, rangesB);
@@ -146,10 +152,16 @@ describe('intersectGraphemeRanges', () => {
     ]);
   });
 
-  it('should properly intercept with self when self is made of contiguous ranges mixing both forms', () => {
+  it('should properly intercept with self when self is made of contiguous ranges', () => {
     // Arrange
-    const rangesA: GraphemeRange[] = [[0, 25], [26]];
-    const rangesB: GraphemeRange[] = [[0, 25], [26]];
+    const rangesA: GraphemeRange[] = [
+      [0, 25],
+      [26, 26],
+    ];
+    const rangesB: GraphemeRange[] = [
+      [0, 25],
+      [26, 26],
+    ];
 
     // Act
     const intersection = intersectGraphemeRanges(rangesA, rangesB);
@@ -219,16 +231,14 @@ describe('intersectGraphemeRanges', () => {
 
           // Assert
           for (let index = 1; index < orderedIntersection.length; ++index) {
-            const rangePrevious = orderedIntersection[index - 1];
-            const rangePreviousMax = rangePrevious.length === 1 ? rangePrevious[0] : rangePrevious[1];
-            expect(rangePreviousMax).toBeLessThan(orderedIntersection[index][0]);
+            expect(orderedIntersection[index - 1][1]).toBeLessThan(orderedIntersection[index][0]);
           }
         },
       ),
     );
   });
 
-  it('should shrink isolated ranges made of 1 value into a [number] and otherwise range must be ordered (min<max)', async () => {
+  it('should produce ordered ranges (min<=max)', async () => {
     await fc.assert(
       fc.property(
         orderedNonOverlappingGraphemeRangesArbitrary(),
@@ -239,9 +249,7 @@ describe('intersectGraphemeRanges', () => {
 
           // Assert
           for (const range of intersection) {
-            if (range.length === 2) {
-              expect(range[0]).toBeLessThan(range[1]);
-            }
+            expect(range[0]).toBeLessThanOrEqual(range[1]);
           }
         },
       ),
@@ -252,7 +260,7 @@ describe('intersectGraphemeRanges', () => {
 // Helpers
 
 function graphemeRangeArbitrary() {
-  return fc.tuple(fc.nat(), fc.nat()).map(([a, b]): GraphemeRange => (a === b ? [a] : a < b ? [a, b] : [b, a]));
+  return fc.tuple(fc.nat(), fc.nat()).map(([a, b]): GraphemeRange => (a <= b ? [a, b] : [b, a]));
 }
 
 function orderedNonOverlappingGraphemeRangesArbitrary() {
@@ -263,10 +271,8 @@ function orderedNonOverlappingGraphemeRangesArbitrary() {
     const orderedRanges = [...ranges].sort((ra, rb) => ra[0] - rb[0]);
     const orderedNonOverlapping = [orderedRanges[0]];
     for (let index = 1; index !== orderedRanges.length; ++index) {
-      const lastRange = orderedNonOverlapping[orderedNonOverlapping.length - 1];
-      const lastRangeMax = lastRange.length === 1 ? lastRange[0] : lastRange[1];
       const range = orderedRanges[index];
-      if (lastRangeMax < range[0]) {
+      if (orderedNonOverlapping[orderedNonOverlapping.length - 1][1] < range[0]) {
         orderedNonOverlapping.push(range);
       }
     }
@@ -277,9 +283,7 @@ function orderedNonOverlappingGraphemeRangesArbitrary() {
 function orderedNonOverlappingAndNonContiguousGraphemeRangesArbitrary() {
   return orderedNonOverlappingGraphemeRangesArbitrary().filter((ranges) => {
     for (let index = 1; index < ranges.length; ++index) {
-      const rangePrevious = ranges[index - 1];
-      const rangePreviousMax = rangePrevious.length === 1 ? rangePrevious[0] : rangePrevious[1];
-      if (rangePreviousMax + 1 === ranges[index][0]) {
+      if (ranges[index - 1][1] + 1 === ranges[index][0]) {
         return false; // ranges index-1 and index are contiguous
       }
     }

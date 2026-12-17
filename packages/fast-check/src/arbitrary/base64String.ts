@@ -7,6 +7,7 @@ import { codePointsToStringMapper, codePointsToStringUnmapper } from './_interna
 import { stringToBase64Mapper, stringToBase64Unmapper } from './_internals/mappers/StringToBase64.js';
 import { createSlicesForStringLegacy } from './_internals/helpers/SlicesForStringBuilder.js';
 import { integer } from './integer.js';
+import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 export type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
 
 function base64Mapper(v: number) {
@@ -17,9 +18,7 @@ function base64Mapper(v: number) {
 }
 
 function base64Unmapper(s: unknown) {
-  if (typeof s !== 'string' || s.length !== 1) {
-    throw new Error('Invalid entry');
-  }
+  assertUnmappable(typeof s === 'string' && s.length === 1);
   const v = s.charCodeAt(0);
   if (v >= 65 && v <= 90) return v - 65; // A-Z
   if (v >= 97 && v <= 122) return v - 97 + 26; // a-z
@@ -41,7 +40,7 @@ function base64() {
  * @remarks Since 0.0.1
  * @public
  */
-function base64String(constraints: StringSharedConstraints = {}): Arbitrary<string> {
+export function base64String(constraints: Readonly<StringSharedConstraints> = {}): Arbitrary<string> {
   const { minLength: unscaledMinLength = 0, maxLength: unscaledMaxLength = MaxLengthUpperBound, size } = constraints;
 
   const minLength = unscaledMinLength + 3 - ((unscaledMinLength + 3) % 4);
@@ -64,4 +63,3 @@ function base64String(constraints: StringSharedConstraints = {}): Arbitrary<stri
     .map(codePointsToStringMapper, codePointsToStringUnmapper)
     .map(stringToBase64Mapper, stringToBase64Unmapper);
 }
-export { base64String };
