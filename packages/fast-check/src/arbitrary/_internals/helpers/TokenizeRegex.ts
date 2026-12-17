@@ -260,6 +260,10 @@ function blockToCharToken(block: string): CharRegexToken | UnicodePropertyRegexT
   return simpleChar(block);
 }
 
+function blockToClassCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
+  return block === '\\b' ? simpleChar('\b') : blockToCharToken(block);
+}
+
 /**
  * Build tokens corresponding to the received regex and push them into the passed array of tokens
  */
@@ -369,7 +373,7 @@ function pushTokens(
               if (subBlock === '|') {
                 strings.push([]);
               } else {
-                strings[strings.length - 1].push(blockToCharToken(subBlock));
+                strings[strings.length - 1].push(blockToClassCharToken(subBlock));
               }
             }
             for (const chars of strings) {
@@ -384,7 +388,7 @@ function pushTokens(
             continue;
           }
           previousSubBlock = subBlock;
-          const newToken = subBlock === '\\b' ? simpleChar('\b') : blockToCharToken(subBlock);
+          const newToken = blockToClassCharToken(subBlock);
           if (subBlock === '-') {
             subTokens.push(newToken);
             previousWasSimpleDash = true;
