@@ -48,5 +48,24 @@ describe(`SubarrayArbitrary (seed: ${seed})`, () => {
       expect(out.counterexample![0]).toHaveLength(2);
       expect(src.indexOf(out.counterexample![0][0])).toBeGreaterThan(src.indexOf(out.counterexample![0][1]));
     });
+    it('Should be able to shrink to a minimal counterexample when coupled to another shrinking value', async () => {
+      // Removals that passed against a large threshold may fail once the threshold shrunk
+      const items = [...Array(30)].map((_, i) => i);
+      const sum = (arr: number[]) => arr.reduce((acc, v) => acc + v, 0);
+      const predicate = (arr: number[], threshold: number) => !(threshold >= 40 && sum(arr) > threshold);
+      await fc.assert(
+        fc.asyncProperty(fc.integer(), async (innerSeed) => {
+          const out = await assertAndGetRunDetails(fc.property(fc.shuffledSubarray(items), fc.nat(500), predicate), {
+            seed: innerSeed,
+          });
+          expect(out.failed).toBe(true);
+          const [arr, threshold] = out.counterexample!;
+          for (let index = 0; index !== arr.length; ++index) {
+            expect(predicate([...arr.slice(0, index), ...arr.slice(index + 1)], threshold)).toBe(true);
+          }
+        }),
+        { seed: seed, numRuns: 50 },
+      );
+    });
   });
 });
