@@ -296,6 +296,44 @@ You can automate this change with the following codemod:
 npx @fast-check/codemod@latest v5/randomTypeFactory <path>
 ```
 
+### Move to pure-rand v8
+
+This one only affects users passing their own random generators, either to `randomType` or to the constructor of `Random`. Generators following the API of pure-rand v7 will not be accepted anymore in 5.x. If they come from pure-rand, you have to upgrade it to v8:
+
+```bash npm2yarn
+npm install --save-dev pure-rand@8
+```
+
+As pure-rand v8 does not expose anything from its root anymore, you also have to adapt your imports:
+
+```diff
+-import { xoroshiro128plus } from 'pure-rand';
++import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus';
+```
+
+If you implemented your own generator, `next` must now mutate the instance and return the generated value, exactly as `unsafeNext` used to do:
+
+```diff
+ class MyGenerator {
+   clone(): MyGenerator {
+     /* ... */
+   }
+-  next(): [number, MyGenerator] {
+-    const nextGenerator = this.clone();
+-    return [nextGenerator.unsafeNext(), nextGenerator];
+-  }
+-  unsafeNext(): number {
++  next(): number {
+     /* ... */
+   }
+   getState(): readonly number[] {
+     /* ... */
+   }
+ }
+```
+
+The same goes for `jump` if your generator supports jumps: it takes the place of `unsafeJump` and does not return anything anymore.
+
 ### Generics of `dictionary`
 
 If you explicitly pass generics to `dictionary`, 5.x will also require the type of the keys:
