@@ -16,7 +16,7 @@ export function adaptRandomGenerator(rng: RandomGenerator): RandomGeneratorInter
     return rng;
   }
   return {
-    clone: () => adaptRandomGenerator(rng),
+    clone: () => adaptRandomGenerator(rng.clone()),
     next: () => rng.next(),
     jump: () => skipN(rng, 42),
     getState: () => rng.getState(),
