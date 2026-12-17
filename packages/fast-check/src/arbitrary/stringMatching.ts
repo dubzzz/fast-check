@@ -1,5 +1,6 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { stringify } from '../utils/stringify.js';
+import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_internals/helpers/CharacterClassRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
@@ -8,6 +9,7 @@ import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
 import {
+  buildArbitraryForRanges,
   unicodePropertyArbitrary,
   unicodeSetsClassArbitrary,
 } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
@@ -37,12 +39,6 @@ export type StringMatchingConstraints = {
 };
 
 // Some predefined chars or groups of chars
-// https://www.w3schools.com/jsref/jsref_regexp_whitespace.asp
-const wordChars = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_'];
-const digitChars = [...'0123456789'];
-const spaceChars = [
-  ...' \t\r\n\v\f\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff',
-];
 const newLineChars = [...'\r\n'];
 const terminatorChars = [...'\x1E\x15'];
 const newLineAndTerminatorChars = [...newLineChars, ...terminatorChars, '\u2028', '\u2029'];
@@ -176,10 +172,11 @@ function toMatchingArbitrary(
         return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
       }
       if (astNode.negative) {
-        const childrenArbitraries = astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags));
-        return defaultChar(flags.unicode).filter((c) =>
-          childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c)),
-        );
+        const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.expressions, flags.unicode));
+        if (arbitrary === null) {
+          throw new Error(`No character matches the negated class ${stringify(astNode)}`);
+        }
+        return arbitrary;
       }
       return oneof(...astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'ClassRange': {
