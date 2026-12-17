@@ -4598,35 +4598,20 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (no flag) 1`] = `
-[Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:0:1:1:1:1:1:1:1:1:1", endOnFailure: true }
-Counterexample: ["Aa\\u000b0xa!"]
-Shrunk 11 time(s)
+[Error: Property failed after 1 tests
+{ seed: 42, path: "0:0:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["Aa_0x0\\u0000"]
+Shrunk 7 time(s)
 
 Execution summary:
-[32m√[0m ["Zvx_0x4a1%A"]
-[31m×[0m ["Cc\\u000b0x43eJé"]
-. [31m×[0m ["Ac\\u000b0x43eJé"]
-. . [31m×[0m ["Aa\\u000b0x43eJé"]
-. . . [32m√[0m ["Aa 0x43eJé"]
-. . . [31m×[0m ["Aa\\u000b0xeJé"]
-. . . . [32m√[0m ["Aa 0xeJé"]
-. . . . [31m×[0m ["Aa\\u000b0xaJé"]
-. . . . . [32m√[0m ["Aa 0xaJé"]
-. . . . . [31m×[0m ["Aa\\u000b0xa5é"]
-. . . . . . [32m√[0m ["Aa 0xa5é"]
-. . . . . . [31m×[0m ["Aa\\u000b0xa+é"]
-. . . . . . . [32m√[0m ["Aa 0xa+é"]
-. . . . . . . [31m×[0m ["Aa\\u000b0xa&é"]
-. . . . . . . . [32m√[0m ["Aa 0xa&é"]
-. . . . . . . . [31m×[0m ["Aa\\u000b0xa#é"]
-. . . . . . . . . [32m√[0m ["Aa 0xa#é"]
-. . . . . . . . . [31m×[0m ["Aa\\u000b0xa\\"é"]
-. . . . . . . . . . [32m√[0m ["Aa 0xa\\"é"]
-. . . . . . . . . . [31m×[0m ["Aa\\u000b0xa!é"]
-. . . . . . . . . . . [32m√[0m ["Aa 0xa!é"]
-. . . . . . . . . . . [31m×[0m ["Aa\\u000b0xa!"]
-. . . . . . . . . . . . [32m√[0m ["Aa 0xa!"]]
+[31m×[0m ["Zvx_0x4a1\\u0013A"]
+. [31m×[0m ["Avx_0x4a1\\u0013A"]
+. . [31m×[0m ["Ax_0x4a1\\u0013A"]
+. . . [31m×[0m ["Aa_0x4a1\\u0013A"]
+. . . . [31m×[0m ["Aa_0x1\\u0013A"]
+. . . . . [31m×[0m ["Aa_0x0\\u0013A"]
+. . . . . . [31m×[0m ["Aa_0x0\\u0000A"]
+. . . . . . . [31m×[0m ["Aa_0x0\\u0000"]]
 `;
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `
