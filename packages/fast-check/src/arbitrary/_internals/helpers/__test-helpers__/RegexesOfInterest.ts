@@ -1,5 +1,5 @@
 export const RegexesOfInterest: {
-  regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests
+  regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests ; if declared with /v flag, they will only be run on unicode sets tests
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
   invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
