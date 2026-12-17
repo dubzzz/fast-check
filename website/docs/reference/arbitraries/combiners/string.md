@@ -61,6 +61,16 @@ fc.stringMatching(/^\p{Uppercase_Letter}\p{Lowercase_Letter}+$/u);
 // Note: Regex matching a capitalized word
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
 // Examples of generated values: "Cẜѥթℏ𝑗ᾤỡꚉứꮚȭ", "Hcųᶏϊ𞤿h", "Ҁ𝘪ừ𐐬", "Ꙍḛứꬻx𞤰", "I𝕦ҩꝅﬄ"…
+
+fc.stringMatching(/^[\p{Script_Extensions=Greek}&&\p{Letter}]+$/v);
+// Note: Regex matching a Greek word, via a set intersection only available with the v flag
+// Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
+// Examples of generated values: "ᵠΏͶΌψῶΌ", "ᾖ", "ξΨ", "Ρό", "ᾳῊἲᾇ"…
+
+fc.stringMatching(/^\p{RGI_Emoji_Flag_Sequence}$/v);
+// Note: Regex matching a flag emoji, via a property of strings only available with the v flag
+// Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
+// Examples of generated values: "🇲🇾", "🇲🇲", "🇲🇶", "🇲🇿", "🇻🇳"…
 ```
 
 Some constraints are hard to express with a single regex.
