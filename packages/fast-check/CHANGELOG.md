@@ -1,3 +1,18 @@
+# 5.0.1
+
+_Drop the adapters of random generators_
+[[Code](https://github.com/dubzzz/fast-check/tree/v5.0.1)][[Diff](https://github.com/dubzzz/fast-check/compare/v5.0.0...v5.0.1)]
+
+## Breaking changes
+
+- ([PR#7850](https://github.com/dubzzz/fast-check/pull/7850)) Only accept jumpable random generators from pure-rand
+
+## Fixes
+
+- ([PR#7846](https://github.com/dubzzz/fast-check/pull/7846)) Clean: Drop unused files and test helpers
+- ([PR#7841](https://github.com/dubzzz/fast-check/pull/7841)) Doc: Replace the 5.x preview banner by a version dropdown
+- ([PR#7840](https://github.com/dubzzz/fast-check/pull/7840)) Doc: Show every migration guide in the sidebar
+
 # 5.0.0
 
 _One `property` for sync and async plus a lighter core powered by plugins_
