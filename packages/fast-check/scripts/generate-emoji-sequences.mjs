@@ -39,7 +39,12 @@ for (const [prefix, suffixes] of suffixesByPrefix) {
   if (!prefixesBySuffixes.has(key)) prefixesBySuffixes.set(key, []);
   prefixesBySuffixes.get(key).push(prefix);
 }
-const rows = [...prefixesBySuffixes].map(([suffixes, prefixes]) => `  '${prefixes.join(',')}:${suffixes}',\n`);
+const rows = [...prefixesBySuffixes].map(([suffixes, prefixes]) => `${prefixes.join(',')}:${suffixes}`);
+// Rows are written into string literals: refuse anything but emojis and the separators above
+const unexpected = rows.find((row) => !/^[\p{Emoji}\p{Emoji_Component},:-]*$/u.test(row));
+if (unexpected !== undefined) {
+  throw new Error(`Unexpected characters in the emoji sequences: ${JSON.stringify(unexpected)}`);
+}
 
 const file = new URL('../src/arbitrary/_internals/data/EmojiSequences.ts', import.meta.url);
 writeFileSync(
@@ -48,7 +53,7 @@ writeFileSync(
 // RGI_Emoji_Tag_Sequence and RGI_Emoji_ZWJ_Sequence of Unicode ${unicodeVersion}, as "prefixes:suffixes" rows producing
 // each prefix followed by each suffix, where "-" stands for U+200D and 🏻 for any or no skin tone
 export const emojiSequences: string[] = [
-${rows.join('')}];
+${rows.map((row) => `  '${row}',\n`).join('')}];
 `,
 );
 console.log(`Wrote ${rows.length} rows to ${file.pathname}`);
