@@ -3,8 +3,7 @@ import { IntegerArbitrary } from './_internals/IntegerArbitrary.js';
 
 /**
  * For positive integers between 0 (included) and Number.MAX_SAFE_INTEGER (included)
- * @remarks Since 1.11.0
- * @public
+ * @since 1.11.0
  */
 export function maxSafeNat(): Arbitrary<number> {
   return new IntegerArbitrary(0, Number.MAX_SAFE_INTEGER);

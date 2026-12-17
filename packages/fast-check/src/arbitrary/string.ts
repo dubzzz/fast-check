@@ -9,8 +9,7 @@ export type { StringSharedConstraints } from './_shared/StringSharedConstraints.
 
 /**
  * Constraints to be applied on arbitrary {@link string}
- * @remarks Since 3.22.0
- * @public
+ * @since 3.22.0
  */
 export type StringConstraints = StringSharedConstraints & {
   /**
@@ -32,7 +31,7 @@ export type StringConstraints = StringSharedConstraints & {
    * - `'binary-ascii'` - Any possible ASCII character, including control characters. This unit produces any code point in the range 0000-00FF.
    *
    * @defaultValue 'grapheme-ascii'
-   * @remarks Since 3.22.0
+   * @since 3.22.0
    */
   unit?: 'grapheme' | 'grapheme-composite' | 'grapheme-ascii' | 'binary' | 'binary-ascii' | Arbitrary<string>;
 };
@@ -61,8 +60,7 @@ function extractUnitArbitrary(constraints: Readonly<Pick<StringConstraints, 'uni
  *
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
- * @remarks Since 0.0.1
- * @public
+ * @since 0.0.1
  */
 export function string(constraints: Readonly<StringConstraints> = {}): Arbitrary<string> {
   const charArbitrary = extractUnitArbitrary(constraints);

@@ -25,8 +25,7 @@ export type { JsonSharedConstraints, JsonValue };
  *
  * @param constraints - Constraints to be applied onto the generated instance
  *
- * @remarks Since 2.20.0
- * @public
+ * @since 2.20.0
  */
 export function jsonValue(constraints: Readonly<JsonSharedConstraints> = {}): Arbitrary<JsonValue> {
   const stringArbitrary = string({ unit: constraints.stringUnit });

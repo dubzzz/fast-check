@@ -2,8 +2,7 @@ import type { SizeForArbitrary } from '../../../arbitrary/_internals/helpers/Max
 
 /**
  * Parameters for {@link commands}
- * @remarks Since 2.2.0
- * @public
+ * @since 2.2.0
  */
 export interface CommandsContraints {
   /**
@@ -12,18 +11,18 @@ export interface CommandsContraints {
    * You probably want to use `size` instead.
    *
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 1.11.0
+   * @since 1.11.0
    */
   maxCommands?: number;
   /**
    * Define how large the generated values (number of commands) should be (at max)
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   size?: SizeForArbitrary;
   /**
    * Do not show replayPath in the output
    * @defaultValue false
-   * @remarks Since 1.11.0
+   * @since 1.11.0
    */
   disableReplayLog?: boolean;
   /**
@@ -31,7 +30,7 @@ export interface CommandsContraints {
    *
    * Should be used in conjonction with `{ seed, path }` of {@link assert}
    *
-   * @remarks Since 1.11.0
+   * @since 1.11.0
    */
   replayPath?: string;
 }

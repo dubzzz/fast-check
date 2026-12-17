@@ -18,8 +18,7 @@ function dotJoinerUnmapper(value: unknown): number[] {
  *
  * Following {@link https://tools.ietf.org/html/rfc3986#section-3.2.2 | RFC 3986}
  *
- * @remarks Since 1.14.0
- * @public
+ * @since 1.14.0
  */
 export function ipV4(): Arbitrary<string> {
   // IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet

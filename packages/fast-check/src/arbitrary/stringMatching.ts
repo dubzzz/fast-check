@@ -16,19 +16,18 @@ import { tuple } from './tuple.js';
 
 /**
  * Constraints to be applied on the arbitrary {@link stringMatching}
- * @remarks Since 3.10.0
- * @public
+ * @since 3.10.0
  */
 export type StringMatchingConstraints = {
   /**
    * Upper bound of the generated string length (included)
    * @defaultValue 0x7fffffff
-   * @remarks Since 4.6.0
+   * @since 4.6.0
    */
   maxLength?: number;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 3.10.0
+   * @since 3.10.0
    */
   size?: SizeForArbitrary;
 };
@@ -261,8 +260,7 @@ function toMatchingArbitrary(
  * @param regex - Arbitrary able to generate random strings (possibly multiple characters)
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 3.10.0
- * @public
+ * @since 3.10.0
  */
 export function stringMatching(
   regex: RegExp,

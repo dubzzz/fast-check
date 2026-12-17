@@ -26,8 +26,7 @@ function objectInternal(constraints: Readonly<QualifiedObjectConstraints>): Arbi
  *
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 0.0.7
- * @public
+ * @since 0.0.7
  */
 export function object(constraints: Readonly<ObjectConstraints> = {}): Arbitrary<Record<string, unknown>> {
   return objectInternal(toQualifiedObjectConstraints(constraints));

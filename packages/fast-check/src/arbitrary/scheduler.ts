@@ -6,21 +6,19 @@ export type { Scheduler, SchedulerReportItem, SchedulerSequenceItem } from './_i
 
 /**
  * Constraints to be applied on {@link scheduler}
- * @remarks Since 2.2.0
- * @public
+ * @since 2.2.0
  */
 export type SchedulerConstraints = {
   /**
    * Ensure that all scheduled tasks will be executed in the right context (for instance it can be the `act` of React)
-   * @remarks Since 1.21.0
+   * @since 1.21.0
    */
   act?: (f: () => Promise<void>) => Promise<unknown>;
 };
 
 /**
  * For scheduler of promises
- * @remarks Since 1.20.0
- * @public
+ * @since 1.20.0
  */
 export function scheduler<TMetaData = unknown>(
   constraints: Readonly<SchedulerConstraints> = {},
@@ -61,8 +59,7 @@ export function scheduler<TMetaData = unknown>(
  * WARNING:
  * If one the promises is wrongly defined it will fail - for instance asking to resolve 5 while 5 does not exist.
  *
- * @remarks Since 1.25.0
- * @public
+ * @since 1.25.0
  */
 function schedulerFor<TMetaData = unknown>(
   constraints?: Readonly<SchedulerConstraints>,
@@ -80,8 +77,7 @@ function schedulerFor<TMetaData = unknown>(
  * @param customOrdering - Array defining in which order the promises will be resolved.
  * Id of the promises start at 1. 1 means first scheduled promise, 2 second scheduled promise and so on.
  *
- * @remarks Since 1.25.0
- * @public
+ * @since 1.25.0
  */
 function schedulerFor<TMetaData = unknown>(
   customOrdering: readonly number[],

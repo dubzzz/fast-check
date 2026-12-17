@@ -5,8 +5,7 @@ import { typedIntArrayArbitraryArbitraryBuilder } from './_internals/builders/Ty
 
 /**
  * For BigUint64Array
- * @remarks Since 3.0.0
- * @public
+ * @since 3.0.0
  */
 export function bigUint64Array(
   constraints: Readonly<BigIntArrayConstraints> = {},

@@ -14,8 +14,7 @@ function booleanUnmapper(v: unknown): number {
 
 /**
  * For boolean values - `true` or `false`
- * @remarks Since 0.0.6
- * @public
+ * @since 0.0.6
  */
 export function boolean(): Arbitrary<boolean> {
   return noBias(integer({ min: 0, max: 1 }).map(booleanMapper, booleanUnmapper));

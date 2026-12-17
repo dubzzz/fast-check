@@ -5,8 +5,7 @@ let globalParameters: GlobalParameters = {};
 
 /**
  * Type describing the global overrides
- * @remarks Since 1.18.0
- * @public
+ * @since 1.18.0
  */
 export type GlobalParameters = Pick<
   Parameters<unknown>,
@@ -20,7 +19,7 @@ export type GlobalParameters = Pick<
    * or a fixed one.
    *
    * @defaultValue `"small"`
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   baseSize?: Size;
   /**
@@ -31,7 +30,7 @@ export type GlobalParameters = Pick<
    * When `false`, the size will be defaulted to `baseSize` even if the user specified
    * a upper bound for the range.
    *
-   * @remarks Since 2.22.0
+   * @since 2.22.0
    */
   defaultSizeToMaxWhenMaxSpecified?: boolean;
 };
@@ -52,8 +51,7 @@ export type GlobalParameters = Pick<
  *
  * @param parameters - Global parameters
  *
- * @remarks Since 1.18.0
- * @public
+ * @since 1.18.0
  */
 export function configureGlobal(parameters: GlobalParameters): void {
   globalParameters = parameters;
@@ -61,8 +59,7 @@ export function configureGlobal(parameters: GlobalParameters): void {
 
 /**
  * Read global parameters that will be used by runners
- * @remarks Since 1.18.0
- * @public
+ * @since 1.18.0
  */
 export function readConfigureGlobal(): GlobalParameters {
   return globalParameters;
@@ -70,8 +67,7 @@ export function readConfigureGlobal(): GlobalParameters {
 
 /**
  * Reset global parameters
- * @remarks Since 1.18.0
- * @public
+ * @since 1.18.0
  */
 export function resetConfigureGlobal(): void {
   globalParameters = {};

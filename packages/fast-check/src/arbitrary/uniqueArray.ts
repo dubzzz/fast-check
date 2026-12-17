@@ -47,25 +47,24 @@ function buildUniqueArraySetBuilder<T, U>(
 
 /**
  * Shared constraints to be applied on {@link uniqueArray}
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export type UniqueArraySharedConstraints = {
   /**
    * Lower bound of the generated array size
    * @defaultValue 0
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   minLength?: number;
   /**
    * Upper bound of the generated array size
    * @defaultValue 0x7fffffff — _defaulting seen as "max non specified" when `defaultSizeToMaxWhenMaxSpecified=true`_
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   maxLength?: number;
   /**
    * Define how large the generated values should be (at max)
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   size?: SizeForArbitrary;
   /**
@@ -79,7 +78,7 @@ export type UniqueArraySharedConstraints = {
    * The deeper the structure is, the more chances the arbitrary will have to generate
    * an array having the minimal accepted length.
    *
-   * @remarks Since 2.25.0
+   * @since 2.25.0
    */
   depthIdentifier?: DepthIdentifier | string;
 };
@@ -88,8 +87,7 @@ export type UniqueArraySharedConstraints = {
  * Constraints implying known and optimized comparison function
  * to be applied on {@link uniqueArray}
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export type UniqueArrayConstraintsRecommended<T, U> = UniqueArraySharedConstraints & {
   /**
@@ -100,13 +98,13 @@ export type UniqueArrayConstraintsRecommended<T, U> = UniqueArraySharedConstrain
    * - Fully custom comparison function: it implies performance costs for large arrays
    *
    * @defaultValue 'SameValue'
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   comparator?: 'SameValue' | 'SameValueZero' | 'IsStrictlyEqual';
   /**
    * How we should project the values before comparing them together
    * @defaultValue (v =&gt; v)
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   selector?: (v: T) => U;
 };
@@ -117,18 +115,17 @@ export type UniqueArrayConstraintsRecommended<T, U> = UniqueArraySharedConstrain
  *
  * WARNING - Imply an extra performance cost whenever you want to generate large arrays
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export type UniqueArrayConstraintsCustomCompare<T> = UniqueArraySharedConstraints & {
   /**
    * The operator to be used to compare the values after having applied the selector (if any)
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   comparator: (a: T, b: T) => boolean;
   /**
    * How we should project the values before comparing them together
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   selector?: undefined;
 };
@@ -139,18 +136,17 @@ export type UniqueArrayConstraintsCustomCompare<T> = UniqueArraySharedConstraint
  *
  * WARNING - Imply an extra performance cost whenever you want to generate large arrays
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export type UniqueArrayConstraintsCustomCompareSelect<T, U> = UniqueArraySharedConstraints & {
   /**
    * The operator to be used to compare the values after having applied the selector (if any)
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   comparator: (a: U, b: U) => boolean;
   /**
    * How we should project the values before comparing them together
-   * @remarks Since 2.23.0
+   * @since 2.23.0
    */
   selector: (v: T) => U;
 };
@@ -161,8 +157,7 @@ export type UniqueArrayConstraintsCustomCompareSelect<T, U> = UniqueArraySharedC
  *
  * The defaults relies on the defaults specified by {@link UniqueArrayConstraintsRecommended}
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export type UniqueArrayConstraints<T, U> =
   | UniqueArrayConstraintsRecommended<T, U>
@@ -175,8 +170,7 @@ export type UniqueArrayConstraints<T, U> =
  * @param arb - Arbitrary used to generate the values inside the array
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export function uniqueArray<T, U>(
   arb: Arbitrary<T>,
@@ -188,8 +182,7 @@ export function uniqueArray<T, U>(
  * @param arb - Arbitrary used to generate the values inside the array
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export function uniqueArray<T>(
   arb: Arbitrary<T>,
@@ -201,8 +194,7 @@ export function uniqueArray<T>(
  * @param arb - Arbitrary used to generate the values inside the array
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export function uniqueArray<T, U>(
   arb: Arbitrary<T>,
@@ -214,8 +206,7 @@ export function uniqueArray<T, U>(
  * @param arb - Arbitrary used to generate the values inside the array
  * @param constraints - Constraints to apply when building instances
  *
- * @remarks Since 2.23.0
- * @public
+ * @since 2.23.0
  */
 export function uniqueArray<T, U>(
   arb: Arbitrary<T>,
