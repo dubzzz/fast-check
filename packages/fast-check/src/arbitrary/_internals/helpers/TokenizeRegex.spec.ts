@@ -65,12 +65,18 @@ describe('tokenizeRegex', () => {
 
     it.each`
       regex
-      ${/[\q{abc}]/v}
-      ${/[a\q{bc|d}]/v}
-      ${/[[a-z]--\q{a}]/v}
-      ${/(a|[\w--\q{a}])+/v}
+      ${/[[a-z]--\q{ab}]/v}
+      ${/[[\q{ab}]]/v}
     `('should reject the syntax specific to unicode sets mode in $regex', ({ regex }) => {
       expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
+    });
+
+    it.each`
+      regex               | equivalent
+      ${/[\q{abc}]/v}     | ${/abc/v}
+      ${/[a-z\q{xy|z}]/v} | ${/[a-zz]|xy/v}
+    `('should tokenize the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
+      expect(tokenizeRegex(regex)).toEqual(tokenizeRegex(equivalent));
     });
 
     it.each`

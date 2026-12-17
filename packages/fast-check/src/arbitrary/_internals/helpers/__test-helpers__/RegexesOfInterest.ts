@@ -221,6 +221,14 @@ export const RegexesOfInterest: {
   { regex: /[^\w--\d]/v },
   { regex: /[[[a-z]--[a-c]]&&[b-e]]/v },
   { regex: /[[\]\[a]--a]/v }, // escaped brackets within a nested class
+  { regex: /[[a-z]--\q{a|b}]/v }, // one-character strings within a set operation
+
+  // Unicode sets: string literals
+  { regex: /[\q{abc}]/v },
+  { regex: /[a-z\q{xy|z}]/v },
+  { regex: /^[\q{a|}]$/v }, // empty string
+  { regex: /[\q{a\|b}]/v }, // escaped character within a string
+  { regex: /[^\q{a|b}c]/v }, // one-character strings within a negated class
 
   // NUL
   { regex: /\0/ },
