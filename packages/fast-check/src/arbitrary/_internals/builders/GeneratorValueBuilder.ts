@@ -12,7 +12,6 @@ export type InternalGeneratorValueFunction = <T>(arb: Arbitrary<T>) => T;
  * Generate a value out of it.
  *
  * @since 3.8.0
- * @public
  */
 export type GeneratorValueFunction = <T, TArgs extends unknown[]>(
   arb: (...params: TArgs) => Arbitrary<T>,
@@ -24,7 +23,6 @@ export type GeneratorValueFunction = <T, TArgs extends unknown[]>(
  * Or if you want to have a custom error formatter for this kind of values.
  *
  * @since 3.8.0
- * @public
  */
 export type GeneratorValueMethods = { values: () => unknown[] };
 
@@ -37,7 +35,6 @@ export type GeneratorValueMethods = { values: () => unknown[] };
  * such as: ability to re-run the test (seeded), shrinking...
  *
  * @since 3.8.0
- * @public
  */
 export type GeneratorValue = GeneratorValueFunction & GeneratorValueMethods;
 

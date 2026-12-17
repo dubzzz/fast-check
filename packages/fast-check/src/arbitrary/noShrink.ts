@@ -29,7 +29,6 @@ class NoShrinkArbitrary<T> extends Arbitrary<T> {
  * @param arb - The original arbitrary used for generating values. This arbitrary remains unchanged, but its shrinking capabilities will not be included in the new arbitrary.
  *
  * @since 3.20.0
- * @public
  */
 export function noShrink<T>(arb: Arbitrary<T>): Arbitrary<T> {
   if (

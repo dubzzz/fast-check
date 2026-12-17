@@ -148,7 +148,6 @@ class ChainUntilArbitrary<T> extends Arbitrary<T> {
  * @returns An arbitrary producing the last value in the chain
  *
  * @since 4.8.0
- * @public
  */
 export function chainUntil<T>(startArb: Arbitrary<T>, chainer: (prev: T) => Arbitrary<T> | undefined): Arbitrary<T> {
   return new ChainUntilArbitrary(startArb, chainer);

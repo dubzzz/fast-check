@@ -12,7 +12,6 @@ import type { ObjectConstraints } from './QualifiedObjectConstraints.js';
  * - {@link jsonValue},
  *
  * @since 2.5.0
- * @public
  */
 export interface JsonSharedConstraints {
   /**
@@ -63,20 +62,17 @@ export function jsonConstraintsBuilder(
 /**
  * Typings for a Json array
  * @since 2.20.0
- * @public
  */
 export type JsonArray = Array<JsonValue>;
 
 /**
  * Typings for a Json object
  * @since 2.20.0
- * @public
  */
 export type JsonObject = { [key in string]?: JsonValue };
 
 /**
  * Typings for a Json value
  * @since 2.20.0
- * @public
  */
 export type JsonValue = boolean | number | string | null | JsonArray | JsonObject;

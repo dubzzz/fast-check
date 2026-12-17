@@ -214,18 +214,15 @@ export type { DefaultReporterOptions } from './check/plugin/DefaultReporterPlugi
 /**
  * Type of module (commonjs or module)
  * @since 1.22.0
- * @public
  */
 export const __type = process.env.__PACKAGE_TYPE__ as string;
 /**
  * Version of fast-check used by your project (eg.: process.env.__PACKAGE_VERSION__)
  * @since 1.22.0
- * @public
  */
 export const __version = process.env.__PACKAGE_VERSION__ as string;
 /**
  * Commit hash of the current code (eg.: process.env.__COMMIT_HASH__)
  * @since 2.7.0
- * @public
  */
 export const __commitHash = process.env.__COMMIT_HASH__ as string;

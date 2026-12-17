@@ -27,7 +27,6 @@ import { property as fcProperty } from '../property/Property.js';
  * @param params - {@link SampleParameters} to customize sampling
  *
  * @since 0.0.6
- * @public
  */
 function sample<Ts>(arbitrary: Arbitrary<Ts>, params?: SampleParameters<Ts, 'arbitrary'>): Promise<Ts[]>;
 /**
@@ -50,7 +49,6 @@ function sample<Ts>(arbitrary: Arbitrary<Ts>, params?: SampleParameters<Ts, 'arb
  * @param params - {@link SampleParameters} to customize sampling
  *
  * @since 0.0.6
- * @public
  */
 function sample<Ts>(property: Property<Ts>, params?: SampleParameters<Ts, 'property'>): Promise<Ts[]>;
 async function sample<Ts>(
@@ -78,7 +76,6 @@ function round2(n: number): string {
  * Category counts collected by {@link statistics}.
  *
  * @since 5.0.0
- * @public
  */
 export type StatisticsResult = {
   /** Number of occurrences of each category, in order of first appearance */
@@ -135,7 +132,6 @@ async function statisticsFromProperty<Ts extends unknown[]>(
  * and {@link StatisticsParameters} to customize statistics
  *
  * @since 0.0.6
- * @public
  */
 function statistics<Ts extends [unknown, ...unknown[]]>(
   ...args: [
@@ -166,7 +162,6 @@ function statistics<Ts extends [unknown, ...unknown[]]>(
  * @param args - One or more arbitraries followed by a classifier receiving their generated values in order
  *
  * @since 0.0.6
- * @public
  */
 function statistics<Ts extends [unknown, ...unknown[]]>(
   ...args: [
@@ -202,7 +197,6 @@ function statistics<Ts extends [unknown, ...unknown[]]>(
  * @param params - {@link StatisticsParameters} to customize statistics
  *
  * @since 0.0.6
- * @public
  */
 function statistics<Ts extends unknown[]>(
   property: Property<Ts>,
@@ -249,7 +243,6 @@ function statistics<Ts extends [unknown, ...unknown[]]>(...args: unknown[]): Pro
  * @param logger - Function receiving each line, `console.log` by default
  *
  * @since 5.0.0
- * @public
  */
 function logStatistics(stats: StatisticsResult, logger: (line: string) => void = console.log): void {
   const data = [...stats.counts]

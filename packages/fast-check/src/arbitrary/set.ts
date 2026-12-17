@@ -7,7 +7,6 @@ import { arrayToSetMapper, arrayToSetUnmapper } from './_internals/mappers/Array
 /**
  * Constraints to be applied on {@link set}
  * @since 4.4.0
- * @public
  */
 export type SetConstraints = {
   /**
@@ -53,7 +52,6 @@ export type SetConstraints = {
  * @param constraints - Constraints to apply when building instances
  *
  * @since 4.4.0
- * @public
  */
 export function set<T>(arb: Arbitrary<T>, constraints: Readonly<SetConstraints> = {}): Arbitrary<Set<T>> {
   return uniqueArray(arb, {

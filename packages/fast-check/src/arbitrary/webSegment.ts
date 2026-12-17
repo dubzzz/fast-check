@@ -6,7 +6,6 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 /**
  * Constraints to be applied on {@link webSegment}
  * @since 2.22.0
- * @public
  */
 export interface WebSegmentConstraints {
   /**
@@ -26,7 +25,6 @@ export interface WebSegmentConstraints {
  * @param constraints - Constraints to apply when building instances (since 2.22.0)
  *
  * @since 1.14.0
- * @public
  */
 export function webSegment(constraints: Readonly<WebSegmentConstraints> = {}): Arbitrary<string> {
   // pchar         = unreserved / pct-encoded / sub-delims / ":" / "@"

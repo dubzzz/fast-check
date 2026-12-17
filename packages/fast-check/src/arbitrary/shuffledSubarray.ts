@@ -4,7 +4,6 @@ import { SubarrayArbitrary } from './_internals/SubarrayArbitrary.js';
 /**
  * Constraints to be applied on {@link shuffledSubarray}
  * @since 2.18.0
- * @public
  */
 export interface ShuffledSubarrayConstraints {
   /**
@@ -28,7 +27,6 @@ export interface ShuffledSubarrayConstraints {
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
  * @since 1.5.0
- * @public
  */
 export function shuffledSubarray<T>(
   originalArray: readonly T[],

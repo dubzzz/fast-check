@@ -41,7 +41,6 @@ export function typedIntArrayArbitraryArbitraryBuilder<TTypedArrayType extends I
 /**
  * Constraints to be applied on typed arrays for integer values
  * @since 2.9.0
- * @public
  */
 export type IntArrayConstraints = {
   /**
@@ -78,7 +77,6 @@ export type IntArrayConstraints = {
 /**
  * Constraints to be applied on typed arrays for big int values
  * @since 3.0.0
- * @public
  */
 export type BigIntArrayConstraints = {
   /**

@@ -6,7 +6,6 @@ import { buildUriPathArbitrary } from './_internals/builders/UriPathArbitraryBui
 /**
  * Constraints to be applied on {@link webPath}
  * @since 3.3.0
- * @public
  */
 export interface WebPathConstraints {
   /**
@@ -25,7 +24,6 @@ export interface WebPathConstraints {
  * @param constraints - Constraints to apply when building instances
  *
  * @since 3.3.0
- * @public
  */
 export function webPath(constraints: Readonly<WebPathConstraints> = {}): Arbitrary<string> {
   const resolvedSize = resolveSize(constraints.size);

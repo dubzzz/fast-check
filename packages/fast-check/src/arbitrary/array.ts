@@ -11,7 +11,6 @@ import type { DepthIdentifier } from './_internals/helpers/DepthContext.js';
 /**
  * Constraints to be applied on {@link array}
  * @since 2.4.0
- * @public
  */
 export interface ArrayConstraints {
   /**
@@ -73,7 +72,6 @@ export interface ArrayConstraintsInternal<T> extends ArrayConstraints {
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
  * @since 0.0.1
- * @public
  */
 export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstraints> = {}): Arbitrary<T[]> {
   const size = constraints.size;

@@ -7,7 +7,6 @@ export type { Scheduler, SchedulerReportItem, SchedulerSequenceItem } from './_i
 /**
  * Constraints to be applied on {@link scheduler}
  * @since 2.2.0
- * @public
  */
 export type SchedulerConstraints = {
   /**
@@ -20,7 +19,6 @@ export type SchedulerConstraints = {
 /**
  * For scheduler of promises
  * @since 1.20.0
- * @public
  */
 export function scheduler<TMetaData = unknown>(
   constraints: Readonly<SchedulerConstraints> = {},
@@ -62,7 +60,6 @@ export function scheduler<TMetaData = unknown>(
  * If one the promises is wrongly defined it will fail - for instance asking to resolve 5 while 5 does not exist.
  *
  * @since 1.25.0
- * @public
  */
 function schedulerFor<TMetaData = unknown>(
   constraints?: Readonly<SchedulerConstraints>,
@@ -81,7 +78,6 @@ function schedulerFor<TMetaData = unknown>(
  * Id of the promises start at 1. 1 means first scheduled promise, 2 second scheduled promise and so on.
  *
  * @since 1.25.0
- * @public
  */
 function schedulerFor<TMetaData = unknown>(
   customOrdering: readonly number[],

@@ -8,7 +8,6 @@ declare const depthIdentifierSymbol: unique symbol;
  * what they contain internally
  *
  * @since 2.25.0
- * @public
  */
 export type DepthIdentifier = {
   /** @internal */
@@ -20,7 +19,6 @@ export type DepthIdentifier = {
  * or to bias your own arbitraries based on the current depth
  *
  * @since 2.25.0
- * @public
  */
 export type DepthContext = {
   /**
@@ -43,7 +41,6 @@ const depthContextCache = new Map<string, DepthContext>();
 /**
  * Get back the requested DepthContext
  * @since 2.25.0
- * @public
  */
 export function getDepthContextFor(contextMeta: DepthContext | DepthIdentifier | string | undefined): DepthContext {
   if (contextMeta === undefined) {
@@ -64,7 +61,7 @@ export function getDepthContextFor(contextMeta: DepthContext | DepthIdentifier |
 /**
  * Create a new and unique instance of DepthIdentifier
  * that can be shared across multiple arbitraries if needed
- * @public
+ * @since 2.25.0
  */
 export function createDepthIdentifier(): DepthIdentifier {
   const identifier: DepthContext = { depth: 0 };

@@ -7,7 +7,6 @@ type Prettify<T> = { [K in keyof T]: T[K] } & {};
 /**
  * Constraints to be applied on {@link record}
  * @since 0.0.12
- * @public
  */
 export type RecordConstraints<T = unknown> = {
   /**
@@ -34,7 +33,6 @@ export type RecordConstraints<T = unknown> = {
  * given the type of the source arbitrary and constraints to be applied
  *
  * @since 2.2.0
- * @public
  */
 export type RecordValue<T, K> = Prettify<Partial<T> & Pick<T, K & keyof T>>;
 
@@ -51,7 +49,6 @@ export type RecordValue<T, K> = Prettify<Partial<T> & Pick<T, K & keyof T>>;
  * @param constraints - Contraints on the generated record
  *
  * @since 0.0.12
- * @public
  */
 function record<T, K extends keyof T = keyof T>(
   model: { [K in keyof T]: Arbitrary<T[K]> },

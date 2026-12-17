@@ -10,7 +10,6 @@ export type { StringSharedConstraints } from './_shared/StringSharedConstraints.
 /**
  * Constraints to be applied on arbitrary {@link string}
  * @since 3.22.0
- * @public
  */
 export type StringConstraints = StringSharedConstraints & {
   /**
@@ -62,7 +61,6 @@ function extractUnitArbitrary(constraints: Readonly<Pick<StringConstraints, 'uni
  * @param constraints - Constraints to apply when building instances (since 2.4.0)
  *
  * @since 0.0.1
- * @public
  */
 export function string(constraints: Readonly<StringConstraints> = {}): Arbitrary<string> {
   const charArbitrary = extractUnitArbitrary(constraints);

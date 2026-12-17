@@ -6,7 +6,6 @@ import type { RunDetails } from '../runner/reporter/RunDetails.js';
  * Use it to cooperate across plugins.
  *
  * @since 4.10.0
- * @public
  */
 export type PluginStore = {
   /**
@@ -32,7 +31,6 @@ export type PluginStore = {
  * All the hooks are optional.
  *
  * @since 4.10.0
- * @public
  */
 export type PluginInstance<Ts> = {
   /**
@@ -96,7 +94,6 @@ export type PluginInstance<Ts> = {
  *   The store can be leveraged to exchange insights with other builders.
  *
  * @since 4.10.0
- * @public
  */
 export type Plugin<Ts> = (pluginIndex: number, pluginStore: PluginStore) => PluginInstance<Ts>;
 
@@ -107,6 +104,5 @@ export type Plugin<Ts> = (pluginIndex: number, pluginStore: PluginStore) => Plug
  * It's just a syntaxic sugar!
  *
  * @since 4.10.3
- * @public
  */
 export type UniversalPlugin = <Ts>(pluginIndex: number, pluginStore: PluginStore) => PluginInstance<Ts>;

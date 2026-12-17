@@ -3,7 +3,6 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 /**
  * Output type for {@link memo}
  * @since 1.16.0
- * @public
  */
 export type Memo<T> = (maxDepth?: number) => Arbitrary<T>;
 
@@ -26,7 +25,6 @@ let contextRemainingDepth = 10;
  * @param builder - Arbitrary builder taken the maximal depth allowed as input (parameter `n`)
  *
  * @since 1.16.0
- * @public
  */
 export function memo<T>(builder: (maxDepth: number) => Arbitrary<T>): Memo<T> {
   const previous: { [depth: number]: Arbitrary<T> } = {};

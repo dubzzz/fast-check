@@ -1,7 +1,6 @@
 /**
  * Represent failures of the property
  * @since 3.0.0
- * @public
  */
 export type PropertyFailure = {
   /**

@@ -339,6 +339,7 @@ function pushTokens(
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
         const subTokens: (CharRegexToken | ClassRangeRegexToken | UnicodePropertyRegexToken)[] = [];
+        const alternatives: RegexToken[] = []; // strings of \q{...} not made of exactly one character
 
         let negative: true | undefined = undefined;
         let previousWasSimpleDash = false;
@@ -361,8 +362,26 @@ function pushTokens(
           ) {
             unicodeSetsOnly = true;
           } else if (unicodeSetsMode && subBlock === '\\q') {
-            // string literals
-            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
+            // String literals \q{ab|c|}: one-character strings are members of the class, others are alternatives to it
+            const strings: (CharRegexToken | UnicodePropertyRegexToken)[][] = [[]];
+            for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
+              subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
+              if (subBlock === '|') {
+                strings.push([]);
+              } else {
+                strings[strings.length - 1].push(blockToCharToken(subBlock));
+              }
+            }
+            for (const chars of strings) {
+              if (chars.length === 1) {
+                subTokens.push(chars[0]);
+              } else {
+                alternatives.push({ type: 'Alternative', expressions: chars });
+              }
+            }
+            previousSubBlock = '}';
+            subBlock = '}'; // the closing brace, skipped by the loop increment
+            continue;
           }
           previousSubBlock = subBlock;
           const newToken = blockToCharToken(subBlock);
@@ -386,11 +405,21 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        tokens.push(
-          unicodeSetsOnly
-            ? { type: 'CharacterClass', expressions: [], unicodeSetsSource: block }
-            : { type: 'CharacterClass', expressions: subTokens, negative },
-        );
+        if (!unicodeSetsMode) {
+          tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
+          break;
+        }
+        if (unicodeSetsOnly) {
+          if (alternatives.length !== 0) {
+            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
+          }
+          tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
+          break;
+        }
+        if (subTokens.length !== 0 || alternatives.length === 0) {
+          alternatives.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
+        }
+        tokens.push(alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right })));
         break;
       }
       case '(': {
