@@ -1,5 +1,5 @@
 export const RegexesOfInterest: {
-  regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests
+  regex: RegExp; // if declared with /u flag, they won't be run on non-unicode tests ; if declared with /v flag, they will only be run on unicode sets tests
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
   invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
@@ -103,6 +103,7 @@ export const RegexesOfInterest: {
   { regex: /[^]/ },
   { regex: /[\s\S]/ },
   { regex: /[abc]/ },
+  { regex: /[[a]]/, invalidInUnicodeMode: true }, // [[a] followed by ], nested class only with the /v flag
   { regex: /[{]/, invalidInUnicodeSetsMode: true },
   { regex: /[(]/, invalidInUnicodeSetsMode: true },
   { regex: /[.*]/ },
@@ -211,6 +212,15 @@ export const RegexesOfInterest: {
   { regex: /[^\p{Letter}]/u },
   { regex: /^\p{Script=Vithkuqi}+$/u, skipAstComparison: true }, // Unicode 14, too recent for regexp-tree
   { regex: /^[\p{sc=Kawi}\P{scx=Nag_Mundari}]$/u, skipAstComparison: true }, // Unicode 15, too recent for regexp-tree
+
+  // Unicode sets: nested classes, difference and intersection
+  { regex: /[[a-z][0-9]]/v },
+  { regex: /[^[a-z]]/v },
+  { regex: /[\w--\d]/v },
+  { regex: /[\p{L}&&\p{ASCII}]/v },
+  { regex: /[^\w--\d]/v },
+  { regex: /[[[a-z]--[a-c]]&&[b-e]]/v },
+  { regex: /[[\]\[a]--a]/v }, // escaped brackets within a nested class
 
   // NUL
   { regex: /\0/ },

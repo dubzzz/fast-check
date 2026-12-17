@@ -5,29 +5,35 @@ import { RegexesOfInterest } from './__test-helpers__/RegexesOfInterest.js';
 
 describe('tokenizeRegex', () => {
   describe('non-unicode regex', () => {
-    it.each(RegexesOfInterest.filter((i) => !i.regex.flags.includes('u') && !i.skipAstComparison))(
-      'should properly tokenize the regex $regex',
-      ({ regex }) => {
-        const tokenized = tokenizeRegex(regex);
-        expect(tokenized).toEqual(parse(regex).body);
-      },
-    );
+    it.each(
+      RegexesOfInterest.filter(
+        (i) => !i.regex.flags.includes('u') && !i.regex.flags.includes('v') && !i.skipAstComparison,
+      ),
+    )('should properly tokenize the regex $regex', ({ regex }) => {
+      const tokenized = tokenizeRegex(regex);
+      expect(tokenized).toEqual(parse(regex).body);
+    });
   });
 
   describe('unicode regex', () => {
-    it.each(RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.skipAstComparison))(
-      'should properly tokenize the regex $regex in unicode mode',
-      ({ regex }) => {
-        const unicodeRegex = new RegExp(regex, 'u');
-        const tokenized = tokenizeRegex(unicodeRegex);
-        expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(unicodeRegex).body));
-      },
-    );
+    it.each(
+      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.regex.flags.includes('v') && !i.skipAstComparison),
+    )('should properly tokenize the regex $regex in unicode mode', ({ regex }) => {
+      const unicodeRegex = new RegExp(regex, 'u');
+      const tokenized = tokenizeRegex(unicodeRegex);
+      expect(tokenized).toEqual(withoutCanonicalUnicodeProperties(parse(unicodeRegex).body));
+    });
   });
 
   describe('unicode sets regex', () => {
     it.each(
-      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison),
+      RegexesOfInterest.filter(
+        (i) =>
+          !i.invalidInUnicodeMode &&
+          !i.invalidInUnicodeSetsMode &&
+          !i.regex.flags.includes('v') &&
+          !i.skipAstComparison,
+      ),
     )('should properly tokenize the regex $regex in unicode sets mode', ({ regex }) => {
       const unicodeSetsRegex = new RegExp(regex, 'v');
       const tokenized = tokenizeRegex(unicodeSetsRegex);
@@ -36,17 +42,43 @@ describe('tokenizeRegex', () => {
     });
 
     it.each`
+      source
+      ${'[[a-z]]'}
+      ${'[^[a-z]]'}
+      ${'[\\p{L}--[a-z]]'}
+      ${'[\\w--\\d]'}
+      ${'[\\p{L}&&\\p{Lu}]'}
+      ${'[[[a-z]--[a-c]]&&[b-e]]'}
+    `(
+      'should tokenize the class $source relying on the syntax specific to unicode sets mode as a whole',
+      ({ source }) => {
+        const tokenized = tokenizeRegex(new RegExp(`${source}a`, 'v'));
+        expect(tokenized).toEqual({
+          type: 'Alternative',
+          expressions: [
+            { type: 'CharacterClass', expressions: [], unicodeSetsSource: source },
+            { type: 'Char', kind: 'simple', symbol: 'a', value: 'a', codePoint: 97 },
+          ],
+        });
+      },
+    );
+
+    it.each`
       regex
-      ${/[[a-z]]/v}
-      ${/[^[a-z]]/v}
-      ${/[\p{L}--[a-z]]/v}
-      ${/[\w--\d]/v}
-      ${/[\p{L}&&\p{Lu}]/v}
       ${/[\q{abc}]/v}
       ${/[a\q{bc|d}]/v}
-      ${/(a|[\w--\d])+/v}
+      ${/[[a-z]--\q{a}]/v}
+      ${/(a|[\w--\q{a}])+/v}
     `('should reject the syntax specific to unicode sets mode in $regex', ({ regex }) => {
       expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
+    });
+
+    it.each`
+      regex
+      ${/[\p{RGI_Emoji}--[a-z]]/v}
+      ${/[[a-z]\p{RGI_Emoji}]/v}
+    `('should reject properties of strings in $regex', ({ regex }) => {
+      expect(() => tokenizeRegex(regex)).toThrowError(/Invalid Unicode property/);
     });
 
     it.each`

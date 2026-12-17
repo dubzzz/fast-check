@@ -6,7 +6,10 @@ import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
-import { unicodePropertyArbitrary } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
+import {
+  unicodePropertyArbitrary,
+  unicodeSetsClassArbitrary,
+} from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
@@ -166,6 +169,9 @@ function toMatchingArbitrary(
       return tuple(...childrenArbitraries).map((vs) => vs.join(''));
     }
     case 'CharacterClass':
+      if (astNode.unicodeSetsSource !== undefined) {
+        return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
+      }
       if (astNode.negative) {
         const childrenArbitraries = astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags));
         return defaultChar().filter((c) => childrenArbitraries.every((arb) => !arb.canShrinkWithoutContext(c)));
@@ -266,7 +272,7 @@ export function stringMatching(
     //   m - multiline
     //   s - dot matches newline character
     //   u - unicode support
-    //   v - unicode sets support (only the syntax shared with u, no set notation)
+    //   v - unicode sets support (no string literals \q{...}, no properties of strings)
     // Not supported:
     //   i - case-insensitive
     //   y - search at the exact position in the text or sticky mode

@@ -1,4 +1,4 @@
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { stringMatching } from './stringMatching.js';
 
@@ -25,32 +25,47 @@ describe('stringMatching (integration)', () => {
   });
 
   it.each(
-    RegexesOfInterest.filter((i) => !i.unmatchable && !i.unsupportedByStringMatching && !i.regex.flags.includes('u')),
+    RegexesOfInterest.filter(
+      (i) =>
+        !i.unmatchable &&
+        !i.unsupportedByStringMatching &&
+        !i.regex.flags.includes('u') &&
+        !i.regex.flags.includes('v'),
+    ),
   )('should only produce correct values for the regex $regex', async ({ regex }) => {
     const arb = stringMatching(regex);
     const isCorrect = (value: unknown) => typeof value === 'string' && regex.test(value);
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
-  it.each(RegexesOfInterest.filter((i) => !i.unmatchable && !i.unsupportedByStringMatching && !i.invalidInUnicodeMode))(
-    'should only produce correct values for the regex $regex in unicode mode',
-    async ({ regex }) => {
-      const unicodeRegex = new RegExp(regex, 'u');
-      const arb = stringMatching(unicodeRegex);
-      const isCorrect = (value: unknown) => typeof value === 'string' && unicodeRegex.test(value);
-      await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
-    },
-  );
+  it.each(
+    RegexesOfInterest.filter(
+      (i) =>
+        !i.unmatchable && !i.unsupportedByStringMatching && !i.invalidInUnicodeMode && !i.regex.flags.includes('v'),
+    ),
+  )('should only produce correct values for the regex $regex in unicode mode', async ({ regex }) => {
+    const unicodeRegex = new RegExp(regex, 'u');
+    const arb = stringMatching(unicodeRegex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && unicodeRegex.test(value);
+    await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
+  });
 
   it.each(
     RegexesOfInterest.filter(
-      (i) => !i.unmatchable && !i.unsupportedByStringMatching && !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode,
+      (i) =>
+        !i.unmatchable &&
+        !i.unsupportedByStringMatching &&
+        (i.regex.flags.includes('v') || (!i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode)),
     ),
   )('should only produce correct values for the regex $regex in unicode sets mode', async ({ regex }) => {
     const unicodeSetsRegex = new RegExp(regex, 'v');
     const arb = stringMatching(unicodeSetsRegex);
     const isCorrect = (value: unknown) => typeof value === 'string' && unicodeSetsRegex.test(value);
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
+  });
+
+  it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
+    expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
 });
 

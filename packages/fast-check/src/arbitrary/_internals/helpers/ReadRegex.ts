@@ -25,11 +25,13 @@ function isDigit(char: string): boolean {
  * Find the index of the last character of a squared-bracket "[]" block.
  * The returned index corresponds to the one of the ] closing the block.
  */
-function squaredBracketBlockContentEndFrom(text: string, from: number): number {
+function squaredBracketBlockContentEndFrom(text: string, from: number, nested: boolean): number {
   for (let index = from; index !== text.length; ++index) {
     const char = text[index];
     if (char === '\\') {
       index += 1;
+    } else if (nested && char === '[') {
+      index = squaredBracketBlockContentEndFrom(text, index + 1, true);
     } else if (char === ']') {
       return index;
     }
@@ -53,7 +55,7 @@ function parenthesisBlockContentEndFrom(text: string, from: number): number {
       }
       numExtraOpened -= 1;
     } else if (char === '[') {
-      index = squaredBracketBlockContentEndFrom(text, index);
+      index = squaredBracketBlockContentEndFrom(text, index, false);
     } else if (char === '(') {
       numExtraOpened += 1;
     }
@@ -90,6 +92,7 @@ function curlyBracketBlockContentEndFrom(text: string, from: number): number {
 export enum TokenizerBlockMode {
   Full = 0,
   Character = 1,
+  FullUnicodeSets = 2, // as Full, but squared-bracket blocks can be nested
 }
 
 /**
@@ -101,7 +104,7 @@ function blockEndFrom(text: string, from: number, unicodeMode: boolean, mode: To
       if (mode === TokenizerBlockMode.Character) {
         return from + 1;
       }
-      return squaredBracketBlockContentEndFrom(text, from + 1) + 1;
+      return squaredBracketBlockContentEndFrom(text, from + 1, mode === TokenizerBlockMode.FullUnicodeSets) + 1;
     }
     case '{': {
       if (mode === TokenizerBlockMode.Character) {

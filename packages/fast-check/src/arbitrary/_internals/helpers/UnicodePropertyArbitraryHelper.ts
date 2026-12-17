@@ -30,17 +30,15 @@ export function appendRangesForRegex(regex: RegExp, from: number, to: number, ra
   }
 }
 
-function extractRangesForProperty(propertySpec: string, negative: boolean): GraphemeRange[] {
-  const escape = negative ? 'P' : 'p';
-  const regex = new RegExp(`^\\${escape}{${propertySpec}}$`, 'u');
+function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
   const ranges: GraphemeRange[] = [];
   appendRangesForRegex(regex, 0, 0xd7ff, ranges);
   appendRangesForRegex(regex, 0xe000, 0x10ffff, ranges);
   return ranges;
 }
 
-function buildArbitraryForProperty(propertySpec: string, negative: boolean): Arbitrary<string> | null {
-  const ranges = extractRangesForProperty(propertySpec, negative);
+function buildArbitraryForProperty(regex: RegExp): Arbitrary<string> | null {
+  const ranges = extractRangesForProperty(regex);
   if (ranges.length === 0) {
     return null;
   }
@@ -66,11 +64,23 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   const cacheKey = `${escape}:${spec}`;
   let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
-    arbitrary = buildArbitraryForProperty(spec, astNode.negative);
+    arbitrary = buildArbitraryForProperty(new RegExp(`^\\${escape}{${spec}}$`, 'u'));
     cache.set(cacheKey, arbitrary);
   }
   if (arbitrary === null) {
     throw new Error(`No character matches the Unicode property \\${escape}{${spec}}`);
+  }
+  return arbitrary;
+}
+
+export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
+  let arbitrary = cache.get(classSource);
+  if (arbitrary === undefined) {
+    arbitrary = buildArbitraryForProperty(new RegExp(`^${classSource}$`, 'v'));
+    cache.set(classSource, arbitrary);
+  }
+  if (arbitrary === null) {
+    throw new Error(`No character matches the class ${classSource}`);
   }
   return arbitrary;
 }

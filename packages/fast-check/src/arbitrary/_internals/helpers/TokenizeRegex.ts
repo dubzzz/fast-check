@@ -56,6 +56,7 @@ type CharacterClassRegexToken = {
   type: 'CharacterClass';
   expressions: RegexToken[];
   negative?: true;
+  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, expressions left empty
 };
 type ClassRangeRegexToken = {
   type: 'ClassRange';
@@ -270,10 +271,11 @@ function pushTokens(
   groups: { lastIndex: number; named: Map<string, number> },
 ): void {
   let disjunctions: (RegexToken | null)[] | null = null;
+  const blockMode = unicodeSetsMode ? TokenizerBlockMode.FullUnicodeSets : TokenizerBlockMode.Full;
   for (
-    let index = 0, block = readFrom(regexSource, index, unicodeMode, TokenizerBlockMode.Full);
+    let index = 0, block = readFrom(regexSource, index, unicodeMode, blockMode);
     index !== regexSource.length;
-    index += block.length, block = readFrom(regexSource, index, unicodeMode, TokenizerBlockMode.Full)
+    index += block.length, block = readFrom(regexSource, index, unicodeMode, blockMode)
   ) {
     const firstInBlock = block[0];
     switch (firstInBlock) {
@@ -341,6 +343,7 @@ function pushTokens(
         let negative: true | undefined = undefined;
         let previousWasSimpleDash = false;
         let previousSubBlock = '';
+        let unicodeSetsOnly = false;
         for (
           let subIndex = 0, subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
           subIndex !== blockContent.length;
@@ -354,9 +357,11 @@ function pushTokens(
           if (
             unicodeSetsMode &&
             (subBlock === '[' || // nested class
-              subBlock === '\\q' || // string literals
               ((subBlock === '-' || subBlock === '&') && subBlock === previousSubBlock)) // difference or intersection
           ) {
+            unicodeSetsOnly = true;
+          } else if (unicodeSetsMode && subBlock === '\\q') {
+            // string literals
             throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
           }
           previousSubBlock = subBlock;
@@ -381,7 +386,11 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
+        tokens.push(
+          unicodeSetsOnly
+            ? { type: 'CharacterClass', expressions: [], unicodeSetsSource: block }
+            : { type: 'CharacterClass', expressions: subTokens, negative },
+        );
         break;
       }
       case '(': {
