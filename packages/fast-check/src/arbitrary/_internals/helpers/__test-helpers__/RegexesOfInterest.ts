@@ -82,15 +82,43 @@ export const RegexesOfInterest: {
 
   // Octal
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\125/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches 'U' ; tokenized as decimal instead of octal
+  { regex: /\125/, invalidInUnicodeMode: true }, // matches 'U'
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /\1/, invalidInUnicodeMode: true },
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\1000/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // in non-unicode: \100 then 0 ; matches '@0' ; tokenized as decimal instead of octal
+  { regex: /\1000/, invalidInUnicodeMode: true }, // in non-unicode: \100 then 0 ; matches '@0'
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /(a)\2/, invalidInUnicodeMode: true }, // in non-unicode: \2 is considered as an octal
+
+  // Legacy numeric escapes: octal or identity escapes when not referencing an existing group
+  ...[
+    '\\101',
+    '\\12',
+    '\\8',
+    '\\9',
+    '\\08',
+    '\\018',
+    '\\377',
+    '\\400',
+    '\\777',
+    '\\1234',
+    '\\89',
+    '(a)\\18',
+    '(a)\\01',
+    '[\\101-\\132]+',
+    '[\\012]+',
+    '[\\400]+',
+    '[\\8\\9]+',
+    '\\128+',
+    '\\400+',
+    '(a)[\\1]',
+    '\\1\\(a\\)',
+    '\\1[(]',
+    '\\1(?:a)',
+    '\\1[\\](]',
+  ].map((source) => ({ regex: new RegExp(`^${source}$`), invalidInUnicodeMode: true })),
 
   // Classes
   { regex: /\w/ },
@@ -176,6 +204,14 @@ export const RegexesOfInterest: {
 
   // Backreferences
   { regex: /(a)\1/, unsupportedByStringMatching: true },
+  { regex: /(?<a>a)\1/, unsupportedByStringMatching: true },
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /\1(a)/, unsupportedByStringMatching: true }, // forward reference
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /\2(a)(b)/, unsupportedByStringMatching: true }, // forward reference
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /\2(?=(a))(b)/, unsupportedByStringMatching: true }, // group within a lookahead
+  { regex: new RegExp('\\12' + '(a)'.repeat(12)), unsupportedByStringMatching: true }, // two-digit reference
   { regex: /(?<label>[A-Z][a-z]*) \k<label>/, unsupportedByStringMatching: true },
   { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
   { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
