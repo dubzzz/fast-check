@@ -1,3 +1,14 @@
+# 4.11.1
+
+_Properly clone adapted random generators_
+[[Code](https://github.com/dubzzz/fast-check/tree/v4.11.1)][[Diff](https://github.com/dubzzz/fast-check/compare/v4.11.0...v4.11.1)]
+
+## Fixes
+
+- ([PR#7843](https://github.com/dubzzz/fast-check/pull/7843)) Bug: Clone rng when using adapter
+
+---
+
 # 4.11.0
 
 _Plugin controls and flexible `asyncProperty` to ease v5 migration_
