@@ -1,5 +1,5 @@
 import type { VerbosityLevel } from './VerbosityLevel.js';
-import type { RandomGenerator } from '../../../random/generator/RandomGenerator.js';
+import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 import type { Plugin } from '../../plugin/Plugin.js';
 
 /**
@@ -23,13 +23,13 @@ export interface Parameters<T = void> {
    * Random number generator: `xorshift128plus` by default
    *
    * Random generator is the core element behind the generation of random values - changing it might directly impact the quality and performances of the generation of random values.
-   * It can be any function able to build a `RandomGenerator` based on a seed.
+   * It can be any function able to build a `JumpableRandomGenerator` based on a seed.
    *
    * As required since pure-rand v6.0.0, the random number generator must generate values between -0x80000000 and 0x7fffffff.
    *
    * @remarks Since 1.6.0
    */
-  randomType?: (seed: number) => RandomGenerator;
+  randomType?: (seed: number) => JumpableRandomGenerator;
   /**
    * Number of runs before success: 100 by default
    * @remarks Since 1.0.0

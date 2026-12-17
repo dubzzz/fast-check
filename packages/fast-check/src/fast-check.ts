@@ -199,7 +199,6 @@ export { stringMatching } from './arbitrary/stringMatching.js';
 export { noShrink } from './arbitrary/noShrink.js';
 export { noBias } from './arbitrary/noBias.js';
 export { limitShrink } from './arbitrary/limitShrink.js';
-export type { RandomGenerator } from './random/generator/RandomGenerator.js';
 export type { Plugin, PluginInstance, PluginStore, UniversalPlugin } from './check/plugin/Plugin.js';
 export { installGlobalPlugin } from './check/runner/configuration/GlobalPlugins.js';
 export { beforeEach, afterEach } from './check/plugin/LifeCyclePlugins.js';

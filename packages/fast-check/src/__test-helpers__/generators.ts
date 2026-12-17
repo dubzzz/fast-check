@@ -1,4 +1,4 @@
-import type { RandomGenerator } from 'pure-rand/types/RandomGenerator';
+import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 import { Random } from '../random/generator/Random.js';
 
 /**
@@ -7,14 +7,14 @@ import { Random } from '../random/generator/Random.js';
  * no op generator
  * should not be called on any of its methods
  */
-class NoCallGenerator implements RandomGenerator {
-  clone(): RandomGenerator {
+class NoCallGenerator implements JumpableRandomGenerator {
+  clone(): JumpableRandomGenerator {
     return this;
   }
   next(): number {
     throw new Error('Method not implemented.');
   }
-  jump(): number {
+  jump(): void {
     throw new Error('Method not implemented.');
   }
   getState(): readonly number[] {
@@ -28,14 +28,14 @@ class NoCallGenerator implements RandomGenerator {
  * always increasing generator (up to max then "overflow")
  * increase factor increase itself at each new generation
  */
-class FastIncreaseRandomGenerator implements RandomGenerator {
+class FastIncreaseRandomGenerator implements JumpableRandomGenerator {
   value: number;
   incr: number;
   constructor(value: number, incr?: number) {
     this.value = value;
     this.incr = incr === undefined || incr === 0 ? 1 : incr;
   }
-  clone(): RandomGenerator {
+  clone(): JumpableRandomGenerator {
     return new FastIncreaseRandomGenerator(this.value, this.incr);
   }
   next(): number {
@@ -45,6 +45,9 @@ class FastIncreaseRandomGenerator implements RandomGenerator {
     this.value = (this.value + this.incr) | 0;
     this.incr = 2 * this.incr + 1;
     return out;
+  }
+  jump(): void {
+    throw new Error('Method not implemented.');
   }
   getState(): readonly number[] {
     throw new Error('Method not implemented.');
@@ -57,12 +60,12 @@ class FastIncreaseRandomGenerator implements RandomGenerator {
  * generator starting at a `seed` value
  * and incrementing itself at each call to `next`
  */
-class CounterRandomGenerator implements RandomGenerator {
+class CounterRandomGenerator implements JumpableRandomGenerator {
   value: number;
   constructor(value: number) {
     this.value = value;
   }
-  clone(): RandomGenerator {
+  clone(): JumpableRandomGenerator {
     return new CounterRandomGenerator(this.value);
   }
   next(): number {
@@ -70,16 +73,13 @@ class CounterRandomGenerator implements RandomGenerator {
     this.value = (this.value + 1) | 0;
     return out;
   }
+  jump(): void {
+    throw new Error('Method not implemented.');
+  }
   getState(): readonly number[] {
     throw new Error('Method not implemented.');
   }
 }
-
-const raw = {
-  counter: (value: number): RandomGenerator => new CounterRandomGenerator(value),
-  nocall: (): RandomGenerator => new NoCallGenerator(),
-  fastincrease: (value: number): RandomGenerator => new FastIncreaseRandomGenerator(value),
-};
 
 const mutable = {
   counter: (value: number): Random => new Random(new CounterRandomGenerator(value)),
@@ -87,4 +87,4 @@ const mutable = {
   fastincrease: (value: number): Random => new Random(new FastIncreaseRandomGenerator(value)),
 };
 
-export { mutable, raw };
+export { mutable };
