@@ -405,15 +405,15 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        if (unicodeSetsOnly && alternatives.length !== 0) {
-          throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
+        if (unicodeSetsOnly) {
+          if (alternatives.length !== 0) {
+            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
+          }
+          tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
+          break;
         }
         if (subTokens.length !== 0 || alternatives.length === 0) {
-          alternatives.unshift(
-            unicodeSetsOnly
-              ? { type: 'CharacterClass', expressions: [], unicodeSetsSource: block }
-              : { type: 'CharacterClass', expressions: subTokens, negative },
-          );
+          alternatives.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
         }
         tokens.push(alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right })));
         break;
