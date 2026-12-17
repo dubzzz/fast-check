@@ -1,15 +1,11 @@
 # 5.0.1
 
-_TODO Description_
+_Drop the adapters of random generators_
 [[Code](https://github.com/dubzzz/fast-check/tree/v5.0.1)][[Diff](https://github.com/dubzzz/fast-check/compare/v5.0.0...v5.0.1)]
 
 ## Breaking changes
 
 - ([PR#7850](https://github.com/dubzzz/fast-check/pull/7850)) Only accept jumpable random generators from pure-rand
-
-## Features
-
-
 
 ## Fixes
 
