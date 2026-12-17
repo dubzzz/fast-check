@@ -28,13 +28,13 @@ function adaptRandomGeneratorTo8x(rng: RandomGenerator): RandomGenerator8x | Jum
     // 7.x generation
     if (rng.unsafeJump === undefined) {
       return {
-        clone: () => adaptRandomGeneratorTo8x(rng),
+        clone: () => adaptRandomGeneratorTo8x(rng.clone()),
         next: () => rng.unsafeNext(),
         getState: () => rng.getState(),
       };
     }
     return {
-      clone: () => adaptRandomGeneratorTo8x(rng),
+      clone: () => adaptRandomGeneratorTo8x(rng.clone()),
       next: () => rng.unsafeNext(),
       // oxlint-disable-next-line typescript/no-non-null-assertion
       jump: () => rng.unsafeJump!(),
@@ -51,7 +51,7 @@ function adaptRandomGeneratorToInternal(rng: RandomGenerator8x | JumpableRandomG
     return rng;
   }
   return {
-    clone: () => adaptRandomGeneratorToInternal(rng),
+    clone: () => adaptRandomGeneratorToInternal(rng.clone()),
     next: () => rng.next(),
     jump: () => skipN(rng, 42),
     getState: () => rng.getState(),
