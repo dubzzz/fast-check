@@ -114,6 +114,8 @@ export const RegexesOfInterest: {
   { regex: /[^a-z]/ },
   { regex: /[abc^def]/ },
   { regex: /[a-z^A-Z]/ },
+  // oxlint-disable-next-line no-useless-escape -- escaping [ is required with the /v flag
+  { regex: /[\\q\-\-\[]/ }, // escaped look-alikes of the unicode sets syntax
   { regex: new RegExp('[\\xZ]'), invalidInUnicodeMode: true },
   { regex: new RegExp('[\\uZ]'), invalidInUnicodeMode: true },
 

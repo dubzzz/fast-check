@@ -37,6 +37,20 @@ describe('tokenizeRegex', () => {
 
     it.each`
       regex
+      ${/[[a-z]]/v}
+      ${/[^[a-z]]/v}
+      ${/[\p{L}--[a-z]]/v}
+      ${/[\w--\d]/v}
+      ${/[\p{L}&&\p{Lu}]/v}
+      ${/[\q{abc}]/v}
+      ${/[a\q{bc|d}]/v}
+      ${/(a|[\w--\d])+/v}
+    `('should reject the syntax specific to unicode sets mode in $regex', ({ regex }) => {
+      expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
+    });
+
+    it.each`
+      regex
       ${/🐱/u}
       ${/🐱+/u}
       ${/[🐱🐴]/u}
