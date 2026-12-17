@@ -120,11 +120,11 @@ export const RegexesOfInterest: {
   { regex: new RegExp('[\\xZ]'), invalidInUnicodeMode: true },
   { regex: new RegExp('[\\uZ]'), invalidInUnicodeMode: true },
 
-  // Backspace in classes: regexp-tree does not decode it as U+0008
-  { regex: /^[\b]$/, skipAstComparison: true },
-  { regex: /^[a\b]+$/, skipAstComparison: true },
-  { regex: /^[^\b]+$/, skipAstComparison: true },
-  { regex: /^[\b-\r]+$/, skipAstComparison: true },
+  // Backspace in classes: \b means U+0008
+  { regex: /^[\b]$/ },
+  { regex: /^[a\b]+$/ },
+  { regex: /^[^\b]+$/ },
+  { regex: /^[\b-\r]+$/ },
 
   // Ranges
   { regex: /[a-z]/ },
