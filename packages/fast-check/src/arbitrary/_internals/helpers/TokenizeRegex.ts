@@ -388,9 +388,11 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        const classToken: RegexToken = unicodeSetsOnly
-          ? { type: 'CharacterClass', expressions: [], unicodeSetsSource: block }
-          : { type: 'CharacterClass', expressions: subTokens, negative };
+        if (unicodeSetsOnly) {
+          tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
+          break;
+        }
+        const classToken: RegexToken = { type: 'CharacterClass', expressions: subTokens, negative };
         if (negative) {
           negativeCharacterClassRegexes.set(
             classToken,
