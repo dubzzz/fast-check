@@ -39,15 +39,18 @@ function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
   return ranges;
 }
 
+const emojiRegex = /^\p{Emoji}$/u;
+const emojiComponentRegex = /^\p{Emoji_Component}$/u;
+
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
   // Each string is an emoji, alone or followed by U+FE0F, by U+FE0F U+20E3 or by an emoji component
   const regex = new RegExp(`^\\p{${propertySpec}}$`, 'v');
-  const emojiRanges = extractRangesForProperty(/^\p{Emoji}$/u);
+  const emojiRanges = extractRangesForProperty(emojiRegex);
   const suffixes = ['', '\uFE0F', '\uFE0F\u20E3'];
   for (const [from, to] of emojiRanges) {
     for (let cp = from; cp <= to; ++cp) {
       const emoji = String.fromCodePoint(cp);
-      if (/^\p{Emoji_Component}$/u.test(emoji)) {
+      if (emojiComponentRegex.test(emoji)) {
         suffixes.push(emoji);
       }
     }
@@ -55,8 +58,9 @@ function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<str
   const strings: string[] = [];
   for (const [from, to] of emojiRanges) {
     for (let cp = from; cp <= to; ++cp) {
+      const emoji = String.fromCodePoint(cp);
       for (const suffix of suffixes) {
-        const candidate = String.fromCodePoint(cp) + suffix;
+        const candidate = emoji + suffix;
         if (regex.test(candidate)) {
           strings.push(candidate);
         }
