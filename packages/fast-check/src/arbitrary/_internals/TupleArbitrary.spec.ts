@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import * as fc from 'fast-check';
 import { nil } from '../../utils/iterator.js';
 import { TupleArbitrary } from './TupleArbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
@@ -206,6 +207,50 @@ describe('TupleArbitrary', () => {
       expect(shrinkC).toHaveBeenCalledWith(vC, contextC);
     });
 
+    it('should resume from the item whose shrink produced the value, then wrap around to the items before it', () => {
+      // Arrange
+      const vA = Symbol('a');
+      const vB = Symbol('b');
+      const vC = Symbol('c');
+      const contextA = Symbol();
+      const contextB = Symbol();
+      const contextC = Symbol();
+      const { instance: instanceA, generate: generateA, shrink: shrinkA } = fakeArbitrary<symbol>();
+      const { instance: instanceB, generate: generateB, shrink: shrinkB } = fakeArbitrary<symbol>();
+      const { instance: instanceC, generate: generateC, shrink: shrinkC } = fakeArbitrary<symbol>();
+      generateA.mockReturnValueOnce(new Value(vA, contextA));
+      generateB.mockReturnValueOnce(new Value(vB, contextB));
+      generateC.mockReturnValueOnce(new Value(vC, contextC));
+      const shrinkA1 = Symbol('a1');
+      const shrinkB1 = Symbol('b1');
+      const contextB1 = Symbol();
+      const shrinkB2 = Symbol('b2');
+      const shrinkC1 = Symbol('c1');
+      shrinkA.mockImplementation(() => Iterator.from([new Value<symbol>(shrinkA1, undefined)]));
+      shrinkB.mockImplementation((v) =>
+        Iterator.from([v === vB ? new Value<symbol>(shrinkB1, contextB1) : new Value<symbol>(shrinkB2, undefined)]),
+      );
+      shrinkC.mockImplementation(() => Iterator.from([new Value<symbol>(shrinkC1, undefined)]));
+      const { instance: mrng } = fakeRandom();
+      const arb = new TupleArbitrary([instanceA, instanceB, instanceC]);
+      const g = arb.generate(mrng, undefined);
+      const shrunkOnB = [...arb.shrink(g.value, g.context)][1];
+
+      // Act
+      const shrinks = [...arb.shrink(shrunkOnB.value, shrunkOnB.context)];
+
+      // Assert
+      expect(shrunkOnB.value).toEqual([vA, shrinkB1, vC]);
+      expect(shrinks.map((v) => v.value)).toEqual([
+        [vA, shrinkB2, vC], // first the item whose shrink produced the value
+        [vA, shrinkB1, shrinkC1], // then the items after it
+        [shrinkA1, shrinkB1, vC], // and finally the items before it
+      ]);
+      expect(shrinkA).toHaveBeenLastCalledWith(vA, contextA);
+      expect(shrinkB).toHaveBeenLastCalledWith(shrinkB1, contextB1);
+      expect(shrinkC).toHaveBeenLastCalledWith(vC, contextC);
+    });
+
     it.each([
       { numShrinksA: 2, numShrinksB: 3, numShrinksC: 4 },
       { numShrinksA: 7, numShrinksB: 11, numShrinksC: 5 },
@@ -301,6 +346,44 @@ describe('TupleArbitrary (integration)', () => {
     await assertShrinkProducesStrictlySmallerValue(tupleBuilder, isStrictlySmaller);
   });
 
+  it('should shrink items one after the other, starting from the one whose shrink produced the value', () =>
+    fc.assert(
+      fc.property(
+        fc.array(fc.nat({ max: 20 }), { minLength: 1, maxLength: 5 }),
+        fc.iterator(fc.nat(), { minLength: Number.POSITIVE_INFINITY }),
+        (initialValues, shrinkPath) => {
+          // Arrange
+          const arbs = initialValues.map(() => new FakeIntegerArbitrary());
+          const arb = new TupleArbitrary(arbs);
+          let current = new Value(initialValues, undefined); // no context, the first item comes first
+          let items = initialValues.map((v): Value<number> => new Value(v, undefined));
+          let resumeAt = 0;
+
+          // Act / Assert
+          let shrinks: Value<number[]>[];
+          do {
+            shrinks = [...arb.shrink(current.value, current.context)];
+            const expected: { idx: number; item: Value<number> }[] = [];
+            for (let offset = 0; offset !== arbs.length; ++offset) {
+              const idx = (resumeAt + offset) % arbs.length;
+              for (const item of arbs[idx].shrink(items[idx].value, items[idx].context)) {
+                expected.push({ idx, item });
+              }
+            }
+            expect(shrinks.map((s) => s.value)).toEqual(
+              expected.map(({ idx, item }) => items.map((v, i) => (i === idx ? item.value : v.value))),
+            );
+            if (shrinks.length !== 0) {
+              const pos = shrinkPath.next().value! % shrinks.length;
+              current = shrinks[pos];
+              items = items.map((v, i) => (i === expected[pos].idx ? expected[pos].item : v));
+              resumeAt = expected[pos].idx;
+            }
+          } while (shrinks.length !== 0);
+        },
+      ),
+    ));
+
   it('should produce the right shrinking tree', () => {
     // Arrange
     const arb = new TupleArbitrary([new FirstArbitrary(), new SecondArbitrary()]);
@@ -324,9 +407,9 @@ describe('TupleArbitrary (integration)', () => {
       |  ├> [2,99]
       |  |  └> [0,99]
       |  └> [2,98]
-      |     ├> [0,98]
+      |     ├> [2,100]
       |     |  └> [0,100]
-      |     └> [2,100]
+      |     └> [0,98]
       |        └> [0,100]
       ├> [3,97]
       |  ├> [0,97]
@@ -341,12 +424,12 @@ describe('TupleArbitrary (integration)', () => {
       |  |  ├> [0,99]
       |  |  └> [1,99]
       |  └> [3,98]
+      |     ├> [3,100]
+      |     |  ├> [0,100]
+      |     |  └> [1,100]
       |     ├> [0,98]
       |     |  └> [0,100]
-      |     ├> [1,98]
-      |     |  └> [1,100]
-      |     └> [3,100]
-      |        ├> [0,100]
+      |     └> [1,98]
       |        └> [1,100]
       ├> [4,99]
       |  ├> [2,99]
@@ -355,22 +438,22 @@ describe('TupleArbitrary (integration)', () => {
       |     ├> [0,99]
       |     └> [1,99]
       └> [4,98]
+         ├> [4,100]
+         |  ├> [2,100]
+         |  |  └> [0,100]
+         |  └> [3,100]
+         |     ├> [0,100]
+         |     └> [1,100]
          ├> [2,98]
          |  ├> [0,98]
          |  |  └> [0,100]
          |  └> [2,100]
          |     └> [0,100]
-         ├> [3,98]
-         |  ├> [0,98]
-         |  |  └> [0,100]
-         |  ├> [1,98]
-         |  |  └> [1,100]
-         |  └> [3,100]
-         |     ├> [0,100]
-         |     └> [1,100]
-         └> [4,100]
-            ├> [2,100]
+         └> [3,98]
+            ├> [0,98]
             |  └> [0,100]
+            ├> [1,98]
+            |  └> [1,100]
             └> [3,100]
                ├> [0,100]
                └> [1,100]"

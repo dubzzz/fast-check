@@ -5,7 +5,8 @@ import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { makeLazy, joinAll } from '../../utils/iterator.js';
 
-type TupleContext = unknown[];
+// Contexts of the items, along with the index of the item whose shrink produced the value (unset if not from a shrink)
+type TupleContext = unknown[] & { resumeAt?: number };
 type TupleExtendedValue<Ts> = Value<Ts> & { context: TupleContext };
 
 function tupleMakeItCloneable<TValue>(
@@ -38,7 +39,12 @@ export function tupleShrink<Ts extends unknown[]>(
   // but allows a reasonable number of entries in the shrink
   const shrinks: IteratorObject<TupleExtendedValue<Ts>>[] = [];
   const safeContext: TupleContext = Array.isArray(context) ? context : [];
-  for (let idx = 0; idx !== arbs.length; ++idx) {
+  // Resume from the item whose shrink produced the value rather than from the first one: the shrinks of the items tried
+  // before it all passed on a value only differing by this item, trying them again first would make every successful
+  // shrink pay for them again. They still come last (wrap around), so the candidates stay the same.
+  const resumeAt = safeContext.resumeAt ?? 0;
+  for (let offset = 0; offset !== arbs.length; ++offset) {
+    const idx = (resumeAt + offset) % arbs.length;
     shrinks.push(
       makeLazy(() =>
         arbs[idx].shrink(value[idx], safeContext[idx]).map((v) => {
@@ -58,6 +64,7 @@ export function tupleShrink<Ts extends unknown[]>(
           if (cloneable) {
             tupleMakeItCloneable(vs, ctxs, mapped);
           }
+          ctxs.resumeAt = idx;
           return new Value(vs, ctxs) as TupleExtendedValue<Ts>;
         }),
       ),
