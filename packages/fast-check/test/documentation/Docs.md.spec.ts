@@ -10,9 +10,16 @@ const JsBlockEnd = '```';
 const CommentForGeneratedValues = '// Examples of generated values:';
 const CommentForArbitraryIndicator = '// Use the arbitrary:';
 const CommentForStatistics = '// Computed statistics for 10k generated values:';
+/** "Resources: [API reference](/docs/api/functions/array)." and its "Available since" line, if any */
+const ResourcesRegex =
+  /^(Resources: \[API reference\]\(\/docs\/api\/[\w-]+\/([\w$#]+)\)\.) *(?:\n\n?Available since .*)?$/gm;
+const compareVersions = new Intl.Collator('en', { numeric: true }).compare;
+/** A JSDoc comment, its indentation and the name of the declaration it documents */
+const DocumentedDeclarationRegex =
+  /^([ \t]*)\/\*\*([^*]*(?:\*(?!\/)[^*]*)*)\*\/\s*(?:(?:export|declare|default|abstract|async|function|const|let|class|interface|type|enum|namespace|public|protected|private|static|readonly|override)\s+)*([\w$]+)/gm;
 
 const allPathsFromWebsite = fs
-  .globSync(`./website/docs/reference/arbitraries/**/*.md`, {
+  .globSync(`./website/docs/reference/**/*.md`, {
     withFileTypes: true,
   })
   .filter((fileDescriptor) => fileDescriptor.isFile())
@@ -32,14 +39,16 @@ describe('Docs.md', () => {
     it('should skip expensive tests', () => {});
     return;
   }
+  const sinceTags = collectSinceTags();
   it.each(allPathsFromWebsite)(
-    'should check code snippets validity and fix generated values on $shortName',
+    'should check code snippets validity, fix generated values and "Available since" lines on $shortName',
     async ({ filePath }) => {
       const originalFileContent = fs.readFileSync(filePath).toString();
-      const { content: fileContent } = await refreshContent(originalFileContent);
+      const { content: refreshedSnippets } = await refreshContent(originalFileContent);
+      const fileContent = refreshAvailableSince(refreshedSnippets, sinceTags);
 
       if (fileContent !== originalFileContent && process.env.UPDATE_CODE_SNIPPETS) {
-        console.warn(`Updating code snippets defined in the documentation...`);
+        console.warn(`Updating code snippets and "Available since" lines defined in the documentation...`);
         fs.writeFileSync(filePath, fileContent);
       }
       if (!process.env.UPDATE_CODE_SNIPPETS) {
@@ -64,6 +73,30 @@ describe('Docs.md', () => {
 });
 
 // Helpers
+
+/** The `@since` tags of the source code, by symbol: `name` for top-level declarations, `Container#member` otherwise */
+function collectSinceTags(): Map<string, string[]> {
+  const sinceTags = new Map<string, string[]>();
+  for (const filePath of fs.globSync('./packages/fast-check/src/**/*.ts').filter((p) => !p.endsWith('.spec.ts'))) {
+    let container = '';
+    for (const [, indent, comment, name] of fs.readFileSync(filePath, 'utf8').matchAll(DocumentedDeclarationRegex)) {
+      container = indent === '' ? name : container;
+      const key = indent === '' ? name : `${container}#${name}`;
+      const since = /@since (.+)/.exec(comment)?.[1];
+      if (since !== undefined) sinceTags.set(key, [...(sinceTags.get(key) ?? []), since]);
+    }
+  }
+  return sinceTags;
+}
+
+/** Put "Available since <oldest @since of the symbol>." under every "Resources: [API reference](...)." line */
+function refreshAvailableSince(content: string, sinceTags: Map<string, string[]>): string {
+  return content.replace(ResourcesRegex, (_, resources: string, symbol: string) => {
+    const [since] = (sinceTags.get(symbol) ?? []).toSorted(compareVersions);
+    if (since === undefined) throw new Error(`No @since tag found in the source code for ${symbol}`);
+    return `${resources}  \nAvailable since ${since}.`;
+  });
+}
 
 function differsOnUnicodePropertySnippet(originalContent: string, refreshedContent: string): boolean {
   // Split both contents on "Examples of generated values:". In the resulting arrays,
