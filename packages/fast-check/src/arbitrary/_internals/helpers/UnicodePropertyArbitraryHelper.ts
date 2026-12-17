@@ -1,6 +1,7 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { constantFrom } from '../../constantFrom.js';
 import { nat } from '../../nat.js';
+import { emojiSequences } from '../data/EmojiSequences.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
@@ -41,13 +42,13 @@ function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
 
 const emojiRegex = /^\p{Emoji}$/u;
 const emojiComponentRegex = /^\p{Emoji_Component}$/u;
+const tones = ['', ...Array.from('🏻🏼🏽🏾🏿')];
 
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
   // RGI_Emoji is the union of the other properties, and is much faster to test as such
   const specs =
     propertySpec === 'RGI_Emoji' ? supportedPropertiesOfStrings.filter((p) => p !== 'RGI_Emoji') : [propertySpec];
   const regex = new RegExp(`^(?:\\p{${specs.join('}|\\p{')}})$`, 'v');
-  const elementRegex = new RegExp('^(?:\\p{Basic_Emoji}|\\p{RGI_Emoji_Modifier_Sequence})$', 'v');
   const emojis: string[] = [];
   // Emojis are below U+3300 or between U+1F000 and U+1FFFF
   for (let cp = 0; cp !== 0x20000; cp = cp !== 0x32ff ? cp + 1 : 0x1f000) {
@@ -56,29 +57,21 @@ function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<str
     }
   }
   const components = emojis.filter((c) => emojiComponentRegex.test(c));
-  // Valid emojis alone, with U+FE0F or with a skin tone: the elements of ZWJ sequences
-  const suffixes = ['', ...Array.from('\uFE0F🏻🏼🏽🏾🏿')];
-  const elements = (chars: string) =>
-    Array.from(chars).flatMap((c) => suffixes.map((s) => c + s).filter((e) => elementRegex.test(e)));
-  const join = (...slots: string[][]) =>
-    slots.reduce((acc, slot) => acc.flatMap((a) => slot.map((s) => (s !== '' ? `${a}\u200D${s}` : a))));
-  const singles = elements(emojis.join(''));
   const candidates = [
-    ...singles,
+    // Basic_Emoji and RGI_Emoji_Modifier_Sequence: emojis alone, with U+FE0F or with a skin tone
+    ...emojis.flatMap((c) => ['\uFE0F', ...tones].map((s) => c + s)),
+    // Emoji_Keycap_Sequence and RGI_Emoji_Flag_Sequence
     ...components.flatMap((a) => [...components, '\uFE0F\u20E3'].map((b) => a + b)),
-    // The only RGI tag sequences: flags of England, Scotland and Wales
-    ...['gbeng', 'gbsct', 'gbwls'].map((t) =>
-      `🏴${t}\x7F`.replace(/[^🏴]/gu, (c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))),
-    ),
-    // ZWJ sequences: gendered or moving people, professions, hair and others, couples, families
-    ...join(singles, elements('♀♂➡')),
-    ...join(elements('🏃🚶🧎👨👩🧑'), elements('♀♂🦯🦼🦽'), ['➡\uFE0F']),
-    ...join(
-      elements('👨👩🧑⛓❤🍄🍋🏳🏴🐈🐕🐦🐻👁😮😵😶🙂🫱'),
-      elements('⚕⚖✈🌾🍳🍼🎄🎓🎤🎨🏫🏭💻💼🔧🔬🚀🚒🦯🦼🦽🩰🦰🦱🦲🦳💥🔥🩹🟫🟩⚧🌈☠⬛🦺❄🗨💨💫🌫↔↕🫲'),
-    ),
-    ...join(elements('👨👩🧑'), ['❤\uFE0F', '❤\uFE0F\u200D💋', ...Array.from('🤝🐰🫯')], elements('👨👩🧑')),
-    ...join(Array.from('👨👩🧑'), ['', ...Array.from('👨👩🧑')], Array.from('👦👧🧒'), ['', ...Array.from('👦👧🧒')]),
+    // RGI_Emoji_Tag_Sequence and RGI_Emoji_ZWJ_Sequence
+    ...emojiSequences.flatMap((row) => {
+      const [prefixes, suffixes] = row.replaceAll('-', '\u200D').split(':');
+      return prefixes.split(',').flatMap((prefix) =>
+        suffixes.split(',').flatMap((suffix) => {
+          const [first, ...rest] = (prefix + suffix).split('🏻');
+          return rest.reduce((acc, part) => acc.flatMap((a) => tones.map((t) => a + t + part)), [first]);
+        }),
+      );
+    }),
   ];
   return constantFrom(...candidates.filter((c) => regex.test(c)));
 }

@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit",
     "test-bundle": "for f in test-bundle/*.mjs test-bundle/*.cjs; do [ -f \"$f\" ] && echo \"Running ${f##*/}\" && node \"$f\" || exit 1; done",
     "test-legacy-bundle": "nvs add 22.12.0 && for f in test-bundle/*.cjs; do [ -f \"$f\" ] && echo \"Running ${f##*/}\" && $(nvs which 22.12.0) \"$f\" || exit 1; done",
-    "api-extractor": "api-extractor run --local && node scripts/check-since.mjs"
+    "api-extractor": "api-extractor run --local && node scripts/check-since.mjs",
+    "emoji-sequences": "node scripts/generate-emoji-sequences.mjs && rolldown -c && node scripts/check-properties-of-strings.mjs"
   },
   "repository": {
     "type": "git",
