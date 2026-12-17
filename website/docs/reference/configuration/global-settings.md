@@ -59,11 +59,7 @@ You can also fully reset all the global options by calling `resetConfigureGlobal
 :::
 
 :::info[Plugins]
-[Plugins](/docs/reference/configuration/plugins/) cannot be shared via `configureGlobal`, they have their own installer: `fc.installGlobalPlugin(myPlugin())`.
-:::
-
-:::warning[Deprecated hooks]
-The `beforeEach`, `afterEach`, `asyncBeforeEach` and `asyncAfterEach` settings have been deprecated in favor of their plugin equivalents. They can be set up via `fc.installGlobalPlugin(fc.beforeEach(fn))`, see [life-cycle plugins](/docs/reference/configuration/plugins/life-cycle/).
+[Plugins](/docs/reference/configuration/plugins/) cannot be shared via `configureGlobal`, they have their own installer: `fc.installGlobalPlugin(myPlugin())`. This is how to share [time limits](/docs/reference/configuration/plugins/time-limits/), with `fc.installGlobalPlugin(fc.interruptAfterTimeLimit(5_000))`, or [life-cycle hooks](/docs/reference/configuration/plugins/life-cycle/), with `fc.installGlobalPlugin(fc.beforeEach(fn))`.
 :::
 
 Resources: [API reference](/docs/api/functions/configureGlobal).  

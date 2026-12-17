@@ -296,9 +296,13 @@ async function refreshContent(originalContent: string): Promise<{ content: strin
             const seed = refinedSnippet.replace(/\s*\/\/.*/g, '').replace(/\s+/gm, ' ').length;
             const evalCode = refinedSnippet;
             const lastClosing = evalCode.lastIndexOf(');');
+            // Snippets are written as `fc.logStatistics(await fc.statistics(...args));`, only `...args` is kept
             const sanitizedCode =
               '[\n' +
-              evalCode.substring(0, lastClosing).replace('fc.statistics(', '') +
+              evalCode
+                .substring(0, lastClosing)
+                .replace(/fc\.logStatistics\(\s*await fc\.statistics\(/, '')
+                .replace(/\)\s*,?\s*$/, '') +
               evalCode.substring(lastClosing + 2) +
               '\n]';
             const originalGlobal = fc.readConfigureGlobal();

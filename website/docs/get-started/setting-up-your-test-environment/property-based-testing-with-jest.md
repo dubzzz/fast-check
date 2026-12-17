@@ -129,11 +129,11 @@ For more advanced options and configurations of the connector, explore the [Adva
 
 Prefer full control and do not want to rely on `@fast-check/jest`? fast-check is test runner agnostic and plugs into Jest without any connector.
 
-The generic sync and async patterns, along with the recommended usage of `fc.configureGlobal`, are documented in a single runner-agnostic page: [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/). When writing tests the Jest way, you can import `test` and `expect` from [`@jest/globals`](https://jestjs.io/docs/api) (or rely on Jest's global injection).
+The generic sync and async patterns, along with the recommended usage of `fc.configureGlobal` and `fc.installGlobalPlugin`, are documented in a single runner-agnostic page: [Manual setup](/docs/get-started/setting-up-your-test-environment/property-based-testing-manual-setup/). When writing tests the Jest way, you can import `test` and `expect` from [`@jest/globals`](https://jestjs.io/docs/api) (or rely on Jest's global injection).
 
-### Sharing `fc.configureGlobal` with Jest
+### Sharing global configuration with Jest
 
-The most common reason to call `fc.configureGlobal` is to align property-based tests with [Jest's default 5-second timeout](https://jestjs.io/docs/cli#--testtimeoutnumber) via `interruptAfterTimeLimit`. Jest exposes `setupFiles` for this use case — the exact snippet (`jest.config.js` + `jest.setup.js`) is documented in the [Jest section of Global settings](/docs/reference/configuration/global-settings/#jest).
+The most common reason to share configuration is to align property-based tests with [Jest's default 5-second timeout](https://jestjs.io/docs/cli#--testtimeoutnumber) by installing the [`interruptAfterTimeLimit` plugin](/docs/reference/configuration/plugins/time-limits/#interruptaftertimelimit) globally: `fc.installGlobalPlugin(fc.interruptAfterTimeLimit(5_000))`. Jest exposes `setupFiles` for this use case — how to wire a setup file (`jest.config.js` + `jest.setup.js`) is documented in the [Jest section of Global settings](/docs/reference/configuration/global-settings/#jest).
 
 :::warning[Multiple time limits]
 Unlike `@fast-check/jest`, this manual setup does not automatically adapt to command-line or test-level time limits. It will ignore any customized time limit passed via `--testTimeout=<number>` or at test level via `test(label, fn, timeout)`.
