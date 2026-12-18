@@ -385,6 +385,7 @@ function pushTokens(
             for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
               subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
               if (subBlock === '|') {
+                hasMultiCharacterStrings ||= strings[strings.length - 1].elements.length !== 1;
                 strings.push({ type: 'StringAlternative', elements: [] });
               } else {
                 strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
