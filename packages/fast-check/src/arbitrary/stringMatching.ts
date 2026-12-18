@@ -66,7 +66,7 @@ type RegexFlags = {
 function canOnlyProduceEmpty(astNode: RegexToken, flags: RegexFlags): boolean {
   switch (astNode.type) {
     case 'Quantifier':
-      return astNode.max === 0 || canOnlyProduceEmpty(astNode.element, flags);
+      return astNode.min <= astNode.max && (astNode.max === 0 || canOnlyProduceEmpty(astNode.element, flags));
     case 'Alternative':
       return astNode.elements.every((element) => canOnlyProduceEmpty(element, flags));
     case 'Group':
