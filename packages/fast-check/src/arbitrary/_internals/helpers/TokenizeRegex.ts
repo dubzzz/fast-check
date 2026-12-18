@@ -305,7 +305,7 @@ function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
-  groups: { lastIndex: number },
+  groups: number,
 ): AlternativeRegexToken[] {
   const alternatives: AlternativeRegexToken[] = [];
   let tokens: RegexToken[] = [];
@@ -421,14 +421,12 @@ function tokenizeAlternatives(
             if (chunks.length < 2 || chunks[0][1] !== '<') {
               throw new Error(`Unsupported regex content found at ${JSON.stringify(block)}`);
             }
-            ++groups.lastIndex;
             const name = chunks[0].substring(2);
             const content = chunks.slice(1).join('>');
             const alternatives = tokenizeAlternatives(content, unicodeMode, unicodeSetsMode, groups);
             tokens.push({ type: 'CapturingGroup', name, alternatives });
           }
         } else {
-          ++groups.lastIndex;
           const alternatives = tokenizeAlternatives(blockContent, unicodeMode, unicodeSetsMode, groups);
           tokens.push({ type: 'CapturingGroup', name: null, alternatives });
         }
@@ -443,7 +441,7 @@ function tokenizeAlternatives(
           tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
-          if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {
+          if (reference !== 0 && (unicodeMode || reference <= groups)) {
             tokens.push({ type: 'Backreference', ref: reference });
           } else {
             tokens.push(blockToCharToken(block));
@@ -468,6 +466,8 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const groups = { lastIndex: 0 };
+  // \N may refer to a group opened after it, as in \1(a): count them all, the empty alternative matching '' at once
+  // oxlint-disable-next-line typescript/no-non-null-assertion
+  const groups = new RegExp(`|${regex.source}`, regex.flags).exec('')!.length - 1;
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }
