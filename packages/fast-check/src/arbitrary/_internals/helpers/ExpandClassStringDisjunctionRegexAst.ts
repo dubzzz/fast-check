@@ -39,11 +39,25 @@ function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToke
 }
 
 /**
- * Expand the alternatives, the very same array is returned when none of them changed
+ * Expand the alternatives, the very same array is returned when none of them changed.
+ * An alternative only made of a class turned into a group is replaced by the alternatives of this group, so that
+ * [\q{ab|cd}]|x becomes ab|cd|x and not (?:ab|cd)|x, which would favor x.
  */
 function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeRegexToken[] {
-  const expanded = alternatives.map((n) => expandAlternative(n));
-  return expanded.some((n, index) => n !== alternatives[index]) ? expanded : alternatives;
+  let changed = false;
+  const expanded: AlternativeRegexToken[] = [];
+  for (const alternative of alternatives) {
+    const expandedAlternative = expandAlternative(alternative);
+    changed ||= expandedAlternative !== alternative;
+    const isOnlyClass = alternative.elements.length === 1 && alternative.elements[0].type === 'CharacterClass';
+    const [expandedElement] = expandedAlternative.elements;
+    if (isOnlyClass && expandedElement.type === 'Group') {
+      expanded.push(...expandedElement.alternatives);
+    } else {
+      expanded.push(expandedAlternative);
+    }
+  }
+  return changed ? expanded : alternatives;
 }
 
 /**

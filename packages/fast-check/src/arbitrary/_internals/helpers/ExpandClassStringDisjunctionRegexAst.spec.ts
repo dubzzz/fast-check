@@ -17,15 +17,18 @@ describe('expandClassStringDisjunctions', () => {
 
   it.each`
     regex                    | equivalent
-    ${/[\q{abc}]/v}          | ${/(?:abc)/v}
-    ${/[a-z\q{xy|z}]/v}      | ${/(?:[a-zz]|xy)/v}
-    ${/[a-e\q{xy|z}]/v}      | ${/(?:[a-ez]|xy)/v}
-    ${/[a\q{bc}d\q{e|fg}]/v} | ${/(?:[ade]|bc|fg)/v}
-    ${/[a\q{}]/v}            | ${/(?:[a]|)/v}
+    ${/[\q{abc}]/v}          | ${/abc/v}
+    ${/[a-z\q{xy|z}]/v}      | ${/[a-zz]|xy/v}
+    ${/[a-e\q{xy|z}]/v}      | ${/[a-ez]|xy/v}
+    ${/[a\q{bc}d\q{e|fg}]/v} | ${/[ade]|bc|fg/v}
+    ${/[a\q{}]/v}            | ${/[a]|/v}
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
-    ${/[\q{ab}]|c/v}         | ${/(?:ab)|c/v}
-    ${/x([\q{ab}c])+y/v}     | ${/x((?:[c]|ab))+y/v}
-    ${/(?=[\q{ab}])/v}       | ${/(?=(?:ab))/v}
+    ${/[\q{ab}]|c/v}         | ${/ab|c/v}
+    ${/x([\q{ab}c])+y/v}     | ${/x([c]|ab)+y/v}
+    ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
+    ${/x[\q{ab}c]y/v}        | ${/x(?:[c]|ab)y/v}
+    ${/[\q{ab}c]+/v}         | ${/(?:[c]|ab)+/v}
+    ${/(?:[\q{ab}]|c)|d/v}   | ${/(?:ab|c)|d/v}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
   });
