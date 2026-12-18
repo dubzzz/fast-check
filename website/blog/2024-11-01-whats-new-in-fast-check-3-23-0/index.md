@@ -12,7 +12,7 @@ Continue reading to explore the detailed updates it brings.
 
 ## Polyglot `string` to the next level
 
-Polyglot string was introduced in [version 3.22.0 of fast-check](/blog/2024/08/29/whats-new-in-fast-check-3-22-0/#polyglot-string), allowing for more diverse string generation. In this release, we've extended the unit option to several additional arbitraries:
+Polyglot string was introduced in [version 3.22.0 of fast-check](/blog/2024/08/25/whats-new-in-fast-check-3-22-0/#polyglot-string), allowing for more diverse string generation. In this release, we've extended the unit option to several additional arbitraries:
 
 - `anything`
 - `json`
