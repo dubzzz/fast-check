@@ -40,8 +40,6 @@ function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
   return ranges;
 }
 
-const emojiRegex = /^\p{Emoji}$/u;
-const emojiModifierBaseRegex = /^\p{Emoji_Modifier_Base}$/u;
 const skinTones = ['🏻', '🏼', '🏽', '🏾', '🏿'];
 
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
@@ -58,6 +56,8 @@ function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<str
     }
   };
   if (specsSet.has('Basic_Emoji') || specsSet.has('RGI_Emoji_Modifier_Sequence')) {
+    const emojiRegex = /^\p{Emoji}$/u;
+    const emojiModifierBaseRegex = /^\p{Emoji_Modifier_Base}$/u;
     for (let cp = 0; cp !== 0x20000; cp = cp !== 0x32ff ? cp + 1 : 0x1f000) {
       // From 0 (included) to 0x3300 (excluded) and from 0x1F000 (included) to 0x1FFFF (included)
       const emoji = String.fromCodePoint(cp);
