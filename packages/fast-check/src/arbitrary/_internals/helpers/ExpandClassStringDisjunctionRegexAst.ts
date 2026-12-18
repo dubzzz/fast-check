@@ -40,9 +40,10 @@ function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
 
 /**
  * Replace a class holding string literals \q{...} by its version without them.
- * One-character strings become members of the class, others become alternatives to it. As in the spec, longer strings
- * come first, from the longest to the shortest, then the single characters and finally the empty string, so that
- * [a-e\q{xy|z|}] becomes (?:xy|[a-ez]|) and [\q{a|bc|def}] becomes (?:def|bc|[a]).
+ * One-character strings become members of the class, others become alternatives to it. As in the spec (ECMA-262,
+ * CompileAtom: https://tc39.es/ecma262/#sec-compileatom), longer strings come first, from the longest to the shortest,
+ * then the single characters and finally the empty string, so that [a-e\q{xy|z|}] becomes (?:xy|[a-ez]|) and
+ * [\q{a|bc|def}] becomes (?:def|bc|[a]).
  */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
   if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
