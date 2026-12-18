@@ -50,10 +50,7 @@ function characterSetRanges(kind: 'digit' | 'space' | 'word', negate: boolean): 
 function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
   switch (astNode.type) {
     case 'CharacterClassRange':
-      if (astNode.min.value <= astNode.max.value) {
-        return [[astNode.min.value, astNode.max.value]];
-      }
-      break;
+      return [[astNode.min.value, astNode.max.value]];
     case 'UnicodeProperty':
       return unicodePropertyRanges(astNode);
     case 'Character':

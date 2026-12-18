@@ -128,6 +128,10 @@ export const RegexesOfInterest: {
   { regex: /^[^\b]+$/ },
   { regex: /^[\b-\r]+$/ },
 
+  // \B in classes: identity escape matching B, only without the u and v flags
+  // oxlint-disable-next-line no-useless-escape
+  { regex: /^[\B]$/, invalidInUnicodeMode: true },
+
   // Ranges
   { regex: /[a-z]/ },
   { regex: /[A-Za-z0-9-]/, invalidInUnicodeSetsMode: true },
@@ -182,6 +186,10 @@ export const RegexesOfInterest: {
   { regex: /a*^$b*/, unsupportedByStringMatching: true }, // matches '', but not 'aa', seems equivalent to /^$/ ; not supported for now, considered to be a malformed regex
   { regex: /\^ab\$/ },
   { regex: /^$/ },
+
+  // Word boundaries
+  { regex: /a\b/, unsupportedByStringMatching: true },
+  { regex: /a\B/, unsupportedByStringMatching: true },
 
   // Backreferences
   { regex: /(a)\1/, unsupportedByStringMatching: true },

@@ -74,6 +74,10 @@ describe('stringMatching (integration)', () => {
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
+
+  it.each([{ regex: /a\b/ }, { regex: /a\B/ }])('should reject the word boundary in $regex', ({ regex }) => {
+    expect(() => stringMatching(regex)).toThrowError(/not implemented/);
+  });
 });
 
 // Helpers
