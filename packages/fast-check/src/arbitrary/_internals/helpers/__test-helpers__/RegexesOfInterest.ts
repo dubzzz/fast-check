@@ -182,6 +182,9 @@ export const RegexesOfInterest: {
   { regex: /(a|^)($|b)/ },
   { regex: /a^$b/, unmatchable: true }, // no match possible!
   { regex: /a*^$b*/ }, // matches '', but not 'aa', seems equivalent to /^$/
+  { regex: /()^a$/ },
+  { regex: /^a$(?:)/ },
+  { regex: /(a?)^b$/ },
   { regex: /\^ab\$/ },
   { regex: /^$/ },
 

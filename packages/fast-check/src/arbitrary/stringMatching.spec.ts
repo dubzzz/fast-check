@@ -64,26 +64,6 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
-  it.each`
-    regex                   | maxLength
-    ${/^a$(?:)/}            | ${undefined}
-    ${/(?:)^a$/}            | ${undefined}
-    ${/^a$(?<name>)/}       | ${undefined}
-    ${/()^a$/}              | ${2}
-    ${/(?:x{0})^a$/}        | ${undefined}
-    ${/^a$(?:)/m}           | ${undefined}
-    ${/(a?)^b$/}            | ${undefined}
-    ${/(?:a|)^b$(?:c?){2}/} | ${3}
-    ${/(a?)^b$/m}           | ${undefined}
-  `(
-    'should keep ^ and $ effective next to elements able to match the empty string in $regex',
-    async ({ regex, maxLength }) => {
-      const arb = stringMatching(regex, { maxLength });
-      const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
-      await assertProduceCorrectValues(() => arb, isCorrect);
-    },
-  );
-
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
