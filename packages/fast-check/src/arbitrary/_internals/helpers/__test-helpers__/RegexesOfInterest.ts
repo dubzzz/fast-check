@@ -190,8 +190,11 @@ export const RegexesOfInterest: {
   { regex: /(?<label>[A-Z][a-z]*) \k<label>/, unsupportedByStringMatching: true },
   { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
   { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
+  // oxlint-disable-next-line no-useless-backreference
   { regex: /\1(a)/, unsupportedByStringMatching: true }, // forward reference: \1 is reached before (a), it matches ''
+  // oxlint-disable-next-line no-useless-backreference
   { regex: /(?:\1(a)|b)+/, unsupportedByStringMatching: true },
+  // oxlint-disable-next-line no-useless-backreference
   { regex: /\2(a)(b)/, unsupportedByStringMatching: true },
 
   // Lookarounds

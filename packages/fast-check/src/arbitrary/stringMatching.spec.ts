@@ -75,6 +75,7 @@ describe('stringMatching (integration)', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
 
+  // oxlint-disable-next-line no-useless-backreference
   it.each([{ regex: /^\1(a)$/ }, { regex: /^(?:\1(a)|b)+$/ }, { regex: /^\2(a)(b)$/ }])(
     'should reject the backreference to a group opened later in $regex',
     ({ regex }) => {
