@@ -35,7 +35,7 @@ type CharacterSetRegexToken =
       kind: 'digit' | 'space' | 'word';
       negate: boolean;
     }
-  | ResolvedUnicodeProperty; // \p{...} and its negation \P{...}
+  | ResolvedUnicodeProperty;
 type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
