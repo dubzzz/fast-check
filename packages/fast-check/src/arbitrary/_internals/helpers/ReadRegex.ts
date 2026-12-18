@@ -219,6 +219,15 @@ function blockEndFrom(text: string, from: number, unicodeMode: boolean, mode: To
           return subIndex + 1;
         }
         default: {
+          if (isDigit(next1) && !unicodeMode && mode === TokenizerBlockMode.Character) {
+            // Legacy octal escape as \12, \40 for \400 or \1 for \18, or identity escape as \8
+            const maxIndex = next1 > '7' ? from + 2 : next1 > '3' ? from + 3 : from + 4;
+            let subIndex = from + 2;
+            for (; subIndex < maxIndex && text[subIndex] >= '0' && text[subIndex] <= '7'; ++subIndex) {
+              // nothing
+            }
+            return subIndex;
+          }
           if (isDigit(next1)) {
             const maxIndex = unicodeMode ? text.length : Math.min(from + 4, text.length);
             let subIndex = from + 2;
