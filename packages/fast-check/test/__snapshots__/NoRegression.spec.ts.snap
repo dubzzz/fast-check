@@ -4664,19 +4664,33 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (v flag) 1`] = `
-[Error: Property failed after 4 tests
-{ seed: 42, path: "3:0:0:0", endOnFailure: true }
+[Error: Property failed after 16 tests
+{ seed: 42, path: "15:0:0:0:0:0", endOnFailure: true }
 Counterexample: ["bb-A0"]
-Shrunk 3 time(s)
+Shrunk 5 time(s)
 
 Execution summary:
-[32m√[0m ["bg-udedefde0de"]
-[32m√[0m ["kwc-ufabc"]
-[32m√[0m ["tbq-Vabc0abcabc1fde26️⃣"]
-[31m×[0m ["bg-uabcabc00"]
-. [31m×[0m ["bb-uabcabc00"]
-. . [31m×[0m ["bb-Aabcabc00"]
-. . . [31m×[0m ["bb-A0"]]
+[32m√[0m ["bg-u0fabcdeabcf"]
+[32m√[0m ["kwc-uabcf"]
+[32m√[0m ["tbq-Vdeabcabcabcdedeabcf"]
+[32m√[0m ["bg-udedeabcf4️⃣"]
+[32m√[0m ["wdp-Oabc"]
+[32m√[0m ["xflk-Babcf1defdeabcabc06️⃣"]
+[32m√[0m ["jl-gdeabc02dedeabcabc0de9️⃣"]
+[32m√[0m ["wkm-Fabcdeabc"]
+[32m√[0m ["wyf-Qabcdef1"]
+[32m√[0m ["ghc-Adefabcfdeabc9️⃣"]
+[32m√[0m ["xswt-Kdedeabc2"]
+[32m√[0m ["zf-Sdeabcabc1"]
+[32m√[0m ["phqm-v2defabcabcabcabcabcabcabcabcf"]
+[32m√[0m ["bzg-Bfdedeabcde2defabc2"]
+[32m√[0m ["gzt-vabcdeabc2abcdeabcfabcf8️⃣"]
+[31m×[0m ["gz-r1abcabcdeabcdeabcff0abc06️⃣"]
+. [31m×[0m ["bz-r1abcabcdeabcdeabcff0abc06️⃣"]
+. . [31m×[0m ["bb-r1abcabcdeabcdeabcff0abc06️⃣"]
+. . . [31m×[0m ["bb-A1abcabcdeabcdeabcff0abc06️⃣"]
+. . . . [31m×[0m ["bb-A06️⃣"]
+. . . . . [31m×[0m ["bb-A0"]]
 `;
 
 exports[`NoRegression > stringMatching 1`] = `

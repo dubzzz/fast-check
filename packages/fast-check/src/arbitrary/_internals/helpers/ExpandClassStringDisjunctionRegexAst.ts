@@ -27,7 +27,13 @@ function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
   return astNode;
 }
 
-/** Replace a class holding string literals \q{...} by an equivalent version without them */
+/**
+ * Replace a class holding string literals \q{...} by an equivalent version without them.
+ * One-character strings become members of the class, others become alternatives to it. As in the spec (ECMA-262,
+ * CompileAtom: https://tc39.es/ecma262/#sec-compileatom), longer strings come first, from the longest to the shortest,
+ * then the single characters and finally the empty string, so that [a-e\q{xy|z|}] becomes (?:xy|[a-ez]|) and
+ * [\q{a|bc|def}] becomes (?:def|bc|[a]).
+ */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
   if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
     return rejectMultiCharacterStrings(astNode); // nested classes are run as a whole by the regex engine
@@ -54,9 +60,14 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
   if (strings.length === 0) {
     return classToken; // only one-character strings
   }
-  const classAlternative: AlternativeRegexToken = { type: 'Alternative', elements: [classToken] };
-  const alternatives = elements.length !== 0 ? [classAlternative, ...strings] : strings;
-  return { type: 'Group', alternatives };
+  // Strings of the same length end at the same place whichever comes first: the sort keeps their order of appearance
+  const longerStrings = strings
+    .filter((s) => s.elements.length !== 0)
+    .sort((a, b) => b.elements.length - a.elements.length);
+  const singleCharacters: AlternativeRegexToken[] =
+    elements.length !== 0 ? [{ type: 'Alternative', elements: [classToken] }] : [];
+  const emptyStrings = strings.filter((s) => s.elements.length === 0);
+  return { type: 'Group', alternatives: [...longerStrings, ...singleCharacters, ...emptyStrings] };
 }
 
 function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToken {
