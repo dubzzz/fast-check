@@ -265,6 +265,45 @@ function blockToClassCharToken(block: string): CharRegexToken | UnicodePropertyR
 }
 
 /**
+ * Check if at least one code point, surrogates excluded, matches the regex
+ */
+function matchesSomeCodePoint(regex: RegExp): boolean {
+  for (let codePoint = 0; codePoint <= 0x10ffff; codePoint = codePoint !== 0xd7ff ? codePoint + 1 : 0xe000) {
+    if (regex.test(String.fromCodePoint(codePoint))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Build the token of a class relying on the syntax specific to unicode sets mode, such as nested classes, differences
+ * or intersections. The class is kept as a whole for its code points. Out of its strings of \q{...} not made of
+ * exactly one character, the ones it still contains once its operations applied become alternatives to it.
+ */
+function unicodeSetsClassToken(classSource: string, strings: AlternativeRegexToken[]): RegexToken {
+  const classToken: RegexToken = { type: 'CharacterClass', expressions: [], unicodeSetsSource: classSource };
+  if (strings.length === 0) {
+    return classToken;
+  }
+  const classRegex = new RegExp(`^${classSource}$`, 'v');
+  const seen = new Set<string>();
+  const containedStrings = strings.filter((string) => {
+    const value = string.expressions.map((char) => (char.type === 'Char' ? char.symbol : '')).join('');
+    if (seen.has(value) || !classRegex.test(value)) {
+      return false; // duplicated or dropped by the operations of the class
+    }
+    seen.add(value);
+    return true;
+  });
+  const branches: RegexToken[] =
+    containedStrings.length === 0 || matchesSomeCodePoint(classRegex)
+      ? [classToken, ...containedStrings]
+      : containedStrings;
+  return branches.reduce((left, right) => ({ type: 'Disjunction', left, right }));
+}
+
+/**
  * Build tokens corresponding to the received regex and push them into the passed array of tokens
  */
 function pushTokens(
@@ -343,7 +382,7 @@ function pushTokens(
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
         const subTokens: (CharRegexToken | ClassRangeRegexToken | UnicodePropertyRegexToken)[] = [];
-        const alternatives: RegexToken[] = []; // strings of \q{...} not made of exactly one character
+        const alternatives: AlternativeRegexToken[] = []; // strings of \q{...} not made of exactly one character
 
         let negative: true | undefined = undefined;
         let previousWasSimpleDash = false;
@@ -414,16 +453,14 @@ function pushTokens(
           break;
         }
         if (unicodeSetsOnly) {
-          if (alternatives.length !== 0) {
-            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
-          }
-          tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
+          tokens.push(unicodeSetsClassToken(block, alternatives));
           break;
         }
+        const branches: RegexToken[] = [...alternatives];
         if (subTokens.length !== 0 || alternatives.length === 0) {
-          alternatives.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
+          branches.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
         }
-        tokens.push(alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right })));
+        tokens.push(branches.reduce((left, right) => ({ type: 'Disjunction', left, right })));
         break;
       }
       case '(': {

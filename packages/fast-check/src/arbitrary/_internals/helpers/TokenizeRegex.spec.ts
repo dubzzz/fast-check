@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { RegexesOfInterest } from './__test-helpers__/RegexesOfInterest.js';
 import { tokenizeRegexWithRegexpp } from './__test-helpers__/TokenizeRegexWithRegexpp.js';
@@ -57,17 +58,31 @@ describe('tokenizeRegex', () => {
     );
 
     it.each`
-      regex
-      ${/[[a-z]--\q{ab}]/v}
-      ${/[[\q{ab}]]/v}
-    `('should reject the syntax specific to unicode sets mode in $regex', ({ regex }) => {
-      expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
-    });
+      source                        | strings
+      ${'[[\\q{abc}]x]'}            | ${['abc']}
+      ${'[[a-z]--\\q{ab}]'}         | ${[]}
+      ${'[[\\q{ab|c}]--\\q{ab}]'}   | ${[]}
+      ${'[[\\q{ab}][\\q{ab|c}]]'}   | ${['ab']}
+      ${'[[\\q{ab|cd}x]--\\q{cd}]'} | ${['ab']}
+    `(
+      'should only keep the strings $strings the class $source relying on the syntax specific to unicode sets mode contains',
+      ({ source, strings }) => {
+        const tokenized = tokenizeRegex(new RegExp(source, 'v'));
+        const branches: RegexToken[] = [
+          { type: 'CharacterClass', expressions: [], unicodeSetsSource: source },
+          ...strings.map((string: string) => tokenizeRegex(new RegExp(string, 'v'))),
+        ];
+        expect(tokenized).toEqual(branches.reduce((left, right) => ({ type: 'Disjunction', left, right })));
+      },
+    );
 
     it.each`
-      regex               | equivalent
-      ${/[\q{abc}]/v}     | ${/abc/v}
-      ${/[a-z\q{xy|z}]/v} | ${/[a-zz]|xy/v}
+      regex                         | equivalent
+      ${/[\q{abc}]/v}               | ${/abc/v}
+      ${/[a-z\q{xy|z}]/v}           | ${/[a-zz]|xy/v}
+      ${/[\q{abc|x}--x]/v}          | ${/abc/v}
+      ${/[[\q{abc|ab}]&&\q{ab}]/v}  | ${/ab/v}
+      ${/[[\q{abc|xy|z}]--[a-z]]/v} | ${/abc|xy/v}
     `('should tokenize the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
       expect(tokenizeRegex(regex)).toEqual(tokenizeRegex(equivalent));
     });
