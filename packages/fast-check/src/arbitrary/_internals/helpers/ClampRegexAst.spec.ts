@@ -13,8 +13,11 @@ describe('clampRegexAst', () => {
     { source: /a{2,50}/, target: /a{2,10}/, maxLength: 10 }, // bound range with acceptable higher bound must be unchanged
     { source: /a*/, target: /a{0,10}/, maxLength: 10 }, // unbound "*" range must be clamped
     { source: /a+/, target: /a{1,10}/, maxLength: 10 }, // unbound "+" range must be clamped
+    { source: /(abc)*/, target: /(abc){0,3}/, maxLength: 10 }, // unbound "*" range must only allow repetitions fitting in maxLength
+    { source: /(abc){0,}/, target: /(abc){0,3}/, maxLength: 10 }, // same as "*"
     { source: /a?/, target: /a?/, maxLength: 10 }, // optional must be unchanged when length >0
     { source: /a?/, target: /a{0,0}/, maxLength: 0 }, // optional must be dropped when length=0
+    { source: /(a*)?/, target: /(a{0,0}){0,0}/, maxLength: 0 }, // optional must be dropped when length=0, even if it can be empty
     { source: /(a*)/, target: /(a{0,10})/, maxLength: 10 }, // forward clamping through "(<something>)"
     { source: /a*|b*/, target: /a{0,10}|b{0,10}/, maxLength: 10 }, // forward clamping through "<something>|<something>"
     { source: /a*b*/, target: /a{0,10}b{0,10}/, maxLength: 10 }, // forward clamping through "<something><something>"

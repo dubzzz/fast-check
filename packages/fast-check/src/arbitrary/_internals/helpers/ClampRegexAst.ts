@@ -1,4 +1,3 @@
-import { noSuchValue } from '../../../utils/noSuchValue.js';
 import type { RegexToken } from './TokenizeRegex.js';
 
 function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNode: RegexToken; minLength: number } {
@@ -6,84 +5,19 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
     case 'Char': {
       return { astNode, minLength: 1 };
     }
-    case 'Repetition': {
-      switch (astNode.quantifier.kind) {
-        case '*': {
-          const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-          return {
-            astNode: {
-              type: 'Repetition',
-              quantifier: { ...astNode.quantifier, kind: 'Range', from: 0, to: maxLength },
-              expression: clamped.astNode,
-            },
-            minLength: 0,
-          };
-        }
-        case '+': {
-          const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-          const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
-          return {
-            astNode: {
-              type: 'Repetition',
-              quantifier: {
-                ...astNode.quantifier,
-                kind: 'Range',
-                from: 1,
-                to: Math.floor(maxLength / scaledClampedMinLength),
-              },
-              expression: clamped.astNode,
-            },
-            minLength: clamped.minLength,
-          };
-        }
-        case '?': {
-          const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-          if (maxLength < clamped.minLength) {
-            return {
-              astNode: {
-                type: 'Repetition',
-                quantifier: { ...astNode.quantifier, kind: 'Range', from: 0, to: 0 },
-                expression: clamped.astNode,
-              },
-              minLength: 0,
-            };
-          }
-          return { astNode: { ...astNode, expression: clamped.astNode }, minLength: 0 };
-        }
-        case 'Range': {
-          const scaledMaxLength =
-            astNode.quantifier.from > 1 ? Math.floor(maxLength / astNode.quantifier.from) : maxLength;
-          const clamped = clampRegexAstInternal(astNode.expression, scaledMaxLength);
-          const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
-          if (astNode.quantifier.to === undefined || astNode.quantifier.to * scaledClampedMinLength > maxLength) {
-            // On unbounded range like {3,} or on bounded range with upper bound strictly higher than the requested maxLength,
-            // fallback to the requested maxLength
-            return {
-              astNode: {
-                type: 'Repetition',
-                quantifier: {
-                  ...astNode.quantifier,
-                  kind: 'Range',
-                  to: Math.floor(maxLength / scaledClampedMinLength),
-                },
-                expression: clamped.astNode,
-              },
-              minLength: astNode.quantifier.from * clamped.minLength,
-            };
-          }
-          // Quantifier already bounded at or below maxLength, no adjustment needed on quantifier
-          return {
-            astNode: { ...astNode, expression: clamped.astNode },
-            minLength: astNode.quantifier.from * clamped.minLength,
-          };
-        }
-        default: {
-          return noSuchValue(astNode.quantifier, { astNode, minLength: 0 });
-        }
-      }
-    }
     case 'Quantifier': {
-      return { astNode, minLength: 0 }; // Not supported
+      const scaledMaxLength = astNode.min > 1 ? Math.floor(maxLength / astNode.min) : maxLength;
+      const clamped = clampRegexAstInternal(astNode.element, scaledMaxLength);
+      const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
+      const minLength = astNode.min * clamped.minLength;
+      if (astNode.max * scaledClampedMinLength > maxLength) {
+        // On unbounded quantifiers such as *, + or {3,} or on bounded ones with an upper bound too high for maxLength,
+        // fallback to the number of repetitions of the element fitting in maxLength
+        const max = Math.floor(maxLength / scaledClampedMinLength);
+        return { astNode: { ...astNode, max, element: clamped.astNode }, minLength };
+      }
+      // Quantifier already bounded at or below maxLength, no adjustment needed on quantifier
+      return { astNode: { ...astNode, element: clamped.astNode }, minLength };
     }
     case 'Alternative': {
       let totalMinLength = 0;

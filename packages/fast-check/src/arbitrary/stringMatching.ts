@@ -109,33 +109,10 @@ function toMatchingArbitrary(
       }
       return constant(astNode.symbol);
     }
-    case 'Repetition': {
-      const node = toMatchingArbitrary(astNode.expression, constraints, flags);
-      switch (astNode.quantifier.kind) {
-        case '*': {
-          return string({ ...constraints, unit: node });
-        }
-        case '+': {
-          return string({ ...constraints, minLength: 1, unit: node });
-        }
-        case '?': {
-          return string({ ...constraints, minLength: 0, maxLength: 1, unit: node });
-        }
-        case 'Range': {
-          return string({
-            ...constraints,
-            minLength: astNode.quantifier.from,
-            maxLength: astNode.quantifier.to,
-            unit: node,
-          });
-        }
-        default: {
-          throw raiseUnsupportedASTNode(astNode.quantifier);
-        }
-      }
-    }
     case 'Quantifier': {
-      throw new Error(`Wrongly defined AST tree, Quantifier nodes not supposed to be scanned!`);
+      const node = toMatchingArbitrary(astNode.element, constraints, flags);
+      const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
+      return string({ ...constraints, minLength: astNode.min, maxLength, unit: node });
     }
     case 'Alternative': {
       // Glue consecutive Char nodes (and drop ^/$ assertions in no-multiline mode) into fewer children, so we generate faster.

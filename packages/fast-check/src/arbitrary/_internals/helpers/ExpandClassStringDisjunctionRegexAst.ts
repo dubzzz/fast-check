@@ -41,14 +41,13 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
 export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
   switch (astNode.type) {
     case 'Char':
-    case 'Quantifier':
     case 'CharacterClassRange':
     case 'Backreference':
     case 'UnicodeProperty':
       return astNode;
-    case 'Repetition': {
-      const expression = expandClassStringDisjunctions(astNode.expression);
-      return expression !== astNode.expression ? { ...astNode, expression } : astNode;
+    case 'Quantifier': {
+      const element = expandClassStringDisjunctions(astNode.element);
+      return element !== astNode.element ? { ...astNode, element } : astNode;
     }
     case 'Alternative': {
       const expressions = astNode.expressions.map((n) => expandClassStringDisjunctions(n));

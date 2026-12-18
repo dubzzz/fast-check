@@ -86,23 +86,29 @@ describe('tokenizeRegex', () => {
       );
       const tokenized = tokenizeRegex(regex);
       const tokenizedRevamped = tokenizeRegex(revampedRegex);
-      const tokenizedRevampedUpdated = JSON.parse(
-        JSON.stringify(tokenizedRevamped, (key, value) => {
-          if (value === catReplacement) {
-            return '🐱';
-          }
-          if (value === catReplacement.codePointAt(0)) {
-            return '🐱'.codePointAt(0);
-          }
-          if (value === horseReplacement) {
-            return '🐴';
-          }
-          if (value === horseReplacement.codePointAt(0)) {
-            return '🐴'.codePointAt(0);
-          }
-          return value;
-        }),
-      );
+      // Not a JSON round trip: it would turn the max of unbounded quantifiers, Infinity, into null
+      const restore = (value: unknown): unknown => {
+        if (value === catReplacement) {
+          return '🐱';
+        }
+        if (value === catReplacement.codePointAt(0)) {
+          return '🐱'.codePointAt(0);
+        }
+        if (value === horseReplacement) {
+          return '🐴';
+        }
+        if (value === horseReplacement.codePointAt(0)) {
+          return '🐴'.codePointAt(0);
+        }
+        if (Array.isArray(value)) {
+          return value.map(restore);
+        }
+        if (value !== null && typeof value === 'object') {
+          return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, restore(item)]));
+        }
+        return value;
+      };
+      const tokenizedRevampedUpdated = restore(tokenizedRevamped);
       expect(tokenizedRevampedUpdated).toEqual(tokenized);
     });
   });
