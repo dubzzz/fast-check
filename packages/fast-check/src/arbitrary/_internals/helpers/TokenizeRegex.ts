@@ -54,14 +54,15 @@ type AlternativeRegexToken = {
 };
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
-  expressions: RegexToken[];
-  negative?: true;
-  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, expressions left empty
+  negate: boolean;
+  unicodeSets: boolean;
+  elements: RegexToken[];
+  unicodeSetsSource?: string;
 };
-type ClassRangeRegexToken = {
-  type: 'ClassRange';
-  from: CharRegexToken;
-  to: CharRegexToken;
+type CharacterClassRangeRegexToken = {
+  type: 'CharacterClassRange';
+  min: CharRegexToken;
+  max: CharRegexToken;
 };
 type GroupRegexToken =
   | {
@@ -130,7 +131,7 @@ export type RegexToken =
   | QuantifierRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
-  | ClassRangeRegexToken
+  | CharacterClassRangeRegexToken
   | GroupRegexToken
   | DisjunctionRegexToken
   | AssertionRegexToken
@@ -353,13 +354,13 @@ function pushTokens(
         const blockContent = block.substring(1, block.length - 1);
         const subTokens: (
           | CharRegexToken
-          | ClassRangeRegexToken
+          | CharacterClassRangeRegexToken
           | UnicodePropertyRegexToken
           | ClassStringDisjunctionRegexToken
         )[] = [];
         let hasMultiCharacterStrings = false; // strings of \q{...} not made of exactly one character
 
-        let negative: true | undefined = undefined;
+        let negate = false;
         let previousWasSimpleDash = false;
         let previousSubBlock = '';
         let unicodeSetsOnly = false;
@@ -370,7 +371,7 @@ function pushTokens(
             subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character)
         ) {
           if (subIndex === 0 && subBlock === '^') {
-            negative = true;
+            negate = true;
             continue;
           }
           if (
@@ -412,7 +413,7 @@ function pushTokens(
             ) {
               subTokens.pop(); // dash
               subTokens.pop(); // operator 1
-              subTokens.push({ type: 'ClassRange', from: operand1Token, to: newToken });
+              subTokens.push({ type: 'CharacterClassRange', min: operand1Token, max: newToken });
             } else {
               subTokens.push(newToken);
             }
@@ -423,10 +424,10 @@ function pushTokens(
           if (hasMultiCharacterStrings) {
             throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
           }
-          tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
+          tokens.push({ type: 'CharacterClass', negate, unicodeSets: true, elements: [], unicodeSetsSource: block });
           break;
         }
-        tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
+        tokens.push({ type: 'CharacterClass', negate, unicodeSets: unicodeSetsMode, elements: subTokens });
         break;
       }
       case '(': {
