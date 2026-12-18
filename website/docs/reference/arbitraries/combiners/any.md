@@ -28,16 +28,16 @@ Randomly chooses between producing a value using the underlying arbitrary or ret
 
 ```js
 fc.option(fc.nat());
-// Examples of generated values: 28, 18, 2001121804, 2147483643, 12456933…
+// Examples of generated values: 3, 1191458458, 8, 1966917665, 65537…
 
 fc.option(fc.nat(), { freq: 2 });
-// Examples of generated values: 2092622486, 1230277526, null, 2147483643, 4…
+// Examples of generated values: 2092622486, 0, null, 20, 1203083642…
 
 fc.option(fc.nat(), { freq: 2, nil: Number.NaN });
-// Examples of generated values: 1296947745, Number.NaN, 1907314275, 16, 620249083…
+// Examples of generated values: 1296947745, Number.NaN, 0, 1419006714, 620249083…
 
 fc.option(fc.string(), { nil: undefined });
-// Examples of generated values: "p:s", "", "ot(RM", "|", "2MyPDrq6"…
+// Examples of generated values: "p:s", "", "ot(RM", "`", "2MyPDrq6"…
 
 // fc.option fits very well with recursive stuctures built using fc.letrec.
 // Examples of such recursive structures are available with fc.letrec.
@@ -78,7 +78,7 @@ fc.oneof(fc.string(), fc.boolean());
 //         { arbitrary: fc.string(), weight: 1 },
 //         { arbitrary: fc.boolean(), weight: 1 },
 //       )
-// Examples of generated values: false, "x ", "\"AXf", "x%", true…
+// Examples of generated values: false, "x%", "qw)~", "o$", true…
 
 fc.oneof(fc.string(), fc.boolean(), fc.nat());
 // Note: Equivalent to:
@@ -87,7 +87,7 @@ fc.oneof(fc.string(), fc.boolean(), fc.nat());
 //         { arbitrary: fc.boolean(), weight: 1 },
 //         { arbitrary: fc.nat(), weight: 1 },
 //       )
-// Examples of generated values: "a:m[nG+", 2147483628, "le@o|g4", 1039477336, 1961824130…
+// Examples of generated values: "a:m[nG+", 1, "le@o|g4", 13, false…
 
 fc.oneof({ arbitrary: fc.string(), weight: 5 }, { arbitrary: fc.boolean(), weight: 2 });
 // Examples of generated values: "y", "u F(AR", true, ">,?4", false…
@@ -118,16 +118,10 @@ Generate tuple containing multiple instances of the same value - values are inde
 
 ```js
 fc.clone(fc.nat(), 2);
-// Examples of generated values: [1395148595,1395148595], [7,7], [1743838935,1743838935], [879259091,879259091], [2147483640,2147483640]…
+// Examples of generated values: [0,0], [991,991], [29,29], [1396523108,1396523108], [565265997,565265997]…
 
 fc.clone(fc.nat(), 3);
-// Examples of generated values:
-// • [163289042,163289042,163289042]
-// • [287842615,287842615,287842615]
-// • [1845341787,1845341787,1845341787]
-// • [1127181441,1127181441,1127181441]
-// • [5,5,5]
-// • …
+// Examples of generated values: [0,0,0], [15,15,15], [22,22,22], [32769,32769,32769], [1514459881,1514459881,1514459881]…
 ```
 
 Resources: [API reference](/docs/api/functions/clone).  
@@ -158,7 +152,7 @@ fc.chainUntil(
   (tuple) => (tuple[tuple.length - 1] > 10 ? fc.nat(20).map((n) => [...tuple, n]) : undefined),
 );
 // Note: Start from a tuple containing one value in 0..20, then keep appending another value in 0..20 while the last appended value is greater than 10
-// Examples of generated values: [14,6], [2], [1], [20,2], [18,17,13,3]…
+// Examples of generated values: [20,3], [20,0], [1], [19,4], [18,11,16,2]…
 ```
 
 Resources: [API reference](/docs/api/functions/chainUntil).  
@@ -210,7 +204,7 @@ The only potentially legitimate use of dropping shrinking is when creating new c
 
 ```js
 fc.noShrink(fc.nat());
-// Examples of generated values: 1395148595, 7, 1743838935, 879259091, 2147483640…
+// Examples of generated values: 0, 991, 29, 1396523108, 565265997…
 ```
 
 Resources: [API reference](/docs/api/functions/noShrink).  
@@ -239,7 +233,7 @@ The only potentially legitimate use of limiting shrinking is when creating new c
 
 ```js
 fc.limitShrink(fc.nat(), 3);
-// Examples of generated values: 487640477, 1460784921, 1601237202, 1623804274, 5…
+// Examples of generated values: 1, 7, 1623804274, 0, 18…
 ```
 
 Resources: [API reference](/docs/api/functions/limitShrink).  
@@ -262,15 +256,15 @@ Filter an existing arbitrary.
 ```js
 fc.integer().filter((n) => n % 2 === 0);
 // Note: Only produce even integer values
-// Examples of generated values: -1582642274, 2147483644, 30, -902884124, -20…
+// Examples of generated values: -380982690, -1485413636, -8, -576313234, -1036418488…
 
 fc.integer().filter((n) => n % 2 !== 0);
 // Note: Only produce odd integer values
-// Examples of generated values: 925226031, -1112273465, 29, -1459401265, 21…
+// Examples of generated values: 925226031, -1112273465, 1, -1492907259, 66124337…
 
 fc.string().filter((s) => s[0] < s[1]);
 // Note: Only produce strings with `s[0] < s[1]`
-// Examples of generated values: "Aa]tp>", "apply", "?E%a$n x", "#l\"/L\"x&S{", "argument"…
+// Examples of generated values: "Aa]tp>", "apply", "!{w!%*ne", "#+-|%&!", " &"…
 ```
 
 Resources: [API reference](/docs/api/classes/Arbitrary#filter).  
@@ -293,15 +287,15 @@ Map an existing arbitrary.
 ```js
 fc.nat(1024).map((n) => n * n);
 // Note: Produce only square values
-// Examples of generated values: 36, 24336, 49, 186624, 1038361…
+// Examples of generated values: 0, 24336, 600625, 186624, 292681…
 
 fc.nat().map((n) => String(n));
 // Note: Change the type of the produced value from number to string
-// Examples of generated values: "2147483619", "12", "468194571", "14", "5"…
+// Examples of generated values: "951281060", "18", "468194571", "0", "2147483634"…
 
 fc.tuple(fc.integer(), fc.integer()).map((t) => (t[0] < t[1] ? [t[0], t[1]] : [t[1], t[0]]));
 // Note: Generate a range [min, max]
-// Examples of generated values: [-1915878961,27], [-1997369034,-1], [-1489572084,-370560927], [-2133384365,28], [-1695373349,657254252]…
+// Examples of generated values: [-1,0], [-1997369034,0], [21,2147483647], [0,18], [-1,3]…
 
 fc.string().map((s) => `[${s.length}] -> ${s}`);
 // Examples of generated values: "[3] -> ref", "[8] -> xeE:81|z", "[9] -> B{1Z\\sxWa", "[3] -> key", "[1] -> _"…
@@ -331,7 +325,7 @@ Be aware that the shrinker of such construct might not be able to shrink as much
 ```js
 fc.nat().chain((min) => fc.tuple(fc.constant(min), fc.integer({ min, max: 0xffffffff })));
 // Note: Produce a valid range
-// Examples of generated values: [1211945858,4294967292], [1068058184,2981851306], [2147483626,2147483645], [1592081894,1592081914], [2147483623,2147483639]…
+// Examples of generated values: [23,28], [1068058184,1068058186], [19,1844294081], [1592081894,3856863510], [1999959936,1999959936]…
 ```
 
 Resources: [API reference](/docs/api/classes/Arbitrary#chain).  

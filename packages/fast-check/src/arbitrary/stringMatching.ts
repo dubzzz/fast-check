@@ -6,6 +6,7 @@ import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLeng
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
+import { buildIndexArbitrary } from './_internals/builders/IndexArbitraryBuilder.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
 import {
@@ -15,7 +16,6 @@ import {
 } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
-import { integer } from './integer.js';
 import { oneof } from './oneof.js';
 import { string } from './string.js';
 import { tuple } from './tuple.js';
@@ -182,7 +182,7 @@ function toMatchingArbitrary(
     case 'ClassRange': {
       const min = astNode.from.codePoint;
       const max = astNode.to.codePoint;
-      return integer({ min, max }).map(
+      return buildIndexArbitrary(min, max).map(
         (n) => String.fromCodePoint(n),
         (c) => {
           assertUnmappable(typeof c === 'string');

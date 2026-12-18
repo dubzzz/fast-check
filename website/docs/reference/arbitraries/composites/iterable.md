@@ -34,17 +34,17 @@ fc.iterator(fc.nat(9));
 // • Iterator.from([4,7,8,/*3 others…*/])
 // • Iterator.from([4,6,9,/*7 others…*/])
 // • Iterator.from([7,6,9,/*1 other…*/])
-// • Iterator.from([3,0,1,/*2 others…*/])
+// • Iterator.from([0,5,0,/*2 others…*/])
 // • …
 
 fc.iterator(fc.nat(9), { minLength: 2, maxLength: 7 });
 // Note: Only finite iterators yielding between 2 and 7 items
 // Examples of generated values:
 // • Iterator.from([4,2,2,/*1 other…*/])
-// • Iterator.from([7,1,8])
-// • Iterator.from([7,4])
-// • Iterator.from([4,4])
-// • Iterator.from([7,2,2,/*4 others…*/])
+// • Iterator.from([9,1,9])
+// • Iterator.from([0,8])
+// • Iterator.from([0,9,8,/*4 others…*/])
+// • Iterator.from([3,9,1,/*4 others…*/])
 // • …
 
 fc.iterator(fc.nat(9), { noDefaultInfinity: true });
@@ -52,8 +52,8 @@ fc.iterator(fc.nat(9), { noDefaultInfinity: true });
 // Examples of generated values:
 // • Iterator.from([5,4])
 // • Iterator.from([8,8,7])
-// • Iterator.from([9,9,3,/*3 others…*/])
-// • Iterator.from([3,4,7,/*7 others…*/])
+// • Iterator.from([9,1,8,/*3 others…*/])
+// • Iterator.from([1,9,4,/*7 others…*/])
 // • Iterator.from([3,6,1,/*4 others…*/])
 // • …
 
@@ -62,9 +62,9 @@ fc.iterator(fc.nat(9), { minLength: Number.POSITIVE_INFINITY });
 // Examples of generated values:
 // • Iterator.from([4,1,2,/*…*/])
 // • Iterator.from([4,2,1,/*…*/])
-// • Iterator.from([2,3,2,/*…*/])
+// • Iterator.from([0,5,0,/*…*/])
 // • Iterator.from([6,1,8,/*…*/])
-// • Iterator.from([4,3,6,/*…*/])
+// • Iterator.from([0,3,2,/*…*/])
 // • …
 
 fc.iterator(fc.nat(9), { noHistory: true });

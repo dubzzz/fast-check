@@ -6,7 +6,7 @@ import type { StringSharedConstraints } from './_shared/StringSharedConstraints.
 import { codePointsToStringMapper, codePointsToStringUnmapper } from './_internals/mappers/CodePointsToString.js';
 import { stringToBase64Mapper, stringToBase64Unmapper } from './_internals/mappers/StringToBase64.js';
 import { createSlicesForStringLegacy } from './_internals/helpers/SlicesForStringBuilder.js';
-import { integer } from './integer.js';
+import { buildIndexArbitrary } from './_internals/builders/IndexArbitraryBuilder.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 export type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
 
@@ -27,7 +27,7 @@ function base64Unmapper(s: unknown) {
 }
 
 function base64() {
-  return integer({ min: 0, max: 63 }).map(base64Mapper, base64Unmapper);
+  return buildIndexArbitrary(0, 63).map(base64Mapper, base64Unmapper);
 }
 
 /**

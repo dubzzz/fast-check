@@ -1,6 +1,6 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { constantFrom } from '../../constantFrom.js';
-import { nat } from '../../nat.js';
+import { buildIndexArbitrary } from '../builders/IndexArbitraryBuilder.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
@@ -79,7 +79,7 @@ export function buildArbitraryForRanges(ranges: GraphemeRange[]): Arbitrary<stri
   for (const entry of entries) {
     numChoices += entry.num;
   }
-  return nat({ max: numChoices - 1 }).map(
+  return buildIndexArbitrary(0, numChoices - 1).map(
     indexToMappedConstantMapperFor(entries),
     indexToCodePointRangesUnmapperFor(ranges),
   );

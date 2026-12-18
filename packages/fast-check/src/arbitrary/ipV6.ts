@@ -18,7 +18,7 @@ import {
   noTrailingMapper,
   noTrailingUnmapper,
 } from './_internals/mappers/EntitiesToIPv6.js';
-import { integer } from './integer.js';
+import { buildIndexArbitrary } from './_internals/builders/IndexArbitraryBuilder.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 function h16sTol32Mapper([a, b]: [string, string]): string {
@@ -35,7 +35,7 @@ const items = '0123456789abcdef';
 let cachedHexa: Arbitrary<string> | undefined = undefined;
 function hexa(): Arbitrary<string> {
   if (cachedHexa === undefined) {
-    cachedHexa = integer({ min: 0, max: 15 }).map(
+    cachedHexa = buildIndexArbitrary(0, 15).map(
       (n) => items[n],
       (c) => {
         assertUnmappable(typeof c === 'string');

@@ -18,7 +18,7 @@ IP v4 addresses.
 
 ```js
 fc.ipV4();
-// Examples of generated values: "149.2.84.39", "255.251.100.5", "151.253.2.4", "93.3.251.97", "121.3.113.229"…
+// Examples of generated values: "5.249.121.254", "10.185.161.82", "151.7.54.114", "93.255.3.3", "121.26.87.15"…
 ```
 
 Resources: [API reference](/docs/api/functions/ipV4).  
@@ -36,7 +36,7 @@ IP v4 addresses including all the formats supported by WhatWG standard (for inst
 
 ```js
 fc.ipV4Extended();
-// Examples of generated values: "0x7.249.0xfe.0x79", "07.0x7b.1.0x6", "0xa5.0265.22.27", "0xd4.0xfd.15664", "0x1ed7207"…
+// Examples of generated values: "0x38.04.0xb.0x16", "01.00.00.185", "0xa5.0375.6.3", "0xff.4.0x0", "0x1ed7207"…
 ```
 
 Resources: [API reference](/docs/api/functions/ipV4Extended).  
@@ -54,13 +54,7 @@ IP v6 addresses.
 
 ```js
 fc.ipV6();
-// Examples of generated values:
-// • "::470:6:192b:ffae:17:2:f"
-// • "b1:9:16:0d:3:0157:2.0.3.0"
-// • "::54.250.196.255"
-// • "b12d:062:04:352:3f:2f:e5a6:4"
-// • "::1f58:4b90:7.75.163.156"
-// • …
+// Examples of generated values: "::c37:2:9139:b3f:fd:d71:4", "b1:1:6d:dc:70:7d:4c0:9f", "::54.114.7.186", "310c:a8f:2:0c7:3c:1:b:2f", "::1f58:4b90:135.63.231.7"…
 ```
 
 Resources: [API reference](/docs/api/functions/ipV6).  
@@ -85,7 +79,7 @@ Following RFC 1034, RFC 1123 and WHATWG URL Standard.
 
 ```js
 fc.domain();
-// Examples of generated values: "6i1.ws", "p.s.snp", "r.sc", "gkamh0qv6l.krzi6l5r.nwr", "ewargum4.oe"…
+// Examples of generated values: "6i1.ws", "p.s.snp", "r.sc", "gkamh0qv6l.krzi6l5r.nwr", "m-x.gm"…
 
 fc.domain({ size: '-1' });
 // Note: Generate smaller domain name compared to default. As default size is 'small' (if unchanged), it is equivalent to 'xsmall'
@@ -94,11 +88,11 @@ fc.domain({ size: '-1' });
 fc.domain({ size: '+1' });
 // Note: Generate larger domain name compared to default. As default size is 'small' (if unchanged), it is equivalent to 'medium'
 // Examples of generated values:
-// • "9.p423dsmckvsr8zq9pz4g7m7d-er6s2isixposz852w-6ucuyt6dpd1xom5qw.m13i-0v7it7r-idhdv3r81ih0rkr21vcm03ckml1kinrycchs--xe.7r9699vi87mam0n2n1yiheo5m66b43olq60v4uq0nx2njzln8s9.kcan-6s50hi299hkxwogui-sr-qqag7qk77rp.7.oyydbar"
-// • "hsqw8csm6fqkxx-m8bfki5x9ha3b1xwkcrb8434om2a6k.iggl02udkofh9ejc82r0n9d1j3iiebb03htjchbcm4.vrpz5ykhbgw9w70ngv5fibddr0.h4z59i4jgozqyweaiqmsnb1g-xyukd1p56b9rube6bygqql-bix8c1hhe9zl.jzh73innxd9by63zqpgapervfj2tfay9a1yzo1.yvyad"
+// • "9.p423dsmckvsr8zq9pz4g7m7d-er6s2isixposz852w-6ucuyt6dpd1xom5qw.m13i-0v7it7r-idhdv3r81ih0rkr21vcm03ckml1kinrycchs--xe.7r9699vi87mam0n2n1yiheo5m66b43olq60v4uq0nx2njzln8s9.kcan-6s50hi299hkxwogui-sr-qqag7qk77rp.7.dywugbl"
+// • "hsqw8csm6fqkxx-m8bfki5x9ha3b1xwkcrb8434om2a6k.iggl02udkofh9ejc82r0n9d1j3iiebb03htjchbcm4.vrpz5ykhbgw9w70ngv5fibddr0.h4z59i4jgozqyweaiqmsnb1g-xyukd1p56b9rube6bygqql-bix8c1hhe9zl.jzh73innxd9by63zqpgapervfj2tfay9a1yzo1.dazag"
 // • "wa1rmog9vzegsnc0s08c9mw8xhtzi.lczv51ng2.qgrbojlaweyi0dssmu5ynrdo4m2rph-zrmmkmexuives2-33kbu8r5flthpuew1.0hvuvunrwxm46ep19q0g.91z9lzm0o3bk8khhqdfb32lloo.l0ul57f3i6ez24u47taregkn6c95mrx.drgcjivmedhkk"
 // • "b.p3avihxjt2f0nz5gyxygckr4zni-1zbz.jnd6n4mvgwhur1.8xvmpgmb9e2lmo0kzqlr3tcqfntktx.9.4j.93gqwgsv-6xdg25i715sg7jul6xbwla.mcnlem"
-// • "xwtcyt3pynja1mmoeot1l2x7ue82lbhjuddrogn5ubwjnua.macf28a2x600a9zg25z17rrqgohj89j0ik0cqg91jg4kvhd6-y6.i8syilcl23id4vjxrhyszp8o5ps5h.agm3iek7um94do2ijyt7b6diwqi1i2si-c5xwup.qtgn3lyouk4f7ft57780y7usr0kxox.g.vn"
+// • "xwtcyt3pynja1mmoeot1l2x7ue82lbhjuddrogn5ubwjnua.macf28a2x600a9zg25z17rrqgohj89j0ik0cqg91jg4kvhd6-y6.i8syilcl23id4vjxrhyszp8o5ps5h.agm3iek7um94do2ijyt7b6diwqi1i2si-c5xwup.qtgn3lyouk4f7ft57780y7usr0kxox.g.vy"
 // • …
 ```
 
@@ -129,17 +123,17 @@ Following RFC 3986.
 
 ```js
 fc.webAuthority();
-// Examples of generated values: "23ks1pf.mgz", "7-ngin.sv", "peybeb.f9ia-gsmr.na", "9a1hmsddb-cm.iit", "xhlstwb.44ctb2efxk.fc"…
+// Examples of generated values: "23ks1pf.agv", "7-ngin.sv", "pcapp3.54.cgd", "6a.vs", "fhlstww.8-86w7udb.ak"…
 
 fc.webAuthority({
   withIPv4: true,
 });
-// Examples of generated values: "i.fb", "237.196.254.199", "7.166.63.117", "wz0zysek.zb", "252.149.163.184"…
+// Examples of generated values: "i.fi", "129.145.216.166", "186.133.55.213", "wz0zysek.af", "160.1.163.254"…
 
 fc.webAuthority({
   withIPv4Extended: true,
 });
-// Examples of generated values: "109.013506422", "119.0234.250.04", "df.el", "v.we", "64.020"…
+// Examples of generated values: "5.01", "119.0234.167.0xff", "df.bn", "v.zt", "0.036004766"…
 
 fc.webAuthority({
   withIPv4: true,
@@ -147,7 +141,7 @@ fc.webAuthority({
   withIPv6: true,
   withPort: true,
 });
-// Examples of generated values: "0rog.cod:63367", "02.0x57fdd:45172", "0247.0332.0315.0x7a", "2498828715:50719", "169.3.232.223"…
+// Examples of generated values: "crog.cod:63367", "0377.12025539:38136", "0247.0372.05.0x7a", "107:50719", "1.101.235.3:0"…
 ```
 
 Resources: [API reference](/docs/api/functions/webAuthority).  
@@ -172,7 +166,7 @@ Fragment is the optional part right after the # in an URI.
 
 ```js
 fc.webFragments();
-// Examples of generated values: "", "kg%00au@b%08cg", "a", "?x%F1%80%9F%8Cti.k", "%F0%A1%85%AFR%F1%8F%B1%86rQ"…
+// Examples of generated values: "", "ba:%F0%9D%A2%B8quderT", ";", "?x%F1%80%9F%8Cti.k", "%F0%A1%85%AFR%F1%8F%B1%86rQ"…
 ```
 
 Resources: [API reference](/docs/api/functions/webFragments).  
@@ -205,7 +199,7 @@ fc.webPath({ size: '+1' });
 // • "/Fxamq,9/%F1%BE%A9%95t=P6-LPgL"
 // • "/P.=*%F2%97%A8%93~0i%F2%9A%AC%83/4Rwg0&nSQ/W/Y/+lr!w-kJL/wOq)Xw0KZ"
 // • "/@H%F4%8A%91%BFZR:%F2%BA%A7%96O4/%F3%98%90%B8y%F1%B6%96%83+uv%F2%9F%B0%BFf/+/.F%F0%B1%89%88aE%F1%88%A7%BA/~/"
-// • "/Bubfb"
+// • "/Bc=ey"
 // • …
 ```
 
@@ -231,7 +225,7 @@ Query parameters part is the optional part right after the ? in an URI.
 
 ```js
 fc.webQueryParameters();
-// Examples of generated values: "argumentsp", "zB)MCS9r*", "=gcJbW:1", "RmE9%F1%A6%BE%968y:2", "1=eJ@5ic1"…
+// Examples of generated values: "argumentsp", "zB)MCS9r*", "d%F3%A9%84%ACfv$oW:", "RmE9%F1%A6%BE%968y:2", "1=eJ@5ic1"…
 ```
 
 Resources: [API reference](/docs/api/functions/webQueryParameters).  
@@ -283,17 +277,17 @@ Following the specs specified by RFC 3986 and WHATWG URL Standard.
 
 ```js
 fc.webUrl();
-// Examples of generated values: "https://1e.pl/", "https://s.snp", "https://h.ot", "https://copze7.wrc/N/", "http://ay84wia.bi/%05/_"…
+// Examples of generated values: "https://1d.ef", "https://s.snp", "https://h.da", "https://dqv6sf.ref//'////*///c/w", "http://e.ypr////"…
 
 fc.webUrl({
   validSchemes: ['ftp', 'ftps'],
 });
 // Examples of generated values:
 // • "ftps://iq7rvu2my.tm/%F0%91%B3%981V&Hq"
-// • "ftp://7eee69dc78fg.nec"
-// • "ftp://hye.rbh9r2.hb"
-// • "ftp://hmakevcba.uis/~%F3%BC%B3%B2"
-// • "ftps://xb1.5787e.cew/d"
+// • "ftp://74ep7ebcdc7l.lzg"
+// • "ftp://hye.rbh9r2.wj"
+// • "ftp://hma-aeec7.ba///"
+// • "ftps://xe5.ekrpb-7bjijc.nb/~/A////v"
 // • …
 
 fc.webUrl({
@@ -301,16 +295,16 @@ fc.webUrl({
   withQueryParameters: true,
 });
 // Examples of generated values:
-// • "https://db.oaurut3lxuey.yc#%F4%84%8D%9Ep%F3%87%81%B8.$/3n7%F3%A7%8F%BB"
-// • "http://91kpzb6.x4tmjg.pa//y/%F4%8A%8E%83///?Z7R)=W%F3%A2%95%B1h14"
+// • "https://dt.fbaurut3le.wun/cal?#aF"
+// • "http://91kpzb6.x4tmjg.pd///y/%F4%8A%8E%83/////%F0%AC%B3%B3?6+LLTh14y#lKw*MlmqMk"
 // • "http://hqydzxt3ihu.db/m/A/M/o/6/?e#%F3%B9%93%B65%F1%B9%A7%B1mx:pU_m"
 // • "https://74gl.fp601objrmhm.rx/svxJFoL#"
-// • "http://7.qxq?;Y:f@HiK#ref"
+// • "http://c6.vx//=/B/_/z//%F4%81%81%89/,/"
 // • …
 
 fc.webUrl({ size: '-1' });
 // Note: Generate smaller urls compared to default. As default size is 'small' (if unchanged), it is equivalent to 'xsmall'
-// Examples of generated values: "https://pi.ca", "https://j.3ch.hy/", "https://5c.f.lbi/", "https://px.hw", "https://dcf.qr"…
+// Examples of generated values: "https://pi.ca", "https://j.3ch.hy/", "https://5h.eb.fu", "https://px.hw/", "https://dcf.qr"…
 ```
 
 Resources: [API reference](/docs/api/functions/webUrl).  
@@ -337,15 +331,15 @@ Following RFC 1123 and RFC 5322.
 fc.emailAddress();
 // Examples of generated values:
 // • "4@fgqcru.ca"
-// • "#!iy8*vt.~#p{nam.y|na.f.afac|.t%^$v*+2di1e.43g@jcc.hl"
-// • "fo/2p~zq.kn'e&bfa|1`@9fqau6rah8.8i81fxjk.ox"
-// • "==.vra&~to=z.vdc^.=kf/'a$'2sr^.6j6gsw6^&az'.#$}mba.x!|}a@4.wk"
+// • "#!iy8*vt.c1plyk^.s.9!_vwg9trgfa.q^y`l.=d!bnc4.pr@jpvetzb.d.ka"
+// • "fo/2p~zq.k}bk`_x=l3|@t.ref"
+// • "==.vra&~to=z.vdc^.=kf/'a$'2sr^.6j6gsw6^&az'.#$}mba.x!|}a@4.lp"
 // • "8ic6`_g00syk.}r~b3{0t/7?.!51q'.0yxj2.8wj`f?v-lr}.t6%?z*1$i2+b@cjybzi.pr"
 // • …
 
 fc.emailAddress({ size: '-1' });
 // Note: Generate smaller email addresses compared to default. As default size is 'small' (if unchanged), it is equivalent to 'xsmall'
-// Examples of generated values: "k.wh@l7.pc", "u@j.ag", "p.ag@1f.bj", "d@4.yd", "!@is8.gb"…
+// Examples of generated values: "k.wh@99.ux", "u@j.ag", "p.ag@1f.bj", "/@g3s.cg", "!@is8.gb"…
 ```
 
 Resources: [API reference](/docs/api/functions/emailAddress).  

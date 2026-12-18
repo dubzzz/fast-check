@@ -1,6 +1,6 @@
 import type { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { mapToConstant } from '../mapToConstant.js';
-import { nat } from '../nat.js';
+import { buildIndexArbitrary } from './builders/IndexArbitraryBuilder.js';
 import type { GraphemeRange } from './data/GraphemeRanges.js';
 import {
   asciiAlphabetRanges,
@@ -60,7 +60,7 @@ function getOrCreateStringUnitInstance(type: StringUnitType, alphabet: StringUni
   const stringUnitInstance =
     type === 'grapheme'
       ? mapToConstant(...entries)
-      : nat({ max: entries.reduce((acc, entry) => acc + entry.num, 0) - 1 }).map(
+      : buildIndexArbitrary(0, entries.reduce((acc, entry) => acc + entry.num, 0) - 1).map(
           indexToMappedConstantMapperFor(entries),
           indexToCodePointRangesUnmapperFor(ranges),
         );

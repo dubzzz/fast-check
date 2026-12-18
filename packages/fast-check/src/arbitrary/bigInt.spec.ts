@@ -6,6 +6,7 @@ import { fakeArbitrary } from './__test-helpers__/ArbitraryHelpers.js';
 import { declareCleaningHooksForSpies } from './__test-helpers__/SpyCleaner.js';
 
 import * as BigIntArbitraryMock from './_internals/BigIntArbitrary.js';
+import { DefaultedMax, DefaultedMin } from './_internals/helpers/BiasedIntegerModes.js';
 
 function fakeBigIntArbitrary() {
   const instance = fakeArbitrary<bigint>().instance as BigIntArbitraryMock.BigIntArbitrary;
@@ -54,6 +55,8 @@ describe('bigInt', () => {
         expect(BigIntArbitrary).toHaveBeenCalledWith(
           withMin ? min : expect.any(BigInt),
           withMax ? max : expect.any(BigInt),
+          false,
+          (withMin ? 0 : DefaultedMin) | (withMax ? 0 : DefaultedMax), // bounds not chosen by the user
         );
         const argumentsForCall = BigIntArbitrary.mock.calls[0];
         expect(argumentsForCall[0]).toBeLessThanOrEqual(argumentsForCall[1]);
@@ -132,6 +135,8 @@ describe('bigInt', () => {
           expect(BigIntArbitrary).toHaveBeenCalledWith(
             expectedMin ?? expect.any(BigInt),
             expectedMax ?? expect.any(BigInt),
+            false,
+            (expectedMin != null ? 0 : DefaultedMin) | (expectedMax != null ? 0 : DefaultedMax),
           );
           expect(arb).toBe(instance);
         },

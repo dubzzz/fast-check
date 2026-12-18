@@ -79,7 +79,7 @@ fc.mapToConstant(
   { num: 26, build: (v) => String.fromCharCode(v + 0x61) },
   { num: 10, build: (v) => String.fromCharCode(v + 0x30) },
 );
-// Examples of generated values: "6", "8", "d", "9", "r"…
+// Examples of generated values: "c", "0", "1", "6", "f"…
 ```
 
 Resources: [API reference](/docs/api/functions/mapToConstant).  

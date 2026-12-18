@@ -1,5 +1,6 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { BigIntArbitrary } from './_internals/BigIntArbitrary.js';
+import { DefaultedMax, DefaultedMin } from './_internals/helpers/BiasedIntegerModes.js';
 
 /**
  * Constraints to be applied on {@link bigInt}
@@ -80,10 +81,14 @@ function bigInt(constraints: Readonly<BigIntConstraints>): Arbitrary<bigint>;
  */
 function bigInt(...args: [] | [bigint, bigint] | [Readonly<BigIntConstraints>]): Arbitrary<bigint>;
 function bigInt(...args: [] | [bigint, bigint] | [Readonly<BigIntConstraints>]): Arbitrary<bigint> {
-  const constraints = buildCompleteBigIntConstraints(extractBigIntConstraints(args));
+  const partialConstraints = extractBigIntConstraints(args);
+  const constraints = buildCompleteBigIntConstraints(partialConstraints);
   if (constraints.min > constraints.max) {
     throw new Error('fc.bigInt expects max to be greater than or equal to min');
   }
-  return new BigIntArbitrary(constraints.min, constraints.max);
+  const defaultedBounds =
+    (partialConstraints.min === undefined ? DefaultedMin : 0) |
+    (partialConstraints.max === undefined ? DefaultedMax : 0);
+  return new BigIntArbitrary(constraints.min, constraints.max, false, defaultedBounds);
 }
 export { bigInt };

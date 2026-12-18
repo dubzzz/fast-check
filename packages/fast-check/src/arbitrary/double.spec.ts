@@ -23,7 +23,7 @@ import {
   assertShrinkProducesSameValueWithoutInitialContext,
 } from './__test-helpers__/ArbitraryAssertions.js';
 
-import * as BigIntMock from './bigInt.js';
+import * as IndexArbitraryBuilderMock from './_internals/builders/IndexArbitraryBuilder.js';
 
 describe('double', () => {
   declareCleaningHooksForSpies();
@@ -188,29 +188,16 @@ describe('double', () => {
 
           // Assert
           expect(bigInt).toHaveBeenCalledTimes(2);
-          const constraintsNoNaN = bigInt.mock.calls[0];
-          const constraintsWithNaN = bigInt.mock.calls[1];
-          if (constraintsNoNaN.length !== 1) {
-            expect.fail(`Expected bigInt to be called with one constraints object; got ${constraintsNoNaN}`);
-          }
-          if (constraintsWithNaN.length !== 1) {
-            expect.fail(`Expected bigInt to be called with one constraints object; got ${constraintsWithNaN}`);
-          }
+          const [minNoNaN, maxNoNaN] = bigInt.mock.calls[0];
+          const [minWithNaN, maxWithNaN] = bigInt.mock.calls[1];
           if (max > Number.MIN_VALUE || (max > 0 && !ct.maxExcluded)) {
-            if (constraintsNoNaN.length !== 1) {
-              expect.fail(`Expected bigInt to be called with one constraints object; got ${constraintsNoNaN}`);
-            }
             // max > 0  --> NaN will be added as the greatest value
-            expect(constraintsWithNaN[0]).toEqual({
-              min: constraintsNoNaN[0].min,
-              max: constraintsNoNaN[0].max! + 1n,
-            });
+            expect(minWithNaN).toBe(minNoNaN);
+            expect(maxWithNaN).toBe(maxNoNaN + 1n);
           } else {
             // max <= 0 --> NaN will be added as the smallest value
-            expect(constraintsWithNaN[0]).toEqual({
-              min: constraintsNoNaN[0].min! - 1n,
-              max: constraintsNoNaN[0].max,
-            });
+            expect(minWithNaN).toBe(minNoNaN - 1n);
+            expect(maxWithNaN).toBe(maxNoNaN);
           }
         }),
       );
@@ -235,16 +222,9 @@ describe('double', () => {
             double({ ...ct, noNaN: true });
             const arb = double(ct);
             // Extract NaN "index"
-            if (bigInt.mock.calls[0].length !== 1) {
-              expect.fail(`Expected bigInt to be called with one constraints object; got ${bigInt.mock.calls[0]}`);
-            }
-            if (bigInt.mock.calls[1].length !== 1) {
-              expect.fail(`Expected bigInt to be called with one constraints object; got ${bigInt.mock.calls[1]}`);
-            }
-            const [{ min: minNonNaN }] = bigInt.mock.calls[0];
-            const [{ min: minNaN, max: maxNaN }] = bigInt.mock.calls[1];
+            const [minNonNaN] = bigInt.mock.calls[0];
+            const [minNaN, maxNaN] = bigInt.mock.calls[1];
             const indexForNaN = minNonNaN !== minNaN ? minNaN : maxNaN;
-            if (indexForNaN === undefined) throw new Error('No value available for NaN');
             arbitraryGenerated.value = () => indexForNaN;
 
             // Act
@@ -278,7 +258,7 @@ describe('double', () => {
 
             // Assert
             expect(bigInt).toHaveBeenCalledTimes(1);
-            expect(bigInt).toHaveBeenCalledWith({ min: expectedMinIndex, max: expectedMaxIndex });
+            expect(bigInt).toHaveBeenCalledWith(expectedMinIndex, expectedMaxIndex);
           },
         ),
       );
@@ -384,7 +364,7 @@ function minMaxForConstraints(ct: DoubleConstraints) {
 function spyBigInt() {
   const { instance, map } = fakeArbitrary<bigint>();
   const { instance: mappedInstance } = fakeArbitrary();
-  const bigInt = vi.spyOn(BigIntMock, 'bigInt');
+  const bigInt = vi.spyOn(IndexArbitraryBuilderMock, 'buildBigIntIndexArbitrary');
   bigInt.mockReturnValue(instance);
   map.mockReturnValue(mappedInstance);
   return bigInt;
@@ -392,7 +372,7 @@ function spyBigInt() {
 
 function spyBigIntWithValue(value: () => bigint) {
   const { instance } = fakeArbitraryStaticValue<bigint>(value);
-  const bigInt = vi.spyOn(BigIntMock, 'bigInt');
+  const bigInt = vi.spyOn(IndexArbitraryBuilderMock, 'buildBigIntIndexArbitrary');
   bigInt.mockReturnValue(instance);
   return bigInt;
 }

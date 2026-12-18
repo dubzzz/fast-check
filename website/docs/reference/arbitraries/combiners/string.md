@@ -26,46 +26,46 @@ String matching the passed regex.
 ```js
 fc.stringMatching(/\s(html|php|css|java(script)?)\s/);
 // Note: The regex does not contain ^ or $ assertions, so extra text could be added before and after the match
-// Examples of generated values: "ca css\f", "鐖屑戋ㄎ鐓絏Ꮕ css \b欳\u0003\u0001", "꓁햍뵵เ java \u000f饶펥", "\u0003 css ", "壙 html �೼ኦ"…
+// Examples of generated values: "ca css\f", "鐖屑戋ㄎ鐓絏Ꮕ css 룅\t㻴￳", "꓁햍뵵เ java \u000f饶펥", "甽 javascript 櫡", "壙 html 﫳\t�"…
 
 fc.stringMatching(/^rgb\((?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\)$/);
 // Note: Regex matching RGB colors
-// Examples of generated values: "rgb(77,226,11)", "rgb(229,247,231)", "rgb(37,104,1)", "rgb(6,4,236)", "rgb(33,80,108)"…
+// Examples of generated values: "rgb(77,204,5)", "rgb(218,160,187)", "rgb(47,104,1)", "rgb(6,4,254)", "rgb(23,72,1)"…
 
 fc.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[12345][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 // Note: Regex matching UUID
 // Examples of generated values:
-// • "fd606aa1-b53b-1c7b-9e2f-1e2c1ff1b8e9"
-// • "e74cec0b-bd5a-4dba-96a9-edbfa9c1a198"
-// • "fcccdcf3-908e-5179-adce-7ebae72c12dc"
-// • "0eab1fab-5bc2-336c-9ccb-a3fecbe72ee2"
-// • "bb3073ee-2283-2538-ba0c-1b976ebb9610"
+// • "cfbeb8ad-7bdc-2bd8-abbe-b243f2bdaca9"
+// • "e70cf888-3c1f-2add-bd14-ac9f632cb011"
+// • "fe210acf-d796-4bab-8dbc-db81c9df072d"
+// • "0eab9ce2-7ec1-5981-a5dc-c3aa6d3cb1b1"
+// • "a6aca15a-c6c8-53d5-8aba-9587e91a01d8"
 // • …
 
 fc.stringMatching(
   /^(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\.(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\.(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\.(?:\d|[1-9]\d|1\d\d|2[0-5]\d)$/,
 );
 // Note: Regex matching IP v4, we rather recommend you to rely on `fc.ipV4()`
-// Examples of generated values: "26.211.140.50", "16.201.8.27", "171.225.2.2", "3.5.72.22", "204.233.5.4"…
+// Examples of generated values: "21.204.117.0", "16.218.94.234", "171.239.182.2", "3.5.63.7", "204.228.54.175"…
 
 fc.stringMatching(/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/, { maxLength: 10 });
 // Note: Regex matching very simple email addresses, but we ask for no more than 10 characters for generated email addresses
-// Examples of generated values: "G9-_+@-1..", "U05@--1.yK", "+@tW.dfw", "_@u..t", "dal@2-Z..8"…
+// Examples of generated values: "e@-3h.-U1", "U05@--1.yK", "-_d@lKu.4-", "_@u..t", "a@1.ref"…
 
 fc.stringMatching(/^\p{Emoji}$/u);
 // Note: Regex matching a single Emoji character via a Unicode property escape
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
-// Examples of generated values: "😹", "🫲", "1", "2", "🫱"…
+// Examples of generated values: "😹", "🚌", "8", "#", "♐"…
 
 fc.stringMatching(/^\p{Uppercase_Letter}\p{Lowercase_Letter}+$/u);
 // Note: Regex matching a capitalized word
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
-// Examples of generated values: "Cẜѥթℏ𝑗ᾤỡꚉứꮚȭ", "Hcųᶏϊ𞤿h", "Ҁ𝘪ừ𐐬", "Ꙍḛứꬻx𞤰", "I𝕦ҩꝅﬄ"…
+// Examples of generated values: "𞤞ᏸẜѥթℏ𝑗ᾤỡꚉứꮚȭ", "𐕶ấꭴ𐵱ἓẙⲷ𝓳ų𐐴ᶏϰ", "Ҁ𝘪ừ𐐬", "𞤙ḛứꬻx𞤰", "Ỗcall"…
 
 fc.stringMatching(/^[\p{Script_Extensions=Greek}&&\p{Letter}]+$/v);
 // Note: Regex matching a Greek word, via a set intersection only available with the v flag
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
-// Examples of generated values: "ᵠΏͶΌψῶΌ", "ᾖ", "ξΨ", "Ρό", "ᾳῊἲᾇ"…
+// Examples of generated values: "ῼζͱͶἚᾚͳ", "ᾖ", "ξΨ", "Ρό", "ᾳῊἲᾇ"…
 
 fc.stringMatching(/^\p{RGI_Emoji_Flag_Sequence}$/v);
 // Note: Regex matching a flag emoji, via a property of strings only available with the v flag

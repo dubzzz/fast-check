@@ -5,7 +5,7 @@ import {
   doubleOnlyUnmapper,
   refineConstraintsForDoubleOnly,
 } from './_internals/helpers/DoubleOnlyHelpers.js';
-import { bigInt } from './bigInt.js';
+import { buildBigIntIndexArbitrary } from './_internals/builders/IndexArbitraryBuilder.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 
 /**
@@ -99,7 +99,7 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
     throw new Error('fc.double constraints.min must be smaller or equal to constraints.max');
   }
   if (noNaN) {
-    return bigInt({ min: minIndex, max: maxIndex }).map(indexToDouble, unmapperDoubleToIndex);
+    return buildBigIntIndexArbitrary(minIndex, maxIndex).map(indexToDouble, unmapperDoubleToIndex);
   }
   // In case maxIndex > 0 or in other words max > 0,
   //   values will be [min, ..., +0, ..., max, NaN]
@@ -109,7 +109,7 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
   const positiveMaxIdx = maxIndex > 0n;
   const minIndexWithNaN = positiveMaxIdx ? minIndex : minIndex - 1n;
   const maxIndexWithNaN = positiveMaxIdx ? maxIndex + 1n : maxIndex;
-  return bigInt({ min: minIndexWithNaN, max: maxIndexWithNaN }).map(
+  return buildBigIntIndexArbitrary(minIndexWithNaN, maxIndexWithNaN).map(
     (index) => {
       if (maxIndex < index || index < minIndex) return Number.NaN;
       else return indexToDouble(index);

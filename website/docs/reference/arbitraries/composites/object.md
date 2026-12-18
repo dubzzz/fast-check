@@ -31,15 +31,15 @@ Generate dictionaries containing keys generated using `keyArb` and values genera
 fc.dictionary(fc.string(), fc.string());
 // Examples of generated values:
 // • {__proto__:null,"<H":"`D? &7A","T>X0Aa]tp>":":5+|","8{0.mI>8R,":"j._[Xi&.[","!83F]'E1_":"y[bB,G$_S}","NnY,!{":"6NZ4,G'}","Y&>Uj":"gg@eTi","e>QDNvD/gz":"Bt0&oV;","ULLW1":"F6i_","?&I":"lPd7}"}
-// • {__proto__:null,"_":" y|","Yo+\"O@q+j":"cI{H","":"3#$}9{5!z","?^~k ":"w$defipro","[fa4c":"J"}
-// • {__proto__:null,"~":""}
-// • {"lzproperty":"?"}
+// • {__proto__:null,"_":"%M$","apply":"i","\"&De%!m":"loo5alueOf","w {caller":"[","__defi":""}
+// • {__proto__:null,"\"":"YNJ"}
+// • {"l}tteO@bin":"#+-|%&!"}
 // • {"hOIY\"R q}":"W","l__defineG":"8x`:H0?T"}
 // • …
 
 fc.dictionary(fc.string(), fc.nat());
 // Examples of generated values:
-// • {__proto__:null,"":11,".[hM+$+:?N":30,"%{":59342696,"|_":29,"E":670852246,"pl_":2147483639,">":2147483630,"M7cU?#9":1072636200,"ot":1627183273}
+// • {"":1612167868,"h%{?|\"z{|y":109679552,"e[n+4B^|":2147483635,">A":736164037,"}W":1,"['wFDluS-U":0,"$":983917120,"7U#-j4":1638289843,"}=z?":871602834}
 // • {"_G@>x":461241683,"@9c=&6H:c0":105089967,"c_)r66nwK":1355210745}
 // • {__proto__:null,"#1O;mZ1":1005073225}
 // • {}
@@ -49,17 +49,17 @@ fc.dictionary(fc.string(), fc.nat());
 fc.dictionary(fc.string(), fc.nat(), { minKeys: 2 });
 // Note: Generate instances with at least 2 keys
 // Examples of generated values:
-// • {"%{":11,"4cH":12,"ke":2147483622,"rqM~i'":485910780}
+// • {"O+":3,"":494879867,"44cdHa7:KA":999,"pr":2147483647}
 // • {__proto__:null,"K":1498847755,"&cP<5:e(y\"":1430281549,"!\"2a":1631161561,"dY+g":1880545446,"M2+^,Yq7~t":1437539188}
 // • {__proto__:null,"NfXclS":815533370,"?":2060844890,"":1862140278,"R":618808229,"N|":25902062,"DGw00u?brK":348863633}
-// • {" R~Own":2147483645,"~":16,"i$#D":1037390287}
+// • {"2zargu":1289225024,"ref":0,"__loo":1}
 // • {__proto__:null,">YTN<Tt":1950414260,"I6":1505301756,"2;]'dH.i!":815067799,":kmC'":1948205418,"g|GTLPe-":2101264769}
 // • …
 
 fc.dictionary(fc.string(), fc.string(), { noNullPrototype: true });
 // Note: Do not generate any object with null prototype, always define them with Object prototype
 // Examples of generated values:
-// • {"~}P-T{^H`":"X~bd\"T","3Y,I8B\\*":"i;vLI(7R|","_":"o>|L~","RIUht":"x>?!**l:\\o","8oV?LkD@LD":"E%leQ*Q}4O"}
+// • {"~}P-T{^H`":"X~bd\"T","3Y,I8B\\*":"i;vLI(7R|","_":"o>& $","l":"~&?#%","oTc8":"?LkD@LD+\\q"}
 // • {}
 // • {"zQD\"x!p":"V<GfsgU","q1RH0sG":"rXM>>","Eo3iTH4f":"","sU3":"FJ-"}
 // • {"iY7s.{?":"&i>","V`x?~qpp4C":"3+u$","I!z{na":",0D^g/G5"}
@@ -95,7 +95,7 @@ All the values in the set are unique. Comparison of values relies on `SameValueZ
 fc.set(fc.nat());
 // Examples of generated values:
 // • new Set([1681938411,278250656,2138206756])
-// • new Set([28,1046862664])
+// • new Set([2147483634,28])
 // • new Set([1521748689,316610179,1601449343,1057761988,2088580527,1974557534,1618733983,882909472])
 // • new Set([269035825,95461057,227736260])
 // • new Set([755444117,555135045,511312424,1358336721,939579971])
@@ -104,22 +104,22 @@ fc.set(fc.nat());
 fc.set(fc.nat(), { minLength: 3 });
 // Examples of generated values:
 // • new Set([602547610,112021681,83201570,693834807,2146945516,698558116,1101096089])
-// • new Set([6,1430479569,702296885,894326742,2147483621])
-// • new Set([1015331865,7,999206705,1519706408,514833092,961783345])
-// • new Set([17,1694060249,16])
+// • new Set([10,1202878973,18,1092121329,239959178])
+// • new Set([2147483647,2122509936,915665018,999206705,0,11])
+// • new Set([1325092495,872609849,263825356])
 // • new Set([586174988,95340586,9582779,194927067,729188280,293838753,1487439988,689790741])
 // • …
 
 fc.set(fc.nat(), { maxLength: 3 });
-// Examples of generated values: new Set([]), new Set([1015331865]), new Set([586174988]), new Set([90041247,2029142854]), new Set([2147483622,443201851])…
+// Examples of generated values: new Set([]), new Set([2147483647]), new Set([586174988]), new Set([90041247,2029142854]), new Set([1416699200,30])…
 
 fc.set(fc.nat(), { minLength: 5, maxLength: 7 });
 // Examples of generated values:
 // • new Set([1759373912,1442115536,851584635,195490435,2138804991,584365960,105302036])
 // • new Set([2011675117,1466574499,1048059617,1763350988,647054407,973683117])
-// • new Set([2147483623,16,23,513953320,2016509989,11])
-// • new Set([146428064,24,1830129633,18,8])
-// • new Set([12,11,393990951,1986689091,1210840379,9])
+// • new Set([1997616599,2113174590,1560550430,1510641750,1973843339,10])
+// • new Set([146428064,2147483646,0,1524464037,1455621542])
+// • new Set([1813027561,1117559316,1,0,14,1473617319])
 // • …
 
 fc.set(fc.record({ id: fc.nat(), name: fc.string() }));
@@ -127,10 +127,10 @@ fc.set(fc.record({ id: fc.nat(), name: fc.string() }));
 // The generated sets will contain unique object instances.
 // Examples of generated values:
 // • new Set([])
-// • new Set([{"id":2147483643,"name":"fA#3;&"}])
-// • new Set([{__proto__:null,"id":1,"name":"caller"},{__proto__:null,"id":2147483643,"name":"e"}])
-// • new Set([{__proto__:null,"id":7,"name":"valueOf"},{__proto__:null,"id":6,"name":""},{"id":747148193,"name":"r6piZ_"}])
-// • new Set([{"id":1197887885,"name":"|-y]y!A*y"},{"id":309672783,"name":"?%i]n6"},{"id":1074933601,"name":"~TF!9"},{"id":17,"name":"uy"},{"id":2147483625,"name":"me4"},{"id":17,"name":""}])
+// • new Set([{__proto__:null,"id":1,"name":"["}])
+// • new Set([{__proto__:null,"id":1261340497,"name":"O0#&w%ea"},{__proto__:null,"id":9,"name":"En^~uH"}])
+// • new Set([{"id":170676007,"name":"$"},{__proto__:null,"id":25,"name":"UMrp$"},{__proto__:null,"id":19,"name":"#x!"}])
+// • new Set([{__proto__:null,"id":1197887885,"name":"`W|q]`%y "},{__proto__:null,"id":1955036282,"name":""},{__proto__:null,"id":28,"name":"i]n6YTV`s~"},{"id":415624713,"name":"6nl\\"},{"id":100,"name":"#x"},{"id":16777216,"name":"m&`"}])
 // • …
 
 fc.set(fc.constantFrom(-0, 0, Number.NaN, 1, 2));
@@ -165,29 +165,29 @@ Generate Maps containing keys generated using `keyArb` and values generated by `
 ```js
 fc.map(fc.string(), fc.string());
 // Examples of generated values:
-// • new Map([["n","\"Tw=j>E6"],["{!#o+% !","&&-~q\"!"],["$I","x-[xineSet"],["%JI>:","p(5y=m$"],["^A/ZU&i)","EdJV~<WD,"],["[0","refisPro"]])
+// • new Map([["n","\"Tw=j>E6"],["zz!D%lH%","V"],["Fx/pG,M-",""],["K#","key"],["PY'*-","d.4u"],["v[","[gbg}8k"]])
 // • new Map([["%a;4","D{XPQq9"],["dJ","M#VOL*]n"]])
 // • new Map([["R<HD!ydUY","A%%0V'Ww"],["}mz","RUzlsB*`"],["f","A0!;h"],["O","173@]\"1o"],["Y)Z\\k/ZbFI","I$)"],["16`*-&s","-xorJg%7nW"]])
-// • new Map([["$#","c@K{]z,V{-"],["y;!","t@>"],["xEaXPvf3H","."]])
-// • new Map([["lv V!\"","?0Vb"],["d$x",""],[" x*l{13R$","$#z"],["t@:)&$^",""],["ref","?kU0cLA<"],["\"bind{n","LNK/{"],["","KXQOj1`i&"],["valueOf","6x!z%% 3A9"],["tB0hX",""]])
+// • new Map([["*~","toString"],["V&#","+XGy;E>"],["8t@>","xEaXPvf3H"]])
+// • new Map([["l }Qil","?V}d#{"],["/RhO>k","g$x*lI%kx"],["","&!#"],["^OdrQ Oh^","k"],["bindc$rope","n"],["BQ#y|!","i"],["a",""],["g16F3JPNX\\","key"],["<._3UA39w","__"]])
 // • …
 
 fc.map(fc.string(), fc.nat());
 // Examples of generated values:
-// • new Map([["k",1448733623],["#_",2147483645],["\"",2147483647],["TR6\"1Nb9>I",2012980671],["!de_",8],["{ylengthOw",512298650]])
+// • new Map([["k",23],["&_",13],["&diG",1597667878],[" y$",1769450018],["I_89w!de_&",967030717],["5calleruct",1577336798]])
 // • new Map([["!nyXQ",1369741659],["?$",1836670181],["tI[wr*,M",1452610252],["W",1374903681],["f9Zs}Q ",1782516336],["jbxV`Ws",1400640368],[" <8#",828152769],[";",755286114],["yKF~R9w",336247456],["B8>E",1455651403]])
 // • new Map([])
 // • new Map([["g-O_X5",744471594],["{_x",1122673095],["tiQ8er",250166111],["uc2~2XP0",175685851]])
-// • new Map([["xj",930769045],["+u&",1993658380],["#qxy",2147483629]])
+// • new Map([["~\"",27],["O+u&O",1433574774],["1c{-",1866303673]])
 // • …
 
 fc.map(fc.string(), fc.nat(), { minKeys: 2 });
 // Note: Generate instances with at least 2 entries
 // Examples of generated values:
 // • new Map([["a:m[nG+",341869735],["*N.~r6fZO4",1547378663],["E+\"2:vr!rD",740659417],["dPXo$V1+uW",1964026855],["b^\\a>,X&",1440918465],["W+G",862228200],["I?L!smo|",277564851],["4Q5%1\\@xv",1972355972],["\\v(o",415185085],[":wSh9@",501960005],["|V Wio9lO!",324642121],["",1878118961]])
-// • new Map([["v+F5",1030950445],["Y",18],["#}v&.7",1883797433],["qJ@a8.3",4]])
-// • new Map([["@o|g4}Cn",18],["Nz_",29],["",920403338],["+L",10],["i:",1392468760],[".",898880680],["!t",4],["!a",13],[" er",2147483630]])
-// • new Map([["x=a",6],["S!>CQu",638476530],["yZ7%hru",2147483624],["@",713385500],["ia/(=Ozu95",61371014],[".|",21],["W-",1018807193],["}!z8#c$\"",25],["wSnk",1192769499],["X|:1P30VB",15],["",18],["[u!\"+yuzes",20],["x",1229270118],["<_m9=?AF",1091195456]])
+// • new Map([["v+F5",1],["9Y3]",1812448508],["Srth:y",255],["",14]])
+// • new Map([["@o|g4}Cn",1390304931],["v \\",0],["N1&/;uD",2147483647],["t",180000317],["%*`",28930],["Pxo&",384336043],["",934284044],["C>a%U2\"09?",1109612710],["z",316033227]])
+// • new Map([["'#b",1038328],["key",347373517],["Z__",1624537132],["@(",1023662353],["",13],["9",768814265],["&{",1666809524],["toString",956697285],["ix#%&*K8u",439987229],["ref",445165244],["n1",1702181],["y",884452657],["kup",855352582],["value!to",1190323574]])
 // • new Map([[" Vx=",1782399021],["n$:P1|8?s",1357712747],["-9L^V#\"",2029749716],["/A",181643247],["(i~",1438095678]])
 // • …
 
@@ -224,11 +224,11 @@ fc.record({
   age: fc.nat(99),
 });
 // Examples of generated values:
-// • {__proto__:null,"id":"0000001f-2a24-4215-b068-5798948c5f90","age":3}
-// • {__proto__:null,"id":"acf6f6c5-fff4-4fff-bfff-fff0a2ca880f","age":18}
-// • {__proto__:null,"id":"5682d7df-8023-4f9b-b7a7-19500000001a","age":5}
-// • {"id":"0000000b-001a-4000-8000-0001c7ed6eaf","age":93}
-// • {"id":"f4f0e509-dcc3-435a-8000-0007fffffffe","age":7}
+// • {"id":"a1c5cbab-90ef-4f4a-bb57-7caf9c1fa95b","age":4}
+// • {__proto__:null,"id":"00000005-0006-4000-ab0f-d48800000000","age":95}
+// • {"id":"5682d7df-8023-4f9b-8000-00187cc2a8c9","age":28}
+// • {__proto__:null,"id":"80000000-ffff-4fff-b4e8-20aee97eb2de","age":2}
+// • {__proto__:null,"id":"00000009-dcc3-435a-805c-08bbffffffee","age":94}
 // • …
 
 fc.record(
@@ -240,11 +240,11 @@ fc.record(
 );
 // Note: Both id and age will be optional values
 // Examples of generated values:
-// • {__proto__:null,"id":"fffffffb-c066-4b8c-bfff-fff076fecf56","age":99}
+// • {"id":"6ee737a7-ad23-4f44-8003-7d3200000420","age":2}
 // • {"age":4}
-// • {__proto__:null,"age":4}
-// • {"id":"79a18a26-7f2a-44ae-8000-001d24687e88"}
-// • {__proto__:null,"id":"00000005-6a47-4c09-b343-053a0000000d","age":24}
+// • {__proto__:null,"age":15}
+// • {"id":"79a18a26-7f2a-44ae-83df-c2be5b22a5d9"}
+// • {__proto__:null,"id":"e0abc149-0013-4000-8019-8f5bc4b3d8c6","age":31}
 // • …
 
 fc.record(
@@ -258,11 +258,11 @@ fc.record(
 );
 // Note: All keys except 'id' will be optional values. id has been marked as required.
 // Examples of generated values:
-// • {__proto__:null,"id":"90ff29b1-56e2-408d-bf2a-4f6b0000001f","name":"Paul","age":66,"birthday":new Date("2050-04-17T15:35:56.134Z")}
-// • {"id":"fffffff5-ffe5-4fff-8000-000b00000013","name":"Luis","age":3,"birthday":new Date("1970-01-01T00:00:00.025Z")}
-// • {__proto__:null,"id":"687e2e0a-000e-4000-bfff-fff30000000a","name":"Karen","age":6,"birthday":new Date("1970-01-01T00:00:00.040Z")}
-// • {"id":"f6967db5-3699-45bd-b9b6-4b300ca48a17","name":"Paul","age":94,"birthday":new Date("2031-12-18T04:14:25.874Z")}
-// • {__proto__:null,"id":"00000009-377c-4856-8000-000d3b05e20d","age":79}
+// • {__proto__:null,"id":"90ff29b1-0006-4000-8000-000300000011","name":"Jane","age":15}
+// • {"id":"9167533a-fffe-4fff-8000-001dfffffffe","name":"Luis","age":5,"birthday":new Date("1970-01-01T00:00:00.027Z")}
+// • {__proto__:null,"id":"7fffffff-f1ce-4875-8000-001c00000008","name":"Paul","age":85,"birthday":new Date("2075-06-27T05:55:38.971Z")}
+// • {__proto__:null,"id":"00000000-d06b-409f-bfff-ffff39b64b30","name":"Karen","age":6,"birthday":new Date("1970-01-01T00:05:25.403Z")}
+// • {"id":"7da0275a-5dd1-4bf6-8000-001c80000001","name":"Luis","age":51,"birthday":new Date("1970-01-25T20:31:23.648Z")}
 // • …
 
 fc.record(
@@ -274,11 +274,11 @@ fc.record(
 );
 // Note: Both id and age will be optional values
 // Examples of generated values:
-// • {__proto__:null,"id":"fffffffb-c066-4b8c-bfff-fff076fecf56","age":99}
+// • {"id":"6ee737a7-ad23-4f44-8003-7d3200000420","age":2}
 // • {"age":4}
-// • {__proto__:null,"age":4}
-// • {"id":"79a18a26-7f2a-44ae-8000-001d24687e88"}
-// • {__proto__:null,"id":"00000005-6a47-4c09-b343-053a0000000d","age":24}
+// • {__proto__:null,"age":15}
+// • {"id":"79a18a26-7f2a-44ae-83df-c2be5b22a5d9"}
+// • {__proto__:null,"id":"e0abc149-0013-4000-8019-8f5bc4b3d8c6","age":31}
 // • …
 
 fc.record(
@@ -291,11 +291,11 @@ fc.record(
 // Note: If you only want instances coming with the prototype of Object, you can toggle the flag noNullPrototype.
 // The prototype of Object carry some extra functions with it: `generatedInstance.toString()` can be achieved on it, it "cannot" without a prototype if no toString was explicitely defined.
 // Examples of generated values:
-// • {"id":"f24af89b-fff1-4fff-9941-0ed3ffffffe4","age":5}
-// • {"id":"00000001-860d-4216-ba28-48790000001a","age":35}
-// • {"id":"fffffff8-9657-4e22-93a8-24ed21bdd338","age":3}
-// • {"id":"937c1a2c-fffd-4fff-9c7d-d2d200000007","age":2}
-// • {"id":"dabdc13e-4e5e-43ed-acf2-062100000014","age":96}
+// • {"id":"f24af89b-3d4c-4264-81e9-080d00000000","age":0}
+// • {"id":"0000000d-bb69-4004-8376-1711c44f417a","age":90}
+// • {"id":"01000000-de38-4204-be22-965713a824ed","age":4}
+// • {"id":"937c1a2c-0001-4000-be26-4e5ddc7dd2d2","age":59}
+// • {"id":"00000001-000d-4000-8000-000f0811afa2","age":5}
 // • …
 ```
 
@@ -361,7 +361,7 @@ fc.object({
 // • {}
 // • {"":-2661215485674034,"xc\" _":5.122556662839035e+30}
 // • {"EjK.b?^O":"D1$L","zDJWs":"","s ":true}
-// • {"":"","r ":"f96g[G4Ta","Lo":-9007199254740982,"y?D0":-4.029795204858185e-145,"{k\"":"4Eg!e$X&!","!#\"{;[r|":true,"ElpSy!":undefined,"N_/?":"3|OB->","Ur!\"":8.561972111917054e-150,"whbHaYv(9":undefined}
+// • {"7":null,"":"","r ":"f96g[G4Ta","Lo":-5,"1! oW":true,"7q5k@b":true,"%Ez\"U$J\"%":1.7976931348623151e+308,"__d":"oSu","B;":-4981383178090616,"Sy!8g":true}
 // • {"i<\":q":-2.6171334135337624e-291}
 // • …
 
@@ -372,8 +372,8 @@ fc.object({
 // • {}
 // • {"":{"7xc\" ":"pU","`2ce{'@$":"rT0u2Fz","=\\MDU^x?F":-1634219774646683,"=C_`":":p","5r&":"UHG\"<N"},"9DK]":true}
 // • {"EjK.b?^O":{},"D1$L":{"JWsn":" 9%Gp.m0N|"},"?8,E(":{"p7*8>":"O","d!R":"vUwQTwv","Jk<?]Q4kiz":"t9sE;","/a70Mu$":1.553810706514351e-293,"u?*":"};Q4%","":-1.6909038094436722e+50,"jlh42":-1.5681604359387257e+267,";\"OH=dAQ":true,"U<SYe":-6.243528612631655e+287,"_":"q\\b%5"}}
-// • {"":{},"r ":{"f96g[G4Ta":3507520577650897,">":null,"-d%v":"YBz[cn","<0u\">P":"?D","1! oW":true,"\\7q5":false,"zx":-3977761363413685,"_":true,"@gK7^Ue YJ":false,"<T.o":-7480996801782140},"y$ );[":-1.7976931348623143e+308,"v&ElpSy!8":{"_/?==2^3|O":null,")[uv*IokV}":" rn(#c","A6[":undefined,"":-7486588236535470},"$1$#S?&Q":5675817337610269,"Z":{},",\"S":[],"F":{"10":-6578471272860074,"djr%&u9k":9007199254740988,"Q9$%":-9007199254740972,"_Ziwm4T":"$__prot","WgRxy<]":true,"?k@":null,"!^!":-3e-323,":NCTp":-8325747361775351}," &HDDGxQP":["Mfwc!n",true," g\"",true,5924336580000517,-7.4e-323],":,":{"nXS#E":false,"bi":-9007199254740972,"":"6","W#/":false,"Ls^d:;":-9007199254740954,"i~$s&":true,"key":2.1892316382848086e-97,"n":"Oc&z\"P0","8\"W{q":7287039842698893,"~Bl!":-3.7948918096071375e-76}}
-// • {"i<\":q":9.4e-323}
+// • {"":{},"r ":{"f96g[G4Ta":3507520577650897,">":null,"-d%v":"YBz[cn","<0u\">P":"?D","1! oW":true,"\\7q5":false,"zx":-3977761363413685,"_":true,"@gK7^Ue YJ":false,"<T.o":-7480996801782140},"!{$u);":">xfSv&Elp","call":[10000000000,undefined],"\"9Td":[undefined,true,true,"wm4TZMd",1.8157907981416609e-158,null,true,"~gxW",-2581343210212732],"&":null,":,":{"nXS#E":false,"bi":-11,".jfsgU6]$%":"$#Y",":mp":undefined,":":6.214694780833196e-210,"xoY4i}{":-4.4451411662066725e-44,"x) ":false,"":false,"n":"Oc&z\"P0","!%w*#":"pro"},"9JCB,l|q[,":null,"dxZ":["vo|lh83",")mh!XT.",null,-7588479541049145,"#",-8436884683398144,null,-8.650906662826735e+112,6974137535199689,6747250259996709],"g/":20551546293353830000}
+// • {"i<\":q":1.709444846624353e-33}
 // • …
 
 fc.object({
@@ -391,8 +391,8 @@ fc.object({
 // Examples of generated values:
 // • {__proto__:null,"𰻱𑶤𺪑󃥪񊿈󶅉􈹾򹓡򆁟":new Set([new Number(-4.539245569755607e+78),true,new Date("-062662-10-13T03:47:43.925Z"),new String("􍩥񮃗񁅷􇷻󭛁"),1.0886235696968947e+240,null,new String("󧴻𩬶􀜘􀫋𮟩"),new Number(5260756349353269)])}
 // • {"𾃍󊿀򩵤󶭌":Int32Array.from([1377847469]),"񂽪򌪟":{"󢔨𡇔𣍼󘏏":-4.581115131551448e+198,"𽞞򮵥򱥺􇔛󨣆򨓉񰁞":new Date("+072439-12-15T04:41:53.558Z"),"􊖇􈋂񡏂󄩄񉱫󓧈񺺑󕎤":false,"\"񽍢󡩍𛅙\"":new Map([]),"󽧫򴟲񿺷󕥆񱞃򦕃󮁹嗂":null,"󫢅񎞥񦅷񠩎򰉑":[true,null,-47176364463675964841238719861465503407680120771862815279408271999183036017209n,"󩉫򧎾􆡓",new String("󽏹񨰿󻉸򏩸𬲹򇵪󧺩񞫗𿏎𵽣"),new Boolean(true)]}}
-// • {__proto__:null,"valueOf":[905015983362557,"􊹅􄮀",Uint8Array.from([9,24,136,12,116,250,160,23,248,68]),new Number(4991892160223293)],"񶦍򐐥󑠕󭂧񲴀򁜫󇏼ҕ񻤩":Uint16Array.from([]),"𱲤򋝤􉅟񽬜𾫕󅾧":false,"恕阒":[2.4688589287798766e-167,8110989220561255,{},null,-4.505195455753882e-273],"񳒐\u0005򩙤\u0001󑵗𑊆񱱫񖌷󎍳":[new Number(13),-39075725674097423291782190797854690559182113260431387720985451121064733036268n,new Date("-132915-08-06T03:13:07.628Z"),null,-57896044618658097711785492504343953926634992332820282019728792003956564819928n,new Number(-7.4e-323),"񌍖\u0014񾫊\u0014󪍙\n",undefined,"Ṇ򧩖򼊮񳱼䒙","\r񼲐\n\u0006񴦔󻥚򑱣􏿱"],"":[false,,,Int8Array.from([-86,-30]),,,,,,,,,,,,,,,,,,,,,,"\"[,,,,,,,,,,,,,,,,,,,,,,,,,,,]\""],"l":new Set([new Number(-4324877024762989),new String("ꥁ񡖪뛷"),"󯔬󟌸񿧎򻗵󒔂򷟺񳋡󞝪匂",undefined,-41061354347769021590585168711417922438300178603139828034513456683961995412447n,new Number(9.860336635010953e-61),new String("񱴝􉥊򁼤"),true,new Boolean(false)]),"\u0014\u0014\u0014\b":{"򥹪\u0010𤱨\u0000𥗏":[],"key":[new Date("+227125-02-22T06:42:48.648Z"),new Map([]),new Set([])]},"name":new Map([[-1.7976931348623125e+308,[]],["1.7976931348623153e+308","[]"],[{},[]]])}
-// • {__proto__:null,"󺜿򷸉󃰁򞾖󺔵":[,,,,,,,,,,,,,,,,],"󙗏򩸄񯬼𱰨򄞧􆅋񃳐𘌽":Float32Array.from([-104826296,-3.2606039564496986e-25,-0.0006400329293683171,7.823542255955453e-35,-11643040,-39687443435225090,4.0083797338723363e-28,1.8596652692346057e+23]),"򤌿򸅇":["塍񝱦򠭅",new Number(1.7976931348623157e+308),new Number(-8998827767507172),new Boolean(true),new Number(-1.524376890020046e-237),new Number(-1.6338651267943743e+251),new Boolean(true),-1.1089019914669168e+174]}
+// • {"valueOf":[905015983362557,"􊹅􄮀",Uint8Array.from([9,24,136,12,116,250,160,23,248,68]),new Number(4991892160223293)],"񶦍򐐥󑠕󭂧񲴀򁜫󇏼ҕ񻤩":Uint16Array.from([]),"𱲤򋝤􉅟񽬜𾫕󅾧":false,"恕阒":[-4e-323,47595941654600266951530197143409123204498450617884406372071260513625219704404n,new Boolean(true),"\u0000\t񩊵𭙔󝟧􏿬\u0010񱱫􏿻",Number.POSITIVE_INFINITY],"򨑊񹋭񂭖򊟷񀪶󐿎𜷢𚼍󈱋򏽴":"new Map([[new Date(\"+160315-01-08T14:16:25.230Z\"),new Number(0)],[7183661942350073,{__proto__:null}],[new Number(38),\"񌍖񖴈򭤞𳀊󱖓񾫊\"]])","􏿮":[,,,,,,,,,{"䒙􏸢򞬤򊄜󤥳򦋢񔛹":55842042526258721183419708660033374556028797079996701072486053900835134671352n,"񴦔":8363989603914853,"𡋶񼸏𤧩𨫷":"","򯏞𧹐󨻥𻲀":new String("𐓶􍙀𘉲񋹃"),"󠰪":49392117426724376890682741880282582535421429796898302982717654673539510976155n,"􋐈򴁎񧝥񡸲":-5.1375864891402536e-297,"new Number(-3898526616829522)":new Boolean(false),"򘬓ꥁ񡖪뛷󢇮񝨼􄀋󯔬":12700303473651281071806810993202229022904055009785914473834976878197561273764n,"󽏚򊣖񔁌󟆉𶐕򺸥𑵁":new Number(854574178400267),"\"񱴝􉥊򁼤\"":true},,,,,,,,[,,,,,,,],,,,,{},,,],"򤤷񍳆𳧀􂽤":0n,"":new Number(7.4e-323),"􀝧oS":null}
+// • {"󺜿򷸉󃰁򞾖󺔵":[,,,,,,,,,,,,,,,,],"󙗏򩸄񯬼𱰨򄞧􆅋񃳐𘌽":Float32Array.from([-104826296,-3.2606039564496986e-25,-0.0006400329293683171,7.823542255955453e-35,-11643040,-39687443435225090,4.0083797338723363e-28,1.8596652692346057e+23]),"򤌿򸅇":["塍񝱦򠭅",new Number(-4.5284569351721105e+58),new Number(17),new String("򡯒⽍"),"\u0006􏿫񑽽􏿻𯭩\u000b\u0011","new Number(-3.263704105115966e+201)",new Boolean(false),"񻓯򫶀񒫮񓪂򼖔"]}
 // • {__proto__:null,"󋼔򆩕򧣖󲹜󆌾":new Map([["𽕪򩏊󒉏􊅼򿜈𶥝󱯠",{}],["྿񡀻",null],["",undefined],["񌒉􀸿𔼩񡍓󷯘񳜈񄣖𬐗𦚴󾵪",[]]])}
 // • …
 
@@ -404,8 +404,8 @@ fc.object({
 // Examples of generated values:
 // • {"jlRI2'7":[[{},550159071652803,-6.43168939689525e-308,{},"zO)!dhS[T"],-2031183643501032,[true,{},true,null,[]]],"~M*b":{"mCQ":{},"":8.940058015250812e-271,"qAHv?":"P:w<OcJP","Q4ZF|M":108779479352173.86,"!)!UV~9":false,"I3<aagCu9":-590557752051460.5,"y":false}}
 // • {"<6Fmm`4}Bu":[{},{},-1.4822190691647479e+184,[],[]],"G)`-# cLY":[undefined,",<]u[K6BWe",{},false,{},"xlSjDQL",[]],"Ni9!&AMFHC":undefined}
-// • {"QP~oe^k":{"":-6.297226029379872e-90,"nTBQxV":["j&JgF",{},null,"j}M\"-yx1",3907173995380043],"{tna_":[undefined,[]]}}
-// • {"Qynb2&R:":"kprototy","S/zpO]":-6.610312155890988e+164}
+// • {"QP~oe^k":{"":-6.297226029379872e-90,"nTBQxV":["j&JgF",{},null,"j}M\"-yx1",3907173995380043],"\"ref+":{}}}
+// • {"Qynb2&R:":" prototy","S/zpO]":1.7976931348623145e+308}
 // • {"gIkH":{"M5R7w_$C0":false,"":"2hHGwqBi]","4?NZ(<btD":" ","tb":null,"[tE~r,Tp":3272117996070697,"9% ;$":{},"gdZ7p.rOM":-1.8456309562500985e+216,"nnTx}3z+B":true},"8$":[{}],"@p3P":{"`%:j4)tY":"[/RpNyjA8","F;>I\"l0!1":[],"}1":"Fg","":5370699505275749,"R":5.485514714171935e+139,"aMSxw":-2.1796191484530992e-215,"?\\engU$T":"","N.P/N":false},"\\EZq71Vg^g":-7351123399757278,"N.F!HH+u%":[],"]{\\s~Bq":{":=u^*,k<e":{},"Z":-2.943842010162528e-293,"QB":["J&t,cwb","",1373338100409305,-2.9862025771594276e+75,"7C=CjiJ",false]},"SLcswYd":"e0PlrD"}
 // • …
 ```
@@ -450,7 +450,7 @@ fc.anything();
 // • {"3O":[],"ojL*":"","HR*;xj)W":"yle"}
 // • "ref"
 // • null
-// • {"key":{},"#A0 >51#Pz":{}}
+// • {"key":{},"v8E\"\\>x1!|":1}
 // • …
 
 fc.anything({
@@ -469,15 +469,15 @@ fc.anything({
   maxDepth: 0,
 });
 // Note: Only root values
-// Examples of generated values: -8578863785414675, -4e-323, 5.4e-323, 1.9666983140272718e-262, -34…
+// Examples of generated values: -8578863785414675, -1.06156946472135e+64, -1.925918423225598e+148, 1.9666983140272718e-262, 4449789966532265…
 
 fc.anything({
   maxDepth: 1,
 });
 // Examples of generated values:
-// • 1.1084525170506736e-156
-// • ["&",-951559264941376,",M9|W?"]
-// • [-2218061790593050,30]
+// • -1.7976931348623135e+308
+// • ["?",undefined,-6813950479457207]
+// • [9007199254740991,"n/AX*V"]
 // • [-8177572456165737,"5",undefined,-6845939437559701,false,"8erNtuc"]
 // • -6827243000782837
 // • …
@@ -495,11 +495,11 @@ fc.anything({
   stringUnit: 'binary',
 });
 // Examples of generated values:
-// • "BigInt64Array.from([7053428385377235540n,8n,3391882753364142722n,-6n,-7550387809918135672n,-9223372036854775808n,-4663223192464854361n,-1n])"
-// • {__proto__:null,"񆘫󯻕𓲓":"-0","toString":new Set([])}
+// • "BigInt64Array.from([7053428385377235540n,-11n,-9223372036854775808n,3391882753364142722n,5n,14n,-17n,4650976979077124n])"
+// • {__proto__:null,"񆘫󯻕𓲓":"1.7976931348623127e+308","[,,,,,,,,,,new Number(3185440603490925),,-5.3262936740746495e-307,false,,,,\"꺗\",undefined,,,,new Boolean(false),new Date(\"-022943-12-11T06:31:15.618Z\"),,,,,,-1.967207171864111e-169]":{__proto__:null,"𴽑":new Boolean(true)}}
 // • ""
-// • {__proto__:null,"name\fppl":-6941269085696329146163175412746620343296644761384769470252449906252644935385n,"񌚬󽿡񁺊𙯸񀙨椇򵔤":new Number(74711227181270.42),"󢫬􄜄":new Set([]),"𵍃񎪓򦍛򁄼򹔊":new Date("1969-12-31T23:59:59.969Z"),"":{__proto__:null}}
-// • [,,-1.7976931348623135e+308,,new Number(9007199254740976),,undefined,,,,,,,,,,,,,,,,,,,new Number(-4.052584823476833e-249),,{},,]
+// • {"name񦒈nPr":false,"򬨹\u0010󽧗􏿺\u000b\u0010򵔤󅝆\u0012\u0013":"to","𵍃񎪓򦍛򁄼򹔊":new Date("-271821-04-20T00:00:00.000Z"),"򫷀򜺇򨰟񺒓":{__proto__:null},"𢀊墪":-1.5e-323}
+// • [,new Set([]),,,new Number(13),,undefined,,,,,,,,,,,,,,,,new Date("+245748-05-21T08:57:27.156Z"),,,,,5.129007837957617e+197,,]
 // • …
 
 fc.anything({

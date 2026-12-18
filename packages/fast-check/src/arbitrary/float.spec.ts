@@ -26,7 +26,7 @@ import {
   assertShrinkProducesSameValueWithoutInitialContext,
 } from './__test-helpers__/ArbitraryAssertions.js';
 
-import * as IntegerMock from './integer.js';
+import * as IndexArbitraryBuilderMock from './_internals/builders/IndexArbitraryBuilder.js';
 
 function minMaxForConstraints(ct: FloatConstraints) {
   const noDefaultInfinity = ct.noDefaultInfinity;
@@ -210,16 +210,16 @@ describe('float', () => {
 
           // Assert
           expect(integer).toHaveBeenCalledTimes(2);
-          const integerConstraintsNoNaN = integer.mock.calls[0][0]!;
-          const integerConstraintsWithNaN = integer.mock.calls[1][0]!;
+          const [minNoNaN, maxNoNaN] = integer.mock.calls[0];
+          const [minWithNaN, maxWithNaN] = integer.mock.calls[1];
           if (max > MIN_VALUE_32 || (max > 0 && !ct.maxExcluded)) {
             // max > 0  --> NaN will be added as the greatest value
-            expect(integerConstraintsWithNaN.min).toBe(integerConstraintsNoNaN.min);
-            expect(integerConstraintsWithNaN.max).toBe(integerConstraintsNoNaN.max! + 1);
+            expect(minWithNaN).toBe(minNoNaN);
+            expect(maxWithNaN).toBe(maxNoNaN + 1);
           } else {
             // max <= 0 --> NaN will be added as the smallest value
-            expect(integerConstraintsWithNaN.min).toBe(integerConstraintsNoNaN.min! - 1);
-            expect(integerConstraintsWithNaN.max).toBe(integerConstraintsNoNaN.max);
+            expect(minWithNaN).toBe(minNoNaN - 1);
+            expect(maxWithNaN).toBe(maxNoNaN);
           }
         }),
       );
@@ -240,10 +240,9 @@ describe('float', () => {
             float({ ...ct, noNaN: true });
             const arb = float(ct);
             // Extract NaN "index"
-            const { min: minNonNaN } = integer.mock.calls[0][0]!;
-            const { min: minNaN, max: maxNaN } = integer.mock.calls[1][0]!;
+            const [minNonNaN] = integer.mock.calls[0];
+            const [minNaN, maxNaN] = integer.mock.calls[1];
             const indexForNaN = minNonNaN !== minNaN ? minNaN : maxNaN;
-            if (indexForNaN === undefined) throw new Error('No value available for NaN');
             arbitraryGenerated.value = indexForNaN;
 
             // Act
@@ -276,7 +275,7 @@ describe('float', () => {
 
             // Assert
             expect(integer).toHaveBeenCalledTimes(1);
-            expect(integer).toHaveBeenCalledWith({ min: expectedMinIndex, max: expectedMaxIndex });
+            expect(integer).toHaveBeenCalledWith(expectedMinIndex, expectedMaxIndex);
           },
         ),
       );
@@ -350,7 +349,7 @@ describe('float (integration)', () => {
 function spyInteger() {
   const { instance, map } = fakeArbitrary<number>();
   const { instance: mappedInstance } = fakeArbitrary();
-  const integer = vi.spyOn(IntegerMock, 'integer');
+  const integer = vi.spyOn(IndexArbitraryBuilderMock, 'buildIndexArbitrary');
   integer.mockReturnValue(instance);
   map.mockReturnValue(mappedInstance);
   return integer;
@@ -358,7 +357,7 @@ function spyInteger() {
 
 function spyIntegerWithValue(value: () => number) {
   const { instance } = fakeArbitraryStaticValue<number>(value);
-  const integer = vi.spyOn(IntegerMock, 'integer');
+  const integer = vi.spyOn(IndexArbitraryBuilderMock, 'buildIndexArbitrary');
   integer.mockReturnValue(instance);
   return integer;
 }

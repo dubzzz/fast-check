@@ -1,31 +1,75 @@
 import type { Random } from '../../random/generator/Random.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
+import type { BiasedBigIntModes } from './helpers/BiasedIntegerModes.js';
+import {
+  biasedBigIntPoint,
+  biasedPointIndex,
+  buildBiasedBigIntModes,
+  buildBiasedBigIntPoints,
+  generateBiasedBigInt,
+  legacyRangeIndex,
+} from './helpers/BiasedIntegerModes.js';
 import { biasNumericRange, bigIntLogLike } from './helpers/BiasNumericRange.js';
+import { nextModeSelector } from './helpers/ModeSelector.js';
 import { shrinkBigInt } from './helpers/ShrinkBigInt.js';
 
 export class BigIntArbitrary extends Arbitrary<bigint> {
+  // Ranges to be applied in case of biased generate when restricted to the legacy bias, computed on first use
+  private legacyRanges: { min: bigint; max: bigint }[] | undefined;
+  // Limits of the selectors of the exact values of the biased generate, computed on first use
+  private biasedPoints: number[] | undefined;
+  // Other modes of the biased generate, computed on first use of one of them
+  private biasedModes: BiasedBigIntModes | undefined;
+
+  /**
+   * @param min - Lower bound for the generated bigints (included)
+   * @param max - Upper bound for the generated bigints (included)
+   * @param legacyBias - When true the biased generate is restricted to values close to zero and to the bounds.
+   * To be used when the bigints are not quantities but indexes into a set of items: neither exact bounds, nor
+   * magnitudes, nor representation boundaries mean anything for them
+   * @param defaultedBounds - Bounds not chosen by the user but defaulted by the caller, as a combination of the flags
+   * DefaultedMin and DefaultedMax: they are not limits of the values of the user, the biased generate barely uses them
+   */
   constructor(
     readonly min: bigint,
     readonly max: bigint,
+    private readonly legacyBias: boolean = false,
+    private readonly defaultedBounds: number = 0,
   ) {
     super();
+    this.legacyRanges = undefined;
+    this.biasedPoints = undefined;
+    this.biasedModes = undefined;
   }
 
   generate(mrng: Random, biasFactor: number | undefined): Value<bigint> {
-    const range = this.computeGenerateRange(mrng, biasFactor);
-    return new Value(mrng.nextBigInt(range.min, range.max), undefined);
+    if (biasFactor !== undefined) {
+      const selector = nextModeSelector(mrng);
+      if (selector < 1 / biasFactor) {
+        // selector * biasFactor is uniform in the range 0 (included) to 1 (excluded)
+        return this.generateBiased(mrng, selector * biasFactor);
+      }
+    }
+    return new Value(mrng.nextBigInt(this.min, this.max), undefined);
   }
-  private computeGenerateRange(mrng: Random, biasFactor: number | undefined): { min: bigint; max: bigint } {
-    if (biasFactor === undefined || mrng.nextInt(1, biasFactor) !== 1) {
-      return { min: this.min, max: this.max };
+
+  private generateBiased(mrng: Random, selector: number): Value<bigint> {
+    if (this.legacyBias) {
+      if (this.legacyRanges === undefined) {
+        this.legacyRanges = biasNumericRange(this.min, this.max, bigIntLogLike);
+      }
+      const range = this.legacyRanges[legacyRangeIndex(selector, this.legacyRanges.length)];
+      return new Value(mrng.nextBigInt(range.min, range.max), undefined);
     }
-    const ranges = biasNumericRange(this.min, this.max, bigIntLogLike);
-    if (ranges.length === 1) {
-      return ranges[0];
+    // Exact values own the first selectors: most biased generations do not need anything else
+    const pointLimits = (this.biasedPoints ??= buildBiasedBigIntPoints(this.min, this.max, this.defaultedBounds));
+    const pointIndex = biasedPointIndex(pointLimits, selector);
+    if (pointIndex !== -1) {
+      return new Value(biasedBigIntPoint(pointIndex, this.min, this.max), undefined);
     }
-    const id = mrng.nextInt(-2 * (ranges.length - 1), ranges.length - 2); // 1st range has the highest priority
-    return id < 0 ? ranges[0] : ranges[id + 1];
+    const modes = (this.biasedModes ??= buildBiasedBigIntModes(this.min, this.max, pointLimits, this.defaultedBounds));
+    return new Value(generateBiasedBigInt(modes, selector, mrng), undefined);
   }
 
   canShrinkWithoutContext(value: unknown): value is bigint {

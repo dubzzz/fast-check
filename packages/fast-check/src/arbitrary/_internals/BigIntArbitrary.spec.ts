@@ -13,6 +13,7 @@ import {
 } from '../__test-helpers__/ArbitraryAssertions.js';
 import { buildShrinkTree, renderTree, walkTree } from '../__test-helpers__/ShrinkTree.js';
 
+import * as BiasedIntegerModesMock from './helpers/BiasedIntegerModes.js';
 import * as BiasNumericRangeMock from './helpers/BiasNumericRange.js';
 import * as ShrinkBigIntMock from './helpers/ShrinkBigInt.js';
 import { declareCleaningHooksForSpies } from '../__test-helpers__/SpyCleaner.js';
@@ -42,24 +43,190 @@ describe('BigIntArbitrary', () => {
 
     it('should not always bias values (expect 1 times over biasFreq) and still generate full range when unbiased', async () =>
       await fc.assert(
-        fc.property(fc.bigInt(), fc.bigInt(), fc.bigInt(), fc.maxSafeInteger(), (a, b, c, biasFactor) => {
+        fc.property(
+          fc.bigInt(),
+          fc.bigInt(),
+          fc.bigInt(),
+          fc.integer({ min: 2 }),
+          fc.nat(),
+          (a, b, c, biasFactor, selectorSeed) => {
+            // Arrange
+            const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+            const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
+            const firstUnbiased = Math.ceil(0x40000000 / biasFactor); // selectors below 1 / biasFactor mean bias
+            nextInt.mockReturnValueOnce(firstUnbiased + (selectorSeed % (0x40000000 - firstUnbiased)));
+            nextBigInt.mockReturnValueOnce(mid);
+            const buildBiasedBigIntPoints = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntPoints');
+            const buildBiasedBigIntModes = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntModes');
+            const generateBiasedBigInt = vi.spyOn(BiasedIntegerModesMock, 'generateBiasedBigInt');
+
+            // Act
+            const arb = new BigIntArbitrary(min, max);
+            const out = arb.generate(mrng, biasFactor);
+
+            // Assert
+            expect(out.value).toBe(mid);
+            expect(nextInt).toHaveBeenCalledTimes(1);
+            expect(nextInt).toHaveBeenCalledWith(0, 0x3fffffff); // the selector of mode
+            expect(nextBigInt).toHaveBeenCalledTimes(1);
+            expect(nextBigInt).toHaveBeenCalledWith(min, max);
+            expect(buildBiasedBigIntPoints).not.toHaveBeenCalled();
+            expect(buildBiasedBigIntModes).not.toHaveBeenCalled();
+            expect(generateBiasedBigInt).not.toHaveBeenCalled();
+          },
+        ),
+      ));
+
+    it('should bias values (1 times over biasFreq) by using the modes built for its range', async () =>
+      await fc.assert(
+        fc.property(
+          fc.bigInt(),
+          fc.bigInt(),
+          fc.bigInt(),
+          fc.integer({ min: 2 }),
+          fc.nat(),
+          (a, b, c, biasFactor, selectorSeed) => {
+            // Arrange
+            const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+            const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
+            const firstUnbiased = Math.ceil(0x40000000 / biasFactor); // selectors below 1 / biasFactor mean bias
+            const rawSelector = selectorSeed % firstUnbiased;
+            nextInt.mockReturnValueOnce(rawSelector);
+            const pointLimits = [0, 0, 0, 0, 0, 0, 0]; // no exact value: the other modes own all the selectors
+            const buildBiasedBigIntPoints = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntPoints');
+            buildBiasedBigIntPoints.mockReturnValueOnce(pointLimits);
+            const biasedModes = { layout: [], values: [] } as BiasedIntegerModesMock.BiasedBigIntModes;
+            const buildBiasedBigIntModes = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntModes');
+            buildBiasedBigIntModes.mockReturnValueOnce(biasedModes);
+            const generateBiasedBigInt = vi.spyOn(BiasedIntegerModesMock, 'generateBiasedBigInt');
+            generateBiasedBigInt.mockReturnValueOnce(mid);
+
+            // Act
+            const arb = new BigIntArbitrary(min, max);
+            const out = arb.generate(mrng, biasFactor);
+
+            // Assert
+            expect(out.value).toBe(mid);
+            expect(nextInt).toHaveBeenCalledTimes(1);
+            expect(nextInt).toHaveBeenCalledWith(0, 0x3fffffff); // the selector of mode
+            expect(nextBigInt).not.toHaveBeenCalled();
+            expect(buildBiasedBigIntPoints).toHaveBeenCalledTimes(1);
+            expect(buildBiasedBigIntPoints).toHaveBeenCalledWith(min, max, 0);
+            expect(buildBiasedBigIntModes).toHaveBeenCalledTimes(1);
+            expect(buildBiasedBigIntModes).toHaveBeenCalledWith(min, max, pointLimits, 0);
+            expect(generateBiasedBigInt).toHaveBeenCalledTimes(1);
+            expect(generateBiasedBigInt).toHaveBeenCalledWith(biasedModes, expect.any(Number), mrng);
+            // the selector received by the biased branch is itself uniform between 0 (included) and 1 (excluded)
+            const selector = generateBiasedBigInt.mock.calls[0][1];
+            expect(selector).toBe((rawSelector * biasFactor) / 0x40000000);
+            expect(selector).toBeGreaterThanOrEqual(0);
+            expect(selector).toBeLessThan(1);
+          },
+        ),
+      ));
+
+    it('should give exact values without building the other modes when the selector falls on them', async () =>
+      await fc.assert(
+        fc.property(fc.bigInt(), fc.bigInt(), fc.integer({ min: 2 }), fc.nat(), (a, b, biasFactor, selectorSeed) => {
           // Arrange
-          const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+          const [min, max] = a < b ? [a, b] : [b, a];
           const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
-          nextInt.mockReturnValueOnce(2); // 1 means bias, all others are unbiased
-          nextBigInt.mockReturnValueOnce(mid);
+          nextInt.mockReturnValueOnce(selectorSeed % Math.ceil(0x40000000 / biasFactor));
+          const buildBiasedBigIntPoints = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntPoints');
+          buildBiasedBigIntPoints.mockReturnValueOnce([1, 1, 1, 1, 1, 1, 1]); // the target owns all the selectors
+          const buildBiasedBigIntModes = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntModes');
 
           // Act
           const arb = new BigIntArbitrary(min, max);
           const out = arb.generate(mrng, biasFactor);
 
           // Assert
+          expect(out.value).toBe(min <= 0n && max >= 0n ? 0n : min < 0n ? max : min);
+          expect(nextInt).toHaveBeenCalledTimes(1); // the selector of mode, nothing else
+          expect(nextBigInt).not.toHaveBeenCalled();
+          expect(buildBiasedBigIntModes).not.toHaveBeenCalled();
+        }),
+      ));
+
+    it('should build the exact values and the other modes of its biased branch only once', () => {
+      // Arrange
+      const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
+      nextBigInt.mockReturnValue(42n);
+      const buildBiasedBigIntPoints = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntPoints');
+      const buildBiasedBigIntModes = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntModes');
+      const arb = new BigIntArbitrary(-10n, 100n);
+
+      // Act
+      nextInt.mockReturnValueOnce(0); // first selector: owned by the target of the shrinker
+      const out1 = arb.generate(mrng, 2);
+      nextInt.mockReturnValueOnce(0);
+      const out2 = arb.generate(mrng, 3);
+      const pointsBuiltBefore = buildBiasedBigIntPoints.mock.calls.length;
+      const modesBuiltBefore = buildBiasedBigIntModes.mock.calls.length;
+      nextInt.mockReturnValueOnce(0x1fffffff); // last selector of the biased branch for biasFactor 2
+      arb.generate(mrng, 2);
+      nextInt.mockReturnValueOnce(0x1fffffff);
+      arb.generate(mrng, 2);
+
+      // Assert
+      expect(out1.value).toBe(0n);
+      expect(out2.value).toBe(0n);
+      expect(pointsBuiltBefore).toBe(1);
+      expect(modesBuiltBefore).toBe(0);
+      expect(buildBiasedBigIntPoints).toHaveBeenCalledTimes(1);
+      expect(buildBiasedBigIntModes).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('generate (legacy bias)', () => {
+    it('should never bias and generate the full range when biasFactor is not specified', async () =>
+      await fc.assert(
+        fc.property(fc.bigInt(), fc.bigInt(), fc.bigInt(), (a, b, c) => {
+          // Arrange
+          const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+          const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
+          nextBigInt.mockReturnValueOnce(mid);
+
+          // Act
+          const arb = new BigIntArbitrary(min, max, true);
+          const out = arb.generate(mrng, undefined);
+
+          // Assert
           expect(out.value).toBe(mid);
-          expect(nextInt).toHaveBeenCalledTimes(1);
-          expect(nextInt).toHaveBeenCalledWith(1, biasFactor);
+          expect(nextInt).not.toHaveBeenCalled();
           expect(nextBigInt).toHaveBeenCalledTimes(1);
           expect(nextBigInt).toHaveBeenCalledWith(min, max);
         }),
+      ));
+
+    it('should not always bias values (expect 1 times over biasFreq) and still generate full range when unbiased', async () =>
+      await fc.assert(
+        fc.property(
+          fc.bigInt(),
+          fc.bigInt(),
+          fc.bigInt(),
+          fc.integer({ min: 2 }),
+          fc.nat(),
+          (a, b, c, biasFactor, selectorSeed) => {
+            // Arrange
+            const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
+            const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
+            const firstUnbiased = Math.ceil(0x40000000 / biasFactor); // selectors below 1 / biasFactor mean bias
+            nextInt.mockReturnValueOnce(firstUnbiased + (selectorSeed % (0x40000000 - firstUnbiased)));
+            nextBigInt.mockReturnValueOnce(mid);
+
+            // Act
+            const arb = new BigIntArbitrary(min, max, true);
+            const out = arb.generate(mrng, biasFactor);
+
+            // Assert
+            expect(out.value).toBe(mid);
+            expect(nextInt).toHaveBeenCalledTimes(1);
+            expect(nextInt).toHaveBeenCalledWith(0, 0x3fffffff); // the selector of mode
+            expect(nextBigInt).toHaveBeenCalledTimes(1);
+            expect(nextBigInt).toHaveBeenCalledWith(min, max);
+          },
+        ),
       ));
 
     it('should bias values (1 times over biasFreq) by using one of the ranges from biasNumericRange', async () =>
@@ -68,8 +235,8 @@ describe('BigIntArbitrary', () => {
           fc.bigInt(),
           fc.bigInt(),
           fc.bigInt(),
-          fc.maxSafeInteger(),
-          fc.maxSafeInteger(),
+          fc.integer({ min: 2 }),
+          fc.nat(),
           // Remark:
           // Following biasNumericRange is not fully identical to the onces that would be provided.
           // Range (in this stub) can be larger than the requested one. Not impacting from a unit-test point of view.
@@ -77,45 +244,56 @@ describe('BigIntArbitrary', () => {
             fc.tuple(fc.bigInt(), fc.bigInt()).map(([a, b]) => (a < b ? { min: a, max: b } : { min: b, max: a })),
             { minLength: 1 },
           ),
-          (a, b, c, biasFactor, mod, ranges) => {
+          (a, b, c, biasFactor, selectorSeed, ranges) => {
             // Arrange
             const [min, mid, max] = [a, b, c].sort((v1, v2) => Number(v1 - v2));
             const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
-            nextInt.mockReturnValueOnce(1); // 1 means bias
-            if (ranges.length !== 1) {
-              nextInt.mockImplementationOnce((min, max) => min + (mod % (max - min + 1)));
-            }
+            const firstUnbiased = Math.ceil(0x40000000 / biasFactor); // selectors below 1 / biasFactor mean bias
+            const rawSelector = selectorSeed % firstUnbiased;
+            nextInt.mockReturnValueOnce(rawSelector);
             nextBigInt.mockReturnValueOnce(mid); // Remark: this value will most of the time be outside of requested range
             const biasNumericRange = vi.spyOn(BiasNumericRangeMock, 'biasNumericRange');
             biasNumericRange.mockReturnValueOnce(ranges);
+            const buildBiasedBigIntModes = vi.spyOn(BiasedIntegerModesMock, 'buildBiasedBigIntModes');
 
             // Act
-            const arb = new BigIntArbitrary(min, max);
+            const arb = new BigIntArbitrary(min, max, true);
             const out = arb.generate(mrng, biasFactor);
 
             // Assert
             expect(out.value).toBe(mid);
             expect(biasNumericRange).toHaveBeenCalledTimes(1);
             expect(biasNumericRange).toHaveBeenCalledWith(min, max, expect.any(Function));
-            if (ranges.length === 1) {
-              expect(nextInt).toHaveBeenCalledTimes(1);
-              expect(nextInt).toHaveBeenCalledWith(1, biasFactor);
-              expect(nextBigInt).toHaveBeenCalledTimes(1);
-              expect(nextBigInt).toHaveBeenCalledWith(ranges[0].min, ranges[0].max);
-            } else {
-              expect(nextInt).toHaveBeenCalledTimes(2);
-              expect(nextInt).toHaveBeenCalledWith(1, biasFactor);
-              const secondNextIntParams = nextInt.mock.calls[1];
-              expect(secondNextIntParams[0]).toBeLessThan(0); // arbitrary is supposed to prefer the first entry
-              expect(secondNextIntParams[1]).toBe(ranges.length - 2); // other entries do not have any special treatments
-              // negative values for [0], positive value n means ranges[n+1]
-              const secondNextIntResult = nextInt.mock.results[1].value;
-              const selectedRange = secondNextIntResult < 0 ? 0 : secondNextIntResult + 1;
-              expect(nextBigInt).toHaveBeenCalledWith(ranges[selectedRange].min, ranges[selectedRange].max);
+            expect(buildBiasedBigIntModes).not.toHaveBeenCalled();
+            expect(nextInt).toHaveBeenCalledTimes(1);
+            expect(nextInt).toHaveBeenCalledWith(0, 0x3fffffff); // the selector of mode
+            // the range is derived from the selector received by the biased branch, no other random draw
+            const selector = (rawSelector * biasFactor) / 0x40000000;
+            const selectedRange = BiasedIntegerModesMock.legacyRangeIndex(selector, ranges.length);
+            expect(nextBigInt).toHaveBeenCalledTimes(1);
+            expect(nextBigInt).toHaveBeenCalledWith(ranges[selectedRange].min, ranges[selectedRange].max);
+            if (selector < 2 / 3) {
+              expect(selectedRange).toBe(0); // arbitrary is supposed to prefer the first entry
             }
           },
         ),
       ));
+
+    it('should compute the legacy ranges only once', () => {
+      // Arrange
+      const { instance: mrng, nextInt, nextBigInt } = fakeRandom();
+      nextInt.mockReturnValue(0); // selector of mode leading to bias
+      nextBigInt.mockReturnValue(0n);
+      const biasNumericRange = vi.spyOn(BiasNumericRangeMock, 'biasNumericRange');
+
+      // Act
+      const arb = new BigIntArbitrary(-10n, 100n, true);
+      arb.generate(mrng, 2);
+      arb.generate(mrng, 3);
+
+      // Assert
+      expect(biasNumericRange).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('canShrinkWithoutContext', () => {
@@ -205,10 +383,10 @@ describe('BigIntArbitrary', () => {
 });
 
 describe('BigIntArbitrary (integration)', () => {
-  type Extra = { min: bigint; max: bigint };
+  type Extra = { min: bigint; max: bigint; legacyBias: boolean };
   const extraParameters: fc.Arbitrary<Extra> = fc
-    .tuple(fc.bigInt(), fc.bigInt())
-    .map(([a, b]) => (a < b ? { min: a, max: b } : { min: b, max: a }));
+    .tuple(fc.bigInt(), fc.bigInt(), fc.boolean())
+    .map(([a, b, legacyBias]) => (a < b ? { min: a, max: b, legacyBias } : { min: b, max: a, legacyBias }));
 
   const isCorrect = (value: bigint, extra: Extra) =>
     typeof value === 'bigint' && extra.min <= value && value <= extra.max;
@@ -219,7 +397,7 @@ describe('BigIntArbitrary (integration)', () => {
     return absV1 < absV2;
   };
 
-  const bigIntBuilder = (extra: Extra) => new BigIntArbitrary(extra.min, extra.max);
+  const bigIntBuilder = (extra: Extra) => new BigIntArbitrary(extra.min, extra.max, extra.legacyBias);
 
   it('should produce the same values given the same seed', async () => {
     await assertProduceSameValueGivenSameSeed(bigIntBuilder, { extraParameters });

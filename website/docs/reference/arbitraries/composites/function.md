@@ -24,29 +24,29 @@ fc.compareBooleanFunc();
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA < hB;
-//     const hA = hash('-29' + stringify(a)) % 17;
-//     const hB = hash('-29' + stringify(b)) % 17;
+//     const hA = hash('-705291755' + stringify(a)) % 854388765;
+//     const hB = hash('-705291755' + stringify(b)) % 854388765;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA < hB;
-//     const hA = hash('524475365' + stringify(a)) % 3037322393;
-//     const hB = hash('524475365' + stringify(b)) % 3037322393;
+//     const hA = hash('-24' + stringify(a)) % 2147483647;
+//     const hB = hash('-24' + stringify(b)) % 2147483647;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA < hB;
-//     const hA = hash('-29' + stringify(a)) % 2516443298;
-//     const hB = hash('-29' + stringify(b)) % 2516443298;
+//     const hA = hash('30' + stringify(a)) % 614;
+//     const hB = hash('30' + stringify(b)) % 614;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA < hB;
-//     const hA = hash('2126217969' + stringify(a)) % 3737752172;
-//     const hB = hash('2126217969' + stringify(b)) % 3737752172;
+//     const hA = hash('-16' + stringify(a)) % 3737752172;
+//     const hB = hash('-16' + stringify(b)) % 3737752172;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
@@ -80,29 +80,29 @@ fc.compareFunc();
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA - hB;
-//     const hA = hash('-1057705109' + stringify(a)) % 2425734305;
-//     const hB = hash('-1057705109' + stringify(b)) % 2425734305;
+//     const hA = hash('0' + stringify(a)) % 1;
+//     const hB = hash('0' + stringify(b)) % 1;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA - hB;
-//     const hA = hash('-13' + stringify(a)) % 20;
-//     const hB = hash('-13' + stringify(b)) % 20;
+//     const hA = hash('-2147483648' + stringify(a)) % 4275512455;
+//     const hB = hash('-2147483648' + stringify(b)) % 4275512455;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA - hB;
-//     const hA = hash('2004846960' + stringify(a)) % 2464093828;
-//     const hB = hash('2004846960' + stringify(b)) % 2464093828;
+//     const hA = hash('2004846960' + stringify(a)) % 4;
+//     const hB = hash('2004846960' + stringify(b)) % 4;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
 //     // With hash and stringify coming from fast-check
 //     const cmp = (hA, hB) => hA - hB;
-//     const hA = hash('1384924905' + stringify(a)) % 2242944706;
-//     const hB = hash('1384924905' + stringify(b)) % 2242944706;
+//     const hA = hash('1384924905' + stringify(a)) % 450;
+//     const hB = hash('1384924905' + stringify(b)) % 450;
 //     return cmp(hA, hB);
 //   }
 // • function(a, b) {
@@ -137,18 +137,18 @@ fc.func(fc.nat());
 // Examples of generated values:
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
-//     const outs = [18];
-//     return outs[hash('-2147483647' + stringify(args)) % outs.length];
+//     const outs = [29];
+//     return outs[hash('-36' + stringify(args)) % outs.length];
 //   }
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
-//     const outs = [1044253015,881466391,1911917064,3,2147483643,11,1097098198];
-//     return outs[hash('-2147483643' + stringify(args)) % outs.length];
+//     const outs = [1044253015,0,1410895483,731828536,2096814521,210056384,1695255238];
+//     return outs[hash('-943699108' + stringify(args)) % outs.length];
 //   }
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
-//     const outs = [1644861079,2004697269];
-//     return outs[hash('-31' + stringify(args)) % outs.length];
+//     const outs = [25,2147483643];
+//     return outs[hash('-4' + stringify(args)) % outs.length];
 //   }
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
@@ -158,7 +158,7 @@ fc.func(fc.nat());
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
 //     const outs = [624842423,32338439,1321248893,980127887,850807339,1583851385,1093421004,1758229721,464930963];
-//     return outs[hash('-2147483642' + stringify(args)) % outs.length];
+//     return outs[hash('1120720155' + stringify(args)) % outs.length];
 //   }
 // • …
 ```

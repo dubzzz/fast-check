@@ -28,8 +28,8 @@ Generate any possible dates in the specified range. Both the lower bound and upp
 ```js
 fc.date();
 // Examples of generated values:
-// • new Date("-102261-04-16T03:19:33.548Z")
-// • new Date("1970-01-01T00:00:00.004Z")
+// • new Date("1970-01-01T00:00:00.014Z")
+// • new Date("1970-01-25T20:31:23.647Z")
 // • new Date("+111995-07-24T19:09:16.732Z")
 // • new Date("-058362-10-19T15:40:37.384Z")
 // • new Date("+208885-10-19T22:12:53.768Z")
@@ -37,38 +37,38 @@ fc.date();
 
 fc.date({ min: new Date('2000-01-01T00:00:00.000Z') });
 // Examples of generated values:
-// • new Date("+199816-07-04T12:57:41.796Z")
-// • new Date("2000-01-01T00:00:00.039Z")
-// • new Date("2000-01-01T00:00:00.047Z")
-// • new Date("2000-01-01T00:00:00.003Z")
-// • new Date("+275760-09-12T23:59:59.982Z")
+// • new Date("2000-01-01T00:00:00.000Z")
+// • new Date("2000-02-15T00:13:27.661Z")
+// • new Date("2000-01-01T00:00:00.034Z")
+// • new Date("2000-01-01T00:00:00.001Z")
+// • new Date("+032156-08-01T12:12:31.771Z")
 // • …
 
 fc.date({ max: new Date('2000-01-01T00:00:00.000Z') });
 // Examples of generated values:
-// • new Date("-201489-02-25T08:12:55.332Z")
-// • new Date("1969-12-31T23:59:59.994Z")
-// • new Date("1970-01-01T00:00:00.006Z")
-// • new Date("1970-01-01T00:00:00.019Z")
-// • new Date("-271821-04-20T00:00:00.033Z")
+// • new Date("1969-12-31T23:58:54.463Z")
+// • new Date("1970-01-01T00:00:00.001Z")
+// • new Date("1970-01-01T00:00:00.048Z")
+// • new Date(NaN)
+// • new Date("-085485-06-28T16:38:43.099Z")
 // • …
 
 fc.date({ min: new Date('2000-01-01T00:00:00.000Z'), max: new Date('2000-12-31T23:59:59.999Z') });
 // Examples of generated values:
-// • new Date("2000-05-15T03:02:40.263Z")
+// • new Date(NaN)
 // • new Date("2000-10-22T03:00:45.936Z")
-// • new Date("2000-02-25T19:00:10.679Z")
-// • new Date("2000-12-31T23:59:59.997Z")
+// • new Date("2000-01-01T00:00:00.028Z")
+// • new Date("2000-01-01T00:00:00.000Z")
 // • new Date("2000-01-04T14:12:03.484Z")
 // • …
 
 fc.date({ noInvalidDate: true });
 // Examples of generated values:
-// • new Date("-043663-07-08T11:17:34.486Z")
+// • new Date("1970-01-25T20:31:23.648Z")
 // • new Date("-169183-12-11T00:28:46.358Z")
-// • new Date("1969-12-31T23:59:59.988Z")
-// • new Date("1969-12-31T23:59:59.984Z")
-// • new Date("-271821-04-20T00:00:00.033Z")
+// • new Date("1970-01-01T00:00:00.009Z")
+// • new Date("1970-01-01T00:00:00.000Z")
+// • new Date("-131818-01-01T16:57:02.006Z")
 // • …
 ```
 

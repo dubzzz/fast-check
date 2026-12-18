@@ -29,19 +29,19 @@ _When using `minLength` and `maxLength` make sure that they are compatible toget
 
 ```js
 fc.base64String();
-// Examples of generated values: "", "J7B8AB/V89==", "3H9Pr5M=", "bv6z", "V/GSu73r"…
+// Examples of generated values: "", "J745AGcW/V==", "3H9Pr5M=", "bv6z", "V/GSu73r"…
 
 fc.base64String({ maxLength: 8 });
 // Note: Any base64 string containing up to 8 (included) characters
-// Examples of generated values: "f3A+nr==", "37/7", "", "wC9q", "BLop9YK="…
+// Examples of generated values: "f3A+nr==", "DC2X", "", "wC9q", "BLop9YK="…
 
 fc.base64String({ minLength: 8 });
 // Note: Any base64 string containing at least 8 (included) characters
-// Examples of generated values: "f3A+nrd9UefIFrD27/==", "7/7+S88//DE/6M9QPAFg", "9refalueODsnam==", "toString", "callerkeyC8="…
+// Examples of generated values: "f3A+nrd9UefIFrD27/==", "C2X/D38C9aJC29BBuAMF", "9refalueODXerA==", "toString", "callerkeydg="…
 
 fc.base64String({ minLength: 4, maxLength: 12 });
 // Note: Any base64 string containing between 4 (included) and 12 (included) characters
-// Examples of generated values: "YQ7D/IU8fE+2", "tjhMHtq9", "property", "9lm8Vx7bBF==", "roto"…
+// Examples of generated values: "YQ7D/IU8fE+2", "tjhMHtq9", "property", "CD9+8VxChE==", "roto"…
 ```
 
 Resources: [API reference](/docs/api/functions/base64String).  
@@ -73,7 +73,7 @@ fc.json();
 // • "[\"oU6LT>'\",{\"Z#YU\":true,\"Pc#B\":null,\">*49wq&B1\":null,\"n=\":\"CZTPpisxH\",\"u`)})\":\"_a-\",\"\":null,\"dY~Dn>k\":true,\"=nC#&uS5l%\":\"0\\\"j-o,JV\"},[[],\"EfS;\\\"k'\",false]]"
 // • "\"al[->g\""
 // • "null"
-// • "-5e-323"
+// • "-1e-323"
 // • "[null,-1.5485504457576672e+192,null,{},-1.417727947024272e-287,null,null,null]"
 // • …
 
@@ -90,14 +90,14 @@ fc.json({ maxDepth: 0 });
 // Examples of generated values: "null", "\"T\"", "-1.6050118268310372e-215", "true", "\"Ep\""…
 
 fc.json({ maxDepth: 1 });
-// Examples of generated values: "{\"V~<\\\"#}\":\"apply\"}", "{\"DZ&2@~yE\":4.016561322014934e-232}", "null", "true", "{}"…
+// Examples of generated values: "{\" $4q>w\":5e-323}", "{\"DZ$2@&xd\":-1.0711448917205659e+82}", "null", "true", "{}"…
 
 fc.json({ depthSize: 'medium' });
 // Examples of generated values:
-// • "4.4e-323"
+// • "1.9779698734987123e-82"
 // • "[\"v!56\",true,{},true,1.294267936970972e+59,{},3.120825108816049e-235]"
-// • "5e-323"
-// • "{\"valueOf\":{\"Cu2[ '}\":null,\"u\":null,\" \":-3.513352379596904e-60,\"\":false,\"&* ~o\":[],\"^6Y\":false,\"dc{T\":false,\"{b*Ow\":[]},\"+yN`HsBaY\":[],\".f[*vo\":[[],[],{}]}"
+// • "-2.0946368227800737e+288"
+// • "{\"valueOf\":{\"26\":-8e-323,\"Cu2[ '}\":null,\"u\":null,\"\\\"\":true,\"\":{},\"key\":1.8190382473564118e-31,\"M*4 \":[],\"o}=c8\":{}},\"$CJF\":{},\"w:tHi+yN`\":{}}"
 // • "{\"5\":[null,[],1.6520984130948745e+39,false,3.565749886076134e+238],\"L|hZ\":{},\"~(\":{},\"4jKldvae;X\":\"(bvLV5Q\",\"\":1.267307532296178e-55}"
 // • …
 ```
@@ -133,7 +133,7 @@ As `JSON.parse` preserves `-0`, `jsonValue` can also have `-0` as a value.
 fc.jsonValue();
 // Examples of generated values:
 // • true
-// • {"a":false,"&{v%":true,"O}u&;O":"ef","^69fY8G[M":false,"^%":null,"iC":-2.11992523062418e-82,"F%]8l0g6|":null}
+// • {"a":false,"$#~l":"uTV","u&;O:n":"p","[":-1.1108398848479809e+181,"y":-1.7976931348623151e+308,"iC":-2.11992523062418e-82,"F%]8l0g6|":null}
 // • [{},{".`1Y":null,"":"c>u(_5","z":"E\\~zB^B","HZM9R<-RA":true,"FI88='":null,"$":"x`","r4":-207.48134248014782,">6)\\<\"ZNM":"92PP;Icocb","`Cv":false}]
 // • false
 // • [null,true,true,"`l+$I","kSros",null]
@@ -143,7 +143,7 @@ fc.jsonValue({ stringUnit: 'binary' });
 // Examples of generated values:
 // • {"󐋚򲮃󺮞􍶈󂾓񅙎򼝄󒂁񌸩򌻜":null,"":[]}
 // • {"󠣈𲃭":null,"􏼺񢍃󤋐󩝌󛹅򾶤𷢱򖸮𽶑":"󛔃𤻧񞅖󽚪딿񬿎󇃡򸻛򠻔󭟧","񩪙󻇓":-1.7747824624786926e-217,"򽜶󏗶񁎠𞨪":null,"񴂍𑛡􋻧𶸊񗱺󚨝򄓐󠟋󷜬":false}
-// • {"򥠷":null,"򄗶򬴜񽪼":[],"򵧆󊶬󱚜񺆞򧄲򝞍󏡥𗊷򄷥":1.8966585788571038e+304,"defi":"\u0005񗷤񪅮򳛟𴷠󉥚\u0001񝚃\r\n","񰥭􌋦򾽡𔯛򒿩󝢡𬥘捯򇽩":false,"":"󖧯󸊞񨛎𞙖󎥘𺁆󧙜񉹊𯾯","\f􏿻":true,"񂏀":[]}
+// • {"򥠷":null,"򄗶򬴜񽪼":[],"򵧆󊶬󱚜񺆞򧄲򝞍󏡥𗊷򄷥":1.8966585788571038e+304,"defi":"򀪍􏿱􏿽𭎽\u0003󡕻񇒨\u0001\u0006񐯁","􅨲":-7.536000357024094e+79,"򒿩󝢡𬥘捯򇽩󣠀񮒠":"󖧯w","蒢�c":null,"񂏀":[]}
 // • {"򱶇򯥧󣆠󀂼򀗀𺃳𱓤󑬂":{}}
 // • [true,{"𡺉":-26234181.826592408,"ㅙ󾭽󮩪񟪛󮟁距񅉛􆡈񇈨򿦅":null,"񚜼𫓲璝򗪭򢘡𰋮𖤸":1.48811436300331e-132,"􅥽󴹴񟗧񦚩":"󤏕񧀶","":1.2189214074886491e+290,"󵩒񸾸򞤳򥭨󻻶򱁟󐷂":null,"򟂒":null,"󬧒򹥟󩙏򎎏񟤨󨏟񚢗񌝨񎸦":7.170172673247772e-132},{"򼨈񵄗򇟀𙘗񍆐򶫪򈈉󴙮񍈶":null}]
 // • …
@@ -153,7 +153,7 @@ fc.jsonValue({ maxDepth: 0 });
 
 fc.jsonValue({ maxDepth: 1 });
 // Examples of generated values:
-// • 1.1084525170506737e-156
+// • -1.7976931348623133e+308
 // • [null,"co",null]
 // • [null,null]
 // • [null,"_",-4.808983581881553e-305,1.3122779113832298e-87,"<tiQ8",null]
@@ -180,15 +180,15 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.22%
+// • 1 to 4 items....50.29%
 // • 5 to 9 items....29.73%
-// • 10 to 49 items..20.05%
+// • 10 to 49 items..19.98%
 // For size = "medium":
 // • 1 to 4 items......34.32%
 // • 50 to 99 items....34.32%
-// • 10 to 49 items....24.96%
-// • 100 to 499 items...6.23%
-// • 500 to 999 items...0.09%
+// • 10 to 49 items....25.06%
+// • 100 to 499 items...6.09%
+// • 500 to 999 items...0.12%
 // • …
 
 fc.logStatistics(
@@ -211,15 +211,15 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.62%
-// • 5 to 9 items....32.81%
+// • 1 to 4 items....50.60%
+// • 5 to 9 items....32.83%
 // • 10 to 49 items..16.57%
 // For size = "medium":
-// • 1 to 4 items......35.43%
-// • 50 to 99 items....32.97%
-// • 10 to 49 items....25.32%
-// • 100 to 499 items...4.94%
-// • 5 to 9 items.......1.34%
+// • 1 to 4 items......35.37%
+// • 50 to 99 items....33.01%
+// • 10 to 49 items....25.39%
+// • 100 to 499 items...4.91%
+// • 5 to 9 items.......1.32%
 ```
 
 Resources: [API reference](/docs/api/functions/jsonValue).  
