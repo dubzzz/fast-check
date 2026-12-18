@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { stringMatching } from './stringMatching.js';
+import { sample } from '../check/runner/Sampler.js';
 
 import {
   assertProduceCorrectValues,
@@ -73,6 +74,14 @@ describe('stringMatching (integration)', () => {
 
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
+  });
+
+  it('should expand \\q{...} when the flags read by the tokenizer hold v', async () => {
+    // Native regexes keep flags and unicodeSets in sync: only an overridden flags can tell them apart
+    const regex = new RegExp('^[\\q{abc}]$');
+    Object.defineProperty(regex, 'flags', { value: 'v' });
+    const values = await sample(stringMatching(regex), { seed: 0, numRuns: 10 });
+    expect(values).toEqual(Array.from({ length: 10 }, () => 'abc'));
   });
 });
 

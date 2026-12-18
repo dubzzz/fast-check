@@ -265,7 +265,7 @@ export function stringMatching(
     unicode: regex.unicode || regex.unicodeSets,
   };
   const tokens = tokenizeRegex(regex);
-  let regexRootToken = addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens);
+  let regexRootToken = addMissingDotStar(regex.flags.includes('v') ? expandClassStringDisjunctions(tokens) : tokens);
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
   }
