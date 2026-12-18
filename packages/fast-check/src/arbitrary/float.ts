@@ -7,6 +7,7 @@ import {
   refineConstraintsForFloatOnly,
 } from './_internals/helpers/FloatOnlyHelpers.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
+import { floatFormat, FloatingPointModeArbitrary } from './_internals/helpers/FloatingPointModes.js';
 
 /**
  * Constraints to be applied on {@link float}
@@ -82,24 +83,23 @@ function numberIsNotInteger(value: number): boolean {
   return !Number.isInteger(value);
 }
 
-function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): Arbitrary<number> {
-  const {
-    noDefaultInfinity = false,
-    noNaN = false,
-    minExcluded = false,
-    maxExcluded = false,
-    min = noDefaultInfinity ? -MAX_VALUE_32 : Number.NEGATIVE_INFINITY,
-    max = noDefaultInfinity ? MAX_VALUE_32 : Number.POSITIVE_INFINITY,
-  } = constraints;
-  const minIndexRaw = safeFloatToIndex(min, 'min');
-  const minIndex = minExcluded ? minIndexRaw + 1 : minIndexRaw;
-  const maxIndexRaw = safeFloatToIndex(max, 'max');
-  const maxIndex = maxExcluded ? maxIndexRaw - 1 : maxIndexRaw;
-  if (minIndex > maxIndex) {
-    // Comparing min and max might be problematic in case min=+0 and max=-0
-    // For that reason, we prefer to compare computed index to be safer
-    throw new Error('fc.float constraints.min must be smaller or equal to constraints.max');
-  }
+function identity(value: number): number {
+  return value;
+}
+
+function floatOnlyIndexToFloat(index: number): number {
+  return floatOnlyMapper(indexToFloat(index));
+}
+
+function floatAt(index: number, offset: number): number {
+  return indexToFloat(index + offset);
+}
+
+function floatOnlyAt(index: number, offset: number): number {
+  return floatOnlyIndexToFloat(index + offset);
+}
+
+function indexedFloat(minIndex: number, maxIndex: number, noNaN: boolean): Arbitrary<number> {
   if (noNaN) {
     return integer({ min: minIndex, max: maxIndex }).map(indexToFloat, unmapperFloatToIndex);
   }
@@ -124,6 +124,51 @@ function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): A
 }
 
 /**
+ * Arbitrary of indexes mapped to the values of the requesting arbitrary
+ * @param arb - Arbitrary of floats requesting it
+ */
+function indexedFloatValues(arb: FloatingPointModeArbitrary<number>): Arbitrary<number> {
+  const indexedArb = indexedFloat(arb.minIndex, arb.maxIndex, !arb.withNaN);
+  // When integers are not allowed, constraints have been refined so that:
+  // the values next to the bounds stand for the infinities and integer values get filtered out later
+  return arb.noInteger ? indexedArb.map(floatOnlyMapper, floatOnlyUnmapper) : indexedArb;
+}
+
+function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>, noInteger: boolean): Arbitrary<number> {
+  const {
+    noDefaultInfinity = false,
+    noNaN = false,
+    minExcluded = false,
+    maxExcluded = false,
+    min = noDefaultInfinity ? -MAX_VALUE_32 : Number.NEGATIVE_INFINITY,
+    max = noDefaultInfinity ? MAX_VALUE_32 : Number.POSITIVE_INFINITY,
+  } = constraints;
+  const minIndexRaw = safeFloatToIndex(min, 'min');
+  const minIndex = minExcluded ? minIndexRaw + 1 : minIndexRaw;
+  const maxIndexRaw = safeFloatToIndex(max, 'max');
+  const maxIndex = maxExcluded ? maxIndexRaw - 1 : maxIndexRaw;
+  if (minIndex > maxIndex) {
+    // Comparing min and max might be problematic in case min=+0 and max=-0
+    // For that reason, we prefer to compare computed index to be safer
+    throw new Error('fc.float constraints.min must be smaller or equal to constraints.max');
+  }
+  // Bounds are only converted back from their indexes when excluded (min and max are the bounds otherwise)
+  const toFloat = noInteger ? floatOnlyIndexToFloat : indexToFloat;
+  const toValue = noInteger ? floatOnlyMapper : identity;
+  return new FloatingPointModeArbitrary(
+    indexedFloatValues,
+    floatFormat,
+    minExcluded ? toFloat(minIndex) : toValue(min),
+    maxExcluded ? toFloat(maxIndex) : toValue(max),
+    !noNaN,
+    noInteger,
+    minIndex,
+    maxIndex,
+    noInteger ? floatOnlyAt : floatAt,
+  );
+}
+
+/**
  * For 32-bit floating point numbers:
  * - sign: 1 bit
  * - significand: 23 bits
@@ -138,9 +183,7 @@ function anyFloat(constraints: Readonly<Omit<FloatConstraints, 'noInteger'>>): A
  */
 export function float(constraints: Readonly<FloatConstraints> = {}): Arbitrary<number> {
   if (!constraints.noInteger) {
-    return anyFloat(constraints);
+    return anyFloat(constraints, false);
   }
-  return anyFloat(refineConstraintsForFloatOnly(constraints))
-    .map(floatOnlyMapper, floatOnlyUnmapper)
-    .filter(numberIsNotInteger);
+  return anyFloat(refineConstraintsForFloatOnly(constraints), true).filter(numberIsNotInteger);
 }

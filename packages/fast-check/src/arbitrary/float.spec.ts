@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
+import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 
 import type { FloatConstraints } from './float.js';
 import { float } from './float.js';
@@ -205,8 +206,8 @@ describe('float', () => {
           const integer = spyInteger();
 
           // Act
-          float({ ...ct, noNaN: true });
-          float(ct);
+          withUnderlyingArbitrary(float({ ...ct, noNaN: true }));
+          withUnderlyingArbitrary(float(ct));
 
           // Assert
           expect(integer).toHaveBeenCalledTimes(2);
@@ -237,8 +238,8 @@ describe('float', () => {
             const arbitraryGenerated = { value: Number.NaN };
             const integer = spyIntegerWithValue(() => arbitraryGenerated.value);
             // Call float next to find out the value required for NaN
-            float({ ...ct, noNaN: true });
-            const arb = float(ct);
+            withUnderlyingArbitrary(float({ ...ct, noNaN: true }));
+            const arb = withUnderlyingArbitrary(float(ct));
             // Extract NaN "index"
             const { min: minNonNaN } = integer.mock.calls[0][0]!;
             const { min: minNaN, max: maxNaN } = integer.mock.calls[1][0]!;
@@ -272,7 +273,7 @@ describe('float', () => {
             const expectedMaxIndex = ct.maxExcluded ? maxIndex - 1 : maxIndex;
 
             // Act
-            float(ct);
+            withUnderlyingArbitrary(float(ct));
 
             // Assert
             expect(integer).toHaveBeenCalledTimes(1);
@@ -361,4 +362,13 @@ function spyIntegerWithValue(value: () => number) {
   const integer = vi.spyOn(IntegerMock, 'integer');
   integer.mockReturnValue(instance);
   return integer;
+}
+
+/**
+ * The arbitrary of indexes backing the arbitrary is only built when first needed (biased values do not need it):
+ * force its creation
+ */
+function withUnderlyingArbitrary<T>(arb: Arbitrary<T>): Arbitrary<T> {
+  arb.canShrinkWithoutContext(0);
+  return arb;
 }

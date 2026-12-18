@@ -73,7 +73,7 @@ fc.json();
 // • "[\"oU6LT>'\",{\"Z#YU\":true,\"Pc#B\":null,\">*49wq&B1\":null,\"n=\":\"CZTPpisxH\",\"u`)})\":\"_a-\",\"\":null,\"dY~Dn>k\":true,\"=nC#&uS5l%\":\"0\\\"j-o,JV\"},[[],\"EfS;\\\"k'\",false]]"
 // • "\"al[->g\""
 // • "null"
-// • "-5e-323"
+// • "0"
 // • "[null,-1.5485504457576672e+192,null,{},-1.417727947024272e-287,null,null,null]"
 // • …
 
@@ -94,10 +94,10 @@ fc.json({ maxDepth: 1 });
 
 fc.json({ depthSize: 'medium' });
 // Examples of generated values:
-// • "4.4e-323"
+// • "1.9779698734987123e-82"
 // • "[\"v!56\",true,{},true,1.294267936970972e+59,{},3.120825108816049e-235]"
-// • "5e-323"
-// • "{\"valueOf\":{\"Cu2[ '}\":null,\"u\":null,\" \":-3.513352379596904e-60,\"\":false,\"&* ~o\":[],\"^6Y\":false,\"dc{T\":false,\"{b*Ow\":[]},\"+yN`HsBaY\":[],\".f[*vo\":[[],[],{}]}"
+// • "-2.0946368227800737e+288"
+// • "{\"valueOf\":{\"Cu2[ '}\":null,\"u\":null,\" \":1.7976931348623157e+308,\"+@\":null,\"eS\":6.115825532585935e-263,\"\\\"y^6Y\":false,\"dc{T\":false,\"{b*Ow\":[]},\"+yN`HsBaY\":[],\".f[*vo\":[[],[],{}]}"
 // • "{\"5\":[null,[],1.6520984130948745e+39,false,3.565749886076134e+238],\"L|hZ\":{},\"~(\":{},\"4jKldvae;X\":\"(bvLV5Q\",\"\":1.267307532296178e-55}"
 // • …
 ```
@@ -152,13 +152,7 @@ fc.jsonValue({ maxDepth: 0 });
 // Examples of generated values: true, null, false, "prototype", "L4)5M"…
 
 fc.jsonValue({ maxDepth: 1 });
-// Examples of generated values:
-// • 1.1084525170506737e-156
-// • [null,"co",null]
-// • [null,null]
-// • [null,"_",-4.808983581881553e-305,1.3122779113832298e-87,"<tiQ8",null]
-// • true
-// • …
+// Examples of generated values: -73.2, [null,"co",null], [null,null], [null,"_",-4.808983581881553e-305,1.3122779113832298e-87,"<tiQ8",null], true…
 
 fc.logStatistics(
   await fc.statistics(fc.jsonValue(), (v) => {
@@ -181,14 +175,14 @@ fc.logStatistics(
 // • 1 to 4 items..100.00%
 // For size = "small":
 // • 1 to 4 items....50.22%
-// • 5 to 9 items....29.73%
-// • 10 to 49 items..20.05%
+// • 5 to 9 items....29.76%
+// • 10 to 49 items..20.02%
 // For size = "medium":
-// • 1 to 4 items......34.32%
-// • 50 to 99 items....34.32%
-// • 10 to 49 items....24.96%
-// • 100 to 499 items...6.23%
-// • 500 to 999 items...0.09%
+// • 50 to 99 items....34.37%
+// • 1 to 4 items......34.33%
+// • 10 to 49 items....24.97%
+// • 100 to 499 items...6.18%
+// • 500 to 999 items...0.08%
 // • …
 
 fc.logStatistics(
@@ -211,14 +205,14 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.62%
-// • 5 to 9 items....32.81%
+// • 1 to 4 items....50.63%
+// • 5 to 9 items....32.80%
 // • 10 to 49 items..16.57%
 // For size = "medium":
-// • 1 to 4 items......35.43%
-// • 50 to 99 items....32.97%
-// • 10 to 49 items....25.32%
-// • 100 to 499 items...4.94%
+// • 1 to 4 items......35.42%
+// • 50 to 99 items....33.01%
+// • 10 to 49 items....25.34%
+// • 100 to 499 items...4.89%
 // • 5 to 9 items.......1.34%
 ```
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
+import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 
 import type { DoubleConstraints } from './double.js';
 import { double } from './double.js';
@@ -183,8 +184,8 @@ describe('double', () => {
           const bigInt = spyBigInt();
 
           // Act
-          double({ ...ct, noNaN: true });
-          double(ct);
+          withUnderlyingArbitrary(double({ ...ct, noNaN: true }));
+          withUnderlyingArbitrary(double(ct));
 
           // Assert
           expect(bigInt).toHaveBeenCalledTimes(2);
@@ -232,8 +233,8 @@ describe('double', () => {
             };
             const bigInt = spyBigIntWithValue(() => arbitraryGenerated.value());
             // Call float next to find out the value required for NaN
-            double({ ...ct, noNaN: true });
-            const arb = double(ct);
+            withUnderlyingArbitrary(double({ ...ct, noNaN: true }));
+            const arb = withUnderlyingArbitrary(double(ct));
             // Extract NaN "index"
             if (bigInt.mock.calls[0].length !== 1) {
               expect.fail(`Expected bigInt to be called with one constraints object; got ${bigInt.mock.calls[0]}`);
@@ -274,7 +275,7 @@ describe('double', () => {
             const expectedMaxIndex = ct.maxExcluded ? maxIndex - 1n : maxIndex;
 
             // Act
-            double(ct);
+            withUnderlyingArbitrary(double(ct));
 
             // Assert
             expect(bigInt).toHaveBeenCalledTimes(1);
@@ -395,4 +396,13 @@ function spyBigIntWithValue(value: () => bigint) {
   const bigInt = vi.spyOn(BigIntMock, 'bigInt');
   bigInt.mockReturnValue(instance);
   return bigInt;
+}
+
+/**
+ * The arbitrary of indexes backing the arbitrary is only built when first needed (biased values do not need it):
+ * force its creation
+ */
+function withUnderlyingArbitrary<T>(arb: Arbitrary<T>): Arbitrary<T> {
+  arb.canShrinkWithoutContext(0);
+  return arb;
 }

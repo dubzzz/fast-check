@@ -7,6 +7,7 @@ import {
 } from './_internals/helpers/DoubleOnlyHelpers.js';
 import { bigInt } from './bigInt.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
+import { doubleFormat, FloatingPointModeArbitrary } from './_internals/helpers/FloatingPointModes.js';
 
 /**
  * Constraints to be applied on {@link double}
@@ -79,25 +80,23 @@ function numberIsNotInteger(value: number): boolean {
   return !Number.isInteger(value);
 }
 
-function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>): Arbitrary<number> {
-  const {
-    noDefaultInfinity = false,
-    noNaN = false,
-    minExcluded = false,
-    maxExcluded = false,
-    min = noDefaultInfinity ? -Number.MAX_VALUE : Number.NEGATIVE_INFINITY,
-    max = noDefaultInfinity ? Number.MAX_VALUE : Number.POSITIVE_INFINITY,
-  } = constraints;
-  const minIndexRaw = safeDoubleToIndex(min, 'min');
-  const minIndex = minExcluded ? minIndexRaw + 1n : minIndexRaw;
-  const maxIndexRaw = safeDoubleToIndex(max, 'max');
-  const maxIndex = maxExcluded ? maxIndexRaw - 1n : maxIndexRaw;
-  if (maxIndex < minIndex) {
-    // In other words: minIndex > maxIndex
-    // Comparing min and max might be problematic in case min=+0 and max=-0
-    // For that reason, we prefer to compare computed index to be safer
-    throw new Error('fc.double constraints.min must be smaller or equal to constraints.max');
-  }
+function identity(value: number): number {
+  return value;
+}
+
+function doubleOnlyIndexToDouble(index: bigint): number {
+  return doubleOnlyMapper(indexToDouble(index));
+}
+
+function doubleAt(index: bigint, offset: number): number {
+  return indexToDouble(index + BigInt(offset));
+}
+
+function doubleOnlyAt(index: bigint, offset: number): number {
+  return doubleOnlyIndexToDouble(index + BigInt(offset));
+}
+
+function indexedDouble(minIndex: bigint, maxIndex: bigint, noNaN: boolean): Arbitrary<number> {
   if (noNaN) {
     return bigInt({ min: minIndex, max: maxIndex }).map(indexToDouble, unmapperDoubleToIndex);
   }
@@ -123,6 +122,52 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
 }
 
 /**
+ * Arbitrary of indexes mapped to the values of the requesting arbitrary
+ * @param arb - Arbitrary of doubles requesting it
+ */
+function indexedDoubleValues(arb: FloatingPointModeArbitrary<bigint>): Arbitrary<number> {
+  const indexedArb = indexedDouble(arb.minIndex, arb.maxIndex, !arb.withNaN);
+  // When integers are not allowed, constraints have been refined so that:
+  // the values next to the bounds stand for the infinities and integer values get filtered out later
+  return arb.noInteger ? indexedArb.map(doubleOnlyMapper, doubleOnlyUnmapper) : indexedArb;
+}
+
+function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>, noInteger: boolean): Arbitrary<number> {
+  const {
+    noDefaultInfinity = false,
+    noNaN = false,
+    minExcluded = false,
+    maxExcluded = false,
+    min = noDefaultInfinity ? -Number.MAX_VALUE : Number.NEGATIVE_INFINITY,
+    max = noDefaultInfinity ? Number.MAX_VALUE : Number.POSITIVE_INFINITY,
+  } = constraints;
+  const minIndexRaw = safeDoubleToIndex(min, 'min');
+  const minIndex = minExcluded ? minIndexRaw + 1n : minIndexRaw;
+  const maxIndexRaw = safeDoubleToIndex(max, 'max');
+  const maxIndex = maxExcluded ? maxIndexRaw - 1n : maxIndexRaw;
+  if (maxIndex < minIndex) {
+    // In other words: minIndex > maxIndex
+    // Comparing min and max might be problematic in case min=+0 and max=-0
+    // For that reason, we prefer to compare computed index to be safer
+    throw new Error('fc.double constraints.min must be smaller or equal to constraints.max');
+  }
+  // Bounds are only converted back from their indexes when excluded (min and max are the bounds otherwise)
+  const toDouble = noInteger ? doubleOnlyIndexToDouble : indexToDouble;
+  const toValue = noInteger ? doubleOnlyMapper : identity;
+  return new FloatingPointModeArbitrary(
+    indexedDoubleValues,
+    doubleFormat,
+    minExcluded ? toDouble(minIndex) : toValue(min),
+    maxExcluded ? toDouble(maxIndex) : toValue(max),
+    !noNaN,
+    noInteger,
+    minIndex,
+    maxIndex,
+    noInteger ? doubleOnlyAt : doubleAt,
+  );
+}
+
+/**
  * For 64-bit floating point numbers:
  * - sign: 1 bit
  * - significand: 52 bits
@@ -134,9 +179,7 @@ function anyDouble(constraints: Readonly<Omit<DoubleConstraints, 'noInteger'>>):
  */
 export function double(constraints: Readonly<DoubleConstraints> = {}): Arbitrary<number> {
   if (!constraints.noInteger) {
-    return anyDouble(constraints);
+    return anyDouble(constraints, false);
   }
-  return anyDouble(refineConstraintsForDoubleOnly(constraints))
-    .map(doubleOnlyMapper, doubleOnlyUnmapper)
-    .filter(numberIsNotInteger);
+  return anyDouble(refineConstraintsForDoubleOnly(constraints), true).filter(numberIsNotInteger);
 }

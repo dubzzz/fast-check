@@ -6,6 +6,7 @@ import {
   timeToDateUnmapper,
   timeToDateUnmapperWithNaN,
 } from './_internals/mappers/TimeToDate.js';
+import { DateModeArbitrary } from './_internals/helpers/DateModes.js';
 
 /**
  * Constraints to be applied on {@link date}
@@ -33,6 +34,21 @@ export interface DateConstraints {
 }
 
 /**
+ * Arbitrary of timestamps mapped to dates, NaN standing for the invalid date (when accepted)
+ * @param arb - Arbitrary of dates requesting it
+ */
+function timestampsToDates(arb: DateModeArbitrary): Arbitrary<Date> {
+  if (!arb.withInvalidDate) {
+    return integer({ min: arb.min, max: arb.max }).map(timeToDateMapper, timeToDateUnmapper);
+  }
+  const valueForNaN = arb.max + 1;
+  return integer({ min: arb.min, max: arb.max + 1 }).map(
+    timeToDateMapperWithNaN(valueForNaN),
+    timeToDateUnmapperWithNaN(valueForNaN),
+  );
+}
+
+/**
  * For date between constraints.min or new Date(-8640000000000000) (included) and constraints.max or new Date(8640000000000000) (included)
  *
  * @param constraints - Constraints to apply when building instances
@@ -47,12 +63,5 @@ export function date(constraints: Readonly<DateConstraints> = {}): Arbitrary<Dat
   if (Number.isNaN(intMin)) throw new Error('fc.date min must be valid instance of Date');
   if (Number.isNaN(intMax)) throw new Error('fc.date max must be valid instance of Date');
   if (intMin > intMax) throw new Error('fc.date max must be greater or equal to min');
-  if (noInvalidDate) {
-    return integer({ min: intMin, max: intMax }).map(timeToDateMapper, timeToDateUnmapper);
-  }
-  const valueForNaN = intMax + 1;
-  return integer({ min: intMin, max: intMax + 1 }).map(
-    timeToDateMapperWithNaN(valueForNaN),
-    timeToDateUnmapperWithNaN(valueForNaN),
-  );
+  return new DateModeArbitrary(timestampsToDates, intMin, intMax, !noInvalidDate);
 }

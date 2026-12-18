@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
+import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { date } from './date.js';
+import { Value } from '../check/arbitrary/definition/Value.js';
 import { fakeArbitrary } from './__test-helpers__/ArbitraryHelpers.js';
+import { fakeRandom } from './__test-helpers__/RandomHelpers.js';
 import {
   assertProduceValuesShrinkableWithoutContext,
   assertShrinkProducesSameValueWithoutInitialContext,
@@ -21,16 +24,22 @@ describe('date', () => {
       fc.property(constraintsArb(), (constraints) => {
         // Arrange
         const { instance, map } = fakeArbitrary<number>();
-        const { instance: mappedInstance } = fakeArbitrary<Date>();
+        const { instance: mappedInstance, generate: mappedGenerate } = fakeArbitrary<Date>();
+        const mappedValue = new Value(new Date(0), undefined);
+        mappedGenerate.mockReturnValue(mappedValue);
         const integer = vi.spyOn(IntegerMock, 'integer');
         integer.mockReturnValue(instance);
         map.mockReturnValue(mappedInstance);
+        const { instance: mrng } = fakeRandom();
 
         // Act
         const arb = date(constraints);
+        const generated = arb.generate(mrng, undefined);
 
         // Assert
-        expect(arb).toBe(mappedInstance);
+        // Without bias, values come straight from the mapped integer (biased values may be produced by dedicated modes)
+        expect(generated).toBe(mappedValue);
+        expect(mappedGenerate).toHaveBeenCalledWith(mrng, undefined);
         expect(integer).toHaveBeenCalledTimes(1);
         expect(map).toHaveBeenCalledTimes(1);
         expect(map).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
@@ -48,7 +57,7 @@ describe('date', () => {
         map.mockReturnValue(mappedInstance);
 
         // Act
-        date(constraints);
+        withUnderlyingArbitrary(date(constraints));
         const { min: rangeMin } = integer.mock.calls[0][0]!;
         const [mapper] = map.mock.calls[0];
         const minDate = mapper(rangeMin!) as Date;
@@ -79,7 +88,7 @@ describe('date', () => {
         map.mockReturnValue(mappedInstance);
 
         // Act
-        date(constraints);
+        withUnderlyingArbitrary(date(constraints));
         const { max: rangeMax } = integer.mock.calls[0][0]!;
         const [mapper] = map.mock.calls[0];
         const maxDate = mapper(withInvalidDates ? rangeMax! - 1 : rangeMax!) as Date;
@@ -109,7 +118,7 @@ describe('date', () => {
         map.mockReturnValue(mappedInstance);
 
         // Act
-        date(constraints);
+        withUnderlyingArbitrary(date(constraints));
         const { min: rangeMin, max: rangeMax } = integer.mock.calls[0][0]!;
         const [mapper] = map.mock.calls[0];
         const d = mapper(rangeMin! + (mod % (rangeMax! - rangeMin! + 1))) as Date;
@@ -242,4 +251,13 @@ function invalidMaxConstraintsArb() {
   return fc
     .tuple(fc.option(fc.date(), { freq: 100, nil: undefined }), fc.option(fc.boolean(), { nil: undefined }))
     .map(([min, noInvalidDate]) => ({ min, max: new Date(Number.NaN), noInvalidDate }));
+}
+
+/**
+ * The arbitrary of timestamps backing the arbitrary is only built when first needed (biased values do not need it):
+ * force its creation
+ */
+function withUnderlyingArbitrary<T>(arb: Arbitrary<T>): Arbitrary<T> {
+  arb.canShrinkWithoutContext(new Date(0));
+  return arb;
 }
