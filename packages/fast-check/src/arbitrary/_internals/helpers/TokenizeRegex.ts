@@ -90,7 +90,7 @@ type AssertionRegexToken =
     };
 type BackreferenceRegexToken = {
   type: 'Backreference';
-  ref: number | string; // number of the group for \1, name of the group for \k<name>
+  ref: number | string;
 };
 type StringAlternativeRegexToken = {
   type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
