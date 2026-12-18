@@ -1,15 +1,7 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { RegexToken } from './TokenizeRegex.js';
 
-function raiseUnsupportedASTNode(astNode: never): Error {
-  return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
-}
-
-/**
- * Replace a class holding string literals \q{...} by its version without them.
- * One-character strings become members of the class, others become alternatives to it:
- * [a-e\q{xy|z}] becomes (?:[a-ez]|xy) and [\q{abc}] becomes (?:abc).
- */
+/** Replace a class holding string literals \q{...} by an equivalent version without them */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
   if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
     return astNode;
@@ -73,10 +65,10 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
       return astNode;
     }
     case 'ClassStringDisjunction':
-      throw new Error(
-        `Wrongly defined AST tree, ClassStringDisjunction nodes are only supposed to be found in classes!`,
-      );
-    default:
-      throw raiseUnsupportedASTNode(astNode);
+      throw new Error('Wrongly defined AST tree, unexpected ClassStringDisjunction node found!');
+    default: {
+      const error: never = astNode;
+      throw new Error(`Unsupported AST node! Got: ${stringify(error)}`);
+    }
   }
 }
