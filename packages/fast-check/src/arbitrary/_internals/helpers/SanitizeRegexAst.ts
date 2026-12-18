@@ -71,16 +71,16 @@ function canOnlyBeEmpty(astNode: RegexToken): boolean {
   }
 }
 
-function holdsLiveAssertion(astNode: RegexToken, onlyUnsupported: boolean): boolean {
+function holdsLiveAssertion(astNode: RegexToken, ignoredKind?: 'start' | 'end'): boolean {
   switch (astNode.type) {
     case 'Assertion':
-      return !onlyUnsupported || (astNode.kind !== 'start' && astNode.kind !== 'end');
+      return astNode.kind !== ignoredKind;
     case 'Quantifier':
-      return astNode.max !== 0 && holdsLiveAssertion(astNode.element, onlyUnsupported);
+      return astNode.max !== 0 && holdsLiveAssertion(astNode.element, ignoredKind);
     case 'Group':
     case 'CapturingGroup':
       return astNode.alternatives.some((alternative) =>
-        alternative.elements.some((element) => holdsLiveAssertion(element, onlyUnsupported)),
+        alternative.elements.some((element) => holdsLiveAssertion(element, ignoredKind)),
       );
     default:
       return false;
@@ -149,11 +149,11 @@ function addMissingDotStarToElements(
   const elements = alternative.elements.map((node, index) => {
     if (index < firstIndex || index > lastIndex) {
       // Without multiline, only '' can be found before ^ or after $
-      // Unsupported assertions are kept for stringMatching to reject them
-      if (multiline || holdsLiveAssertion(node, true)) {
+      // Elements holding other assertions than the boundary's are kept as is, as stringMatching handled them before
+      if (multiline || holdsLiveAssertion(node, index < firstIndex ? 'start' : 'end')) {
         return node;
       }
-      return holdsLiveAssertion(node, false) ? (emptyPart(node) ?? node) : emptyGroup();
+      return holdsLiveAssertion(node) ? (emptyPart(node) ?? node) : emptyGroup();
     }
     return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex, multiline);
   });

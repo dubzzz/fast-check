@@ -30,6 +30,8 @@ describe('addMissingDotStar', () => {
     ${/(?:a|^)^b$/}     | ${/(?:^)^b$/ /* but not what they hold able to consume characters */}
     ${/^b$(?:a|$)/}     | ${/^b$(?:$)/}
     ${/(?:a\b|^)^b$/}   | ${/(?:a\b|^)^b$/ /* kept whole if they hold unsupported assertions */}
+    ${/(?:a|$)^b$/}     | ${/(?:a|$)^b$/ /* or anchors of the other side */}
+    ${/^b$(?:^|a)/}     | ${/^b$(?:^|a)/}
     ${/(?:a\n|$)^b$/m}  | ${/(?:a\n|$)^b$/m /* kept as is in multiline mode */}
     ${/^b$(?:^|\na)/m}  | ${/^b$(?:^|\na)/m}
     ${/(a?)^b$/m}       | ${/(a?)^b$/m}
