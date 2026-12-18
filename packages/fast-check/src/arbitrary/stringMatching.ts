@@ -242,7 +242,8 @@ export function stringMatching(
   regex: RegExp,
   constraints: Readonly<StringMatchingConstraints> = {},
 ): Arbitrary<string> {
-  for (const flag of regex.flags) {
+  const regexFlags = regex.flags;
+  for (const flag of regexFlags) {
     // Supported:
     //   d - generate indices for substring matches
     //   g - all matches, not limited to first match
@@ -260,12 +261,12 @@ export function stringMatching(
   const maxLength = constraints.maxLength;
   const sanitizedConstraints: StringMatchingConstraints = { size: constraints.size, maxLength };
   const flags: RegexFlags = {
-    multiline: regex.multiline,
-    dotAll: regex.dotAll,
-    unicode: regex.unicode || regex.unicodeSets,
+    multiline: regexFlags.includes('m'),
+    dotAll: regexFlags.includes('s'),
+    unicode: regexFlags.includes('u') || regexFlags.includes('v'),
   };
   const tokens = tokenizeRegex(regex);
-  let regexRootToken = addMissingDotStar(regex.flags.includes('v') ? expandClassStringDisjunctions(tokens) : tokens);
+  let regexRootToken = addMissingDotStar(regexFlags.includes('v') ? expandClassStringDisjunctions(tokens) : tokens);
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
   }

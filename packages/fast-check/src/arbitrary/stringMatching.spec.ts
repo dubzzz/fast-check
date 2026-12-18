@@ -83,6 +83,15 @@ describe('stringMatching (integration)', () => {
     const values = await sample(stringMatching(regex), { seed: 0, numRuns: 10 });
     expect(values).toEqual(Array.from({ length: 10 }, () => 'abc'));
   });
+
+  it('should generate characters in unicode mode when the flags read by the tokenizer hold v', async () => {
+    const regex = new RegExp('^[\\q{abc}][^\\0-\\uFFFF]$', 'v');
+    Object.defineProperty(regex, 'unicodeSets', { value: false });
+    const values = await sample(stringMatching(regex), { seed: 0, numRuns: 10 });
+    for (const value of values) {
+      expect(value).toMatch(/^abc[\u{10000}-\u{10ffff}]$/u);
+    }
+  });
 });
 
 // Helpers
