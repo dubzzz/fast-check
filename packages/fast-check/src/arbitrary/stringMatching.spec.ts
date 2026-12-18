@@ -74,6 +74,13 @@ describe('stringMatching (integration)', () => {
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
+
+  it.each(['&&', '--'])('should support classes chaining thousands of %s operations', async (operator) => {
+    const regex = new RegExp(`^[[a-z]${`${operator}[a-y]`.repeat(20_000)}]$`, 'v');
+    const arb = stringMatching(regex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && regex.test(value);
+    await assertProduceCorrectValues(() => arb, isCorrect, { assertParameters: { numRuns: 10 } });
+  });
 });
 
 // Helpers
