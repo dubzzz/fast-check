@@ -23,23 +23,23 @@ function isDigit(char: string): boolean {
 
 type CharacterRegexToken = {
   type: 'Character';
-  value: number; // code point
+  value: number;
 };
 type CharacterSetRegexToken =
   | {
       type: 'CharacterSet';
-      kind: 'any'; // .
+      kind: 'any';
     }
   | {
       type: 'CharacterSet';
-      kind: 'digit' | 'space' | 'word'; // \d, \s, \w and their negations \D, \S, \W
+      kind: 'digit' | 'space' | 'word';
       negate: boolean;
     }
-  | ResolvedUnicodeProperty; // \p{...} and its negation \P{...}
+  | ResolvedUnicodeProperty;
 type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
-  max: number; // Infinity for unbounded quantifiers such as *, + or {n,}
+  max: number;
   greedy: boolean;
   element: RegexToken;
 };
@@ -54,21 +54,21 @@ type AlternativeRegexToken = {
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
   negate: boolean;
-  unicodeSets: boolean; // true with the v flag
-  elements: RegexToken[]; // with the v flag, nested classes are elements too
+  unicodeSets: boolean;
+  elements: RegexToken[];
 };
 type ExpressionCharacterClassRegexToken = {
-  type: 'ExpressionCharacterClass'; // class made of a difference or an intersection, only with the v flag
+  type: 'ExpressionCharacterClass';
   negate: boolean;
   expression: ClassSubtractionRegexToken | ClassIntersectionRegexToken;
 };
 type ClassSubtractionRegexToken = {
-  type: 'ClassSubtraction'; // left--right
+  type: 'ClassSubtraction';
   left: RegexToken;
   right: RegexToken;
 };
 type ClassIntersectionRegexToken = {
-  type: 'ClassIntersection'; // left&&right
+  type: 'ClassIntersection';
   left: RegexToken;
   right: RegexToken;
 };
@@ -78,7 +78,7 @@ type CharacterClassRangeRegexToken = {
   max: CharacterRegexToken;
 };
 type GroupRegexToken = {
-  type: 'Group'; // non-capturing group (?:...)
+  type: 'Group';
   alternatives: AlternativeRegexToken[];
 };
 type CapturingGroupRegexToken = {
@@ -89,7 +89,7 @@ type CapturingGroupRegexToken = {
 type AssertionRegexToken =
   | {
       type: 'Assertion';
-      kind: 'start' | 'end'; // ^ and $
+      kind: 'start' | 'end';
     }
   | {
       type: 'Assertion';
@@ -99,19 +99,19 @@ type AssertionRegexToken =
     }
   | {
       type: 'Assertion';
-      kind: 'word'; // \b and its negation \B
+      kind: 'word';
       negate: boolean;
     };
 type BackreferenceRegexToken = {
   type: 'Backreference';
-  ref: number | string; // number of the group for \1, name of the group for \k<name>
+  ref: number | string;
 };
 type StringAlternativeRegexToken = {
-  type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
+  type: 'StringAlternative';
   elements: RegexToken[];
 };
 type ClassStringDisjunctionRegexToken = {
-  type: 'ClassStringDisjunction'; // string literals \q{ab|c|} of a class with the v flag
+  type: 'ClassStringDisjunction';
   alternatives: StringAlternativeRegexToken[];
 };
 
@@ -311,7 +311,7 @@ function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
-  groups: { lastIndex: number }, // number of capturing groups opened so far
+  groups: { lastIndex: number },
 ): AlternativeRegexToken[] {
   const alternatives: AlternativeRegexToken[] = [];
   let tokens: RegexToken[] = [];
