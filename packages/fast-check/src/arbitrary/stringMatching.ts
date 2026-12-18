@@ -272,7 +272,7 @@ export function stringMatching(
   };
   const tokens = tokenizeRegex(regex);
   // String literals \q{...} only exist with the v flag: no need to look for them otherwise
-  let regexRootToken = addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens);
+  let regexRootToken = addMissingDotStar(regex.flags.includes('v') ? expandClassStringDisjunctions(tokens) : tokens);
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
   }
