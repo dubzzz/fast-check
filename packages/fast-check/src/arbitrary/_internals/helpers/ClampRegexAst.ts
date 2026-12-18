@@ -30,7 +30,10 @@ function clampAlternative(
 
 function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNode: RegexToken; minLength: number } {
   switch (astNode.type) {
-    case 'Character':
+    case 'Character': {
+      // Without the u flag, a low surrogate may end the code point started by the previous character
+      return { astNode, minLength: astNode.value >= 0xdc00 && astNode.value <= 0xdfff ? 0 : 1 };
+    }
     case 'CharacterSet': {
       return { astNode, minLength: 1 };
     }

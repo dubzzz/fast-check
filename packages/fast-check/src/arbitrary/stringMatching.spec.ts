@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { stringMatching } from './stringMatching.js';
+import { sample } from '../check/runner/Sampler.js';
 
 import {
   assertProduceCorrectValues,
@@ -74,6 +75,14 @@ describe('stringMatching (integration)', () => {
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
+
+  it.each([{ regex: /^(😀)*$/ }, { regex: /^(😀)+$/ }])(
+    'should produce the emoji of $regex with maxLength 1 even without the u flag',
+    async ({ regex }) => {
+      const values = await sample(stringMatching(regex, { maxLength: 1 }), { seed: 0, numRuns: 100 });
+      expect(values).toContain('😀');
+    },
+  );
 });
 
 // Helpers
