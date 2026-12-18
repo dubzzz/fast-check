@@ -17,6 +17,8 @@ function percentCharArbMapper(c: string): string {
 function percentCharArbUnmapper(value: unknown): string {
   assertUnmappable(typeof value === 'string');
   const decoded = decodeURIComponent(value);
+  // The mapper always produces an encoded character (%xy...), never the raw character itself
+  assertUnmappable(decoded !== value);
   return decoded;
 }
 
