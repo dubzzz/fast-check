@@ -87,7 +87,7 @@ type DisjunctionRegexToken = {
 type AssertionRegexToken =
   | {
       type: 'Assertion';
-      kind: 'start' | 'end'; // ^ and $
+      kind: 'start' | 'end';
     }
   | {
       type: 'Assertion';
