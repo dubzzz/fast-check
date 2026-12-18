@@ -66,7 +66,7 @@ describe('clampRegexAst', () => {
     // Arrange
     const maxLength = 10;
     const sourceAst = addMissingDotStar(tokenizeRegex(/a/));
-    const targetAst = tokenizeRegex(/(?:^.{0,9}a.{0,9}$)/);
+    const targetAst = tokenizeRegex(/^.{0,9}a.{0,9}$/);
 
     // Act
     const transformedAst = clampRegexAst(sourceAst, maxLength);
