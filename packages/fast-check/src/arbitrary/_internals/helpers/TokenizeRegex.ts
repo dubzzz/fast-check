@@ -117,11 +117,11 @@ type BackreferenceRegexToken =
     };
 type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
 type StringAlternativeRegexToken = {
-  type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
+  type: 'StringAlternative';
   elements: RegexToken[];
 };
 type ClassStringDisjunctionRegexToken = {
-  type: 'ClassStringDisjunction'; // string literals \q{ab|c|} of a class with the v flag
+  type: 'ClassStringDisjunction';
   alternatives: StringAlternativeRegexToken[];
 };
 
@@ -386,12 +386,13 @@ function pushTokens(
             for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
               subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
               if (subBlock === '|') {
+                hasMultiCharacterStrings ||= strings[strings.length - 1].elements.length !== 1;
                 strings.push({ type: 'StringAlternative', elements: [] });
               } else {
                 strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
               }
             }
-            hasMultiCharacterStrings ||= strings.some((string) => string.elements.length !== 1);
+            hasMultiCharacterStrings ||= strings[strings.length - 1].elements.length !== 1;
             subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
             previousSubBlock = '}';
             subBlock = '}'; // the closing brace, skipped by the loop increment
