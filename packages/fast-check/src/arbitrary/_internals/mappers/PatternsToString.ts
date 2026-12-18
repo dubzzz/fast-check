@@ -17,13 +17,6 @@ function maxLengthFrom(constraints: Readonly<StringSharedConstraints>): number {
   return constraints.maxLength !== undefined ? constraints.maxLength : MaxLengthUpperBound;
 }
 
-export function patternsToStringUnmapperIsValidLength(
-  tokens: string[],
-  constraints: Readonly<StringSharedConstraints>,
-): boolean {
-  return minLengthFrom(constraints) <= tokens.length && tokens.length <= maxLengthFrom(constraints);
-}
-
 export function patternsToStringUnmapperFor(
   patternsArb: Arbitrary<string>,
   constraints: Readonly<StringSharedConstraints>,

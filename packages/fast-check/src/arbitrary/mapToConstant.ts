@@ -4,6 +4,7 @@ import {
   indexToMappedConstantMapperFor,
   indexToMappedConstantUnmapperFor,
 } from './_internals/mappers/IndexToMappedConstant.js';
+import { markAsExact } from './_internals/helpers/ExactArbitrary.js';
 
 function computeNumChoices<T>(options: { num: number; build: (idInGroup: number) => T }[]): number {
   if (options.length === 0) throw new Error(`fc.mapToConstant expects at least one option`);
@@ -36,8 +37,11 @@ function computeNumChoices<T>(options: { num: number; build: (idInGroup: number)
  */
 export function mapToConstant<T>(...entries: { num: number; build: (idInGroup: number) => T }[]): Arbitrary<T> {
   const numChoices = computeNumChoices(entries);
-  return nat({ max: numChoices - 1 }).map(
-    indexToMappedConstantMapperFor(entries),
-    indexToMappedConstantUnmapperFor(entries),
+  // Exact: the unmapper only accepts values built by one of the entries
+  return markAsExact(
+    nat({ max: numChoices - 1 }).map(
+      indexToMappedConstantMapperFor(entries),
+      indexToMappedConstantUnmapperFor(entries),
+    ),
   );
 }

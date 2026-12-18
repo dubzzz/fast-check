@@ -37,7 +37,7 @@ fc.option(fc.nat(), { freq: 2, nil: Number.NaN });
 // Examples of generated values: 1296947745, Number.NaN, 1907314275, 16, 620249083…
 
 fc.option(fc.string(), { nil: undefined });
-// Examples of generated values: "p:s", "", "ot(RM", "|", "2MyPDrq6"…
+// Examples of generated values: "p:s", "", " tRk", "0", "2MyPDrq6"…
 
 // fc.option fits very well with recursive stuctures built using fc.letrec.
 // Examples of such recursive structures are available with fc.letrec.
@@ -78,7 +78,7 @@ fc.oneof(fc.string(), fc.boolean());
 //         { arbitrary: fc.string(), weight: 1 },
 //         { arbitrary: fc.boolean(), weight: 1 },
 //       )
-// Examples of generated values: false, "x ", "\"AXf", "x%", true…
+// Examples of generated values: false, "1", " ", "h%4", true…
 
 fc.oneof(fc.string(), fc.boolean(), fc.nat());
 // Note: Equivalent to:
@@ -87,10 +87,10 @@ fc.oneof(fc.string(), fc.boolean(), fc.nat());
 //         { arbitrary: fc.boolean(), weight: 1 },
 //         { arbitrary: fc.nat(), weight: 1 },
 //       )
-// Examples of generated values: "a:m[nG+", 2147483628, "le@o|g4", 1039477336, 1961824130…
+// Examples of generated values: "a:m[nG+", 2147483628, "0", 1039477336, 1961824130…
 
 fc.oneof({ arbitrary: fc.string(), weight: 5 }, { arbitrary: fc.boolean(), weight: 2 });
-// Examples of generated values: "y", "u F(AR", true, ">,?4", false…
+// Examples of generated values: "g\\", " #BG2=", true, ">,?4", false…
 
 // fc.oneof fits very well with recursive stuctures built using fc.letrec.
 // Examples of such recursive structures are available with fc.letrec.
@@ -270,7 +270,7 @@ fc.integer().filter((n) => n % 2 !== 0);
 
 fc.string().filter((s) => s[0] < s[1]);
 // Note: Only produce strings with `s[0] < s[1]`
-// Examples of generated values: "Aa]tp>", "apply", "?E%a$n x", "#l\"/L\"x&S{", "argument"…
+// Examples of generated values: "<H", "$1$1c\"", "\"\\u\\u~", "y~xO,]z|", ":^zhOIY"…
 ```
 
 Resources: [API reference](/docs/api/classes/Arbitrary#filter).  
@@ -304,7 +304,7 @@ fc.tuple(fc.integer(), fc.integer()).map((t) => (t[0] < t[1] ? [t[0], t[1]] : [t
 // Examples of generated values: [-1915878961,27], [-1997369034,-1], [-1489572084,-370560927], [-2133384365,28], [-1695373349,657254252]…
 
 fc.string().map((s) => `[${s.length}] -> ${s}`);
-// Examples of generated values: "[3] -> ref", "[8] -> xeE:81|z", "[9] -> B{1Z\\sxWa", "[3] -> key", "[1] -> _"…
+// Examples of generated values: "[4] -> ${x}", "[9] -> yyyyyyyyy", "[9] -> B{1Z\\sxWa", "[3] -> H,l", "[5] ->      "…
 ```
 
 Resources: [API reference](/docs/api/classes/Arbitrary#map).  

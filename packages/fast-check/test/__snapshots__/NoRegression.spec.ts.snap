@@ -2704,35 +2704,33 @@ Execution summary:
 `;
 
 exports[`NoRegression > domain 1`] = `
-[Error: Property failed after 5 tests
-{ seed: 42, path: "4:0:3:0:0:1:2:1:0:0:0:0", endOnFailure: true }
-Counterexample: ["aa.aa"]
-Shrunk 11 time(s)
+[Error: Property failed after 3 tests
+{ seed: 42, path: "2:0:9:5:0", endOnFailure: true }
+Counterexample: ["a.aa"]
+Shrunk 4 time(s)
 
 Execution summary:
-[32m√[0m ["s.qf"]
-[32m√[0m ["81u3tvl23k4.ref"]
-[32m√[0m ["4.vlj"]
-[32m√[0m ["fk71i1i4.uvo"]
-[31m×[0m ["xprotccbcalm.xsx"]
-. [31m×[0m ["aprotccbcalm.xsx"]
-. . [32m√[0m ["a.xsx"]
-. . [32m√[0m ["am.xsx"]
-. . [32m√[0m ["acbcalm.xsx"]
-. . [31m×[0m ["aotccbcalm.xsx"]
-. . . [31m×[0m ["atccbcalm.xsx"]
-. . . . [31m×[0m ["accbcalm.xsx"]
-. . . . . [32m√[0m ["acbcalm.xsx"]
-. . . . . [31m×[0m ["aacbcalm.xsx"]
-. . . . . . [32m√[0m ["acalm.xsx"]
-. . . . . . [32m√[0m ["acbcalm.xsx"]
-. . . . . . [31m×[0m ["aam.xsx"]
-. . . . . . . [32m√[0m ["am.xsx"]
-. . . . . . . [31m×[0m ["aaa.xsx"]
-. . . . . . . . [31m×[0m ["aa.xsx"]
-. . . . . . . . . [31m×[0m ["aa.sx"]
-. . . . . . . . . . [31m×[0m ["aa.ax"]
-. . . . . . . . . . . [31m×[0m ["aa.aa"]]
+[32m√[0m ["s.xv"]
+[32m√[0m ["81u3tvl23k4.lcy"]
+[31m×[0m ["4.lld"]
+. [31m×[0m ["a.lld"]
+. . [32m√[0m ["a.ld"]
+. . [32m√[0m ["a.ald"]
+. . [32m√[0m ["a.gld"]
+. . [32m√[0m ["a.jld"]
+. . [32m√[0m ["a.kld"]
+. . [32m√[0m ["a.lad"]
+. . [32m√[0m ["a.lgd"]
+. . [32m√[0m ["a.ljd"]
+. . [32m√[0m ["a.lkd"]
+. . [31m×[0m ["a.lla"]
+. . . [32m√[0m ["a.la"]
+. . . [32m√[0m ["a.ala"]
+. . . [32m√[0m ["a.gla"]
+. . . [32m√[0m ["a.jla"]
+. . . [32m√[0m ["a.kla"]
+. . . [31m×[0m ["a.laa"]
+. . . . [31m×[0m ["a.aa"]]
 `;
 
 exports[`NoRegression > double 1`] = `
@@ -2811,28 +2809,33 @@ Execution summary:
 
 exports[`NoRegression > emailAddress 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0:0:0:5:3:0", endOnFailure: true }
-Counterexample: ["a@a.aa"]
-Shrunk 8 time(s)
+{ seed: 42, path: "0:0:0:0:0:4:1:3:1:0:0:0:0", endOnFailure: true }
+Counterexample: ["a@aa.aa"]
+Shrunk 12 time(s)
 
 Execution summary:
-[31m×[0m ["8i_p#6u@3.ch99e2ux9i70.ccz"]
-. [31m×[0m ["u@3.ch99e2ux9i70.ccz"]
-. . [31m×[0m ["a@3.ch99e2ux9i70.ccz"]
-. . . [31m×[0m ["a@ch99e2ux9i70.ccz"]
-. . . . [31m×[0m ["a@ah99e2ux9i70.ccz"]
-. . . . . [31m×[0m ["a@a.ccz"]
-. . . . . . [32m√[0m ["a@a.cz"]
-. . . . . . [32m√[0m ["a@a.acz"]
-. . . . . . [32m√[0m ["a@a.bcz"]
-. . . . . . [32m√[0m ["a@a.caz"]
-. . . . . . [32m√[0m ["a@a.cbz"]
-. . . . . . [31m×[0m ["a@a.cca"]
-. . . . . . . [32m√[0m ["a@a.ca"]
-. . . . . . . [32m√[0m ["a@a.aca"]
-. . . . . . . [32m√[0m ["a@a.bca"]
-. . . . . . . [31m×[0m ["a@a.caa"]
-. . . . . . . . [31m×[0m ["a@a.aa"]]
+[31m×[0m ["8i_p#6u@3.ch99e2ux9i70.dby"]
+. [31m×[0m ["u@3.ch99e2ux9i70.dby"]
+. . [31m×[0m ["a@3.ch99e2ux9i70.dby"]
+. . . [31m×[0m ["a@ch99e2ux9i70.dby"]
+. . . . [31m×[0m ["a@ah99e2ux9i70.dby"]
+. . . . . [32m√[0m ["a@a.dby"]
+. . . . . [32m√[0m ["a@a0.dby"]
+. . . . . [32m√[0m ["a@aux9i70.dby"]
+. . . . . [32m√[0m ["a@a9e2ux9i70.dby"]
+. . . . . [31m×[0m ["a@a99e2ux9i70.dby"]
+. . . . . . [32m√[0m ["a@a9e2ux9i70.dby"]
+. . . . . . [31m×[0m ["a@aa9e2ux9i70.dby"]
+. . . . . . . [32m√[0m ["a@aux9i70.dby"]
+. . . . . . . [32m√[0m ["a@ae2ux9i70.dby"]
+. . . . . . . [32m√[0m ["a@a9e2ux9i70.dby"]
+. . . . . . . [31m×[0m ["a@aa0.dby"]
+. . . . . . . . [32m√[0m ["a@a0.dby"]
+. . . . . . . . [31m×[0m ["a@aaa.dby"]
+. . . . . . . . . [31m×[0m ["a@aa.dby"]
+. . . . . . . . . . [31m×[0m ["a@aa.by"]
+. . . . . . . . . . . [31m×[0m ["a@aa.ay"]
+. . . . . . . . . . . . [31m×[0m ["a@aa.aa"]]
 `;
 
 exports[`NoRegression > float 1`] = `
@@ -3526,15 +3529,14 @@ Execution summary:
 
 exports[`NoRegression > ipV6 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "0:0:0", endOnFailure: true }
 Counterexample: ["::0"]
-Shrunk 3 time(s)
+Shrunk 2 time(s)
 
 Execution summary:
-[31m×[0m ["31::4a"]
-. [31m×[0m ["::4a"]
-. . [31m×[0m ["::a"]
-. . . [31m×[0m ["::0"]]
+[31m×[0m ["d2c::1"]
+. [31m×[0m ["::1"]
+. . [31m×[0m ["::0"]]
 `;
 
 exports[`NoRegression > iterator (noHistory) 1`] = `
@@ -3559,61 +3561,85 @@ Execution summary:
 `;
 
 exports[`NoRegression > json 1`] = `
-[Error: Property failed after 1 tests
-{ seed: 42, path: "0:10", endOnFailure: true }
-Counterexample: ["[\\"\\\\\\\\\\"]"]
-Shrunk 1 time(s)
+[Error: Property failed after 2 tests
+{ seed: 42, path: "1:1:2:1:1:3:3:3:3", endOnFailure: true }
+Counterexample: ["{\\"\\\\\\"\\":{}}"]
+Shrunk 8 time(s)
 
 Execution summary:
-[31m×[0m ["[\\"\\\\\\\\;mRs\\"]"]
-. [32m√[0m ["[]"]
-. [32m√[0m ["[\\"\\"]"]
-. [32m√[0m ["[\\"mRs\\"]"]
-. [32m√[0m ["[\\";mRs\\"]"]
-. [32m√[0m ["[\\" ;mRs\\"]"]
-. [32m√[0m ["[\\">;mRs\\"]"]
-. [32m√[0m ["[\\"M;mRs\\"]"]
-. [32m√[0m ["[\\"U;mRs\\"]"]
-. [32m√[0m ["[\\"Y;mRs\\"]"]
-. [32m√[0m ["[\\"[;mRs\\"]"]
-. [31m×[0m ["[\\"\\\\\\\\\\"]"]
-. . [32m√[0m ["[]"]
-. . [32m√[0m ["[\\"\\"]"]
-. . [32m√[0m ["[\\" \\"]"]
-. . [32m√[0m ["[\\">\\"]"]
-. . [32m√[0m ["[\\"M\\"]"]
-. . [32m√[0m ["[\\"U\\"]"]
-. . [32m√[0m ["[\\"Y\\"]"]
-. . [32m√[0m ["[\\"[\\"]"]]
+[32m√[0m ["[\\"0\\"]"]
+[31m×[0m ["{\\"!\\\\\\"$|\\\\\\"!i\\":[556603.8398649627],\\"##########\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. [32m√[0m ["{}"]
+. [31m×[0m ["{\\"##########\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . [32m√[0m ["{\\"$<x>\\":true}"]
+. . [32m√[0m ["{\\"\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . [31m×[0m ["{\\"#####\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . [32m√[0m ["{\\"$<x>\\":true}"]
+. . . [31m×[0m ["{\\"###\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . [32m√[0m ["{\\"$<x>\\":true}"]
+. . . . [31m×[0m ["{\\"##\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . [32m√[0m ["{\\"$<x>\\":true}"]
+. . . . . [32m√[0m ["{\\"#\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . [32m√[0m ["{\\" #\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . [31m×[0m ["{\\"\\\\\\"#\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . . [32m√[0m ["{\\"$<x>\\":true}"]
+. . . . . . [32m√[0m ["{\\"#\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . . [32m√[0m ["{\\"!#\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . . [31m×[0m ["{\\"\\\\\\"\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . . . [32m√[0m ["{\\"$<x>\\":true}"]
+. . . . . . . [32m√[0m ["{\\"\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . . . [32m√[0m ["{\\"!\\":{\\";nDA$(\\":\\"V\\"},\\"$<x>\\":true}"]
+. . . . . . . [31m×[0m ["{\\"\\\\\\"\\":{},\\"$<x>\\":true}"]
+. . . . . . . . [32m√[0m ["{\\"$<x>\\":true}"]
+. . . . . . . . [32m√[0m ["{\\"\\":{},\\"$<x>\\":true}"]
+. . . . . . . . [32m√[0m ["{\\"!\\":{},\\"$<x>\\":true}"]
+. . . . . . . . [31m×[0m ["{\\"\\\\\\"\\":{}}"]
+. . . . . . . . . [32m√[0m ["{}"]
+. . . . . . . . . [32m√[0m ["{\\"\\":{}}"]
+. . . . . . . . . [32m√[0m ["{\\"!\\":{}}"]]
 `;
 
 exports[`NoRegression > jsonValue 1`] = `
-[Error: Property failed after 1 tests
-{ seed: 42, path: "0:10", endOnFailure: true }
-Counterexample: [["\\\\"]]
-Shrunk 1 time(s)
+[Error: Property failed after 2 tests
+{ seed: 42, path: "1:1:2:1:1:7:7", endOnFailure: true }
+Counterexample: [{"##":{}}]
+Shrunk 6 time(s)
 
 Execution summary:
-[31m×[0m [["\\\\;mRs"]]
-. [32m√[0m [[]]
-. [32m√[0m [[""]]
-. [32m√[0m [["mRs"]]
-. [32m√[0m [[";mRs"]]
-. [32m√[0m [[" ;mRs"]]
-. [32m√[0m [[">;mRs"]]
-. [32m√[0m [["M;mRs"]]
-. [32m√[0m [["U;mRs"]]
-. [32m√[0m [["Y;mRs"]]
-. [32m√[0m [["[;mRs"]]
-. [31m×[0m [["\\\\"]]
-. . [32m√[0m [[]]
-. . [32m√[0m [[""]]
-. . [32m√[0m [[" "]]
-. . [32m√[0m [[">"]]
-. . [32m√[0m [["M"]]
-. . [32m√[0m [["U"]]
-. . [32m√[0m [["Y"]]
-. . [32m√[0m [["["]]]
+[32m√[0m [["0"]]
+[31m×[0m [{"!\\"$|\\"!i":[556603.8398649627],"##########":{";nDA$(":"V"},"$<x>":true}]
+. [32m√[0m [{}]
+. [31m×[0m [{"##########":{";nDA$(":"V"},"$<x>":true}]
+. . [32m√[0m [{"$<x>":true}]
+. . [32m√[0m [{"":{";nDA$(":"V"},"$<x>":true}]
+. . [31m×[0m [{"#####":{";nDA$(":"V"},"$<x>":true}]
+. . . [32m√[0m [{"$<x>":true}]
+. . . [31m×[0m [{"###":{";nDA$(":"V"},"$<x>":true}]
+. . . . [32m√[0m [{"$<x>":true}]
+. . . . [31m×[0m [{"##":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [32m√[0m [{"$<x>":true}]
+. . . . . [32m√[0m [{"#":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [32m√[0m [{" #":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [32m√[0m [{"\\"#":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [32m√[0m [{"#":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [32m√[0m [{"# ":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [32m√[0m [{"#\\"":{";nDA$(":"V"},"$<x>":true}]
+. . . . . [31m×[0m [{"##":{},"$<x>":true}]
+. . . . . . [32m√[0m [{"$<x>":true}]
+. . . . . . [32m√[0m [{"#":{},"$<x>":true}]
+. . . . . . [32m√[0m [{" #":{},"$<x>":true}]
+. . . . . . [32m√[0m [{"\\"#":{},"$<x>":true}]
+. . . . . . [32m√[0m [{"#":{},"$<x>":true}]
+. . . . . . [32m√[0m [{"# ":{},"$<x>":true}]
+. . . . . . [32m√[0m [{"#\\"":{},"$<x>":true}]
+. . . . . . [31m×[0m [{"##":{}}]
+. . . . . . . [32m√[0m [{}]
+. . . . . . . [32m√[0m [{"#":{}}]
+. . . . . . . [32m√[0m [{" #":{}}]
+. . . . . . . [32m√[0m [{"\\"#":{}}]
+. . . . . . . [32m√[0m [{"#":{}}]
+. . . . . . . [32m√[0m [{"# ":{}}]
+. . . . . . . [32m√[0m [{"#\\"":{}}]]
 `;
 
 exports[`NoRegression > letrec (oneof:depthSize) 1`] = `
@@ -3946,27 +3972,32 @@ Execution summary:
 `;
 
 exports[`NoRegression > mixedCase(string(constantFrom)) 1`] = `
-[Error: Property failed after 3 tests
-{ seed: 42, path: "2:6:2", endOnFailure: true }
+[Error: Property failed after 1 tests
+{ seed: 42, path: "0:2:2:3:3:2", endOnFailure: true }
 Counterexample: ["aa"]
-Shrunk 2 time(s)
+Shrunk 5 time(s)
 
 Execution summary:
-[32m√[0m [""]
-[32m√[0m ["bcbacAbB"]
-[31m×[0m ["aaACBC"]
+[31m×[0m ["cBAABbacaB"]
 . [32m√[0m [""]
-. [32m√[0m ["CBC"]
-. [32m√[0m ["aACBC"]
-. [32m√[0m ["A"]
-. [32m√[0m ["ACBC"]
-. [32m√[0m ["aACBC"]
-. [31m×[0m ["AA"]
+. [32m√[0m ["BACAB"]
+. [31m×[0m ["AABbacAB"]
+. . [32m√[0m ["ABbaCAB"]
 . . [32m√[0m ["A"]
-. . [32m√[0m ["A"]
-. . [31m×[0m ["aa"]
-. . . [32m√[0m ["a"]
-. . . [32m√[0m ["a"]]
+. . [31m×[0m ["AACAB"]
+. . . [32m√[0m ["CAB"]
+. . . [32m√[0m ["ACAB"]
+. . . [32m√[0m ["A"]
+. . . [31m×[0m ["AAB"]
+. . . . [32m√[0m ["AB"]
+. . . . [32m√[0m ["A"]
+. . . . [32m√[0m ["AB"]
+. . . . [31m×[0m ["AA"]
+. . . . . [32m√[0m ["A"]
+. . . . . [32m√[0m ["A"]
+. . . . . [31m×[0m ["aa"]
+. . . . . . [32m√[0m ["a"]
+. . . . . . [32m√[0m ["a"]]
 `;
 
 exports[`NoRegression > nat 1`] = `
@@ -4142,8 +4173,8 @@ Shrunk 14 time(s)
 
 Execution summary:
 [32m√[0m [2147483646]
-[32m√[0m ["y"]
 [32m√[0m ["%"]
+[32m√[0m ["&"]
 [32m√[0m [9]
 [31m×[0m [542422934]
 . [32m√[0m [0]
@@ -4186,29 +4217,29 @@ Counterexample: [57429880]
 Shrunk 13 time(s)
 
 Execution summary:
-[32m√[0m [" "]
-[32m√[0m ["y"]
+[32m√[0m ["("]
 [32m√[0m ["%"]
+[32m√[0m ["&"]
 [32m√[0m [9]
-[32m√[0m ["#"]
-[32m√[0m ["!"]
-[32m√[0m ["y"]
-[32m√[0m ["s"]
-[32m√[0m ["G"]
-[32m√[0m ["Y"]
-[32m√[0m ["{"]
-[32m√[0m [1353482085]
-[32m√[0m ["."]
-[32m√[0m ["|"]
+[32m√[0m ["F"]
 [32m√[0m ["V"]
-[32m√[0m [":"]
-[32m√[0m ["f"]
-[32m√[0m ["s"]
-[32m√[0m ["\\""]
+[32m√[0m ["&"]
+[32m√[0m ["6"]
+[32m√[0m ["&"]
 [32m√[0m ["C"]
-[32m√[0m ["1"]
-[32m√[0m ["_"]
-[32m√[0m ["W"]
+[32m√[0m ["."]
+[32m√[0m [1353482085]
+[32m√[0m ["l"]
+[32m√[0m ["7"]
+[32m√[0m ["E"]
+[32m√[0m ["l"]
+[32m√[0m ["$"]
+[32m√[0m [" "]
+[32m√[0m ["o"]
+[32m√[0m ["z"]
+[32m√[0m ["0"]
+[32m√[0m [">"]
+[32m√[0m ["]"]
 [31m×[0m [1866988182]
 . [32m√[0m [0]
 . [31m×[0m [933494091]
@@ -4563,166 +4594,179 @@ Execution summary:
 `;
 
 exports[`NoRegression > string 1`] = `
-[Error: Property failed after 10 tests
-{ seed: 42, path: "9:1", endOnFailure: true }
-Counterexample: ["CC"]
-Shrunk 1 time(s)
+[Error: Property failed after 1 tests
+{ seed: 42, path: "0:1:1:7", endOnFailure: true }
+Counterexample: ["\\\\"]
+Shrunk 3 time(s)
 
 Execution summary:
-[32m√[0m [""]
-[32m√[0m ["W|%=2Spc"]
-[32m√[0m ["X1DZwS"]
-[32m√[0m ["gp"]
-[32m√[0m [""]
-[32m√[0m ["lbV7X&=<dH"]
-[32m√[0m ["x#bD"]
-[32m√[0m ["\\"\\"#"]
-[32m√[0m ["?#3"]
-[31m×[0m ["+YCC"]
+[31m×[0m ["jt(LZy\\\\;mR"]
 . [32m√[0m [""]
-. [31m×[0m ["CC"]
-. . [32m√[0m ["C"]
-. . [32m√[0m [" C"]
-. . [32m√[0m ["2C"]
-. . [32m√[0m [";C"]
-. . [32m√[0m ["?C"]
-. . [32m√[0m ["AC"]
-. . [32m√[0m ["BC"]
-. . [32m√[0m ["C"]
-. . [32m√[0m ["C "]
-. . [32m√[0m ["C2"]
-. . [32m√[0m ["C;"]
-. . [32m√[0m ["C?"]
-. . [32m√[0m ["CA"]
-. . [32m√[0m ["CB"]]
+. [31m×[0m ["y\\\\;mR"]
+. . [32m√[0m [";mR"]
+. . [31m×[0m ["\\\\;mR"]
+. . . [32m√[0m [";mR"]
+. . . [32m√[0m [" ;mR"]
+. . . [32m√[0m [">;mR"]
+. . . [32m√[0m ["M;mR"]
+. . . [32m√[0m ["U;mR"]
+. . . [32m√[0m ["Y;mR"]
+. . . [32m√[0m ["[;mR"]
+. . . [31m×[0m ["\\\\"]
+. . . . [32m√[0m [""]
+. . . . [32m√[0m [" "]
+. . . . [32m√[0m [">"]
+. . . . [32m√[0m ["M"]
+. . . . [32m√[0m ["U"]
+. . . . [32m√[0m ["Y"]
+. . . . [32m√[0m ["["]]
 `;
 
 exports[`NoRegression > stringMatching (no flag) 1`] = `
-[Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["Aa 0xa\\u0000"]
-Shrunk 6 time(s)
+[Error: Property failed after 6 tests
+{ seed: 42, path: "5:0:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["Aa_00\\u0000"]
+Shrunk 7 time(s)
 
 Execution summary:
-[32m√[0m ["Zvx_0x4a1￼A"]
-[31m×[0m ["Cc 0x43e\\u0000é"]
-. [31m×[0m ["Ac 0x43e\\u0000é"]
-. . [31m×[0m ["Aa 0x43e\\u0000é"]
-. . . [31m×[0m ["Aa 0x43e\\u0000é"]
-. . . . [31m×[0m ["Aa 0xe\\u0000é"]
-. . . . . [31m×[0m ["Aa 0xa\\u0000é"]
-. . . . . . [31m×[0m ["Aa 0xa\\u0000"]]
+[32m√[0m ["Zufp-0x1皳"]
+[32m√[0m ["Cc 03宏Aé"]
+[32m√[0m ["Cjdem-0x3c7cקּé"]
+[32m√[0m ["Eny_0x6aႬ"]
+[32m√[0m ["Mctdm_678봓"]
+[31m×[0m ["Btada_515\\u0005A"]
+. [31m×[0m ["Atada_515\\u0005A"]
+. . [31m×[0m ["Aa_515\\u0005A"]
+. . . [31m×[0m ["Aa_15\\u0005A"]
+. . . . [31m×[0m ["Aa_05\\u0005A"]
+. . . . . [31m×[0m ["Aa_00\\u0005A"]
+. . . . . . [31m×[0m ["Aa_00\\u0000A"]
+. . . . . . . [31m×[0m ["Aa_00\\u0000"]]
 `;
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `
-[Error: Property failed after 5 tests
-{ seed: 42, path: "4:0:0:1:0:12:0:8:3:0", endOnFailure: true }
-Counterexample: ["🐱😀00"]
-Shrunk 9 time(s)
-
-Execution summary:
-[32m√[0m ["🐱😁31d7"]
-[32m√[0m ["🐱😇😘3"]
-[32m√[0m ["🐱😖😫b14d29🐴"]
-[32m√[0m ["🐱😅68😀"]
-[31m×[0m ["🐱😖🙋0168b1fccbB"]
-. [31m×[0m ["🐱🙋0168b1fccbB"]
-. . [31m×[0m ["🐱😀0168b1fccbB"]
-. . . [32m√[0m ["🐱😀B"]
-. . . [31m×[0m ["🐱😀1fccbB"]
-. . . . [31m×[0m ["🐱😀ccbB"]
-. . . . . [32m√[0m ["🐱😀cbB"]
-. . . . . [32m√[0m ["🐱😀0cbB"]
-. . . . . [32m√[0m ["🐱😀9cbB"]
-. . . . . [32m√[0m ["🐱😀EcbB"]
-. . . . . [32m√[0m ["🐱😀acbB"]
-. . . . . [32m√[0m ["🐱😀bcbB"]
-. . . . . [32m√[0m ["🐱😀cB"]
-. . . . . [32m√[0m ["🐱😀cbB"]
-. . . . . [32m√[0m ["🐱😀c0bB"]
-. . . . . [32m√[0m ["🐱😀c9bB"]
-. . . . . [32m√[0m ["🐱😀cEbB"]
-. . . . . [32m√[0m ["🐱😀cabB"]
-. . . . . [31m×[0m ["🐱😀cbbB"]
-. . . . . . [31m×[0m ["🐱😀bbB"]
-. . . . . . . [32m√[0m ["🐱😀bB"]
-. . . . . . . [32m√[0m ["🐱😀abB"]
-. . . . . . . [32m√[0m ["🐱😀bB"]
-. . . . . . . [32m√[0m ["🐱😀b0B"]
-. . . . . . . [32m√[0m ["🐱😀b9B"]
-. . . . . . . [32m√[0m ["🐱😀bDB"]
-. . . . . . . [32m√[0m ["🐱😀bFB"]
-. . . . . . . [32m√[0m ["🐱😀baB"]
-. . . . . . . [31m×[0m ["🐱😀bb0"]
-. . . . . . . . [32m√[0m ["🐱😀b0"]
-. . . . . . . . [32m√[0m ["🐱😀ab0"]
-. . . . . . . . [32m√[0m ["🐱😀b0"]
-. . . . . . . . [31m×[0m ["🐱😀b00"]
-. . . . . . . . . [31m×[0m ["🐱😀00"]
-. . . . . . . . . . [32m√[0m ["🐱😀0"]]
-`;
-
-exports[`NoRegression > stringMatching (v flag) 1`] = `
-[Error: Property failed after 6 tests
-{ seed: 42, path: "5:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["bb-Aabc"]
-Shrunk 6 time(s)
-
-Execution summary:
-[32m√[0m ["bg-uabcabcdeabcabcde0️⃣"]
-[32m√[0m ["kwc-udeabc"]
-[32m√[0m ["tbq-Vfdedefdeabc2abc9️⃣"]
-[32m√[0m ["bg-ufdeabcde4️⃣"]
-[32m√[0m ["wdp-Ode"]
-[31m×[0m ["xflk-Bdeabcdeabcff0deabc3️⃣"]
-. [31m×[0m ["lk-Bdeabcdeabcff0deabc3️⃣"]
-. . [31m×[0m ["bk-Bdeabcdeabcff0deabc3️⃣"]
-. . . [31m×[0m ["bb-Bdeabcdeabcff0deabc3️⃣"]
-. . . . [31m×[0m ["bb-Adeabcdeabcff0deabc3️⃣"]
-. . . . . [31m×[0m ["bb-Aabc3️⃣"]
-. . . . . . [31m×[0m ["bb-Aabc"]]
-`;
-
-exports[`NoRegression > stringMatching 1`] = `
-[Error: Property failed after 3 tests
-{ seed: 42, path: "2:1:0:1:1:1:1", endOnFailure: true }
-Counterexample: ["--@a.a"]
-Shrunk 6 time(s)
-
-Execution summary:
-[32m√[0m ["e@X.-"]
-[32m√[0m ["rUCO.8y.9Y2@V-mM3.i.-0P-M-"]
-[31m×[0m ["I+---@5r.prototypeCar"]
-. [32m√[0m ["-@5r.prototypeCar"]
-. [31m×[0m ["---@5r.prototypeCar"]
-. . [31m×[0m ["--@5r.prototypeCar"]
-. . . [32m√[0m ["-@5r.prototypeCar"]
-. . . [31m×[0m ["--@r.prototypeCar"]
-. . . . [32m√[0m ["-@r.prototypeCar"]
-. . . . [31m×[0m ["--@a.prototypeCar"]
-. . . . . [32m√[0m ["-@a.prototypeCar"]
-. . . . . [31m×[0m ["--@a.r"]
-. . . . . . [32m√[0m ["-@a.r"]
-. . . . . . [31m×[0m ["--@a.a"]
-. . . . . . . [32m√[0m ["-@a.a"]]
-`;
-
-exports[`NoRegression > stringMatching({maxLength:10}) 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:0:0:1:0", endOnFailure: true }
-Counterexample: ["0@A.--"]
+{ seed: 42, path: "1:0:1:1:5:9", endOnFailure: true }
+Counterexample: ["🐱😀AA"]
 Shrunk 5 time(s)
 
 Execution summary:
-[32m√[0m ["5@i6.Ia"]
-[31m×[0m ["7@2B.ref--"]
-. [31m×[0m ["0@2B.ref--"]
-. . [31m×[0m ["0@B.ref--"]
-. . . [31m×[0m ["0@A.ref--"]
-. . . . [32m√[0m ["0@A.-"]
-. . . . [31m×[0m ["0@A.f--"]
-. . . . . [31m×[0m ["0@A.--"]
-. . . . . . [32m√[0m ["0@A.-"]]
+[32m√[0m ["🐱😉😎😢A9F3128Af7fA"]
+[31m×[0m ["🐱😙4aC1FAACA🐲"]
+. [31m×[0m ["🐱😀4aC1FAACA🐲"]
+. . [32m√[0m ["🐱😀A🐲"]
+. . [31m×[0m ["🐱😀FAACA🐲"]
+. . . [32m√[0m ["🐱😀ACA🐲"]
+. . . [31m×[0m ["🐱😀AACA🐲"]
+. . . . [32m√[0m ["🐱😀ACA🐲"]
+. . . . [32m√[0m ["🐱😀0ACA🐲"]
+. . . . [32m√[0m ["🐱😀5ACA🐲"]
+. . . . [32m√[0m ["🐱😀8ACA🐲"]
+. . . . [32m√[0m ["🐱😀9ACA🐲"]
+. . . . [31m×[0m ["🐱😀AA🐲"]
+. . . . . [32m√[0m ["🐱😀A🐲"]
+. . . . . [32m√[0m ["🐱😀0A🐲"]
+. . . . . [32m√[0m ["🐱😀5A🐲"]
+. . . . . [32m√[0m ["🐱😀8A🐲"]
+. . . . . [32m√[0m ["🐱😀9A🐲"]
+. . . . . [32m√[0m ["🐱😀A0🐲"]
+. . . . . [32m√[0m ["🐱😀A5🐲"]
+. . . . . [32m√[0m ["🐱😀A8🐲"]
+. . . . . [32m√[0m ["🐱😀A9🐲"]
+. . . . . [31m×[0m ["🐱😀AA"]
+. . . . . . [32m√[0m ["🐱😀A"]
+. . . . . . [32m√[0m ["🐱😀0A"]
+. . . . . . [32m√[0m ["🐱😀5A"]
+. . . . . . [32m√[0m ["🐱😀8A"]
+. . . . . . [32m√[0m ["🐱😀9A"]
+. . . . . . [32m√[0m ["🐱😀A0"]
+. . . . . . [32m√[0m ["🐱😀A5"]
+. . . . . . [32m√[0m ["🐱😀A8"]
+. . . . . . [32m√[0m ["🐱😀A9"]]
+`;
+
+exports[`NoRegression > stringMatching (v flag) 1`] = `
+[Error: Property failed after 4 tests
+{ seed: 42, path: "3:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["bb-Aabc"]
+Shrunk 5 time(s)
+
+Execution summary:
+[32m√[0m ["dnbx-ude2abcdeabcabcde2dededede4️⃣"]
+[32m√[0m ["vw-Bfabcabc"]
+[32m√[0m ["tbq-Vfdedefdeabc2abc9️⃣"]
+[31m×[0m ["kj-ddeabc1️⃣"]
+. [31m×[0m ["bj-ddeabc1️⃣"]
+. . [31m×[0m ["bb-ddeabc1️⃣"]
+. . . [31m×[0m ["bb-Adeabc1️⃣"]
+. . . . [31m×[0m ["bb-Aabc1️⃣"]
+. . . . . [31m×[0m ["bb-Aabc"]]
+`;
+
+exports[`NoRegression > stringMatching 1`] = `
+[Error: Property failed after 2 tests
+{ seed: 42, path: "1:0:0:0:0:1:0:0", endOnFailure: true }
+Counterexample: ["a@a.44"]
+Shrunk 7 time(s)
+
+Execution summary:
+[32m√[0m ["9eU@pDQ2-D0liW6-.30i6.3.Q"]
+[31m×[0m ["prototype@length.444444444"]
+. [31m×[0m ["e@length.444444444"]
+. . [31m×[0m ["a@length.444444444"]
+. . . [31m×[0m ["a@h.444444444"]
+. . . . [31m×[0m ["a@a.444444444"]
+. . . . . [32m√[0m ["a@a.4"]
+. . . . . [31m×[0m ["a@a.44444"]
+. . . . . . [31m×[0m ["a@a.444"]
+. . . . . . . [31m×[0m ["a@a.44"]
+. . . . . . . . [32m√[0m ["a@a.4"]
+. . . . . . . . [32m√[0m ["a@a.04"]
+. . . . . . . . [32m√[0m ["a@a.24"]
+. . . . . . . . [32m√[0m ["a@a.34"]
+. . . . . . . . [32m√[0m ["a@a.40"]
+. . . . . . . . [32m√[0m ["a@a.42"]
+. . . . . . . . [32m√[0m ["a@a.43"]]
+`;
+
+exports[`NoRegression > stringMatching({maxLength:10}) 1`] = `
+[Error: Property failed after 3 tests
+{ seed: 42, path: "2:0:9:8", endOnFailure: true }
+Counterexample: ["0@55A.0"]
+Shrunk 3 time(s)
+
+Execution summary:
+[32m√[0m ["-@6.0"]
+[32m√[0m ["b.@o.-y.-"]
+[31m×[0m ["10@55C.010"]
+. [31m×[0m ["0@55C.010"]
+. . [32m√[0m ["0@C.010"]
+. . [32m√[0m ["0@5C.010"]
+. . [32m√[0m ["0@05C.010"]
+. . [32m√[0m ["0@35C.010"]
+. . [32m√[0m ["0@45C.010"]
+. . [32m√[0m ["0@5C.010"]
+. . [32m√[0m ["0@50C.010"]
+. . [32m√[0m ["0@53C.010"]
+. . [32m√[0m ["0@54C.010"]
+. . [31m×[0m ["0@55A.010"]
+. . . [32m√[0m ["0@5A.010"]
+. . . [32m√[0m ["0@05A.010"]
+. . . [32m√[0m ["0@35A.010"]
+. . . [32m√[0m ["0@45A.010"]
+. . . [32m√[0m ["0@5A.010"]
+. . . [32m√[0m ["0@50A.010"]
+. . . [32m√[0m ["0@53A.010"]
+. . . [32m√[0m ["0@54A.010"]
+. . . [31m×[0m ["0@55A.0"]
+. . . . [32m√[0m ["0@5A.0"]
+. . . . [32m√[0m ["0@05A.0"]
+. . . . [32m√[0m ["0@35A.0"]
+. . . . [32m√[0m ["0@45A.0"]
+. . . . [32m√[0m ["0@5A.0"]
+. . . . [32m√[0m ["0@50A.0"]
+. . . . [32m√[0m ["0@53A.0"]
+. . . . [32m√[0m ["0@54A.0"]]
 `;
 
 exports[`NoRegression > subarray 1`] = `
@@ -5223,81 +5267,92 @@ Execution summary:
 `;
 
 exports[`NoRegression > webAuthority 1`] = `
-[Error: Property failed after 2 tests
-{ seed: 42, path: "1:0", endOnFailure: true }
-Counterexample: ["a.cc"]
-Shrunk 1 time(s)
+[Error: Property failed after 1 tests
+{ seed: 42, path: "0:0:0", endOnFailure: true }
+Counterexample: ["a.vv"]
+Shrunk 2 time(s)
 
 Execution summary:
-[32m√[0m ["bz089axab-ea.ia"]
-[31m×[0m ["ac.cc"]
-. [31m×[0m ["a.cc"]
-. . [32m√[0m ["a.ac"]
-. . [32m√[0m ["a.bc"]
-. . [32m√[0m ["a.ca"]
-. . [32m√[0m ["a.cb"]]
+[31m×[0m ["b9onzy.vv"]
+. [31m×[0m ["a9onzy.vv"]
+. . [31m×[0m ["a.vv"]
+. . . [32m√[0m ["a.av"]
+. . . [32m√[0m ["a.lv"]
+. . . [32m√[0m ["a.qv"]
+. . . [32m√[0m ["a.tv"]
+. . . [32m√[0m ["a.uv"]
+. . . [32m√[0m ["a.va"]
+. . . [32m√[0m ["a.vl"]
+. . . [32m√[0m ["a.vq"]
+. . . [32m√[0m ["a.vt"]
+. . . [32m√[0m ["a.vu"]]
 `;
 
 exports[`NoRegression > webFragments 1`] = `
-[Error: Property failed after 6 tests
-{ seed: 42, path: "5:1:0:1:1", endOnFailure: true }
+[Error: Property failed after 9 tests
+{ seed: 42, path: "8:1:1:1:1", endOnFailure: true }
 Counterexample: ["%00"]
 Shrunk 4 time(s)
 
 Execution summary:
-[32m√[0m [""]
-[32m√[0m ["PB'X5%F2%95%82%AE%F2%AC%95%8D="]
+[32m√[0m ["+2h~%F2%9B%97%A1~V%EF%8D%9D%F1%B3%B2%A6%F1%B7%A3%84"]
+[32m√[0m ["3b"]
 [32m√[0m ["QDPndn"]
-[32m√[0m ["%F4%8F%BF%BD3"]
+[32m√[0m ["*%F4%83%AE%9Bp!"]
+[32m√[0m ["+G"]
+[32m√[0m ["key"]
+[32m√[0m ["uN2*"]
 [32m√[0m [""]
-[31m×[0m ["ve*A!%F0%93%87%82b%F1%9D%B6%AAB%EB%A2%B1"]
+[31m×[0m ["KV$,l%F2%81%A2%B44S"]
 . [32m√[0m [""]
-. [31m×[0m ["%F0%93%87%82b%F1%9D%B6%AAB%EB%A2%B1"]
-. . [31m×[0m ["%F1%9D%B6%AAB%EB%A2%B1"]
-. . . [32m√[0m ["B%EB%A2%B1"]
-. . . [31m×[0m ["%00B%EB%A2%B1"]
-. . . . [32m√[0m ["B%EB%A2%B1"]
+. [31m×[0m ["l%F2%81%A2%B44S"]
+. . [32m√[0m ["4S"]
+. . [31m×[0m ["%F2%81%A2%B44S"]
+. . . [32m√[0m ["4S"]
+. . . [31m×[0m ["%004S"]
+. . . . [32m√[0m ["4S"]
 . . . . [31m×[0m ["%00"]
 . . . . . [32m√[0m [""]]
 `;
 
 exports[`NoRegression > webPath 1`] = `
 [Error: Property failed after 2 tests
-{ seed: 42, path: "1:1:2", endOnFailure: true }
+{ seed: 42, path: "1:1", endOnFailure: true }
 Counterexample: ["//"]
-Shrunk 2 time(s)
+Shrunk 1 time(s)
 
 Execution summary:
 [32m√[0m [""]
-[31m×[0m ["///%F2%95%82%AE"]
+[31m×[0m ["///"]
 . [32m√[0m [""]
-. [31m×[0m ["//%F2%95%82%AE"]
-. . [32m√[0m ["/%F2%95%82%AE"]
+. [31m×[0m ["//"]
 . . [32m√[0m ["/"]
-. . [31m×[0m ["//"]
-. . . [32m√[0m ["/"]
-. . . [32m√[0m ["/"]]
+. . [32m√[0m ["/"]]
 `;
 
 exports[`NoRegression > webQueryParameters 1`] = `
-[Error: Property failed after 6 tests
-{ seed: 42, path: "5:1:0:1:1", endOnFailure: true }
+[Error: Property failed after 9 tests
+{ seed: 42, path: "8:1:1:1:1", endOnFailure: true }
 Counterexample: ["%00"]
 Shrunk 4 time(s)
 
 Execution summary:
-[32m√[0m [""]
-[32m√[0m ["PB'X5%F2%95%82%AE%F2%AC%95%8D="]
+[32m√[0m ["+2h~%F2%9B%97%A1~V%EF%8D%9D%F1%B3%B2%A6%F1%B7%A3%84"]
+[32m√[0m ["3b"]
 [32m√[0m ["QDPndn"]
-[32m√[0m ["%F4%8F%BF%BD3"]
+[32m√[0m ["*%F4%83%AE%9Bp!"]
+[32m√[0m ["+G"]
+[32m√[0m ["key"]
+[32m√[0m ["uN2*"]
 [32m√[0m [""]
-[31m×[0m ["ve*A!%F0%93%87%82b%F1%9D%B6%AAB%EB%A2%B1"]
+[31m×[0m ["KV$,l%F2%81%A2%B44S"]
 . [32m√[0m [""]
-. [31m×[0m ["%F0%93%87%82b%F1%9D%B6%AAB%EB%A2%B1"]
-. . [31m×[0m ["%F1%9D%B6%AAB%EB%A2%B1"]
-. . . [32m√[0m ["B%EB%A2%B1"]
-. . . [31m×[0m ["%00B%EB%A2%B1"]
-. . . . [32m√[0m ["B%EB%A2%B1"]
+. [31m×[0m ["l%F2%81%A2%B44S"]
+. . [32m√[0m ["4S"]
+. . [31m×[0m ["%F2%81%A2%B44S"]
+. . . [32m√[0m ["4S"]
+. . . [31m×[0m ["%004S"]
+. . . . [32m√[0m ["4S"]
 . . . . [31m×[0m ["%00"]
 . . . . . [32m√[0m [""]]
 `;
@@ -5309,8 +5364,8 @@ Counterexample: ["::"]
 Shrunk 3 time(s)
 
 Execution summary:
-[32m√[0m [""]
-[32m√[0m ["9By0U%F2%95%82%AE%F2%AC%95%8DP"]
+[32m√[0m ["T8Mm%F2%9B%97%A1jE%EF%8D%9D%F1%B3%B2%A6%F1%B7%A3%84"]
+[32m√[0m ["ab"]
 [31m×[0m ["U4::0T"]
 . [32m√[0m [""]
 . [32m√[0m [":0T"]
@@ -5354,14 +5409,13 @@ Execution summary:
 
 exports[`NoRegression > webUrl 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0:0", endOnFailure: true }
+{ seed: 42, path: "0:0:0:0", endOnFailure: true }
 Counterexample: ["http://a.aa"]
-Shrunk 4 time(s)
+Shrunk 3 time(s)
 
 Execution summary:
-[31m×[0m ["http://e.pv//"]
-. [31m×[0m ["http://a.pv//"]
-. . [31m×[0m ["http://a.av//"]
-. . . [31m×[0m ["http://a.aa//"]
-. . . . [31m×[0m ["http://a.aa"]]
+[31m×[0m ["http://e.vx"]
+. [31m×[0m ["http://a.vx"]
+. . [31m×[0m ["http://a.ax"]
+. . . [31m×[0m ["http://a.aa"]]
 `;

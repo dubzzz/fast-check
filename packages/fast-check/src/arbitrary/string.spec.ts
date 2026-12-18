@@ -13,7 +13,9 @@ import {
 } from './__test-helpers__/ArbitraryAssertions.js';
 import { buildShrinkTree, renderTree } from './__test-helpers__/ShrinkTree.js';
 import { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
-import type { Random } from '../random/generator/Random.js';
+import { Random } from '../random/generator/Random.js';
+import { mersenne } from 'pure-rand/generator/mersenne';
+import { nat } from './nat.js';
 
 describe('string (integration)', () => {
   type Extra = StringConstraints;
@@ -117,6 +119,21 @@ describe('string (integration)', () => {
 
   it('should be able to shrink to the same values without initial context', async () => {
     await assertShrinkProducesSameValueWithoutInitialContext(stringBuilder, { extraParameters });
+  });
+
+  it('should not inject special text into a unit accepting values it never produces', async () => {
+    // Arrange: the unit produces '0' to '9' but its unmapper (Number) also accepts ' 1', '1.0', '0x1', ' '...
+    const arb = string({ unit: nat({ max: 9 }).map(String, Number) });
+
+    // Act / Assert
+    await fc.assert(
+      fc.property(fc.integer(), fc.integer({ min: 2, max: 10 }), (seed, biasFactor) => {
+        const mrng = new Random(mersenne(seed));
+        for (let index = 0; index !== 20; ++index) {
+          expect(arb.generate(mrng, biasFactor).value).toMatch(/^[0-9]*$/);
+        }
+      }),
+    );
   });
 
   const patterns = new PatternsArbitrary(['123', 'abc', '!']);

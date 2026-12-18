@@ -7,6 +7,7 @@ import {
   maxGeneratedLengthFromSizeForArbitrary,
 } from './_internals/helpers/MaxLengthFromMinLength.js';
 import type { DepthIdentifier } from './_internals/helpers/DepthContext.js';
+import type { CustomArrayBias } from './_internals/interfaces/CustomArrayBias.js';
 
 /**
  * Constraints to be applied on {@link array}
@@ -63,6 +64,11 @@ export interface ArrayConstraintsInternal<T> extends ArrayConstraints {
    * Each T must be a value acceptable for the arbitrary passed to the array.
    */
   experimentalCustomSlices?: T[][];
+  /**
+   * Take over the biased branch of the array (1 chance over biasFactor): the caller builds the items itself.
+   * Ignored when no bias is requested.
+   */
+  experimentalCustomBias?: CustomArrayBias<T>;
 }
 
 /**
@@ -83,6 +89,7 @@ export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstrain
   const maxGeneratedLength = maxGeneratedLengthFromSizeForArbitrary(size, minLength, maxLength, specifiedMaxLength);
   const depthBias = depthBiasFromSizeForArbitrary(size, specifiedMaxLength);
   const customSlices = (constraints as Readonly<ArrayConstraintsInternal<T>>).experimentalCustomSlices || [];
+  const customBias = (constraints as Readonly<ArrayConstraintsInternal<T>>).experimentalCustomBias;
   return new ArrayArbitrary<T>(
     arb,
     minLength,
@@ -92,5 +99,6 @@ export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstrain
     depthBias,
     undefined,
     customSlices,
+    customBias,
   );
 }

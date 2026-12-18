@@ -2,7 +2,9 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import type { ArrayConstraintsInternal } from './array.js';
 import { array } from './array.js';
 import type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
-import { createSlicesForString } from './_internals/helpers/SlicesForStringBuilder.js';
+import { textBiasData, textBiasDataForNonExactUnits } from './_internals/data/TextBiasData.js';
+import { isExact } from './_internals/helpers/ExactArbitrary.js';
+import { TextBias } from './_internals/implementations/TextBias.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import { patternsToStringMapper, patternsToStringUnmapperFor } from './_internals/mappers/PatternsToString.js';
 export type { StringSharedConstraints } from './_shared/StringSharedConstraints.js';
@@ -65,7 +67,9 @@ function extractUnitArbitrary(constraints: Readonly<Pick<StringConstraints, 'uni
 export function string(constraints: Readonly<StringConstraints> = {}): Arbitrary<string> {
   const charArbitrary = extractUnitArbitrary(constraints);
   const unmapper = patternsToStringUnmapperFor(charArbitrary, constraints);
-  const experimentalCustomSlices = createSlicesForString(charArbitrary, constraints);
-  const enrichedConstraints: ArrayConstraintsInternal<string> = { ...constraints, experimentalCustomSlices };
+  // Special text is only injected into units known to produce whatever their canShrinkWithoutContext accepts
+  const data = isExact(charArbitrary) ? textBiasData : textBiasDataForNonExactUnits;
+  const experimentalCustomBias = new TextBias(charArbitrary, data);
+  const enrichedConstraints: ArrayConstraintsInternal<string> = { ...constraints, experimentalCustomBias };
   return array(charArbitrary, enrichedConstraints).map(patternsToStringMapper, unmapper);
 }

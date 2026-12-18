@@ -1,8 +1,4 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
-import type { StringSharedConstraints } from '../../_shared/StringSharedConstraints.js';
-import { patternsToStringUnmapperIsValidLength } from '../mappers/PatternsToString.js';
-import { MaxLengthUpperBound } from './MaxLengthFromMinLength.js';
-import { tokenizeString } from './TokenizeString.js';
 
 const dangerousStrings = [
   // Default attributes on raw Object (from ({}).*)
@@ -66,35 +62,4 @@ export function createSlicesForStringLegacy(
     }
   }
   return slicesForString;
-}
-
-const slicesPerArbitrary = new WeakMap<Arbitrary<string>, string[][]>();
-
-function createSlicesForStringNoConstraints(charArbitrary: Arbitrary<string>): string[][] {
-  const slicesForString: string[][] = [];
-  for (const dangerous of dangerousStrings) {
-    const candidate = tokenizeString(charArbitrary, dangerous, 0, MaxLengthUpperBound);
-    if (candidate !== undefined) {
-      slicesForString.push(candidate);
-    }
-  }
-  return slicesForString;
-}
-
-export function createSlicesForString(
-  charArbitrary: Arbitrary<string>,
-  constraints: Readonly<StringSharedConstraints>,
-): string[][] {
-  let slices = slicesPerArbitrary.get(charArbitrary);
-  if (slices === undefined) {
-    slices = createSlicesForStringNoConstraints(charArbitrary);
-    slicesPerArbitrary.set(charArbitrary, slices);
-  }
-  const slicesForConstraints: string[][] = [];
-  for (const slice of slices) {
-    if (patternsToStringUnmapperIsValidLength(slice, constraints)) {
-      slicesForConstraints.push(slice);
-    }
-  }
-  return slicesForConstraints;
 }

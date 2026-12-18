@@ -30,51 +30,57 @@ String containing characters produced by the character generator defined for `un
 
 ```js
 fc.string();
-// Examples of generated values: "JT>\"C9k", "h]iD\"27;", "S", "n\\Ye", ""…
+// Examples of generated values: "y\"9#yB&$y~", "h]iD\"27;", "S", " ", "0"…
 
 fc.string({ maxLength: 3 });
 // Note: Any string containing up to 3 (included) characters
-// Examples of generated values: "", "ref", "?D", "key", "}"…
+// Examples of generated values: "   ", "../", "D}", " ", "*"…
 
 fc.string({ minLength: 3 });
 // Note: Any string containing at least 3 (included) characters
-// Examples of generated values: "Pv-^X_t", "bind", "?DM", "iEjK.b?^O", "}~}S"…
+// Examples of generated values: "   ", "~{$../../", "D}x", "*ufS7FkiH0r ~?", "y!\\\\"…
 
 fc.string({ minLength: 4, maxLength: 6 });
 // Note: Any string containing between 4 (included) and 6 (included) characters
-// Examples of generated values: "Trxlyb", "&&@%4", "s@IO", "0\"zM", "}#\"$"…
+// Examples of generated values: "zT~/~/", "?&&@", "length", "%o%o", " %|5"…
 
 fc.string({ unit: 'grapheme' });
 // Note: Any string made only of printable graphemes possibly made of multiple code points.
 // With 'grapheme', minLength (resp. maxLength) refers to length in terms of graphemes (visual entities).
 // As an example, "\u{0061}\u{0300}" has a length of 1 in this context, as it corresponds to the visual entity: "à".
-// Examples of generated values: "length", "🡓𑨭", "🚌ﾱॶ🥄ၜ㏹", "key", "callஈcall"…
+// Examples of generated values: "0", "undefined", "length", ".*\"%* ", "𖮇⠢ੜ𛱨ʻⰴ𓋯𑴏ஈ𖧛"…
 
 fc.string({ unit: 'grapheme-composite' });
 // Note: Any string made only of printable graphemes.
 // With 'grapheme-composite', minLength (resp. maxLength) refers to length in terms of code points (equivalent to visual entities for this type).
-// Examples of generated values: "🭃𖼰𱍊alleef", "#", "𝕃ᖺꏪ🪓ሪ㋯𑼓𘠴𑑖", "", "\"isP"…
+// Examples of generated values: "𱍊~/~/🭃𝙆", "__proto__", "length", "%o%o", " ,𪘀"…
 
 fc.string({ unit: 'grapheme-ascii' });
 // Note: Any string made only of printable ascii characters.
 // With 'grapheme-composite', minLength (resp. maxLength) refers to length in terms of code units aka chars (equivalent to code points and visual entities for this type).
-// Examples of generated values: "+", "y\\m4", ")H", "}q% b'", "ZvT`W"…
+// Examples of generated values: "\\", "*8K", "=.${${", "l}5}9qex", " \"9!"…
 
 fc.string({ unit: 'binary' });
 // Note: Results in strings made of any possible combinations of code points no matter how they join between each others (except half surrogate pairs).
 // With 'binary', minLength (resp. maxLength) refers to length in terms of code points (not in terms of visual entities).
 // As an example, "\u{0061}\u{0300}" has a length of 2 in this context, even if it corresponds to a single visual entity: "à".
-// Examples of generated values: "length", "𒇖ᴣ󠓋򹕎󥰆󕃝󗅛񞙢򂓥񋂐", "", "󹶇񺓯𢊊񦺖", "key"…
+// Examples of generated values: "__proto__", "𒇖ᴣ󠓋򹕎󥰆󕃝󗅛񞙢򂓥񋂐", "𩚤񠉲", "󹶇񺓯𢊊񦺖", "񛜏񸚨󣀊󏋶裥󆗆"…
 
 fc.string({ unit: 'binary-ascii' });
 // Note: Results in strings made of any possible combinations of ascii characters (in 0000-007F range).
 // With 'binary-ascii', minLength (resp. maxLength) refers to length in terms of code units aka chars (equivalent to code points for this type).
-// Examples of generated values: "c\\3\f\u0000\u001f\u00047", "M\u0006\fD!U\u000fXss", "", "s\u0000", "\n\u0006tkK"…
+// Examples of generated values: "z%d\u0003gf", "M\u0006\fD!U\u000fXss", "length", "2G'szZ\u0016\"q", "\u00028$1\u0006"…
 
 fc.string({ unit: fc.constantFrom('Hello', 'World') });
 // Note: With a custom arbitrary passed as unit, minLength (resp. maxLength) refers to length in terms of unit values.
 // As an example, "HelloWorldHello" has a length of 3 in this context.
-// Examples of generated values: "", "Hello", "HelloWorld", "HelloWorldHello", "WorldWorldHelloWorldHelloWorld"…
+// Examples of generated values:
+// • ""
+// • "HelloHello"
+// • "HelloHelloWorldWorldHelloWorldWorldHelloHello"
+// • "WorldHelloWorldHelloHelloWorldWorldHelloHelloHello"
+// • "WorldWorldHelloHelloHelloHelloHelloHelloWorld"
+// • …
 ```
 
 Resources: [API reference](/docs/api/functions/string).  

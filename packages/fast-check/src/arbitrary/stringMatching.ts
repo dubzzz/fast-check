@@ -5,6 +5,7 @@ import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
+import { markAsExact } from './_internals/helpers/ExactArbitrary.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
@@ -109,7 +110,8 @@ function toMatchingArbitrary(
       return constant(astNode.symbol);
     }
     case 'Repetition': {
-      const node = toMatchingArbitrary(astNode.expression, constraints, flags);
+      // Nodes are built by stringMatching itself: they only accept values matching the sub-pattern they stand for
+      const node = markAsExact(toMatchingArbitrary(astNode.expression, constraints, flags));
       switch (astNode.quantifier.kind) {
         case '*': {
           return string({ ...constraints, unit: node });

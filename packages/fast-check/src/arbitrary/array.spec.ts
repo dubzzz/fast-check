@@ -46,6 +46,7 @@ describe('array', () => {
           expect.any(Number),
           undefined,
           [],
+          undefined, // no custom bias
         );
         const receivedGeneratedMaxLength = ArrayArbitrary.mock.calls[0][2]; // Expecting the real value would check an implementation detail
         expect(receivedGeneratedMaxLength).toBeGreaterThan(0);
@@ -80,6 +81,7 @@ describe('array', () => {
           expect.any(Number),
           undefined,
           [],
+          undefined, // no custom bias
         );
         const receivedGeneratedMaxLength = ArrayArbitrary.mock.calls[0][2]; // Expecting the real value would check an implementation detail
         expect(receivedGeneratedMaxLength).toBeGreaterThanOrEqual(0);
@@ -95,6 +97,7 @@ describe('array', () => {
             0,
             undefined,
             [],
+            undefined, // no custom bias
           );
         }
         expect(arb).toBe(instance);
@@ -126,6 +129,7 @@ describe('array', () => {
           expect.any(Number),
           undefined,
           [],
+          undefined, // no custom bias
         );
         const receivedGeneratedMaxLength = ArrayArbitrary.mock.calls[0][2]; // Expecting the real value would check an implementation detail
         if (minLength !== 2 ** 31 - 1) {
@@ -169,6 +173,7 @@ describe('array', () => {
             expect.any(Number),
             undefined,
             [],
+            undefined, // no custom bias
           );
           const receivedGeneratedMaxLength = ArrayArbitrary.mock.calls[0][2]; // Expecting the real value would check an implementation detail
           expect(receivedGeneratedMaxLength).toBeGreaterThanOrEqual(minLength);
@@ -184,6 +189,7 @@ describe('array', () => {
               0,
               undefined,
               [],
+              undefined, // no custom bias
             );
           }
           expect(arb).toBe(instance);
@@ -224,6 +230,7 @@ describe('array', () => {
             expect.any(Number),
             undefined,
             [],
+            undefined, // no custom bias
           );
           const receivedGeneratedMaxLength = ArrayArbitrary.mock.calls[0][2]; // Expecting the real value would check an implementation detail
           expect(receivedGeneratedMaxLength).toBeGreaterThanOrEqual(minLength);
@@ -239,6 +246,7 @@ describe('array', () => {
               0,
               undefined,
               [],
+              undefined, // no custom bias
             );
           }
           expect(arb).toBe(instance);

@@ -7,6 +7,7 @@ import { ArrayArbitrary } from './ArrayArbitrary.js';
 import { Value } from '../../check/arbitrary/definition/Value.js';
 import { MaxLengthUpperBound } from './helpers/MaxLengthFromMinLength.js';
 import type { CustomSet } from './interfaces/CustomSet.js';
+import type { CustomArrayBias } from './interfaces/CustomArrayBias.js';
 import { cloneMethod, hasCloneMethod } from '../../check/symbols.js';
 import { Arbitrary } from '../../check/arbitrary/definition/Arbitrary.js';
 import { Random } from '../../random/generator/Random.js';
@@ -625,6 +626,77 @@ describe('ArrayArbitrary', () => {
 });
 
 describe('ArrayArbitrary (integration)', () => {
+  it('should not call the custom bias and generate the same values as without it when not biased', async () => {
+    await fc.assert(
+      fc.property(fc.integer(), fc.nat(5), fc.nat(5), (seed, minLength, gap) => {
+        // Arrange
+        const generateItems = vi.fn();
+        const customBias: CustomArrayBias<number> = { generateItems };
+        const maxLength = minLength + gap;
+        const item = IntegerMock.integer({ min: 0, max: 100 });
+        const arbWith = new ArrayArbitrary(
+          item,
+          minLength,
+          maxLength,
+          maxLength,
+          undefined,
+          0,
+          undefined,
+          [],
+          customBias,
+        );
+        const arbWithout = new ArrayArbitrary(item, minLength, maxLength, maxLength, undefined, 0, undefined, []);
+        const mrngWith = new Random(mersenne(seed));
+        const mrngWithout = new Random(mersenne(seed));
+
+        // Act / Assert
+        for (let run = 0; run !== 20; ++run) {
+          expect(arbWith.generate(mrngWith, undefined).value).toEqual(
+            arbWithout.generate(mrngWithout, undefined).value,
+          );
+        }
+        expect(generateItems).not.toHaveBeenCalled();
+      }),
+    );
+  });
+
+  it('should hand the biased branch over to the custom bias', async () => {
+    await fc.assert(
+      fc.property(fc.integer(), fc.integer({ min: 2, max: 10 }), (seed, biasFactor) => {
+        // Arrange
+        const selectors: number[] = [];
+        const customBias: CustomArrayBias<number> = {
+          generateItems: (_mrng, selector, receivedBiasFactor, minLength, maxGeneratedLength) => {
+            selectors.push(selector);
+            expect(receivedBiasFactor).toBe(biasFactor);
+            expect(minLength).toBe(1);
+            expect(maxGeneratedLength).toBe(5);
+            return [new Value(-1, undefined)];
+          },
+        };
+        const item = IntegerMock.integer({ min: 0, max: 100 });
+        const arb = new ArrayArbitrary(item, 1, 5, 100, undefined, 0, undefined, [], customBias);
+        const mrng = new Random(mersenne(seed));
+
+        // Act / Assert
+        for (let run = 0; run !== 100; ++run) {
+          const numCalls = selectors.length;
+          const value = arb.generate(mrng, biasFactor).value;
+          if (selectors.length !== numCalls) {
+            expect(value).toEqual([-1]);
+            expect(selectors[selectors.length - 1]).toBeGreaterThanOrEqual(0);
+            expect(selectors[selectors.length - 1]).toBeLessThan(1);
+          } else {
+            expect(value.length).toBeGreaterThanOrEqual(1);
+            expect(value.length).toBeLessThanOrEqual(5);
+            expect(value.every((v) => v >= 0)).toBe(true);
+          }
+        }
+        expect(selectors.length).toBeGreaterThan(0); // probability to fail: at most (9/10)^100
+      }),
+    );
+  });
+
   it('should not re-use twice the same instance of cloneable', () => {
     // Arrange
     const alreadySeenCloneable = new Set<unknown>();

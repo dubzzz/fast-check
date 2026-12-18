@@ -26,7 +26,7 @@ String matching the passed regex.
 ```js
 fc.stringMatching(/\s(html|php|css|java(script)?)\s/);
 // Note: The regex does not contain ^ or $ assertions, so extra text could be added before and after the match
-// Examples of generated values: "ca css\f", "鐖屑戋ㄎ鐓絏Ꮕ css \b欳\u0003\u0001", "꓁햍뵵เ java \u000f饶펥", "\u0003 css ", "壙 html �೼ኦ"…
+// Examples of generated values: "鎐￲$'艏 html\n씟্㞡㾀", "  html\n \u000e絏걁酆", "햍เ�\u0006  java ᚶ", " ఎ缟  css ", "壙 html 죗ᡉִ"…
 
 fc.stringMatching(/^rgb\((?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\)$/);
 // Note: Regex matching RGB colors
@@ -35,11 +35,11 @@ fc.stringMatching(/^rgb\((?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5
 fc.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[12345][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 // Note: Regex matching UUID
 // Examples of generated values:
-// • "fd606aa1-b53b-1c7b-9e2f-1e2c1ff1b8e9"
-// • "e74cec0b-bd5a-4dba-96a9-edbfa9c1a198"
-// • "fcccdcf3-908e-5179-adce-7ebae72c12dc"
-// • "0eab1fab-5bc2-336c-9ccb-a3fecbe72ee2"
-// • "bb3073ee-2283-2538-ba0c-1b976ebb9610"
+// • "7c006aa1-ce1b-21bb-b2f0-e0edd41b8e92"
+// • "cccec0bc-d5ad-3f0e-8a9e-dbfa9c1a1988"
+// • "3c3c3c3c-97dd-5ea6-8301-aee77ececad7"
+// • "e77bcb11-c112-56cd-acb8-3fecbe72ee2d"
+// • "113073ee-2222-1eee-acc3-5a0cbfa76ebb"
 // • …
 
 fc.stringMatching(
@@ -50,7 +50,7 @@ fc.stringMatching(
 
 fc.stringMatching(/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/, { maxLength: 10 });
 // Note: Regex matching very simple email addresses, but we ask for no more than 10 characters for generated email addresses
-// Examples of generated values: "G9-_+@-1..", "U05@--1.yK", "+@tW.dfw", "_@u..t", "dal@2-Z..8"…
+// Examples of generated values: "MdU.c@0.0a", "1@j-3J.1", "-3-@X-.0", "-__.@-.--", "._Y@5Z.T--"…
 
 fc.stringMatching(/^\p{Emoji}$/u);
 // Note: Regex matching a single Emoji character via a Unicode property escape
@@ -60,12 +60,12 @@ fc.stringMatching(/^\p{Emoji}$/u);
 fc.stringMatching(/^\p{Uppercase_Letter}\p{Lowercase_Letter}+$/u);
 // Note: Regex matching a capitalized word
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
-// Examples of generated values: "Cẜѥթℏ𝑗ᾤỡꚉứꮚȭ", "Hcųᶏϊ𞤿h", "Ҁ𝘪ừ𐐬", "Ꙍḛứꬻx𞤰", "I𝕦ҩꝅﬄ"…
+// Examples of generated values: "Cẜѥթℏ𝑗ᾤỡꚉứꮚȭ", "Hconstructor", "Ҁ𝘪ừ𐐬", "Ꙍứ", "I𞤼ꝸ𞥂a"…
 
 fc.stringMatching(/^[\p{Script_Extensions=Greek}&&\p{Letter}]+$/v);
 // Note: Regex matching a Greek word, via a set intersection only available with the v flag
 // Warning: Generated values depend on the Unicode version of your runtime; replaying a seed across different runtimes may produce different results when relying on \p{...}
-// Examples of generated values: "ᵠΏͶΌψῶΌ", "ᾖ", "ξΨ", "Ρό", "ᾳῊἲᾇ"…
+// Examples of generated values: "ῼΏͶΌψῶΌῐꭥΏ", "ͷΛπ", "ξΨ", "Ρό", "ᾳῊἲᾇ"…
 
 fc.stringMatching(/^\p{RGI_Emoji_Flag_Sequence}$/v);
 // Note: Regex matching a flag emoji, via a property of strings only available with the v flag

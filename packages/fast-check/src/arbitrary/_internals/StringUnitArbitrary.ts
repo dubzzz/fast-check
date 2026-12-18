@@ -13,6 +13,7 @@ import type { GraphemeRangeEntry } from './helpers/GraphemeRangesHelpers.js';
 import { convertGraphemeRangeToMapToConstantEntry, intersectGraphemeRanges } from './helpers/GraphemeRangesHelpers.js';
 import { indexToCodePointRangesUnmapperFor } from './mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from './mappers/IndexToMappedConstant.js';
+import { markAsExact } from './helpers/ExactArbitrary.js';
 
 type StringUnitType = 'grapheme' | 'composite' | 'binary';
 type StringUnitAlphabet = 'full' | 'ascii' | 'bmp';
@@ -64,7 +65,8 @@ function getOrCreateStringUnitInstance(type: StringUnitType, alphabet: StringUni
           indexToMappedConstantMapperFor(entries),
           indexToCodePointRangesUnmapperFor(ranges),
         );
-  registeredStringUnitInstancesMap[key] = stringUnitInstance;
+  // Exact: the unmapper only accepts a single code point within the ranges (or one of the graphemes)
+  registeredStringUnitInstancesMap[key] = markAsExact(stringUnitInstance);
   return stringUnitInstance;
 }
 

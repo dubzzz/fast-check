@@ -87,17 +87,17 @@ fc.json({ stringUnit: 'binary' });
 // • …
 
 fc.json({ maxDepth: 0 });
-// Examples of generated values: "null", "\"T\"", "-1.6050118268310372e-215", "true", "\"Ep\""…
+// Examples of generated values: "null", "\"zJbeX\"", "-1.6050118268310372e-215", "true", "\"M#%d!\""…
 
 fc.json({ maxDepth: 1 });
-// Examples of generated values: "{\"V~<\\\"#}\":\"apply\"}", "{\"DZ&2@~yE\":4.016561322014934e-232}", "null", "true", "{}"…
+// Examples of generated values: "{\"0\":null}", "{\"\":6.75391577578166e-67}", "null", "true", "{}"…
 
 fc.json({ depthSize: 'medium' });
 // Examples of generated values:
 // • "4.4e-323"
 // • "[\"v!56\",true,{},true,1.294267936970972e+59,{},3.120825108816049e-235]"
 // • "5e-323"
-// • "{\"valueOf\":{\"Cu2[ '}\":null,\"u\":null,\" \":-3.513352379596904e-60,\"\":false,\"&* ~o\":[],\"^6Y\":false,\"dc{T\":false,\"{b*Ow\":[]},\"+yN`HsBaY\":[],\".f[*vo\":[[],[],{}]}"
+// • "{\"__proto__\":null,\"\":false,\"true\":\"%d%d\"}"
 // • "{\"5\":[null,[],1.6520984130948745e+39,false,3.565749886076134e+238],\"L|hZ\":{},\"~(\":{},\"4jKldvae;X\":\"(bvLV5Q\",\"\":1.267307532296178e-55}"
 // • …
 ```
@@ -133,7 +133,7 @@ As `JSON.parse` preserves `-0`, `jsonValue` can also have `-0` as a value.
 fc.jsonValue();
 // Examples of generated values:
 // • true
-// • {"a":false,"&{v%":true,"O}u&;O":"ef","^69fY8G[M":false,"^%":null,"iC":-2.11992523062418e-82,"F%]8l0g6|":null}
+// • {"9":{"MjC08\"y\"o^":true,"Fr:iC":-1.6181662190386489e-286},"-z!-z!":false,"Z$w|b":3.1336634814526263e+184,"z":-9.16559937982073e+282,"false":true,"$&xc":null,"%<<":"  xb`$"}
 // • [{},{".`1Y":null,"":"c>u(_5","z":"E\\~zB^B","HZM9R<-RA":true,"FI88='":null,"$":"x`","r4":-207.48134248014782,">6)\\<\"ZNM":"92PP;Icocb","`Cv":false}]
 // • false
 // • [null,true,true,"`l+$I","kSros",null]
@@ -143,18 +143,18 @@ fc.jsonValue({ stringUnit: 'binary' });
 // Examples of generated values:
 // • {"󐋚򲮃󺮞􍶈󂾓񅙎򼝄󒂁񌸩򌻜":null,"":[]}
 // • {"󠣈𲃭":null,"􏼺񢍃󤋐󩝌󛹅򾶤𷢱򖸮𽶑":"󛔃𤻧񞅖󽚪딿񬿎󇃡򸻛򠻔󭟧","񩪙󻇓":-1.7747824624786926e-217,"򽜶󏗶񁎠𞨪":null,"񴂍𑛡􋻧𶸊񗱺󚨝򄓐󠟋󷜬":false}
-// • {"򥠷":null,"򄗶򬴜񽪼":[],"򵧆󊶬󱚜񺆞򧄲򝞍󏡥𗊷򄷥":1.8966585788571038e+304,"defi":"\u0005񗷤񪅮򳛟𴷠󉥚\u0001񝚃\r\n","񰥭􌋦򾽡𔯛򒿩󝢡𬥘捯򇽩":false,"":"󖧯󸊞񨛎𞙖󎥘𺁆󧙜񉹊𯾯","\f􏿻":true,"񂏀":[]}
+// • {" 􇢺󃊥\u0007":3.4921346232524045e-93,"false":false,"󏡥𗊷򄷥󆺨랱󅁙":-1.7976931348623147e+308,"length":true,"󡇷򡯩񛨾􀪪뉙򘹩󵲝󧱾":1.4620759078172656e-173,"򳛟򋆟𴷠󡕻󉥚":null,"\r\n񀶮$<x>":"򒿩󝢡𬥘捯򇽩󣠀񮒠","   ":false}
 // • {"򱶇򯥧󣆠󀂼򀗀𺃳𱓤󑬂":{}}
 // • [true,{"𡺉":-26234181.826592408,"ㅙ󾭽󮩪񟪛󮟁距񅉛􆡈񇈨򿦅":null,"񚜼𫓲璝򗪭򢘡𰋮𖤸":1.48811436300331e-132,"􅥽󴹴񟗧񦚩":"󤏕񧀶","":1.2189214074886491e+290,"󵩒񸾸򞤳򥭨󻻶򱁟󐷂":null,"򟂒":null,"󬧒򹥟󩙏򎎏񟤨󨏟񚢗񌝨񎸦":7.170172673247772e-132},{"򼨈񵄗򇟀𙘗񍆐򶫪򈈉󴙮񍈶":null}]
 // • …
 
 fc.jsonValue({ maxDepth: 0 });
-// Examples of generated values: true, null, false, "prototype", "L4)5M"…
+// Examples of generated values: true, null, false, "Y3ho76G", "prototype"…
 
 fc.jsonValue({ maxDepth: 1 });
 // Examples of generated values:
 // • 1.1084525170506737e-156
-// • [null,"co",null]
+// • [null,"  ",2.314786310253174e+208]
 // • [null,null]
 // • [null,"_",-4.808983581881553e-305,1.3122779113832298e-87,"<tiQ8",null]
 // • true
@@ -180,14 +180,14 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.22%
-// • 5 to 9 items....29.73%
-// • 10 to 49 items..20.05%
+// • 1 to 4 items....50.28%
+// • 5 to 9 items....29.75%
+// • 10 to 49 items..19.97%
 // For size = "medium":
-// • 1 to 4 items......34.32%
-// • 50 to 99 items....34.32%
-// • 10 to 49 items....24.96%
-// • 100 to 499 items...6.23%
+// • 50 to 99 items....34.40%
+// • 1 to 4 items......34.28%
+// • 10 to 49 items....25.01%
+// • 100 to 499 items...6.15%
 // • 500 to 999 items...0.09%
 // • …
 
@@ -211,15 +211,15 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.62%
-// • 5 to 9 items....32.81%
-// • 10 to 49 items..16.57%
+// • 1 to 4 items....50.70%
+// • 5 to 9 items....32.79%
+// • 10 to 49 items..16.51%
 // For size = "medium":
-// • 1 to 4 items......35.43%
-// • 50 to 99 items....32.97%
-// • 10 to 49 items....25.32%
-// • 100 to 499 items...4.94%
-// • 5 to 9 items.......1.34%
+// • 1 to 4 items......35.38%
+// • 50 to 99 items....33.00%
+// • 10 to 49 items....25.41%
+// • 100 to 499 items...4.92%
+// • 5 to 9 items.......1.29%
 ```
 
 Resources: [API reference](/docs/api/functions/jsonValue).  

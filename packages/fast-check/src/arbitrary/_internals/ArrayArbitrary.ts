@@ -8,6 +8,8 @@ import type { CustomSetBuilder } from './interfaces/CustomSet.js';
 import type { DepthContext, DepthIdentifier } from './helpers/DepthContext.js';
 import { getDepthContextFor } from './helpers/DepthContext.js';
 import { buildSlicedGenerator } from './helpers/BuildSlicedGenerator.js';
+import { nextModeSelector } from './helpers/ModeSelector.js';
+import type { CustomArrayBias } from './interfaces/CustomArrayBias.js';
 import { joinAll, nil } from '../../utils/iterator.js';
 
 type ArrayArbitraryContext = {
@@ -40,6 +42,8 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     // it's output just in case produced values are too small (below minLength)
     readonly setBuilder: CustomSetBuilder<Value<T>> | undefined,
     readonly customSlices: T[][],
+    // When defined, it takes over the biased branch of generate (only for arrays without setBuilder)
+    readonly customBias?: CustomArrayBias<T>,
   ) {
     super();
     this.lengthArb = integer({ min: minLength, max: maxGeneratedLength });
@@ -190,6 +194,23 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     } else if (biasFactor === undefined) {
       // We don't bias anything
       targetSize = this.lengthArb.generate(mrng, undefined).value;
+    } else if (this.customBias !== undefined && this.setBuilder === undefined) {
+      // A single selector drives the whole biased decision (1 chance over biasFactor) and its sub-choices
+      const selector = nextModeSelector(mrng);
+      if (selector >= 1 / biasFactor) {
+        // Not biased: same distribution as for other arrays (items stay biased when the length cannot be)
+        targetSize = this.lengthArb.generate(mrng, undefined).value;
+        biasFactorItems = this.minLength === this.maxGeneratedLength ? biasFactor : undefined;
+      } else {
+        const items = this.customBias.generateItems(
+          mrng,
+          selector * biasFactor,
+          biasFactor,
+          this.minLength,
+          this.maxGeneratedLength,
+        );
+        return this.wrapper(items, false, undefined, 0);
+      }
     }
     // We directly forward bias to items whenever no bias applicable onto length
     else if (this.minLength === this.maxGeneratedLength) {

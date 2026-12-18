@@ -20,6 +20,7 @@ import {
 } from './_internals/mappers/EntitiesToIPv6.js';
 import { integer } from './integer.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
+import { markAsExact } from './_internals/helpers/ExactArbitrary.js';
 
 function h16sTol32Mapper([a, b]: [string, string]): string {
   return `${a}:${b}`;
@@ -35,18 +36,20 @@ const items = '0123456789abcdef';
 let cachedHexa: Arbitrary<string> | undefined = undefined;
 function hexa(): Arbitrary<string> {
   if (cachedHexa === undefined) {
-    cachedHexa = integer({ min: 0, max: 15 }).map(
-      (n) => items[n],
-      (c) => {
-        assertUnmappable(typeof c === 'string');
-        assertUnmappable(c.length === 1);
-        const code = c.charCodeAt(0); // 0=48,..,9=57,a=97,..,f=102
-        if (code <= 57) {
-          return code - 48; // any char before '0' will lead to <0 (rejected by integer)
-        }
-        assertUnmappable(code >= 97);
-        return code - 87; // -87=-97+10, any char after 'f' will lead to >15 (rejected by integer)
-      },
+    cachedHexa = markAsExact(
+      integer({ min: 0, max: 15 }).map(
+        (n) => items[n],
+        (c) => {
+          assertUnmappable(typeof c === 'string');
+          assertUnmappable(c.length === 1);
+          const code = c.charCodeAt(0); // 0=48,..,9=57,a=97,..,f=102
+          if (code <= 57) {
+            return code - 48; // any char before '0' will lead to <0 (rejected by integer)
+          }
+          assertUnmappable(code >= 97);
+          return code - 87; // -87=-97+10, any char after 'f' will lead to >15 (rejected by integer)
+        },
+      ),
     );
   }
   return cachedHexa;
