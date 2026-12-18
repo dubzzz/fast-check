@@ -106,11 +106,10 @@ function toMatchingArbitrary(
     }
     case 'Quantifier': {
       if (astNode.max === 0) {
-        // Never build an element repeated zero times: once clamped by maxLength, it may not even be buildable
         if (astNode.min > 0) {
-          throw new Error('Cannot have min<max on Quantifier nodes');
+          throw new Error('Cannot have min>max on Quantifier nodes');
         }
-        return constant('');
+        return constant(''); // Never build an element repeated zero times
       }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
