@@ -69,7 +69,6 @@ function canOnlyProduceEmpty(astNode: RegexToken, flags: RegexFlags): boolean {
       return astNode.max === 0 || canOnlyProduceEmpty(astNode.element, flags);
     case 'Alternative':
       return astNode.elements.every((element) => canOnlyProduceEmpty(element, flags));
-    case 'Pattern':
     case 'Group':
     case 'CapturingGroup':
       return astNode.alternatives.every((alternative) => canOnlyProduceEmpty(alternative, flags));
