@@ -13,10 +13,6 @@ function dotStar(): RegexToken {
   return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
 }
 
-function emptyGroup(): RegexToken {
-  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
-}
-
 function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): RegexToken {
   const wrapped: RegexToken[] = [];
   if (missingStart) {
@@ -86,6 +82,10 @@ function findBoundaryIndex(elements: RegexToken[], indices: number[], kind: 'sta
   }
   const boundaryIndex = indices.find((index) => !canOnlyBeEmpty(elements[index]));
   return boundaryIndex !== undefined ? boundaryIndex : indices[0];
+}
+
+function emptyGroup(): RegexToken {
+  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
 }
 
 function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
