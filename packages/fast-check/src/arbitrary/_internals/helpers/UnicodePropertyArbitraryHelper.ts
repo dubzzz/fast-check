@@ -158,6 +158,19 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
+type ClassSetOperation = Extract<RegexToken, { type: 'ClassSubtraction' | 'ClassIntersection' }>;
+
+// a--b--c is (a--b)--c: walk the left-deep chain without recursion, it may be longer than the stack is deep
+export function classSetOperands(astNode: ClassSetOperation): RegexToken[] {
+  const operands: RegexToken[] = [];
+  let node: RegexToken = astNode;
+  for (; node.type === astNode.type; node = node.left) {
+    operands.push(node.right);
+  }
+  operands.push(node);
+  return operands.reverse();
+}
+
 export function unicodeSetsClassSource(astNode: RegexToken): string {
   switch (astNode.type) {
     case 'Character':
@@ -187,9 +200,13 @@ export function unicodeSetsClassSource(astNode: RegexToken): string {
     case 'ExpressionCharacterClass':
       return `[${astNode.negate ? '^' : ''}${unicodeSetsClassSource(astNode.expression)}]`;
     case 'ClassSubtraction':
-      return `${unicodeSetsClassSource(astNode.left)}--${unicodeSetsClassSource(astNode.right)}`;
+      return classSetOperands(astNode)
+        .map((n) => unicodeSetsClassSource(n))
+        .join('--');
     case 'ClassIntersection':
-      return `${unicodeSetsClassSource(astNode.left)}&&${unicodeSetsClassSource(astNode.right)}`;
+      return classSetOperands(astNode)
+        .map((n) => unicodeSetsClassSource(n))
+        .join('&&');
   }
   throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
 }

@@ -1,6 +1,6 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { RegexToken } from './TokenizeRegex.js';
-import { unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
+import { classSetOperands, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
@@ -14,7 +14,7 @@ function hasMultiCharacterStrings(astNode: RegexToken): boolean {
       return hasMultiCharacterStrings(astNode.expression);
     case 'ClassSubtraction':
     case 'ClassIntersection':
-      return hasMultiCharacterStrings(astNode.left) || hasMultiCharacterStrings(astNode.right);
+      return classSetOperands(astNode).some((n) => hasMultiCharacterStrings(n));
     default:
       return false;
   }
