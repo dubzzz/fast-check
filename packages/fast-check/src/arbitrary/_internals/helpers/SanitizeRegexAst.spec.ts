@@ -29,21 +29,25 @@ describe('addMissingDotStar', () => {
     ${/(?:\b){0}^b$/}   | ${/(?:)^b$/ /* unless repeated zero times */}
     ${/(?:a|^)^b$/}     | ${/(?:^)^b$/ /* but not what they hold able to consume characters */}
     ${/^b$(?:a|$)/}     | ${/^b$(?:$)/}
+    ${/(?:a\b|^)^b$/}   | ${/(?:a\b|^)^b$/ /* kept whole if they hold unsupported assertions */}
+    ${/(?:a\n|$)^b$/m}  | ${/(?:a\n|$)^b$/m /* kept as is in multiline mode */}
+    ${/^b$(?:^|\na)/m}  | ${/^b$(?:^|\na)/m}
+    ${/(a?)^b$/m}       | ${/(a?)^b$/m}
   `('should transform $source into $target', ({ source, target }) => {
     const sourceAst = tokenizeRegex(source);
     const targetAst = tokenizeRegex(target);
 
-    const transformedSourceAst = addMissingDotStar(sourceAst);
+    const transformedSourceAst = addMissingDotStar(sourceAst, source.multiline);
     expect(transformedSourceAst).toEqual(targetAst);
 
-    const twiceTransformedSourceAst = addMissingDotStar(transformedSourceAst);
+    const twiceTransformedSourceAst = addMissingDotStar(transformedSourceAst, source.multiline);
     expect(twiceTransformedSourceAst).toEqual(transformedSourceAst);
   });
 
   it.each([{ source: /(?:a\n(?=b)|$)^b$/m }, { source: /^b$(?:^|(?<=b)\na)/m }])(
     'should keep the elements holding unsupported assertions before ^ or after $ in $source',
     ({ source }) => {
-      expect(addMissingDotStar(tokenizeRegex(source))).toEqual(tokenizeRegex(source));
+      expect(addMissingDotStar(tokenizeRegex(source), source.multiline)).toEqual(tokenizeRegex(source));
     },
   );
 

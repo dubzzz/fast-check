@@ -25,13 +25,18 @@ function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingE
   return { type: 'Group', alternatives: [{ type: 'Alternative', elements: wrapped }] };
 }
 
-function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: boolean, isLast: boolean): RegexToken {
+function addMissingDotStarTraversalAddMissing(
+  astNode: RegexToken,
+  isFirst: boolean,
+  isLast: boolean,
+  multiline: boolean,
+): RegexToken {
   if (!isFirst && !isLast) {
     return astNode;
   }
   const traversalResults = { hasStart: false, hasEnd: false };
   // oxlint-disable-next-line no-use-before-define
-  const revampedNode = addMissingDotStarTraversal(astNode, isFirst, isLast, traversalResults);
+  const revampedNode = addMissingDotStarTraversal(astNode, isFirst, isLast, traversalResults, multiline);
   const missingStart = isFirst && !traversalResults.hasStart;
   const missingEnd = isLast && !traversalResults.hasEnd;
   if (!missingStart && !missingEnd) {
@@ -127,7 +132,12 @@ function findBoundaryIndex(elements: RegexToken[], indices: number[], kind: 'sta
   return boundaryIndex !== undefined ? boundaryIndex : indices[0];
 }
 
-function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
+function addMissingDotStarToElements(
+  alternative: AlternativeRegexToken,
+  isFirst: boolean,
+  isLast: boolean,
+  multiline: boolean,
+) {
   if (alternative.elements.length === 0) {
     return alternative;
   }
@@ -138,13 +148,14 @@ function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst
     : alternative.elements.length;
   const elements = alternative.elements.map((node, index) => {
     if (index < firstIndex || index > lastIndex) {
-      // Only '' can be found before ^ or after $, unsupported assertions are kept for stringMatching to reject them
-      if (holdsLiveAssertion(node, true)) {
+      // Without multiline, only '' can be found before ^ or after $
+      // Unsupported assertions are kept for stringMatching to reject them
+      if (multiline || holdsLiveAssertion(node, true)) {
         return node;
       }
       return holdsLiveAssertion(node, false) ? (emptyPart(node) ?? node) : emptyGroup();
     }
-    return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex);
+    return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex, multiline);
   });
   return { ...alternative, elements };
 }
@@ -154,6 +165,7 @@ function addMissingDotStarTraversalAlternatives(
   isFirst: boolean,
   isLast: boolean,
   traversalResults: TraversalResults,
+  multiline: boolean,
 ): AlternativeRegexToken[] {
   if (alternatives.length === 1) {
     const alternative = alternatives[0];
@@ -163,14 +175,14 @@ function addMissingDotStarTraversalAlternatives(
     if (alternative.elements.length === 1) {
       // A single element is traversed as is: it may define the start or the end
       // oxlint-disable-next-line no-use-before-define
-      const element = addMissingDotStarTraversal(alternative.elements[0], isFirst, isLast, traversalResults);
+      const element = addMissingDotStarTraversal(alternative.elements[0], isFirst, isLast, traversalResults, multiline);
       return [{ ...alternative, elements: [element] }];
     }
   }
   // Several elements or several alternatives always add their own missing start and end if any
   traversalResults.hasStart = true;
   traversalResults.hasEnd = true;
-  return alternatives.map((alternative) => addMissingDotStarToElements(alternative, isFirst, isLast));
+  return alternatives.map((alternative) => addMissingDotStarToElements(alternative, isFirst, isLast, multiline));
 }
 
 function addMissingDotStarTraversal(
@@ -178,6 +190,7 @@ function addMissingDotStarTraversal(
   isFirst: boolean,
   isLast: boolean,
   traversalResults: TraversalResults,
+  multiline: boolean,
 ): RegexToken {
   switch (astNode.type) {
     case 'Character':
@@ -186,7 +199,7 @@ function addMissingDotStarTraversal(
     case 'Quantifier':
       return astNode;
     case 'Alternative':
-      return addMissingDotStarTraversalAlternatives([astNode], isFirst, isLast, traversalResults)[0];
+      return addMissingDotStarTraversalAlternatives([astNode], isFirst, isLast, traversalResults, multiline)[0];
     case 'CharacterClass':
     case 'ExpressionCharacterClass':
     case 'ClassSubtraction':
@@ -202,6 +215,7 @@ function addMissingDotStarTraversal(
         isFirst,
         isLast,
         traversalResults,
+        multiline,
       );
       return { ...astNode, alternatives };
     }
@@ -233,13 +247,19 @@ function addMissingDotStarTraversal(
  * WARNING: The produced tree may not define the same groups.
  * Refer to the unit tests for more details on this limitation.
  */
-export function addMissingDotStar(astNode: RegexToken): RegexToken {
+export function addMissingDotStar(astNode: RegexToken, multiline = false): RegexToken {
   if (astNode.type !== 'Pattern') {
-    return addMissingDotStarTraversalAddMissing(astNode, true, true);
+    return addMissingDotStarTraversalAddMissing(astNode, true, true, multiline);
   }
   // The pattern stays the root: what it misses is added within it
   const traversalResults = { hasStart: false, hasEnd: false };
-  const alternatives = addMissingDotStarTraversalAlternatives(astNode.alternatives, true, true, traversalResults);
+  const alternatives = addMissingDotStarTraversalAlternatives(
+    astNode.alternatives,
+    true,
+    true,
+    traversalResults,
+    multiline,
+  );
   if (traversalResults.hasStart && traversalResults.hasEnd) {
     return { ...astNode, alternatives };
   }
