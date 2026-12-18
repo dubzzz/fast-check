@@ -71,7 +71,7 @@ You can learn more about our plugins in their [documentation](/docs/reference/co
 
 ### A lighter and more modern core
 
-Finally, fast-check 5.0.0 drops CommonJS support. The new version only ships an ESM build. We also relied more on the latest features provided by ECMAScript, notably iterator helpers, to reduce the size of our bundle. This release is 66% lighter than the last 4.x version in install size.
+Finally, fast-check 5.0.0 drops its CommonJS bundle. The new version only ships an ESM build. We also relied more on the latest features provided by ECMAScript, notably iterator helpers, to reduce the size of our bundle. This release is 66% lighter than the last 4.x version in install size.
 
 ## Changelog since 4.10.1
 
@@ -91,7 +91,7 @@ The version 5.0.0 is based on version 4.10.1.
 - ([PR#7316](https://github.com/dubzzz/fast-check/pull/7316)) Drop global capture of methods [Batch 2]
 - ([PR#7319](https://github.com/dubzzz/fast-check/pull/7319)) Drop global capture of methods [Batch 1]
 - ([PR#7320](https://github.com/dubzzz/fast-check/pull/7320)) Return instances of `Iterator` from `shrink`
-- ([PR#7321](https://github.com/dubzzz/fast-check/pull/7321)) Drop support for TypeScript <5.7
+- ([PR#7321](https://github.com/dubzzz/fast-check/pull/7321)) Drop support for TypeScript `<5.7`
 - ([PR#7318](https://github.com/dubzzz/fast-check/pull/7318)) Drop global capture of methods [Batch 3]
 - ([PR#7323](https://github.com/dubzzz/fast-check/pull/7323)) Rename `infiniteStream` into `iterator`
 - ([PR#7324](https://github.com/dubzzz/fast-check/pull/7324)) Drop support for `asyncReporter`
@@ -209,7 +209,7 @@ The version 5.0.0 is based on version 4.10.1.
 - ([PR#7793](https://github.com/dubzzz/fast-check/pull/7793)) Doc: Add Content-Signal to robots.txt
 - ([PR#7795](https://github.com/dubzzz/fast-check/pull/7795)) Doc: Serve pages as Markdown
 - ([PR#7799](https://github.com/dubzzz/fast-check/pull/7799)) Doc: Send Markdown as text/markdown
-- ([PR#7797](https://github.com/dubzzz/fast-check/pull/7797)) Doc: Link Markdown pages from <head>
+- ([PR#7797](https://github.com/dubzzz/fast-check/pull/7797)) Doc: Link Markdown pages from `<head>`
 - ([PR#7796](https://github.com/dubzzz/fast-check/pull/7796)) Doc: Add Link headers to Markdown pages
 - ([PR#7803](https://github.com/dubzzz/fast-check/pull/7803)) Doc: Convert the homepage to Markdown
 - ([PR#7806](https://github.com/dubzzz/fast-check/pull/7806)) Doc: Link npm packages to npmx.dev
