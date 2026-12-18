@@ -303,14 +303,22 @@ function unicodeSetsClassToken(classSource: string, strings: AlternativeRegexTok
   }
   const classRegex = new RegExp(`^${classSource}$`, 'v');
   const seen = new Set<string>();
-  const containedStrings = strings.filter((string) => {
+  const containedStrings: AlternativeRegexToken[] = [];
+  for (const string of strings) {
     const value = stringLiteralValue(string);
-    if (seen.has(value) || !classRegex.test(value)) {
-      return false; // duplicated or dropped by the operations of the class
+    // For [[\q{ab|cd}x]&&[\q{ab}x]], strings are "ab", "cd" and "ab" again (x is a single character, not a string).
+    // We don't push the second "ab": an intersection only keeps the strings written on both of its sides, so they
+    // always come more than once. Pushing each copy would make "ab" two branches against one for x, so "ab" would be
+    // generated 2/3 of the time instead of 1/2 as for the equivalent [x\q{ab}].
+    if (seen.has(value)) {
+      continue;
     }
     seen.add(value);
-    return true;
-  });
+    // We don't push "cd" either: only written on the left side of the intersection, the class doesn't contain it
+    if (classRegex.test(value)) {
+      containedStrings.push(string);
+    }
+  }
   const branches: RegexToken[] =
     containedStrings.length === 0 || matchesSomeCodePoint(classRegex)
       ? [classToken, ...containedStrings]
