@@ -463,12 +463,35 @@ function tokenizeAlternatives(
 }
 
 /**
+ * Check if the source opens a named group, skipping escaped characters and classes (not nested without u or v flag)
+ */
+function hasNamedGroup(regexSource: string): boolean {
+  let inClass = false;
+  for (let index = 0; index < regexSource.length; ++index) {
+    const char = regexSource[index];
+    if (char === '\\') {
+      ++index;
+    } else if (inClass) {
+      inClass = char !== ']';
+    } else if (char === '[') {
+      inClass = true;
+    } else if (char === '(' && regexSource.startsWith('?<', index + 1)) {
+      const next = regexSource[index + 3];
+      if (next !== '=' && next !== '!') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
  * Build the AST corresponding to the passed instance of RegExp
  */
 export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const groups = { lastIndex: 0, hasNamed: /\(\?<[^=!]/.test(regex.source) };
+  const groups = { lastIndex: 0, hasNamed: hasNamedGroup(regex.source) };
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }
