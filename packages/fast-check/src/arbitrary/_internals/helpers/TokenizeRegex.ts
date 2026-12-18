@@ -30,24 +30,13 @@ type CharRegexToken = {
   escaped?: true;
   isSurrogatePair?: true;
 };
-type RepetitionRegexToken = {
-  type: 'Repetition';
-  expression: RegexToken;
-  quantifier: QuantifierRegexToken;
+type QuantifierRegexToken = {
+  type: 'Quantifier';
+  min: number;
+  max: number;
+  greedy: boolean;
+  element: RegexToken;
 };
-type QuantifierRegexToken =
-  | {
-      type: 'Quantifier';
-      kind: '+' | '*' | '?';
-      greedy: boolean;
-    }
-  | {
-      type: 'Quantifier';
-      kind: 'Range';
-      greedy: boolean;
-      from: number;
-      to: number | undefined; // undefined for an unbounded range such as {n,}
-    };
 type AlternativeRegexToken = {
   type: 'Alternative';
   expressions: RegexToken[];
@@ -127,7 +116,6 @@ type ClassStringDisjunctionRegexToken = {
 
 export type RegexToken =
   | CharRegexToken
-  | RepetitionRegexToken
   | QuantifierRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
@@ -307,24 +295,17 @@ function pushTokens(
       case '*':
       case '+': {
         const previous = safePop(tokens);
-        tokens.push({
-          type: 'Repetition',
-          expression: previous,
-          quantifier: { type: 'Quantifier', kind: firstInBlock, greedy: true },
-        });
+        const min = firstInBlock === '*' ? 0 : 1;
+        tokens.push({ type: 'Quantifier', min, max: Number.POSITIVE_INFINITY, greedy: true, element: previous });
         break;
       }
       case '?': {
         const previous = safePop(tokens);
-        if (previous.type === 'Repetition') {
-          previous.quantifier.greedy = false;
+        if (previous.type === 'Quantifier') {
+          previous.greedy = false;
           tokens.push(previous);
         } else {
-          tokens.push({
-            type: 'Repetition',
-            expression: previous,
-            quantifier: { type: 'Quantifier', kind: firstInBlock, greedy: true },
-          });
+          tokens.push({ type: 'Quantifier', min: 0, max: 1, greedy: true, element: previous });
         }
         break;
       }
@@ -336,18 +317,14 @@ function pushTokens(
         const previous = safePop(tokens);
         const quantifierText = block.substring(1, block.length - 1);
         const quantifierTokens = quantifierText.split(','); // at that point quantifierTokens.length is either 1 or 2 by construct
-        const from = Number(quantifierTokens[0]);
-        const to =
+        const min = Number(quantifierTokens[0]);
+        const max =
           quantifierTokens.length === 1
-            ? from // to = from, only {from} characters accepted, not less not more
+            ? min // {min}: exactly min repetitions, not less not more
             : quantifierTokens[1].length !== 0
-              ? Number(quantifierTokens[1]) // from and to may diverge
-              : undefined; // to is accepting anything >=from
-        tokens.push({
-          type: 'Repetition',
-          expression: previous,
-          quantifier: { type: 'Quantifier', kind: 'Range', greedy: true, from, to },
-        });
+              ? Number(quantifierTokens[1]) // {min,max}
+              : Number.POSITIVE_INFINITY; // {min,}: anything >=min
+        tokens.push({ type: 'Quantifier', min, max, greedy: true, element: previous });
         break;
       }
       case '[': {

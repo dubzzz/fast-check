@@ -65,23 +65,14 @@ function fromElement(node: AST.Element, context: Context): RegexToken {
       const nameRaw = node.raw.substring(3, node.raw.indexOf('>'));
       return { type: 'Group', capturing: true, nameRaw, name: node.name, number, expression };
     }
-    case 'Quantifier': {
-      const quantifierRaw = node.raw.substring(node.element.raw.length, node.raw.length - (node.greedy ? 0 : 1));
+    case 'Quantifier':
       return {
-        type: 'Repetition',
-        expression: fromElement(node.element, context),
-        quantifier:
-          quantifierRaw === '*' || quantifierRaw === '+' || quantifierRaw === '?'
-            ? { type: 'Quantifier', kind: quantifierRaw, greedy: node.greedy }
-            : {
-                type: 'Quantifier',
-                kind: 'Range',
-                greedy: node.greedy,
-                from: node.min,
-                to: node.max === Number.POSITIVE_INFINITY ? undefined : node.max,
-              },
+        type: 'Quantifier',
+        min: node.min,
+        max: node.max,
+        greedy: node.greedy,
+        element: fromElement(node.element, context),
       };
-    }
     case 'Backreference': {
       if (Array.isArray(node.resolved)) {
         throw new Error(`Unsupported ambiguous backreference ${node.raw}`);

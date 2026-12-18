@@ -7,6 +7,11 @@ function raiseUnsupportedASTNode(astNode: never): Error {
 
 type TraversalResults = { hasStart: boolean; hasEnd: boolean };
 
+function dotStar(): RegexToken {
+  const dot: RegexToken = { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN };
+  return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
+}
+
 function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: boolean, isLast: boolean): RegexToken {
   if (!isFirst && !isLast) {
     return astNode;
@@ -22,19 +27,11 @@ function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: bool
   const expressions: RegexToken[] = [];
   if (missingStart) {
     expressions.push({ type: 'Assertion', kind: '^' });
-    expressions.push({
-      type: 'Repetition',
-      quantifier: { type: 'Quantifier', kind: '*', greedy: true },
-      expression: { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN },
-    });
+    expressions.push(dotStar());
   }
   expressions.push(revampedNode);
   if (missingEnd) {
-    expressions.push({
-      type: 'Repetition',
-      quantifier: { type: 'Quantifier', kind: '*', greedy: true },
-      expression: { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN },
-    });
+    expressions.push(dotStar());
     expressions.push({ type: 'Assertion', kind: '$' });
   }
   return { type: 'Group', capturing: false, expression: { type: 'Alternative', expressions } };
@@ -49,10 +46,8 @@ function addMissingDotStarTraversal(
   switch (astNode.type) {
     case 'Char':
       return astNode;
-    case 'Repetition':
-      return astNode;
     case 'Quantifier':
-      throw new Error(`Wrongly defined AST tree, Quantifier nodes not supposed to be scanned!`);
+      return astNode;
     case 'Alternative':
       traversalResults.hasStart = true; // disjunction always adds missing start and end if any
       traversalResults.hasEnd = true;
