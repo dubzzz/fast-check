@@ -147,8 +147,8 @@ function toMatchingArbitrary(
       return tuple(...childrenArbitraries).map((vs) => vs.join(''));
     }
     case 'CharacterClass':
-      if (astNode.unicodeSetsSource !== undefined) {
-        return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
+      if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
+        return unicodeSetsClassArbitrary(astNode); // nested classes, only with the v flag, are run by the regex engine
       }
       if (astNode.negate) {
         const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.elements, flags.unicode));
@@ -158,6 +158,11 @@ function toMatchingArbitrary(
         return arbitrary;
       }
       return oneof(...astNode.elements.map((n) => toMatchingArbitrary(n, constraints, flags)));
+    case 'ExpressionCharacterClass':
+      return unicodeSetsClassArbitrary(astNode); // differences and intersections are run by the regex engine
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
+      throw new Error(`Wrongly defined AST tree, ${astNode.type} nodes are only supposed to be found in classes!`);
     case 'CharacterClassRange': {
       const min = astNode.min.value;
       const max = astNode.max.value;

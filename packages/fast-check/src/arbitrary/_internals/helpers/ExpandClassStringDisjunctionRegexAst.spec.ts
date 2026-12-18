@@ -32,4 +32,15 @@ describe('expandClassStringDisjunctions', () => {
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
   });
+
+  it.each`
+    regex
+    ${/[[a-z]--\q{ab}]/v}
+    ${/[[\q{ab}]]/v}
+  `(
+    'should reject strings not made of exactly one character within nested classes or operations in $regex',
+    ({ regex }) => {
+      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/unicode sets/);
+    },
+  );
 });

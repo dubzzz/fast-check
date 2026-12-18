@@ -102,34 +102,42 @@ function fromClassRange(node: AST.CharacterClassRange): RegexToken {
 }
 
 function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterClass): RegexToken {
-  if (
-    node.type === 'ExpressionCharacterClass' ||
-    node.elements.some((element) => element.type === 'CharacterClass' || element.type === 'ExpressionCharacterClass')
-  ) {
-    // Nested classes, differences and intersections: the class is kept as a whole
-    return {
-      type: 'CharacterClass',
-      negate: node.negate,
-      unicodeSets: true,
-      elements: [],
-      unicodeSetsSource: node.raw,
-    };
+  if (node.type === 'ExpressionCharacterClass') {
+    // oxlint-disable-next-line no-use-before-define
+    const expression = fromClassSetOperation(node.expression);
+    return { type: 'ExpressionCharacterClass', negate: node.negate, expression };
   }
-  const elements = (node.elements as AST.CharacterClassElement[]).map((element): RegexToken => {
-    switch (element.type) {
-      case 'ClassStringDisjunction': // string literals \q{ab|c|}
-        return {
-          type: 'ClassStringDisjunction',
-          alternatives: element.alternatives.map((string) => ({
-            type: 'StringAlternative',
-            elements: string.elements.map(fromCharacter),
-          })),
-        };
-      case 'CharacterClassRange':
-        return fromClassRange(element);
-      default:
-        return fromElement(element);
-    }
-  });
+  // oxlint-disable-next-line no-use-before-define
+  const elements = (node.elements as AST.CharacterClassElement[]).map((element) => fromClassElement(element));
   return { type: 'CharacterClass', negate: node.negate, unicodeSets: node.unicodeSets, elements };
+}
+
+function fromClassSetOperation(
+  node: AST.ClassIntersection | AST.ClassSubtraction,
+): Extract<RegexToken, { type: 'ClassIntersection' | 'ClassSubtraction' }> {
+  // oxlint-disable-next-line no-use-before-define
+  return { type: node.type, left: fromClassElement(node.left), right: fromClassElement(node.right) };
+}
+
+function fromClassElement(node: AST.CharacterClassElement | AST.ClassIntersection | AST.ClassSubtraction): RegexToken {
+  switch (node.type) {
+    case 'ClassStringDisjunction': // string literals \q{ab|c|}
+      return {
+        type: 'ClassStringDisjunction',
+        alternatives: node.alternatives.map((string) => ({
+          type: 'StringAlternative',
+          elements: string.elements.map(fromCharacter),
+        })),
+      };
+    case 'CharacterClassRange':
+      return fromClassRange(node);
+    case 'ClassIntersection':
+    case 'ClassSubtraction':
+      return fromClassSetOperation(node);
+    case 'CharacterClass':
+    case 'ExpressionCharacterClass':
+      return fromCharacterClass(node);
+    default:
+      return fromElement(node);
+  }
 }

@@ -1,10 +1,37 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { RegexToken } from './TokenizeRegex.js';
+import { unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
+function hasMultiCharacterStrings(astNode: RegexToken): boolean {
+  switch (astNode.type) {
+    case 'ClassStringDisjunction':
+      return astNode.alternatives.some((string) => string.elements.length !== 1);
+    case 'CharacterClass':
+      return astNode.elements.some((n) => hasMultiCharacterStrings(n));
+    case 'ExpressionCharacterClass':
+      return hasMultiCharacterStrings(astNode.expression);
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
+      return hasMultiCharacterStrings(astNode.left) || hasMultiCharacterStrings(astNode.right);
+    default:
+      return false;
+  }
+}
+
+function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
+  if (hasMultiCharacterStrings(astNode)) {
+    throw new Error(`Unsupported unicode sets syntax found in ${unicodeSetsClassSource(astNode)}`);
+  }
+  return astNode;
+}
+
 /** Replace a class holding string literals \q{...} by an equivalent version without them */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
+  if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
+    return rejectMultiCharacterStrings(astNode); // nested classes are run as a whole by the regex engine
+  }
   if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
     return astNode;
   }
@@ -74,6 +101,11 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
       return expandAlternative(astNode);
     case 'CharacterClass':
       return expandClass(astNode);
+    case 'ExpressionCharacterClass':
+      return rejectMultiCharacterStrings(astNode);
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
+      return astNode;
     case 'Pattern':
     case 'Group':
     case 'CapturingGroup': {
