@@ -70,10 +70,12 @@ function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<str
       }
     }
   }
-  if (specsSet.has('Emoji_Keycap_Sequence') || specsSet.has('RGI_Emoji_Flag_Sequence')) {
+  if (specsSet.has('Emoji_Keycap_Sequence')) {
     for (const key of '#*0123456789') {
       tryPush(key + '\uFE0F\u20E3');
     }
+  }
+  if (specsSet.has('RGI_Emoji_Flag_Sequence')) {
     for (let first = 0x1f1e6; first <= 0x1f1ff; ++first) {
       for (let second = 0x1f1e6; second <= 0x1f1ff; ++second) {
         tryPush(String.fromCodePoint(first, second)); // Pairs of regional indicators
