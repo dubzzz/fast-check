@@ -128,7 +128,7 @@ function toMatchingArbitrary(
         return constant(''); // Never build an element repeated zero times
       }
       if (canOnlyProduceEmpty(astNode.element, flags)) {
-        return constant(''); // Never repeat an element only producing empty strings, whatever its number of repetitions
+        return constant('');
       }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
