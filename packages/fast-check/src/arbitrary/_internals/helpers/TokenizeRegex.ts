@@ -55,9 +55,9 @@ type AlternativeRegexToken = {
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
   negate: boolean;
-  unicodeSets: boolean; // true with the v flag
+  unicodeSets: boolean;
   elements: RegexToken[];
-  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, elements left empty
+  unicodeSetsSource?: string;
 };
 type CharacterClassRangeRegexToken = {
   type: 'CharacterClassRange';
