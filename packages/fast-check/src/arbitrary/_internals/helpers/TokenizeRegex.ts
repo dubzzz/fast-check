@@ -390,7 +390,7 @@ function pushTokens(
                 strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
               }
             }
-            hasMultiCharacterStrings ||= strings.some((string) => string.elements.length !== 1);
+            hasMultiCharacterStrings  ||= strings[strings.length - 1].elements.length !== 1;
             subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
             previousSubBlock = '}';
             subBlock = '}'; // the closing brace, skipped by the loop increment
