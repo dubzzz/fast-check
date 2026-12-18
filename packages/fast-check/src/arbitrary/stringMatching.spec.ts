@@ -83,6 +83,12 @@ describe('stringMatching (integration)', () => {
       expect(values).toContain('😀');
     },
   );
+
+  it('should read \\k as an identity escape when the regex has no named group', async () => {
+    // @ts-expect-error Referencing non-existing group in Regex
+    const values = await sample(stringMatching(/^\k<a>$/), { seed: 0, numRuns: 100 });
+    expect(values).toContain('k<a>');
+  });
 });
 
 // Helpers

@@ -2,4 +2,4 @@
 "fast-check": patch
 ---
 
-🐛 Fix legacy escapes, ranges and maxLength edge cases in `stringMatching`
+🐛 Fix legacy escapes (including `\k` without named groups), ranges and maxLength edge cases in `stringMatching`
