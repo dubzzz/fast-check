@@ -1,4 +1,5 @@
 import { stringify } from '../../../utils/stringify.js';
+import { clampRegexAst } from './ClampRegexAst.js';
 import type { RegexToken } from './TokenizeRegex.js';
 
 function raiseUnsupportedASTNode(astNode: never): Error {
@@ -40,13 +41,63 @@ function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: bool
   return wrapWithDotStar([revampedNode], missingStart, missingEnd);
 }
 
+function canBeEmpty(astNode: RegexToken): boolean {
+  switch (astNode.type) {
+    case 'Quantifier':
+      return astNode.min === 0 || canBeEmpty(astNode.element);
+    case 'Group':
+    case 'CapturingGroup':
+      return astNode.alternatives.some((alternative) => alternative.elements.every(canBeEmpty));
+    case 'Assertion':
+      return true;
+    default:
+      return false;
+  }
+}
+
+function canOnlyBeEmpty(astNode: RegexToken): boolean {
+  switch (astNode.type) {
+    case 'Quantifier':
+      return astNode.max === 0 || canOnlyBeEmpty(astNode.element);
+    case 'Group':
+    case 'CapturingGroup':
+      return astNode.alternatives.every((alternative) => alternative.elements.every(canOnlyBeEmpty));
+    default:
+      return false;
+  }
+}
+
+function findBoundaryIndex(elements: RegexToken[], indices: number[], kind: 'start' | 'end'): number {
+  // Elements able to match '' do not hide the ^ (or $) next to them
+  let anchorIndex = -1;
+  for (const index of indices) {
+    const element = elements[index];
+    if (element.type === 'Assertion' && element.kind === kind) {
+      anchorIndex = index;
+    } else if (!canBeEmpty(element)) {
+      break;
+    }
+  }
+  if (anchorIndex !== -1) {
+    return anchorIndex;
+  }
+  const boundaryIndex = indices.find((index) => !canOnlyBeEmpty(elements[index]));
+  return boundaryIndex !== undefined ? boundaryIndex : indices[0];
+}
+
 function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
+  if (alternative.elements.length === 0) {
+    return alternative;
+  }
+  const indices = alternative.elements.map((_, index) => index);
+  const firstIndex = isFirst ? findBoundaryIndex(alternative.elements, indices, 'start') : -1;
+  const lastIndex = isLast
+    ? findBoundaryIndex(alternative.elements, [...indices].reverse(), 'end')
+    : alternative.elements.length;
   const elements = alternative.elements.map((node, index) =>
-    addMissingDotStarTraversalAddMissing(
-      node,
-      isFirst && index === 0,
-      isLast && index === alternative.elements.length - 1,
-    ),
+    index < firstIndex || index > lastIndex
+      ? clampRegexAst(node, 0) // only '' can be found before ^ or after $
+      : addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex),
   );
   return { ...alternative, elements };
 }
