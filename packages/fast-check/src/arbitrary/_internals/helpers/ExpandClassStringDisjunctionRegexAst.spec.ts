@@ -25,17 +25,21 @@ describe('expandClassStringDisjunctions', () => {
     expect(expandedElements[2]).not.toBe(elements[2]); // [\q{cd}]
   });
 
-  // The class becomes a non-capturing group, hence the (?:...) of the equivalents
+  // The class becomes a non-capturing group, hence the (?:...) of the equivalents. As in the spec, longer strings come
+  // first, from the longest to the shortest, then the single characters and finally the empty string: the equivalents
+  // do not only match the same strings, they also return the same matches with exec
   it.each`
     regex                    | equivalent
     ${/[\q{abc}]/v}          | ${/(?:abc)/v}
-    ${/[a-z\q{xy|z}]/v}      | ${/(?:[a-zz]|xy)/v}
-    ${/[a-e\q{xy|z}]/v}      | ${/(?:[a-ez]|xy)/v}
-    ${/[a\q{bc}d\q{e|fg}]/v} | ${/(?:[ade]|bc|fg)/v}
+    ${/[a-z\q{xy|z}]/v}      | ${/(?:xy|[a-zz])/v}
+    ${/[a-e\q{xy|z}]/v}      | ${/(?:xy|[a-ez])/v}
+    ${/[\q{a|bc|def}]/v}     | ${/(?:def|bc|[a])/v}
+    ${/[a\q{bc}d\q{e|fg}]/v} | ${/(?:bc|fg|[ade])/v}
     ${/[a\q{}]/v}            | ${/(?:[a]|)/v}
+    ${/[\q{|bc}a]/v}         | ${/(?:bc|[a]|)/v}
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
     ${/[\q{ab}]|c/v}         | ${/(?:ab)|c/v}
-    ${/x([\q{ab}c])+y/v}     | ${/x((?:[c]|ab))+y/v}
+    ${/x([\q{ab}c])+y/v}     | ${/x((?:ab|[c]))+y/v}
     ${/(?=[\q{ab}])/v}       | ${/(?=(?:ab))/v}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
