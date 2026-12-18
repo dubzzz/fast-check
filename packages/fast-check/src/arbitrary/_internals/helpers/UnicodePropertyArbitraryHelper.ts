@@ -46,7 +46,9 @@ const skinTones = ['🏻', '🏼', '🏽', '🏾', '🏿'];
 
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
   const specs =
-    propertySpec === 'RGI_Emoji' ? supportedPropertiesOfStrings.filter((p) => p !== 'RGI_Emoji') : [propertySpec];
+    propertySpec === 'RGI_Emoji'
+      ? supportedPropertiesOfStrings.filter((p) => p !== 'RGI_Emoji') // Much faster to test as the union of the other properties
+      : [propertySpec];
   const specsSet = new Set(specs);
   const regex = new RegExp(`^(?:\\p{${specs.join('}|\\p{')}})$`, 'v');
   const strings: string[] = [];
