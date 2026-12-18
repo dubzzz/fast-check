@@ -50,7 +50,14 @@ describe('expandClassStringDisjunctions', () => {
     const operations = `${operator}[a-y]`.repeat(20_000);
     const ast = tokenizeRegex(new RegExp(`[[a-z]${operations}]`, 'v'));
     expect(expandClassStringDisjunctions(ast)).toBe(ast);
-    const astWithString = tokenizeRegex(new RegExp(`[[a-z]${operations}${operator}\\q{ab}]`, 'v'));
-    expect(() => expandClassStringDisjunctions(astWithString)).toThrowError(/unicode sets/);
   });
+
+  it.each(['&&', '--'])(
+    'should reject strings not made of exactly one character within classes chaining thousands of %s operations',
+    (operator) => {
+      const operations = `${operator}[a-y]`.repeat(20_000);
+      const astWithString = tokenizeRegex(new RegExp(`[[a-z]${operations}${operator}\\q{ab}]`, 'v'));
+      expect(() => expandClassStringDisjunctions(astWithString)).toThrowError(/unicode sets/);
+    },
+  );
 });
