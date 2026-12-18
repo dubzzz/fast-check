@@ -245,6 +245,8 @@ export const RegexesOfInterest: {
   { regex: /[a-z\q{xy|z}]/v },
   { regex: /^[\q{a|}]$/v }, // empty string
   { regex: /[\q{a\|b}]/v }, // escaped character within a string
+  { regex: /^[\q{\b}]$/v }, // backspace as a one-character string
+  { regex: /^[\q{a\b|c}]$/v }, // backspace within a longer string
   { regex: /[^\q{a|b}c]/v }, // one-character strings within a negated class
 
   // NUL

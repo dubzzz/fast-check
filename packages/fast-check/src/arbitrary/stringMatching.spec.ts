@@ -14,7 +14,7 @@ describe('stringMatching (integration)', () => {
   const stringMatchingBuilder = (extra: Extra) => stringMatching(extra.regex);
 
   // isCorrect has to clone the instance of RegExp to make sure not to depend on its internal state
-  const isCorrect = (value: string, extra: Extra) => new RegExp(extra.regex.source, extra.regex.flags).test(value);
+  const isCorrect = (value: string, extra: Extra) => matches(extra.regex, value);
 
   it('should produce the same values given the same seed', async () => {
     await assertProduceSameValueGivenSameSeed(stringMatchingBuilder, { extraParameters });
@@ -46,7 +46,7 @@ describe('stringMatching (integration)', () => {
   )('should only produce correct values for the regex $regex in unicode mode', async ({ regex }) => {
     const unicodeRegex = new RegExp(regex, 'u');
     const arb = stringMatching(unicodeRegex);
-    const isCorrect = (value: unknown) => typeof value === 'string' && unicodeRegex.test(value);
+    const isCorrect = (value: unknown) => typeof value === 'string' && matches(unicodeRegex, value);
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
@@ -81,6 +81,16 @@ describe('stringMatching (integration)', () => {
 });
 
 // Helpers
+
+// Node 26+ misses some /u matches ending with a class before $, a leading ^ avoids it
+// See https://github.com/nodejs/node/issues/68197, not fixed as of v26.15.0 and v27.0.0-alpha.0.3.0
+const nodeMissingSomeUnicodeMatches = Number(process.versions.node.split('.')[0]) >= 26;
+
+function matches(regex: RegExp, value: string): boolean {
+  const source =
+    nodeMissingSomeUnicodeMatches && regex.flags.includes('u') ? `^[\\s\\S]*?(?:${regex.source})` : regex.source;
+  return new RegExp(source, regex.flags).test(value);
+}
 
 type Extra = { regex: RegExp };
 
