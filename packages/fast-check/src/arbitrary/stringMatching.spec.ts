@@ -74,6 +74,13 @@ describe('stringMatching (integration)', () => {
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
+
+  it.each([{ regex: /^\1(a)$/ }, { regex: /^(?:\1(a)|b)+$/ }, { regex: /^\2(a)(b)$/ }])(
+    'should reject the backreference to a group opened later in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/Backreference nodes not implemented yet/);
+    },
+  );
 });
 
 // Helpers
