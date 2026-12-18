@@ -13,7 +13,7 @@ function dotStar(): RegexToken {
   return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
 }
 
-function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): RegexToken {
+function withDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): AlternativeRegexToken {
   const wrapped: RegexToken[] = [];
   if (missingStart) {
     wrapped.push({ type: 'Assertion', kind: 'start' }, dotStar());
@@ -22,7 +22,7 @@ function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingE
   if (missingEnd) {
     wrapped.push(dotStar(), { type: 'Assertion', kind: 'end' });
   }
-  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: wrapped }] };
+  return { type: 'Alternative', elements: wrapped };
 }
 
 function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: boolean, isLast: boolean): RegexToken {
@@ -37,7 +37,7 @@ function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: bool
   if (!missingStart && !missingEnd) {
     return revampedNode;
   }
-  return wrapWithDotStar([revampedNode], missingStart, missingEnd);
+  return { type: 'Group', alternatives: [withDotStar([revampedNode], missingStart, missingEnd)] };
 }
 
 function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
@@ -145,7 +145,7 @@ export function addMissingDotStar(astNode: RegexToken): RegexToken {
   if (traversalResults.hasStart && traversalResults.hasEnd) {
     return { ...astNode, alternatives };
   }
-  // Only reachable with a single alternative made of at most one element
-  const wrapped = wrapWithDotStar(alternatives[0].elements, !traversalResults.hasStart, !traversalResults.hasEnd);
-  return { ...astNode, alternatives: [{ type: 'Alternative', elements: [wrapped] }] };
+  // Only reachable with a single alternative made of at most one element: no need for a group
+  const alternative = withDotStar(alternatives[0].elements, !traversalResults.hasStart, !traversalResults.hasEnd);
+  return { ...astNode, alternatives: [alternative] };
 }

@@ -5,15 +5,15 @@ import { tokenizeRegex } from './TokenizeRegex.js';
 describe('addMissingDotStar', () => {
   it.each`
     source              | target
-    ${/a/}              | ${/(?:^.*a.*$)/}
+    ${/a/}              | ${/^.*a.*$/}
     ${/abc/}            | ${/(?:^.*a)b(?:c.*$)/}
-    ${/[a-z]/}          | ${/(?:^.*[a-z].*$)/}
+    ${/[a-z]/}          | ${/^.*[a-z].*$/}
     ${/a|b/}            | ${/(?:^.*a.*$)|(?:^.*b.*$)/}
-    ${/(a)/}            | ${/(?:^.*(a).*$)/}
+    ${/(a)/}            | ${/^.*(a).*$/}
     ${/(a|b)/}          | ${/((?:^.*a.*$)|(?:^.*b.*$))/ /* original group altered */}
     ${/(a|^b$)/}        | ${/((?:^.*a.*$)|^b$)/ /* original group altered */}
     ${/(^|b)a($|c)/}    | ${/(^|(?:^.*b))a($|(?:c.*$))/ /* original group altered */}
-    ${/(?<toto>a)/}     | ${/(?:^.*(?<toto>a).*$)/}
+    ${/(?<toto>a)/}     | ${/^.*(?<toto>a).*$/}
     ${/(^|\s)a+(\s|$)/} | ${/(^|(?:^.*\s))a+((?:\s.*$)|$)/}
   `('should transform $source into $target', ({ source, target }) => {
     const sourceAst = tokenizeRegex(source);
