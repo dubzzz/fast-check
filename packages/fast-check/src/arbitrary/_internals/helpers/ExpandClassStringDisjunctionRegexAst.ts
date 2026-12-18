@@ -38,11 +38,6 @@ function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToke
   return elements.some((n, index) => n !== astNode.elements[index]) ? { ...astNode, elements } : astNode;
 }
 
-/**
- * Expand the alternatives, the very same array is returned when none of them changed.
- * An alternative only made of a class turned into a group is replaced by the alternatives of this group, so that
- * [\q{ab|cd}]|x becomes ab|cd|x and not (?:ab|cd)|x, which would favor x.
- */
 function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeRegexToken[] {
   let changed = false;
   const expanded: AlternativeRegexToken[] = [];
