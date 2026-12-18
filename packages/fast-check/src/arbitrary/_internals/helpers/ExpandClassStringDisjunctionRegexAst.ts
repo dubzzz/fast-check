@@ -8,9 +8,6 @@ function raiseUnsupportedASTNode(astNode: never): Error {
   return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
 }
 
-/**
- * Check if a class or one of its members holds strings of \q{...} not made of exactly one character
- */
 function hasMultiCharacterStrings(astNode: RegexToken): boolean {
   switch (astNode.type) {
     case 'ClassStringDisjunction':
@@ -27,10 +24,6 @@ function hasMultiCharacterStrings(astNode: RegexToken): boolean {
   }
 }
 
-/**
- * Classes with nested classes, differences or intersections are run as a whole by the regex engine, one code point
- * at a time: strings not made of exactly one character are not supported in them yet
- */
 function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
   if (hasMultiCharacterStrings(astNode)) {
     throw new Error(`Unsupported unicode sets syntax found in ${unicodeSetsClassSource(astNode)}`);
