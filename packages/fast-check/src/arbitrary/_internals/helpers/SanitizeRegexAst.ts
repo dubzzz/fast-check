@@ -13,9 +13,6 @@ function dotStar(): RegexToken {
   return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
 }
 
-/**
- * Wrap elements into a non-capturing group, prefixed by ^.* when missing a start and suffixed by .*$ when missing an end
- */
 function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): RegexToken {
   const wrapped: RegexToken[] = [];
   if (missingStart) {
@@ -43,9 +40,6 @@ function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: bool
   return wrapWithDotStar([revampedNode], missingStart, missingEnd);
 }
 
-/**
- * Add the missing start to the first element of the alternative, and the missing end to its last one
- */
 function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
   const elements = alternative.elements.map((node, index) =>
     addMissingDotStarTraversalAddMissing(
@@ -57,9 +51,6 @@ function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst
   return { ...alternative, elements };
 }
 
-/**
- * Traverse the alternatives of a pattern or a group
- */
 function addMissingDotStarTraversalAlternatives(
   alternatives: AlternativeRegexToken[],
   isFirst: boolean,
@@ -121,7 +112,7 @@ function addMissingDotStarTraversal(
         traversalResults.hasEnd = true;
         return astNode;
       } else if (astNode.kind === 'word') {
-        return astNode; // neither a start nor an end
+        return astNode;
       } else {
         throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
       }

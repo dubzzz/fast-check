@@ -4598,20 +4598,21 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (no flag) 1`] = `
-[Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["Aa 0xa\\u0000"]
+[Error: Property failed after 3 tests
+{ seed: 42, path: "2:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["Aa-0xa\\u0000"]
 Shrunk 6 time(s)
 
 Execution summary:
-[32m√[0m ["Zvx_0x4a1￼A"]
-[31m×[0m ["Cc 0x43e\\u0000é"]
-. [31m×[0m ["Ac 0x43e\\u0000é"]
-. . [31m×[0m ["Aa 0x43e\\u0000é"]
-. . . [31m×[0m ["Aa 0x43e\\u0000é"]
-. . . . [31m×[0m ["Aa 0xe\\u0000é"]
-. . . . . [31m×[0m ["Aa 0xa\\u0000é"]
-. . . . . . [31m×[0m ["Aa 0xa\\u0000"]]
+[32m√[0m ["Zvx\\n0xb￼A"]
+[32m√[0m ["Cc-804�"]
+[31m×[0m ["Cllfr-0xc1f\\u000e"]
+. [31m×[0m ["Allfr-0xc1f\\u000e"]
+. . [31m×[0m ["Ar-0xc1f\\u000e"]
+. . . [31m×[0m ["Aa-0xc1f\\u000e"]
+. . . . [31m×[0m ["Aa-0xf\\u000e"]
+. . . . . [31m×[0m ["Aa-0xa\\u000e"]
+. . . . . . [31m×[0m ["Aa-0xa\\u0000"]]
 `;
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `
@@ -4663,24 +4664,19 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (v flag) 1`] = `
-[Error: Property failed after 6 tests
-{ seed: 42, path: "5:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["bb-Aabc"]
-Shrunk 6 time(s)
+[Error: Property failed after 4 tests
+{ seed: 42, path: "3:0:0:0", endOnFailure: true }
+Counterexample: ["bb-A0"]
+Shrunk 3 time(s)
 
 Execution summary:
-[32m√[0m ["bg-uabcabcdeabcabcde0️⃣"]
-[32m√[0m ["kwc-udeabc"]
-[32m√[0m ["tbq-Vfdedefdeabc2abc9️⃣"]
-[32m√[0m ["bg-ufdeabcde4️⃣"]
-[32m√[0m ["wdp-Ode"]
-[31m×[0m ["xflk-Bdeabcdeabcff0deabc3️⃣"]
-. [31m×[0m ["lk-Bdeabcdeabcff0deabc3️⃣"]
-. . [31m×[0m ["bk-Bdeabcdeabcff0deabc3️⃣"]
-. . . [31m×[0m ["bb-Bdeabcdeabcff0deabc3️⃣"]
-. . . . [31m×[0m ["bb-Adeabcdeabcff0deabc3️⃣"]
-. . . . . [31m×[0m ["bb-Aabc3️⃣"]
-. . . . . . [31m×[0m ["bb-Aabc"]]
+[32m√[0m ["bg-udedefde0de"]
+[32m√[0m ["kwc-ufabc"]
+[32m√[0m ["tbq-Vabc0abcabc1fde26️⃣"]
+[31m×[0m ["bg-uabcabc00"]
+. [31m×[0m ["bb-uabcabc00"]
+. . [31m×[0m ["bb-Aabcabc00"]
+. . . [31m×[0m ["bb-A0"]]
 `;
 
 exports[`NoRegression > stringMatching 1`] = `
