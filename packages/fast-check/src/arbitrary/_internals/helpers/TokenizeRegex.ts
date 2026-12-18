@@ -116,11 +116,11 @@ type BackreferenceRegexToken =
     };
 type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
 type StringAlternativeRegexToken = {
-  type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
+  type: 'StringAlternative';
   elements: RegexToken[];
 };
 type ClassStringDisjunctionRegexToken = {
-  type: 'ClassStringDisjunction'; // string literals \q{ab|c|} of a class with the v flag
+  type: 'ClassStringDisjunction';
   alternatives: StringAlternativeRegexToken[];
 };
 
