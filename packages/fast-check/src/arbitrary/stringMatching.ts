@@ -117,7 +117,7 @@ function toMatchingArbitrary(
         if (n.type === 'Character') {
           // Plain character: accumulate it into the pending run instead of a dedicated child leading to a constant
           pendingAggregatedValue += String.fromCodePoint(n.value);
-        } else if (flags.multiline || n.type !== 'Assertion' || (n.kind !== '^' && n.kind !== '$')) {
+        } else if (flags.multiline || n.type !== 'Assertion' || (n.kind !== 'start' && n.kind !== 'end')) {
           // Any other node, except ^/$ assertions when in no-multiline mode
           if (pendingAggregatedValue !== '') {
             childrenArbitraries.push(constant(pendingAggregatedValue));
@@ -185,9 +185,9 @@ function toMatchingArbitrary(
       return oneof(...branches);
     }
     case 'Assertion': {
-      if (astNode.kind === '^' || astNode.kind === '$') {
+      if (astNode.kind === 'start' || astNode.kind === 'end') {
         if (flags.multiline) {
-          if (astNode.kind === '^') {
+          if (astNode.kind === 'start') {
             return oneof(
               constant(''),
               tuple(string({ unit: defaultChar(flags.unicode) }), constantFrom(...newLineChars)).map(

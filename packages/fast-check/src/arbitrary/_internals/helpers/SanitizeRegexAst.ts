@@ -26,13 +26,13 @@ function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: bool
   }
   const expressions: RegexToken[] = [];
   if (missingStart) {
-    expressions.push({ type: 'Assertion', kind: '^' });
+    expressions.push({ type: 'Assertion', kind: 'start' });
     expressions.push(dotStar());
   }
   expressions.push(revampedNode);
   if (missingEnd) {
     expressions.push(dotStar());
-    expressions.push({ type: 'Assertion', kind: '$' });
+    expressions.push({ type: 'Assertion', kind: 'end' });
   }
   return { type: 'Group', capturing: false, expression: { type: 'Alternative', expressions } };
 }
@@ -82,10 +82,10 @@ function addMissingDotStarTraversal(
       };
     }
     case 'Assertion': {
-      if (astNode.kind === '^' || astNode.kind === 'Lookahead') {
+      if (astNode.kind === 'start' || astNode.kind === 'lookahead') {
         traversalResults.hasStart = true;
         return astNode;
-      } else if (astNode.kind === '$' || astNode.kind === 'Lookbehind') {
+      } else if (astNode.kind === 'end' || astNode.kind === 'lookbehind') {
         traversalResults.hasEnd = true;
         return astNode;
       } else if (astNode.kind === 'word') {
