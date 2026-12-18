@@ -63,6 +63,23 @@ type RegexFlags = {
   unicode: boolean;
 };
 
+function canOnlyProduceEmpty(astNode: RegexToken, flags: RegexFlags): boolean {
+  switch (astNode.type) {
+    case 'Quantifier':
+      return astNode.max === 0 || canOnlyProduceEmpty(astNode.element, flags);
+    case 'Alternative':
+      return astNode.elements.every((element) => canOnlyProduceEmpty(element, flags));
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup':
+      return astNode.alternatives.every((alternative) => canOnlyProduceEmpty(alternative, flags));
+    case 'Assertion':
+      return !flags.multiline && (astNode.kind === 'start' || astNode.kind === 'end');
+    default:
+      return false;
+  }
+}
+
 /**
  * Convert an AST of tokens into an arbitrary able to produce the requested pattern
  */
@@ -110,6 +127,9 @@ function toMatchingArbitrary(
           throw new Error('Cannot have min>max on Quantifier nodes');
         }
         return constant(''); // Never build an element repeated zero times
+      }
+      if (canOnlyProduceEmpty(astNode.element, flags)) {
+        return constant(''); // Never repeat an element only producing empty strings, whatever its number of repetitions
       }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;

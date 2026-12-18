@@ -64,6 +64,19 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
+  it.each`
+    regex                        | maxLength    | expected
+    ${/^(){10000000}$/}          | ${1}         | ${''}
+    ${/^(?:a?){1000000}$/}       | ${1}         | ${''}
+    ${/^(?:x{0}){10000000000}$/} | ${undefined} | ${''}
+    ${/^a(?:){10000000000,}b$/}  | ${2}         | ${'ab'}
+    ${/^(?:^|$){10000000000}a$/} | ${undefined} | ${'a'}
+  `('should not repeat elements only producing empty strings in $regex', async ({ regex, maxLength, expected }) => {
+    const arb = stringMatching(regex, { maxLength });
+    const isCorrect = (value: unknown) => value === expected;
+    await assertProduceCorrectValues(() => arb, isCorrect);
+  });
+
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
