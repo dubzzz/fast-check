@@ -66,7 +66,9 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
     }
     case 'ClassStringDisjunction':
       throw new Error('Wrongly defined AST tree, unexpected ClassStringDisjunction node found!');
-    default:
-      throw new Error(`Unsupported AST node!`);
+    default: {
+      const error: never = astNode;
+      throw new Error(`Unsupported AST node! Got: ${stringify(error)}`);
+    }
   }
 }

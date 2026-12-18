@@ -23,8 +23,15 @@ describe('expandClassStringDisjunctions', () => {
     ${/[\q{ab}]|c/v}         | ${/ab|c/v}
     ${/x([\q{ab}c])+y/v}     | ${/x([c]|ab)+y/v}
     ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
-    ${/[a\q{}]/v}            | ${/[a]/v/}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
+  });
+
+  it('should expand empty strings as empty alternatives', () => {
+    expect(expandClassStringDisjunctions(tokenizeRegex(/[a\q{}]/v))).toEqual({
+      type: 'Disjunction',
+      left: tokenizeRegex(/[a]/v),
+      right: { type: 'Alternative', expressions: [] },
+    });
   });
 });
