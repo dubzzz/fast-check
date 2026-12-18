@@ -87,13 +87,12 @@ type DisjunctionRegexToken = {
 type AssertionRegexToken =
   | {
       type: 'Assertion';
-      kind: '^' | '$';
-      negative?: true;
+      kind: 'start' | 'end';
     }
   | {
       type: 'Assertion';
-      kind: 'Lookahead' | 'Lookbehind';
-      negative?: true;
+      kind: 'lookahead' | 'lookbehind';
+      negate: boolean;
       assertion: RegexToken;
     }
   | {
@@ -407,16 +406,16 @@ function pushTokens(
             pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
             tokens.push({
               type: 'Assertion',
-              kind: 'Lookahead',
-              negative: blockContent[1] === '!' ? true : undefined,
+              kind: 'lookahead',
+              negate: blockContent[1] === '!',
               assertion: toSingleToken(subTokens),
             });
           } else if (blockContent[1] === '<' && (blockContent[2] === '=' || blockContent[2] === '!')) {
             pushTokens(subTokens, blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
             tokens.push({
               type: 'Assertion',
-              kind: 'Lookbehind',
-              negative: blockContent[2] === '!' ? true : undefined,
+              kind: 'lookbehind',
+              negate: blockContent[2] === '!',
               assertion: toSingleToken(subTokens),
             });
           } else {
@@ -451,9 +450,9 @@ function pushTokens(
       }
       default: {
         if (block === '^') {
-          tokens.push({ type: 'Assertion', kind: block });
+          tokens.push({ type: 'Assertion', kind: 'start' });
         } else if (block === '$') {
-          tokens.push({ type: 'Assertion', kind: block });
+          tokens.push({ type: 'Assertion', kind: 'end' });
         } else if (block === '\\b' || block === '\\B') {
           tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {

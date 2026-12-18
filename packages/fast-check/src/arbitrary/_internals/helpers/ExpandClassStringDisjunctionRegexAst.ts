@@ -57,7 +57,7 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
       return left !== astNode.left || right !== astNode.right ? { ...astNode, left, right } : astNode;
     }
     case 'Assertion': {
-      if (astNode.kind === 'Lookahead' || astNode.kind === 'Lookbehind') {
+      if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
         const assertion = expandClassStringDisjunctions(astNode.assertion);
         return assertion !== astNode.assertion ? { ...astNode, assertion } : astNode;
       }

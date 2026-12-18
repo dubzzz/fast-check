@@ -117,17 +117,16 @@ function fromCharacterSet(node: AST.CharacterSet): RegexToken {
 function fromAssertion(node: AST.Assertion, context: Context): RegexToken {
   switch (node.kind) {
     case 'start':
-      return { type: 'Assertion', kind: '^' };
     case 'end':
-      return { type: 'Assertion', kind: '$' };
+      return { type: 'Assertion', kind: node.kind };
     case 'word':
       return { type: 'Assertion', kind: 'word', negate: node.negate };
     case 'lookahead':
     case 'lookbehind':
       return {
         type: 'Assertion',
-        kind: node.kind === 'lookahead' ? 'Lookahead' : 'Lookbehind',
-        negative: node.negate ? true : undefined,
+        kind: node.kind,
+        negate: node.negate,
         assertion: fromAlternatives(node.alternatives, context),
       };
   }
