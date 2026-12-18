@@ -2,6 +2,23 @@ import type { RegexToken } from './TokenizeRegex.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
+/**
+ * Without the u flag, a low surrogate right after a high surrogate ends the code point started by the high surrogate
+ */
+function endsSurrogatePair(elements: RegexToken[], index: number): boolean {
+  const current = elements[index];
+  const previous = index !== 0 ? elements[index - 1] : undefined;
+  return (
+    current.type === 'Character' &&
+    current.value >= 0xdc00 &&
+    current.value <= 0xdfff &&
+    previous !== undefined &&
+    previous.type === 'Character' &&
+    previous.value >= 0xd800 &&
+    previous.value <= 0xdbff
+  );
+}
+
 function clampAlternative(
   astNode: AlternativeRegexToken,
   maxLength: number,
@@ -13,8 +30,9 @@ function clampAlternative(
     const temporaryAllowance = maxLength - totalMinLength;
     // oxlint-disable-next-line no-use-before-define
     const clamped = clampRegexAstInternal(astNode.elements[index], temporaryAllowance);
-    totalMinLength += clamped.minLength;
-    extendedClampeds.push({ value: clamped, allowance: temporaryAllowance });
+    const minLength = endsSurrogatePair(astNode.elements, index) ? 0 : clamped.minLength;
+    totalMinLength += minLength;
+    extendedClampeds.push({ value: { astNode: clamped.astNode, minLength }, allowance: temporaryAllowance });
   }
   const refinedExpressions: RegexToken[] = [];
   for (let index = 0; index !== extendedClampeds.length; ++index) {
@@ -30,10 +48,7 @@ function clampAlternative(
 
 function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNode: RegexToken; minLength: number } {
   switch (astNode.type) {
-    case 'Character': {
-      // Without the u flag, a low surrogate may end the code point started by the previous character
-      return { astNode, minLength: astNode.value >= 0xdc00 && astNode.value <= 0xdfff ? 0 : 1 };
-    }
+    case 'Character':
     case 'CharacterSet': {
       return { astNode, minLength: 1 };
     }

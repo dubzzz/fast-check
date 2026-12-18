@@ -83,6 +83,14 @@ describe('stringMatching (integration)', () => {
       expect(values).toContain('😀');
     },
   );
+
+  it.each([{ regex: /^\uDC00a+$/ }, { regex: /^(?:\uD800|\uDC00){2}$/ }])(
+    'should reject $regex with maxLength 1 when building it instead of retrying forever',
+    ({ regex }) => {
+      // A lone low surrogate is one code point, and a pair spanning two repetitions is not seen as one
+      expect(() => stringMatching(regex, { maxLength: 1 })).toThrowError();
+    },
+  );
 });
 
 // Helpers
