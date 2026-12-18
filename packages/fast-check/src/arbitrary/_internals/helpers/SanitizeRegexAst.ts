@@ -66,15 +66,17 @@ function canOnlyBeEmpty(astNode: RegexToken): boolean {
   }
 }
 
-function holdsLiveAssertion(astNode: RegexToken): boolean {
+function holdsLiveAssertion(astNode: RegexToken, onlyUnsupported: boolean): boolean {
   switch (astNode.type) {
     case 'Assertion':
-      return true;
+      return !onlyUnsupported || (astNode.kind !== 'start' && astNode.kind !== 'end');
     case 'Quantifier':
-      return astNode.max !== 0 && holdsLiveAssertion(astNode.element);
+      return astNode.max !== 0 && holdsLiveAssertion(astNode.element, onlyUnsupported);
     case 'Group':
     case 'CapturingGroup':
-      return astNode.alternatives.some((alternative) => alternative.elements.some(holdsLiveAssertion));
+      return astNode.alternatives.some((alternative) =>
+        alternative.elements.some((element) => holdsLiveAssertion(element, onlyUnsupported)),
+      );
     default:
       return false;
   }
@@ -136,8 +138,11 @@ function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst
     : alternative.elements.length;
   const elements = alternative.elements.map((node, index) => {
     if (index < firstIndex || index > lastIndex) {
-      // Only '' can be found before ^ or after $
-      return holdsLiveAssertion(node) ? (emptyPart(node) ?? node) : emptyGroup();
+      // Only '' can be found before ^ or after $, unsupported assertions are kept for stringMatching to reject them
+      if (holdsLiveAssertion(node, true)) {
+        return node;
+      }
+      return holdsLiveAssertion(node, false) ? (emptyPart(node) ?? node) : emptyGroup();
     }
     return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex);
   });

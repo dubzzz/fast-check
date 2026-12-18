@@ -40,6 +40,13 @@ describe('addMissingDotStar', () => {
     expect(twiceTransformedSourceAst).toEqual(transformedSourceAst);
   });
 
+  it.each([{ source: /(?:a\n(?=b)|$)^b$/m }, { source: /^b$(?:^|(?<=b)\na)/m }])(
+    'should keep the elements holding unsupported assertions before ^ or after $ in $source',
+    ({ source }) => {
+      expect(addMissingDotStar(tokenizeRegex(source))).toEqual(tokenizeRegex(source));
+    },
+  );
+
   it.each`
     source                                    | target
     ${new RegExp(`^(?:${nested(22)}){0}^c$`)} | ${/^(?:)^c$/}
