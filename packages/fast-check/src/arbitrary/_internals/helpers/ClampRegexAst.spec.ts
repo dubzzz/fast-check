@@ -54,6 +54,8 @@ describe('clampRegexAst', () => {
     { source: /(cd|efg|h?i[a-z]k*){5,}/, target: /(cd|h{0,0}i[a-z]k{0,0}){5,5}/, maxLength: 10 }, // complex mix A (step 4)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,5}){2,10}/, maxLength: 20 }, // complex mix A (step 5)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
+    { source: /(){2,}/, target: /(){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /(?:a?){2}/, target: /(?:a{0,0}){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
     { source: /(😀)*/, target: /(😀){0,1}/, maxLength: 1 }, // without the u flag, the two halves of an emoji make one code point
     { source: /(😀)+/, target: /(😀){1,1}/, maxLength: 1 }, // without the u flag, the two halves of an emoji make one code point
     { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
