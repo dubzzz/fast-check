@@ -64,4 +64,19 @@ describe('expandClassStringDisjunctions', () => {
     const ast = tokenizeRegex(regex);
     expect(expandClassStringDisjunctions(ast)).toBe(ast);
   });
+
+  it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
+    const operations = `${operator}[a-y]`.repeat(20_000);
+    const ast = tokenizeRegex(new RegExp(`[[a-z]${operations}]`, 'v'));
+    expect(expandClassStringDisjunctions(ast)).toBe(ast);
+  });
+
+  it.each(['&&', '--'])(
+    'should keep classes chaining thousands of %s operations as is when they remove all their strings',
+    (operator) => {
+      const operations = `${operator}[a-y]`.repeat(20_000);
+      const astWithString = tokenizeRegex(new RegExp(`[[a-z]${operations}${operator}\\q{ab}]`, 'v'));
+      expect(expandClassStringDisjunctions(astWithString)).toBe(astWithString);
+    },
+  );
 });

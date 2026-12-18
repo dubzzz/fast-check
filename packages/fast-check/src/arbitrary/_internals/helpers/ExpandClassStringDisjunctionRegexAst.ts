@@ -1,6 +1,6 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { RegexToken } from './TokenizeRegex.js';
-import { unicodeSetsClassRanges, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
+import { classSetOperands, unicodeSetsClassRanges, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 type StringAlternativeRegexToken = Extract<RegexToken, { type: 'ClassStringDisjunction' }>['alternatives'][number];
@@ -31,7 +31,7 @@ function multiCharacterStrings(astNode: RegexToken): StringAlternativeRegexToken
       return multiCharacterStrings(astNode.expression);
     case 'ClassSubtraction':
     case 'ClassIntersection':
-      return [...multiCharacterStrings(astNode.left), ...multiCharacterStrings(astNode.right)];
+      return classSetOperands(astNode).flatMap((n) => multiCharacterStrings(n));
     default:
       return [];
   }
