@@ -17,13 +17,13 @@ describe('addMissingDotStar', () => {
     ${/(^|\s)a+(\s|$)/} | ${/(^|(?:^.*\s))a+((?:\s.*$)|$)/}
     ${/^a$(?:)/}        | ${/^a$(?:)/ /* empty groups do not hide ^ and $ */}
     ${/(?:)^a$/}        | ${/(?:)^a$/}
-    ${/()^a$(?<n>)/}    | ${/()^a$(?<n>)/}
-    ${/(?:x{0})^a$/}    | ${/(?:x{0})^a$/}
+    ${/()^a$(?<n>)/}    | ${/(?:)^a$(?:)/ /* original groups dropped */}
+    ${/(?:x{0})^a$/}    | ${/(?:)^a$/}
     ${/(?:)a(?:)/}      | ${/(?:)(?:^.*a.*$)(?:)/ /* missing ^ and $ still added */}
-    ${/(a$|b$)()/}      | ${/((?:^.*a)$|(?:^.*b)$)()/ /* original group altered */}
-    ${/(a?)^b$/}        | ${/(a{0,0})^b$/ /* only the empty string can be found before ^ */}
-    ${/^a$(?:b|c*)/}    | ${/^a$(?:c{0,0})/ /* only the empty string can be found after $ */}
-    ${/a*^$b*/}         | ${/a{0,0}^$b{0,0}/}
+    ${/(a$|b$)()/}      | ${/((?:^.*a)$|(?:^.*b)$)(?:)/ /* original groups altered */}
+    ${/(a?)^b$/}        | ${/(?:)^b$/ /* only the empty string can be found before ^ */}
+    ${/^a$(?:b|c*)/}    | ${/^a$(?:)/ /* only the empty string can be found after $ */}
+    ${/a*^$b*/}         | ${/(?:)^$(?:)/}
   `('should transform $source into $target', ({ source, target }) => {
     const sourceAst = tokenizeRegex(source);
     const targetAst = tokenizeRegex(target);
@@ -34,4 +34,18 @@ describe('addMissingDotStar', () => {
     const twiceTransformedSourceAst = addMissingDotStar(transformedSourceAst);
     expect(twiceTransformedSourceAst).toEqual(transformedSourceAst);
   });
+
+  it.each`
+    source                                    | target
+    ${new RegExp(`^(?:${nested(22)}){0}^c$`)} | ${/^(?:)^c$/}
+    ${new RegExp(`^c$(?:${nested(22)}){0}$`)} | ${/^c$(?:)$/}
+  `('should drop the elements found before ^ or after $ without traversing them', ({ source, target }) => {
+    expect(addMissingDotStar(tokenizeRegex(source))).toEqual(tokenizeRegex(target));
+  });
 });
+
+// Helpers
+
+function nested(depth: number): string {
+  return '('.repeat(depth) + 'a' + 'b)'.repeat(depth);
+}

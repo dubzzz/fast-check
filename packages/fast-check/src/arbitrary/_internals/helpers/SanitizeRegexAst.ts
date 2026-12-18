@@ -1,5 +1,4 @@
 import { stringify } from '../../../utils/stringify.js';
-import { clampRegexAst } from './ClampRegexAst.js';
 import type { RegexToken } from './TokenizeRegex.js';
 
 function raiseUnsupportedASTNode(astNode: never): Error {
@@ -12,6 +11,10 @@ type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 function dotStar(): RegexToken {
   const dot: RegexToken = { type: 'CharacterSet', kind: 'any' };
   return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
+}
+
+function emptyGroup(): RegexToken {
+  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
 }
 
 function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): RegexToken {
@@ -94,11 +97,12 @@ function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst
   const lastIndex = isLast
     ? findBoundaryIndex(alternative.elements, [...indices].reverse(), 'end')
     : alternative.elements.length;
-  const elements = alternative.elements.map((node, index) =>
-    index < firstIndex || index > lastIndex
-      ? clampRegexAst(node, 0) // only '' can be found before ^ or after $
-      : addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex),
-  );
+  const elements = alternative.elements.map((node, index) => {
+    if (index < firstIndex || index > lastIndex) {
+      return node.type !== 'Assertion' ? emptyGroup() : node; // only '' can be found before ^ or after $
+    }
+    return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex);
+  });
   return { ...alternative, elements };
 }
 
