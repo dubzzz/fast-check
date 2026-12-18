@@ -64,17 +64,6 @@ type RegexFlags = {
 };
 
 /**
- * Order in which alternatives used to be visited back when they were nested as binary disjunctions, ((a|b)|c)|d:
- * the last ones first and the first two at the end, as in d, c, a, b. Kept so that seeds keep producing the same values.
- */
-function legacyAlternativesOrder<T>(alternatives: T[]): T[] {
-  if (alternatives.length <= 2) {
-    return alternatives;
-  }
-  return [...alternatives.slice(2).reverse(), alternatives[0], alternatives[1]];
-}
-
-/**
  * Convert an AST of tokens into an arbitrary able to produce the requested pattern
  */
 function toMatchingArbitrary(
@@ -183,8 +172,7 @@ function toMatchingArbitrary(
       if (astNode.alternatives.length === 1) {
         return toMatchingArbitrary(astNode.alternatives[0], constraints, flags);
       }
-      const ordered = legacyAlternativesOrder(astNode.alternatives);
-      return oneof(...ordered.map((n) => toMatchingArbitrary(n, constraints, flags)));
+      return oneof(...astNode.alternatives.map((n) => toMatchingArbitrary(n, constraints, flags)));
     }
     case 'Assertion': {
       if (astNode.kind === 'start' || astNode.kind === 'end') {
