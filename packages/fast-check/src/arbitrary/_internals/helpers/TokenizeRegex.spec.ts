@@ -56,7 +56,7 @@ describe('tokenizeRegex', () => {
               elements: [],
               unicodeSetsSource: source,
             },
-            { type: 'Char', kind: 'simple', symbol: 'a', value: 'a', codePoint: 97 },
+            { type: 'Character', value: 97 },
           ],
         });
       },

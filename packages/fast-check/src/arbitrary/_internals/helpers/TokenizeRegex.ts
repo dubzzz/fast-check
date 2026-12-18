@@ -21,15 +21,20 @@ function isDigit(char: string): boolean {
   return char >= '0' && char <= '9';
 }
 
-type CharRegexToken = {
-  type: 'Char';
-  kind: 'meta' | 'simple' | 'decimal' | 'hex' | 'unicode';
-  symbol: string | undefined;
-  value: string;
-  codePoint: number;
-  escaped?: true;
-  isSurrogatePair?: true;
+type CharacterRegexToken = {
+  type: 'Character';
+  value: number;
 };
+type CharacterSetRegexToken =
+  | {
+      type: 'CharacterSet';
+      kind: 'any';
+    }
+  | {
+      type: 'CharacterSet';
+      kind: 'digit' | 'space' | 'word';
+      negate: boolean;
+    };
 type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
@@ -50,8 +55,8 @@ type CharacterClassRegexToken = {
 };
 type CharacterClassRangeRegexToken = {
   type: 'CharacterClassRange';
-  min: CharRegexToken;
-  max: CharRegexToken;
+  min: CharacterRegexToken;
+  max: CharacterRegexToken;
 };
 type GroupRegexToken =
   | {
@@ -89,6 +94,11 @@ type AssertionRegexToken =
       kind: 'Lookahead' | 'Lookbehind';
       negative?: true;
       assertion: RegexToken;
+    }
+  | {
+      type: 'Assertion';
+      kind: 'word';
+      negate: boolean;
     };
 type BackreferenceRegexToken =
   | {
@@ -115,7 +125,8 @@ type ClassStringDisjunctionRegexToken = {
 };
 
 export type RegexToken =
-  | CharRegexToken
+  | CharacterRegexToken
+  | CharacterSetRegexToken
   | QuantifierRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
@@ -128,31 +139,10 @@ export type RegexToken =
   | ClassStringDisjunctionRegexToken;
 
 /**
- * Create a simple char token
+ * Create a character token for the first code point of the received string
  */
-function simpleChar(char: string, escaped?: true): CharRegexToken {
-  return {
-    type: 'Char',
-    kind: 'simple',
-    symbol: char,
-    value: char,
-    codePoint: char.codePointAt(0) ?? -1,
-    escaped,
-  };
-}
-
-/**
- * Create a meta char token corresponding to things such as \t, \n...
- */
-function metaEscapedChar(block: string, symbol: string): CharRegexToken {
-  return {
-    type: 'Char',
-    kind: 'meta',
-    symbol, // eg.: \t
-    value: block, // eg.: \\t
-    // oxlint-disable-next-line typescript/no-non-null-assertion
-    codePoint: symbol.codePointAt(0)!, // never unset by construct (see callers)
-  };
+function character(char: string): CharacterRegexToken {
+  return { type: 'Character', value: char.codePointAt(0) ?? -1 };
 }
 
 function toSingleToken(tokens: RegexToken[], allowEmpty?: false): RegexToken;
@@ -173,93 +163,92 @@ function toSingleToken(tokens: RegexToken[], allowEmpty?: boolean): RegexToken |
 /**
  * Create a character token based on a full block.
  * This function does not check the block itself, only call it with valid blocks.
+ * Word boundaries \b and \B are not characters, callers have to handle them beforehand.
  */
-function blockToCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
+function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRegexToken | UnicodePropertyRegexToken {
   if (block[0] === '\\') {
     const next = block[1];
     switch (next) {
       case 'c': {
         if (block.length === 3) {
-          return metaEscapedChar(block, String.fromCharCode(block.charCodeAt(2) % 32));
+          return { type: 'Character', value: block.charCodeAt(2) % 32 };
         }
-        return simpleChar('c', true);
+        return character('c');
       }
       case 'x': {
         if (block === '\\x') {
-          return simpleChar('x', true);
+          return character('x');
         }
-        const allDigits = block.substring(2);
-        const codePoint = Number.parseInt(allDigits, 16);
-        const symbol = String.fromCodePoint(codePoint);
-        return { type: 'Char', kind: 'hex', symbol, value: block, codePoint };
+        return { type: 'Character', value: Number.parseInt(block.substring(2), 16) };
       }
       case 'u': {
         if (block === '\\u') {
-          return simpleChar('u', true);
+          return character('u');
         }
         if (block[2] !== '{' && block.length === 12) {
           const lead = Number.parseInt(block.substring(2, 6), 16);
           const trail = Number.parseInt(block.substring(8), 16);
-          const codePoint = (lead - 0xd800) * 0x400 + (trail - 0xdc00) + 0x10000;
-          const symbol = String.fromCodePoint(codePoint);
-          return { type: 'Char', kind: 'unicode', symbol, value: block, codePoint, isSurrogatePair: true };
+          return { type: 'Character', value: (lead - 0xd800) * 0x400 + (trail - 0xdc00) + 0x10000 };
         }
         const allDigits = block[2] === '{' ? block.substring(3, block.length - 1) : block.substring(2);
-        const codePoint = Number.parseInt(allDigits, 16);
-        const symbol = String.fromCodePoint(codePoint);
-        return { type: 'Char', kind: 'unicode', symbol, value: block, codePoint };
+        return { type: 'Character', value: Number.parseInt(allDigits, 16) };
       }
-
       case '0': {
-        return { type: 'Char', kind: 'decimal', symbol: '\0', value: block, codePoint: 0 };
+        return { type: 'Character', value: 0 };
       }
       case 'n': {
-        return metaEscapedChar(block, '\n');
+        return character('\n');
       }
       case 'f': {
-        return metaEscapedChar(block, '\f');
+        return character('\f');
       }
       case 'r': {
-        return metaEscapedChar(block, '\r');
+        return character('\r');
       }
       case 't': {
-        return metaEscapedChar(block, '\t');
+        return character('\t');
       }
       case 'v': {
-        return metaEscapedChar(block, '\v');
+        return character('\v');
+      }
+      case 'd':
+      case 'D': {
+        return { type: 'CharacterSet', kind: 'digit', negate: next === 'D' };
+      }
+      case 's':
+      case 'S': {
+        return { type: 'CharacterSet', kind: 'space', negate: next === 'S' };
       }
       case 'w':
-      case 'W':
-      case 'd':
-      case 'D':
-      case 's':
-      case 'S':
-      case 'b':
-      case 'B': {
-        return { type: 'Char', kind: 'meta', symbol: undefined, value: block, codePoint: Number.NaN };
+      case 'W': {
+        return { type: 'CharacterSet', kind: 'word', negate: next === 'W' };
       }
       default: {
         if (isDigit(next)) {
-          const allDigits = block.substring(1);
-          const codePoint = Number(allDigits);
-          const symbol = String.fromCodePoint(codePoint);
-          return { type: 'Char', kind: 'decimal', symbol, value: block, codePoint };
+          return { type: 'Character', value: Number(block.substring(1)) };
         }
         if (block.length > 2 && (next === 'p' || next === 'P')) {
           const negative = next === 'P';
           const propertySpec = block.substring(3, block.length - 1);
           return resolveUnicodeProperty(propertySpec, negative);
         }
-        const char = block.substring(1); // TODO - Properly handle unicode
-        return simpleChar(char, true);
+        return character(block.substring(1)); // TODO - Properly handle unicode
       }
     }
   }
-  return simpleChar(block);
+  return character(block);
 }
 
-function blockToClassCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
-  return block === '\\b' ? simpleChar('\b') : blockToCharToken(block);
+function blockToClassCharToken(
+  block: string,
+): CharacterRegexToken | CharacterSetRegexToken | UnicodePropertyRegexToken {
+  if (block === '\\b') {
+    return character('\b'); // backspace within classes
+  }
+  if (block === '\\B') {
+    return character('B'); // only valid without the u and v flags, as an identity escape
+  }
+  return blockToCharToken(block);
 }
 
 /**
@@ -289,7 +278,7 @@ function pushTokens(
         break;
       }
       case '.': {
-        tokens.push({ type: 'Char', kind: 'meta', symbol: block, value: block, codePoint: Number.NaN });
+        tokens.push({ type: 'CharacterSet', kind: 'any' });
         break;
       }
       case '*':
@@ -311,7 +300,7 @@ function pushTokens(
       }
       case '{': {
         if (block === '{') {
-          tokens.push(simpleChar(block));
+          tokens.push(character(block));
           break;
         }
         const previous = safePop(tokens);
@@ -330,7 +319,8 @@ function pushTokens(
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
         const subTokens: (
-          | CharRegexToken
+          | CharacterRegexToken
+          | CharacterSetRegexToken
           | CharacterClassRangeRegexToken
           | UnicodePropertyRegexToken
           | ClassStringDisjunctionRegexToken
@@ -385,8 +375,8 @@ function pushTokens(
             if (
               previousWasSimpleDash &&
               operand1Token !== undefined &&
-              operand1Token.type === 'Char' &&
-              newToken.type === 'Char' // Always true for unicode regexes: JavaScript engines forbids /[a-\p{Letter}]/u
+              operand1Token.type === 'Character' &&
+              newToken.type === 'Character' // Always true for unicode regexes: JavaScript engines forbids /[a-\d]/u
             ) {
               subTokens.pop(); // dash
               subTokens.pop(); // operator 1
@@ -469,6 +459,8 @@ function pushTokens(
           tokens.push({ type: 'Assertion', kind: block });
         } else if (block === '$') {
           tokens.push({ type: 'Assertion', kind: block });
+        } else if (block === '\\b' || block === '\\B') {
+          tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
           if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {

@@ -8,7 +8,7 @@ function raiseUnsupportedASTNode(astNode: never): Error {
 type TraversalResults = { hasStart: boolean; hasEnd: boolean };
 
 function dotStar(): RegexToken {
-  const dot: RegexToken = { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN };
+  const dot: RegexToken = { type: 'CharacterSet', kind: 'any' };
   return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
 }
 
@@ -44,7 +44,8 @@ function addMissingDotStarTraversal(
   traversalResults: TraversalResults,
 ): RegexToken {
   switch (astNode.type) {
-    case 'Char':
+    case 'Character':
+    case 'CharacterSet':
       return astNode;
     case 'Quantifier':
       return astNode;
@@ -86,6 +87,8 @@ function addMissingDotStarTraversal(
         return astNode;
       } else if (astNode.kind === '$' || astNode.kind === 'Lookbehind') {
         traversalResults.hasEnd = true;
+        return astNode;
+      } else if (astNode.kind === 'word') {
         return astNode;
       } else {
         throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
