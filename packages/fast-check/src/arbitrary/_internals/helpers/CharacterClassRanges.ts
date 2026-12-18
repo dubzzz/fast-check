@@ -2,7 +2,7 @@ import { stringify } from '../../../utils/stringify.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { fullAlphabetRanges } from '../data/GraphemeRanges.js';
 import { intersectGraphemeRanges } from './GraphemeRangesHelpers.js';
-import type { RegexToken } from './TokenizeRegex.js';
+import type * as RegexAst from './RegexAst.js';
 import { unicodePropertyRanges } from './UnicodePropertyArbitraryHelper.js';
 
 // https://www.w3schools.com/jsref/jsref_regexp_whitespace.asp
@@ -27,32 +27,28 @@ function complementRanges(ranges: GraphemeRange[]): GraphemeRange[] {
   return complement;
 }
 
-function escapeChars(escape: string): string[] | undefined {
-  switch (escape.toLowerCase()) {
-    case '\\d':
+function escapeChars(kind: RegexAst.EscapeCharacterSet['kind']): string[] {
+  switch (kind) {
+    case 'digit':
       return digitChars;
-    case '\\w':
+    case 'word':
       return wordChars;
-    case '\\s':
+    case 'space':
       return spaceChars;
   }
-  return undefined;
 }
 
 const escapeRangesCache = new Map<string, GraphemeRange[]>();
 
-function escapeRanges(escape: string): GraphemeRange[] | undefined {
+function escapeRanges(astNode: RegexAst.EscapeCharacterSet): GraphemeRange[] {
+  const escape = `${astNode.kind}:${astNode.negate}`;
   let ranges = escapeRangesCache.get(escape);
   if (ranges === undefined) {
-    const chars = escapeChars(escape);
-    if (chars === undefined) {
-      return undefined;
-    }
-    ranges = chars
+    ranges = escapeChars(astNode.kind)
       .map((c) => c.charCodeAt(0))
       .sort((a, b) => a - b)
       .map((c) => [c, c]);
-    if (escape !== escape.toLowerCase()) {
+    if (astNode.negate) {
       ranges = complementRanges(ranges); // \D, \W, \S
     }
     escapeRangesCache.set(escape, ranges);
@@ -60,30 +56,63 @@ function escapeRanges(escape: string): GraphemeRange[] | undefined {
   return ranges;
 }
 
-function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
-  switch (astNode.type) {
-    case 'ClassRange':
-      if (astNode.from.codePoint <= astNode.to.codePoint) {
-        return [[astNode.from.codePoint, astNode.to.codePoint]];
-      }
-      break; // eg.: [^a-\d]
-    case 'UnicodeProperty':
-      return unicodePropertyRanges(astNode);
-    case 'Char': {
-      const ranges = escapeRanges(astNode.value);
-      if (ranges !== undefined || !Number.isNaN(astNode.codePoint)) {
-        return ranges ?? [[astNode.codePoint, astNode.codePoint]];
-      }
-    }
-  }
-  throw new Error(`Unsupported member of a negated class! Received: ${stringify(astNode)}`);
+type ClassMember =
+  | RegexAst.CharacterClassElement
+  | RegexAst.ClassIntersection
+  | RegexAst.ClassSubtraction
+  | RegexAst.StringAlternative;
+
+/**
+ * Code points matched by none of the members
+ */
+function noneOfRanges(members: ClassMember[]): GraphemeRange[] {
+  return members.reduce<GraphemeRange[]>(
+    // oxlint-disable-next-line no-use-before-define
+    (acc, n) => intersectGraphemeRanges(acc, complementRanges(classMemberRanges(n))),
+    [[0, 0x10ffff]],
+  );
 }
 
-export function negatedClassRanges(expressions: RegexToken[], unicode: boolean): GraphemeRange[] {
-  const ranges = expressions.reduce<GraphemeRange[]>(
-    (acc, n) => intersectGraphemeRanges(acc, complementRanges(classMemberRanges(n))),
-    [[0, unicode ? 0x10ffff : 0xffff]],
-  );
+function classMemberRanges(astNode: ClassMember): GraphemeRange[] {
+  switch (astNode.type) {
+    case 'CharacterClassRange':
+      return [[astNode.min.value, astNode.max.value]];
+    case 'CharacterSet':
+      return astNode.kind === 'property' ? unicodePropertyRanges(astNode) : escapeRanges(astNode);
+    case 'Character':
+      return [[astNode.value, astNode.value]];
+    case 'CharacterClass':
+      return astNode.negate ? noneOfRanges(astNode.elements) : complementRanges(noneOfRanges(astNode.elements));
+    case 'ExpressionCharacterClass': {
+      const ranges = classMemberRanges(astNode.expression);
+      return astNode.negate ? complementRanges(ranges) : ranges;
+    }
+    case 'ClassIntersection':
+      return intersectGraphemeRanges(classMemberRanges(astNode.left), classMemberRanges(astNode.right));
+    case 'ClassSubtraction':
+      return intersectGraphemeRanges(
+        classMemberRanges(astNode.left),
+        complementRanges(classMemberRanges(astNode.right)),
+      );
+    case 'ClassStringDisjunction':
+      return complementRanges(noneOfRanges(astNode.alternatives));
+    case 'StringAlternative':
+      if (astNode.elements.length === 1) {
+        return classMemberRanges(astNode.elements[0]);
+      }
+      break; // eg.: [[a-z]--\q{ab}]
+  }
+  throw new Error(`Unsupported member of a class! Received: ${stringify(astNode)}`);
+}
+
+/**
+ * Code points matched by a class, eg.: [^a-z] or [\p{L}--[a-z]]
+ */
+export function classRanges(
+  astNode: RegexAst.CharacterClass | RegexAst.ExpressionCharacterClass,
+  unicode: boolean,
+): GraphemeRange[] {
+  const ranges = intersectGraphemeRanges(classMemberRanges(astNode), [[0, unicode ? 0x10ffff : 0xffff]]);
   const rangesWithoutSurrogates = intersectGraphemeRanges(ranges, fullAlphabetRanges);
   // lone surrogates are only produced when the class matches nothing else, and never with u or v as they could pair
   return rangesWithoutSurrogates.length !== 0 || unicode ? rangesWithoutSurrogates : ranges;

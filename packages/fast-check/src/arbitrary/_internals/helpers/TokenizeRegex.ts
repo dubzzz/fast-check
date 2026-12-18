@@ -1,543 +1,462 @@
-import { TokenizerBlockMode, readFrom } from './ReadRegex.js';
-import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
+import type * as RegexAst from './RegexAst.js';
 import { resolveUnicodeProperty } from './UnicodePropertyData.js';
 
+type ParserState = {
+  source: string;
+  index: number; // index of the next character to be read in source
+  unicodeMode: boolean; // u or v flag
+  unicodeSetsMode: boolean; // v flag
+  groupNames: (string | null)[]; // one entry per capturing group of the whole pattern, null for unnamed ones
+};
+
+const quantifierRegex = /\{(\d+)(,(\d*))?\}/y;
+const hexDigitsRegex = /^[\dA-Fa-f]+$/;
+const groupNameEscapeRegex = /\\u(?:\{([\dA-Fa-f]+)\}|([\dA-Fa-f]{4}))/g;
+const escapeKinds = ['digit', 'space', 'word'] as const;
+
+function isDigit(char: string | undefined): boolean {
+  return char !== undefined && char >= '0' && char <= '9';
+}
+
+function isOctalDigit(char: string | undefined): boolean {
+  return char !== undefined && char >= '0' && char <= '7';
+}
+
+function isAsciiLetter(char: string | undefined): boolean {
+  return char !== undefined && ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z'));
+}
+
 /**
- * Pop the last pushed token and return it,
- * Throw if unable to pop it.
+ * Value of the length hexadecimal digits starting at from, -1 if there are not enough of them
  */
-function safePop(tokens: RegexToken[]): RegexToken {
-  const previous = tokens.pop();
-  if (previous === undefined) {
-    throw new Error('Unable to extract token preceeding the currently parsed one');
+function hexValueAt(source: string, from: number, length: number): number {
+  const digits = source.substring(from, from + length);
+  return digits.length === length && hexDigitsRegex.test(digits) ? Number.parseInt(digits, 16) : -1;
+}
+
+/**
+ * Group names may contain unicode escapes, eg.: (?<\u0061>...) is a group named a
+ */
+function decodeGroupName(rawName: string): string {
+  return rawName.replace(groupNameEscapeRegex, (_, codePoint: string | undefined, codeUnit: string | undefined) =>
+    String.fromCodePoint(Number.parseInt(codePoint ?? codeUnit ?? '', 16)),
+  );
+}
+
+/**
+ * Collect the names of all the capturing groups of the pattern, before parsing it:
+ * whether \1 or \k<name> are backreferences depends on the groups declared anywhere in the pattern
+ */
+function scanGroupNames(source: string, unicodeSetsMode: boolean): (string | null)[] {
+  const groupNames: (string | null)[] = [];
+  let classDepth = 0;
+  for (let index = 0; index < source.length; ++index) {
+    const char = source[index];
+    if (char === '\\') {
+      index += 1;
+    } else if (char === '[') {
+      classDepth = unicodeSetsMode || classDepth === 0 ? classDepth + 1 : classDepth; // nested classes only with v
+    } else if (char === ']') {
+      classDepth = classDepth !== 0 ? classDepth - 1 : 0;
+    } else if (char === '(' && classDepth === 0) {
+      if (source[index + 1] !== '?') {
+        groupNames.push(null);
+      } else if (source[index + 2] === '<' && source[index + 3] !== '=' && source[index + 3] !== '!') {
+        groupNames.push(decodeGroupName(source.substring(index + 3, source.indexOf('>', index + 3))));
+      }
+    }
   }
-  return previous;
+  return groupNames;
+}
+
+function consume(state: ParserState, expected: string): void {
+  if (state.source[state.index] !== expected) {
+    throw new Error(`Expected ${JSON.stringify(expected)} at index ${state.index} of ${JSON.stringify(state.source)}`);
+  }
+  state.index += 1;
 }
 
 /**
- * Internal helper checking if a character is a decimal one, ie: 0-9
+ * Read a code point (code unit without u and v flags) as is
  */
-function isDigit(char: string): boolean {
-  return char >= '0' && char <= '9';
+function readSourceCharacter(state: ParserState): number {
+  // oxlint-disable-next-line typescript/no-non-null-assertion
+  const value = state.unicodeMode ? state.source.codePointAt(state.index)! : state.source.charCodeAt(state.index);
+  state.index += value > 0xffff ? 2 : 1;
+  return value;
 }
 
-type CharRegexToken = {
-  type: 'Char';
-  kind: 'meta' | 'simple' | 'decimal' | 'hex' | 'unicode';
-  symbol: string | undefined;
-  value: string;
-  codePoint: number;
-  escaped?: true;
-  isSurrogatePair?: true;
-};
-type RepetitionRegexToken = {
-  type: 'Repetition';
-  expression: RegexToken;
-  quantifier: QuantifierRegexToken;
-};
-type QuantifierRegexToken =
-  | {
-      type: 'Quantifier';
-      kind: '+' | '*' | '?';
-      greedy: boolean;
+/**
+ * Read the escaped character starting at the backslash, eg.: \n, \x41, \u{1f431}, \cJ, \0, \101 (legacy octal), \$
+ */
+function readEscapedCharacter(state: ParserState, inClass: boolean): number {
+  const { source, index, unicodeMode } = state;
+  const next = source[index + 1];
+  const controlEscapeIndex = 'fnrtvb'.indexOf(next); // \b only reaches this point in classes
+  if (controlEscapeIndex !== -1) {
+    state.index += 2;
+    return '\f\n\r\t\v\b'.charCodeAt(controlEscapeIndex);
+  }
+  if (next === 'c') {
+    const control = source[index + 2];
+    if (isAsciiLetter(control) || (inClass && !unicodeMode && (isDigit(control) || control === '_'))) {
+      state.index += 3;
+      return control.charCodeAt(0) % 32;
     }
-  | {
-      type: 'Quantifier';
-      kind: 'Range';
-      greedy: boolean;
-      from: number;
-      to: number | undefined; // undefined for an unbounded range such as {n,}
-    };
-type AlternativeRegexToken = {
-  type: 'Alternative';
-  expressions: RegexToken[];
-};
-type CharacterClassRegexToken = {
-  type: 'CharacterClass';
-  expressions: RegexToken[];
-  negative?: true;
-  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, expressions left empty
-};
-type ClassRangeRegexToken = {
-  type: 'ClassRange';
-  from: CharRegexToken;
-  to: CharRegexToken;
-};
-type GroupRegexToken =
-  | {
-      type: 'Group';
-      capturing: true;
-      number: number;
-      expression: RegexToken;
+    state.index += 1;
+    return 0x5c; // invalid control escapes, such as \c1, are a backslash followed by the c character
+  }
+  if (next === 'x') {
+    const value = hexValueAt(source, index + 2, 2);
+    if (value !== -1) {
+      state.index += 4;
+      return value;
     }
-  | {
-      type: 'Group';
-      capturing: true;
-      nameRaw: string;
-      name: string;
-      number: number;
-      expression: RegexToken;
+  }
+  if (next === 'u') {
+    if (unicodeMode && source[index + 2] === '{') {
+      const end = source.indexOf('}', index + 3);
+      state.index = end + 1;
+      return Number.parseInt(source.substring(index + 3, end), 16);
     }
-  | {
-      type: 'Group';
-      capturing: false;
-      expression: RegexToken;
-    };
-type DisjunctionRegexToken = {
-  type: 'Disjunction';
-  left: RegexToken | null;
-  right: RegexToken | null;
-};
-type AssertionRegexToken =
-  | {
-      type: 'Assertion';
-      kind: '^' | '$';
-      negative?: true;
+    const value = hexValueAt(source, index + 2, 4);
+    if (value !== -1) {
+      state.index += 6;
+      const trail = source[index + 6] === '\\' && source[index + 7] === 'u' ? hexValueAt(source, index + 8, 4) : -1;
+      if (unicodeMode && value >= 0xd800 && value <= 0xdbff && trail >= 0xdc00 && trail <= 0xdfff) {
+        state.index += 6;
+        return (value - 0xd800) * 0x400 + (trail - 0xdc00) + 0x10000;
+      }
+      return value;
     }
-  | {
-      type: 'Assertion';
-      kind: 'Lookahead' | 'Lookbehind';
-      negative?: true;
-      assertion: RegexToken;
-    };
-type BackreferenceRegexToken =
-  | {
-      type: 'Backreference';
-      kind: 'number';
-      number: number;
-      reference: number;
+  }
+  if (!unicodeMode && isOctalDigit(next)) {
+    // Legacy octal escape: up to three octal digits, as long as their value does not exceed 0o377
+    const end = index + (next <= '3' ? 4 : 3);
+    for (state.index = index + 2; state.index !== end && isOctalDigit(source[state.index]); ++state.index) {
+      // no-op
     }
-  | {
-      type: 'Backreference';
-      kind: 'name';
-      number: number;
-      referenceRaw: string;
-      reference: string;
-    };
-type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
-
-export type RegexToken =
-  | CharRegexToken
-  | RepetitionRegexToken
-  | QuantifierRegexToken
-  | AlternativeRegexToken
-  | CharacterClassRegexToken
-  | ClassRangeRegexToken
-  | GroupRegexToken
-  | DisjunctionRegexToken
-  | AssertionRegexToken
-  | BackreferenceRegexToken
-  | UnicodePropertyRegexToken;
+    return Number.parseInt(source.substring(index + 1, state.index), 8);
+  }
+  if (next === '0') {
+    state.index += 2;
+    return 0;
+  }
+  // Identity escape, eg.: \$ or \/ (or any character other than c and k without u and v flags)
+  state.index += 1;
+  return readSourceCharacter(state);
+}
 
 /**
- * Create a simple char token
+ * Read an escape starting at the backslash, except the ones specific to the context it appears in:
+ * \b, \B, \k<name> and backreferences outside of classes, \q{...} in classes
  */
-function simpleChar(char: string, escaped?: true): CharRegexToken {
-  return {
-    type: 'Char',
-    kind: 'simple',
-    symbol: char,
-    value: char,
-    codePoint: char.codePointAt(0) ?? -1,
-    escaped,
+function readEscape(
+  state: ParserState,
+  inClass: boolean,
+): RegexAst.Character | RegexAst.EscapeCharacterSet | RegexAst.UnicodePropertyCharacterSet {
+  const { source, index } = state;
+  const next = source[index + 1];
+  const escapeIndex = 'dswDSW'.indexOf(next);
+  if (escapeIndex !== -1) {
+    state.index += 2;
+    return { type: 'CharacterSet', kind: escapeKinds[escapeIndex % 3], negate: escapeIndex >= 3 };
+  }
+  if ((next === 'p' || next === 'P') && state.unicodeMode) {
+    const end = source.indexOf('}', index + 3);
+    state.index = end + 1;
+    return resolveUnicodeProperty(source.substring(index + 3, end), next === 'P');
+  }
+  return { type: 'Character', value: readEscapedCharacter(state, inClass) };
+}
+
+function readCharacter(state: ParserState): RegexAst.Character {
+  return { type: 'Character', value: readSourceCharacter(state) };
+}
+
+/**
+ * Read a class without the v flag, eg.: [a-z\d]
+ */
+function readClassRanges(state: ParserState): RegexAst.CharacterClass {
+  const { source } = state;
+  consume(state, '[');
+  const negate = source[state.index] === '^';
+  state.index += negate ? 1 : 0;
+  const elements: RegexAst.CharacterClassElement[] = [];
+  while (state.index < source.length && source[state.index] !== ']') {
+    const min = source[state.index] === '\\' ? readEscape(state, true) : readCharacter(state);
+    if (source[state.index] !== '-' || source[state.index + 1] === ']' || state.index + 1 === source.length) {
+      elements.push(min);
+      continue;
+    }
+    state.index += 1;
+    const max = source[state.index] === '\\' ? readEscape(state, true) : readCharacter(state);
+    if (min.type === 'Character' && max.type === 'Character') {
+      elements.push({ type: 'CharacterClassRange', min, max });
+    } else {
+      elements.push(min, { type: 'Character', value: 0x2d }, max); // eg.: [\w-z] is not a range, only allowed without u flag
+    }
+  }
+  consume(state, ']');
+  return { type: 'CharacterClass', unicodeSets: false, negate, elements };
+}
+
+/**
+ * Read a string literal of a class with the v flag, eg.: \q{abc|d}
+ */
+function readClassStringDisjunction(state: ParserState): RegexAst.ClassStringDisjunction {
+  const { source } = state;
+  state.index += 2; // \q
+  consume(state, '{');
+  const alternatives: RegexAst.StringAlternative[] = [{ type: 'StringAlternative', elements: [] }];
+  while (state.index < source.length && source[state.index] !== '}') {
+    if (source[state.index] === '|') {
+      state.index += 1;
+      alternatives.push({ type: 'StringAlternative', elements: [] });
+    } else {
+      const value = source[state.index] === '\\' ? readEscapedCharacter(state, true) : readSourceCharacter(state);
+      alternatives[alternatives.length - 1].elements.push({ type: 'Character', value });
+    }
+  }
+  consume(state, '}');
+  return { type: 'ClassStringDisjunction', alternatives };
+}
+
+function readClassSetOperand(state: ParserState): RegexAst.ClassSetOperand {
+  const { source, index } = state;
+  if (source[index] === '[') {
+    // oxlint-disable-next-line no-use-before-define
+    return readClassSetExpression(state);
+  }
+  if (source[index] === '\\') {
+    return source[index + 1] === 'q' ? readClassStringDisjunction(state) : readEscape(state, true);
+  }
+  return readCharacter(state);
+}
+
+function readClassSetOperation(
+  state: ParserState,
+  first: RegexAst.ClassSetOperand,
+  operator: '&&' | '--',
+): RegexAst.ClassIntersection | RegexAst.ClassSubtraction {
+  const type = operator === '&&' ? 'ClassIntersection' : 'ClassSubtraction';
+  let left: RegexAst.ClassIntersection | RegexAst.ClassSubtraction | RegexAst.ClassSetOperand = first;
+  do {
+    state.index += 2;
+    left = { type, left, right: readClassSetOperand(state) } as RegexAst.ClassIntersection | RegexAst.ClassSubtraction;
+  } while (state.source.startsWith(operator, state.index));
+  return left;
+}
+
+function readCharacterOperand(state: ParserState): RegexAst.Character {
+  const operand = readClassSetOperand(state);
+  if (operand.type !== 'Character') {
+    throw new Error(`Expected a character at index ${state.index} of ${JSON.stringify(state.source)}`);
+  }
+  return operand;
+}
+
+/**
+ * Read a class with the v flag, eg.: [\p{L}--[a-z]] or [a-z\q{abc}]
+ */
+function readClassSetExpression(state: ParserState): RegexAst.CharacterClass | RegexAst.ExpressionCharacterClass {
+  const { source } = state;
+  consume(state, '[');
+  const negate = source[state.index] === '^';
+  state.index += negate ? 1 : 0;
+  const elements: RegexAst.CharacterClassElement[] = [];
+  while (state.index < source.length && source[state.index] !== ']') {
+    const operand = readClassSetOperand(state);
+    const operator = source.substring(state.index, state.index + 2);
+    if (elements.length === 0 && (operator === '&&' || operator === '--')) {
+      const expression = readClassSetOperation(state, operand, operator);
+      consume(state, ']');
+      return { type: 'ExpressionCharacterClass', negate, expression };
+    }
+    if (operand.type === 'Character' && source[state.index] === '-') {
+      state.index += 1;
+      elements.push({ type: 'CharacterClassRange', min: operand, max: readCharacterOperand(state) });
+    } else {
+      elements.push(operand);
+    }
+  }
+  consume(state, ']');
+  return { type: 'CharacterClass', unicodeSets: true, negate, elements };
+}
+
+/**
+ * Read an escape outside of classes
+ */
+function readAtomEscape(
+  state: ParserState,
+):
+  | RegexAst.WordBoundaryAssertion
+  | RegexAst.Backreference
+  | RegexAst.Character
+  | RegexAst.EscapeCharacterSet
+  | RegexAst.UnicodePropertyCharacterSet {
+  const { source, index, groupNames } = state;
+  const next = source[index + 1];
+  if (next === 'b' || next === 'B') {
+    state.index += 2;
+    return { type: 'Assertion', kind: 'word', negate: next === 'B' };
+  }
+  if (next === 'k' && (state.unicodeMode || groupNames.some((name) => name !== null))) {
+    const end = source.indexOf('>', index + 3);
+    const ref = decodeGroupName(source.substring(index + 3, end));
+    state.index = end + 1;
+    return { type: 'Backreference', ref, ambiguous: groupNames.filter((name) => name === ref).length !== 1 };
+  }
+  if (next >= '1' && next <= '9') {
+    let end = index + 2;
+    while (isDigit(source[end])) {
+      ++end;
+    }
+    const ref = Number(source.substring(index + 1, end));
+    if (state.unicodeMode || ref <= groupNames.length) {
+      state.index = end;
+      return { type: 'Backreference', ref, ambiguous: false };
+    }
+    // Without u and v flags, \N is only a backreference if the pattern has at least N groups: legacy octal escape otherwise
+  }
+  return readEscape(state, false);
+}
+
+function readGroup(
+  state: ParserState,
+): RegexAst.Group | RegexAst.CapturingGroup | RegexAst.LookaheadAssertion | RegexAst.LookbehindAssertion {
+  const { source, index } = state;
+  if (source[index + 1] !== '?') {
+    state.index += 1;
+    // oxlint-disable-next-line no-use-before-define
+    const alternatives = readDisjunction(state);
+    consume(state, ')');
+    return { type: 'CapturingGroup', name: null, alternatives };
+  }
+  const groupKind = source.substring(index + 2, index + (source[index + 2] === '<' ? 4 : 3));
+  switch (groupKind) {
+    case ':':
+    case '=':
+    case '!':
+    case '<=':
+    case '<!': {
+      state.index += 2 + groupKind.length;
+      // oxlint-disable-next-line no-use-before-define
+      const alternatives = readDisjunction(state);
+      consume(state, ')');
+      if (groupKind === ':') {
+        return { type: 'Group', modifiers: null, alternatives };
+      }
+      const negate = groupKind.endsWith('!');
+      return groupKind[0] === '<'
+        ? { type: 'Assertion', kind: 'lookbehind', negate, alternatives }
+        : { type: 'Assertion', kind: 'lookahead', negate, alternatives };
+    }
+  }
+  if (groupKind[0] !== '<') {
+    throw new Error(`Unsupported group found at index ${index} of ${JSON.stringify(source)}`); // eg.: modifiers (?i:...)
+  }
+  const end = source.indexOf('>', index + 3);
+  const name = decodeGroupName(source.substring(index + 3, end));
+  state.index = end + 1;
+  // oxlint-disable-next-line no-use-before-define
+  const alternatives = readDisjunction(state);
+  consume(state, ')');
+  return { type: 'CapturingGroup', name, alternatives };
+}
+
+/**
+ * Read an element and its quantifier if any, eg.: a, a+, (ab){2,3}?, ^ or \b
+ */
+function readElement(state: ParserState): RegexAst.Element {
+  const { source } = state;
+  let element: RegexAst.QuantifiableElement | RegexAst.Assertion;
+  switch (source[state.index]) {
+    case '^':
+    case '$':
+      element = { type: 'Assertion', kind: source[state.index] === '^' ? 'start' : 'end' };
+      state.index += 1;
+      break;
+    case '.':
+      element = { type: 'CharacterSet', kind: 'any' };
+      state.index += 1;
+      break;
+    case '(':
+      element = readGroup(state);
+      break;
+    case '[':
+      element = state.unicodeSetsMode ? readClassSetExpression(state) : readClassRanges(state);
+      break;
+    case '\\':
+      element = readAtomEscape(state);
+      break;
+    default:
+      element = readCharacter(state); // including ], { and } without u and v flags
+      break;
+  }
+  if (element.type === 'Assertion' && element.kind !== 'lookahead') {
+    return element; // only lookaheads can be quantified, and only without u and v flags
+  }
+  let min: number;
+  let max: number;
+  quantifierRegex.lastIndex = state.index;
+  const braces = quantifierRegex.exec(source);
+  if (braces !== null) {
+    min = Number(braces[1]);
+    max = braces[2] === undefined ? min : braces[3] !== '' ? Number(braces[3]) : Number.POSITIVE_INFINITY;
+    state.index += braces[0].length;
+  } else {
+    const quantifierIndex = '*+?'.indexOf(source[state.index]);
+    if (quantifierIndex === -1) {
+      return element; // no quantifier
+    }
+    min = quantifierIndex === 1 ? 1 : 0;
+    max = quantifierIndex === 2 ? 1 : Number.POSITIVE_INFINITY;
+    state.index += 1;
+  }
+  const greedy = source[state.index] !== '?';
+  state.index += greedy ? 0 : 1;
+  return { type: 'Quantifier', min, max, greedy, element };
+}
+
+function readAlternative(state: ParserState): RegexAst.Alternative {
+  const { source } = state;
+  const elements: RegexAst.Element[] = [];
+  while (state.index < source.length && source[state.index] !== '|' && source[state.index] !== ')') {
+    elements.push(readElement(state));
+  }
+  return { type: 'Alternative', elements };
+}
+
+function readDisjunction(state: ParserState): RegexAst.Alternative[] {
+  const alternatives = [readAlternative(state)];
+  while (state.source[state.index] === '|') {
+    state.index += 1;
+    alternatives.push(readAlternative(state));
+  }
+  return alternatives;
+}
+
+/**
+ * Build the AST corresponding to the passed instance of RegExp.
+ *
+ * The AST has the same structure as the one built by regexpp,
+ * without the metadata attached to its nodes (see RegexAst for more details).
+ */
+export function tokenizeRegex(regex: RegExp): RegexAst.Pattern {
+  const flags = regex.flags;
+  const unicodeSetsMode = flags.includes('v');
+  const source = regex.source;
+  const state: ParserState = {
+    source,
+    index: 0,
+    unicodeMode: unicodeSetsMode || flags.includes('u'),
+    unicodeSetsMode,
+    groupNames: scanGroupNames(source, unicodeSetsMode),
   };
-}
-
-/**
- * Create a meta char token corresponding to things such as \t, \n...
- */
-function metaEscapedChar(block: string, symbol: string): CharRegexToken {
-  return {
-    type: 'Char',
-    kind: 'meta',
-    symbol, // eg.: \t
-    value: block, // eg.: \\t
-    // oxlint-disable-next-line typescript/no-non-null-assertion
-    codePoint: symbol.codePointAt(0)!, // never unset by construct (see callers)
-  };
-}
-
-function toSingleToken(tokens: RegexToken[], allowEmpty?: false): RegexToken;
-function toSingleToken(tokens: RegexToken[], allowEmpty: true): RegexToken | undefined;
-function toSingleToken(tokens: RegexToken[], allowEmpty?: boolean): RegexToken | undefined {
-  if (tokens.length > 1) {
-    return {
-      type: 'Alternative',
-      expressions: tokens,
-    };
+  const alternatives = readDisjunction(state);
+  if (state.index !== source.length) {
+    throw new Error(`Unexpected character at index ${state.index} of ${JSON.stringify(source)}`);
   }
-  if (!allowEmpty && tokens.length === 0) {
-    throw new Error(`Unsupported no token`);
-  }
-  return tokens[0];
-}
-
-/**
- * Create a character token based on a full block.
- * This function does not check the block itself, only call it with valid blocks.
- */
-function blockToCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
-  if (block[0] === '\\') {
-    const next = block[1];
-    switch (next) {
-      case 'c': {
-        if (block.length === 3) {
-          return metaEscapedChar(block, String.fromCharCode(block.charCodeAt(2) % 32));
-        }
-        return simpleChar('c', true);
-      }
-      case 'x': {
-        if (block === '\\x') {
-          return simpleChar('x', true);
-        }
-        const allDigits = block.substring(2);
-        const codePoint = Number.parseInt(allDigits, 16);
-        const symbol = String.fromCodePoint(codePoint);
-        return { type: 'Char', kind: 'hex', symbol, value: block, codePoint };
-      }
-      case 'u': {
-        if (block === '\\u') {
-          return simpleChar('u', true);
-        }
-        if (block[2] !== '{' && block.length === 12) {
-          const lead = Number.parseInt(block.substring(2, 6), 16);
-          const trail = Number.parseInt(block.substring(8), 16);
-          const codePoint = (lead - 0xd800) * 0x400 + (trail - 0xdc00) + 0x10000;
-          const symbol = String.fromCodePoint(codePoint);
-          return { type: 'Char', kind: 'unicode', symbol, value: block, codePoint, isSurrogatePair: true };
-        }
-        const allDigits = block[2] === '{' ? block.substring(3, block.length - 1) : block.substring(2);
-        const codePoint = Number.parseInt(allDigits, 16);
-        const symbol = String.fromCodePoint(codePoint);
-        return { type: 'Char', kind: 'unicode', symbol, value: block, codePoint };
-      }
-
-      case '0': {
-        return { type: 'Char', kind: 'decimal', symbol: '\0', value: block, codePoint: 0 };
-      }
-      case 'n': {
-        return metaEscapedChar(block, '\n');
-      }
-      case 'f': {
-        return metaEscapedChar(block, '\f');
-      }
-      case 'r': {
-        return metaEscapedChar(block, '\r');
-      }
-      case 't': {
-        return metaEscapedChar(block, '\t');
-      }
-      case 'v': {
-        return metaEscapedChar(block, '\v');
-      }
-      case 'w':
-      case 'W':
-      case 'd':
-      case 'D':
-      case 's':
-      case 'S':
-      case 'b':
-      case 'B': {
-        return { type: 'Char', kind: 'meta', symbol: undefined, value: block, codePoint: Number.NaN };
-      }
-      default: {
-        if (isDigit(next)) {
-          const allDigits = block.substring(1);
-          const codePoint = Number(allDigits);
-          const symbol = String.fromCodePoint(codePoint);
-          return { type: 'Char', kind: 'decimal', symbol, value: block, codePoint };
-        }
-        if (block.length > 2 && (next === 'p' || next === 'P')) {
-          const negative = next === 'P';
-          const propertySpec = block.substring(3, block.length - 1);
-          return resolveUnicodeProperty(propertySpec, negative);
-        }
-        const char = block.substring(1); // TODO - Properly handle unicode
-        return simpleChar(char, true);
-      }
-    }
-  }
-  return simpleChar(block);
-}
-
-function blockToClassCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
-  return block === '\\b' ? simpleChar('\b') : blockToCharToken(block);
-}
-
-/**
- * Build tokens corresponding to the received regex and push them into the passed array of tokens
- */
-function pushTokens(
-  tokens: RegexToken[],
-  regexSource: string,
-  unicodeMode: boolean,
-  unicodeSetsMode: boolean,
-  groups: { lastIndex: number; named: Map<string, number> },
-): void {
-  let disjunctions: (RegexToken | null)[] | null = null;
-  const blockMode = unicodeSetsMode ? TokenizerBlockMode.FullUnicodeSets : TokenizerBlockMode.Full;
-  for (
-    let index = 0, block = readFrom(regexSource, index, unicodeMode, blockMode);
-    index !== regexSource.length;
-    index += block.length, block = readFrom(regexSource, index, unicodeMode, blockMode)
-  ) {
-    const firstInBlock = block[0];
-    switch (firstInBlock) {
-      case '|': {
-        if (disjunctions === null) {
-          disjunctions = [];
-        }
-        disjunctions.push(toSingleToken(tokens.splice(0), true) || null);
-        break;
-      }
-      case '.': {
-        tokens.push({ type: 'Char', kind: 'meta', symbol: block, value: block, codePoint: Number.NaN });
-        break;
-      }
-      case '*':
-      case '+': {
-        const previous = safePop(tokens);
-        tokens.push({
-          type: 'Repetition',
-          expression: previous,
-          quantifier: { type: 'Quantifier', kind: firstInBlock, greedy: true },
-        });
-        break;
-      }
-      case '?': {
-        const previous = safePop(tokens);
-        if (previous.type === 'Repetition') {
-          previous.quantifier.greedy = false;
-          tokens.push(previous);
-        } else {
-          tokens.push({
-            type: 'Repetition',
-            expression: previous,
-            quantifier: { type: 'Quantifier', kind: firstInBlock, greedy: true },
-          });
-        }
-        break;
-      }
-      case '{': {
-        if (block === '{') {
-          tokens.push(simpleChar(block));
-          break;
-        }
-        const previous = safePop(tokens);
-        const quantifierText = block.substring(1, block.length - 1);
-        const quantifierTokens = quantifierText.split(','); // at that point quantifierTokens.length is either 1 or 2 by construct
-        const from = Number(quantifierTokens[0]);
-        const to =
-          quantifierTokens.length === 1
-            ? from // to = from, only {from} characters accepted, not less not more
-            : quantifierTokens[1].length !== 0
-              ? Number(quantifierTokens[1]) // from and to may diverge
-              : undefined; // to is accepting anything >=from
-        tokens.push({
-          type: 'Repetition',
-          expression: previous,
-          quantifier: { type: 'Quantifier', kind: 'Range', greedy: true, from, to },
-        });
-        break;
-      }
-      case '[': {
-        const blockContent = block.substring(1, block.length - 1);
-        const subTokens: (CharRegexToken | ClassRangeRegexToken | UnicodePropertyRegexToken)[] = [];
-        const alternatives: RegexToken[] = []; // strings of \q{...} not made of exactly one character
-
-        let negative: true | undefined = undefined;
-        let previousWasSimpleDash = false;
-        let previousSubBlock = '';
-        let unicodeSetsOnly = false;
-        for (
-          let subIndex = 0, subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
-          subIndex !== blockContent.length;
-          subIndex += subBlock.length,
-            subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character)
-        ) {
-          if (subIndex === 0 && subBlock === '^') {
-            negative = true;
-            continue;
-          }
-          if (
-            unicodeSetsMode &&
-            (subBlock === '[' || // nested class
-              ((subBlock === '-' || subBlock === '&') && subBlock === previousSubBlock)) // difference or intersection
-          ) {
-            unicodeSetsOnly = true;
-          } else if (unicodeSetsMode && subBlock === '\\q') {
-            // String literals \q{ab|c|}: one-character strings are members of the class, others are alternatives to it
-            const strings: (CharRegexToken | UnicodePropertyRegexToken)[][] = [[]];
-            for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
-              subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
-              if (subBlock === '|') {
-                strings.push([]);
-              } else {
-                strings[strings.length - 1].push(blockToClassCharToken(subBlock));
-              }
-            }
-            for (const chars of strings) {
-              if (chars.length === 1) {
-                subTokens.push(chars[0]);
-              } else {
-                alternatives.push({ type: 'Alternative', expressions: chars });
-              }
-            }
-            previousSubBlock = '}';
-            subBlock = '}'; // the closing brace, skipped by the loop increment
-            continue;
-          }
-          previousSubBlock = subBlock;
-          const newToken = blockToClassCharToken(subBlock);
-          if (subBlock === '-') {
-            subTokens.push(newToken);
-            previousWasSimpleDash = true;
-          } else {
-            const operand1Token = subTokens.length >= 2 ? subTokens[subTokens.length - 2] : undefined;
-            if (
-              previousWasSimpleDash &&
-              operand1Token !== undefined &&
-              operand1Token.type === 'Char' &&
-              newToken.type === 'Char' // Always true for unicode regexes: JavaScript engines forbids /[a-\p{Letter}]/u
-            ) {
-              subTokens.pop(); // dash
-              subTokens.pop(); // operator 1
-              subTokens.push({ type: 'ClassRange', from: operand1Token, to: newToken });
-            } else {
-              subTokens.push(newToken);
-            }
-            previousWasSimpleDash = false;
-          }
-        }
-        if (!unicodeSetsMode) {
-          tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
-          break;
-        }
-        if (unicodeSetsOnly) {
-          if (alternatives.length !== 0) {
-            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
-          }
-          tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
-          break;
-        }
-        if (subTokens.length !== 0 || alternatives.length === 0) {
-          alternatives.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
-        }
-        tokens.push(alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right })));
-        break;
-      }
-      case '(': {
-        const blockContent = block.substring(1, block.length - 1);
-        const subTokens: RegexToken[] = [];
-        if (blockContent[0] === '?') {
-          if (blockContent[1] === ':') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Group',
-              capturing: false,
-              expression: toSingleToken(subTokens),
-            });
-          } else if (blockContent[1] === '=' || blockContent[1] === '!') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Assertion',
-              kind: 'Lookahead',
-              negative: blockContent[1] === '!' ? true : undefined,
-              assertion: toSingleToken(subTokens),
-            });
-          } else if (blockContent[1] === '<' && (blockContent[2] === '=' || blockContent[2] === '!')) {
-            pushTokens(subTokens, blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Assertion',
-              kind: 'Lookbehind',
-              negative: blockContent[2] === '!' ? true : undefined,
-              assertion: toSingleToken(subTokens),
-            });
-          } else {
-            const chunks = blockContent.split('>');
-            if (chunks.length < 2 || chunks[0][1] !== '<') {
-              throw new Error(`Unsupported regex content found at ${JSON.stringify(block)}`);
-            }
-            const groupIndex = ++groups.lastIndex;
-            const nameRaw = chunks[0].substring(2);
-            groups.named.set(nameRaw, groupIndex);
-            pushTokens(subTokens, chunks.slice(1).join('>'), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Group',
-              capturing: true,
-              nameRaw,
-              name: nameRaw,
-              number: groupIndex,
-              expression: toSingleToken(subTokens),
-            });
-          }
-        } else {
-          const groupIndex = ++groups.lastIndex;
-          pushTokens(subTokens, blockContent, unicodeMode, unicodeSetsMode, groups);
-          tokens.push({
-            type: 'Group',
-            capturing: true,
-            number: groupIndex,
-            expression: toSingleToken(subTokens),
-          });
-        }
-        break;
-      }
-      default: {
-        if (block === '^') {
-          tokens.push({ type: 'Assertion', kind: block });
-        } else if (block === '$') {
-          tokens.push({ type: 'Assertion', kind: block });
-        } else if (block[0] === '\\' && isDigit(block[1])) {
-          const reference = Number(block.substring(1));
-          if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {
-            tokens.push({ type: 'Backreference', kind: 'number', number: reference, reference });
-          } else {
-            tokens.push(blockToCharToken(block));
-          }
-        } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
-          const referenceRaw = block.substring(3, block.length - 1);
-          tokens.push({
-            type: 'Backreference',
-            kind: 'name',
-            number: groups.named.get(referenceRaw) || 0,
-            referenceRaw,
-            reference: referenceRaw,
-          });
-        } else {
-          tokens.push(blockToCharToken(block));
-        }
-        break;
-      }
-    }
-  }
-  if (disjunctions !== null) {
-    disjunctions.push(toSingleToken(tokens.splice(0), true) || null);
-    let currentDisjunction: DisjunctionRegexToken = {
-      type: 'Disjunction',
-      left: disjunctions[0],
-      right: disjunctions[1],
-    };
-    for (let index = 2; index < disjunctions.length; ++index) {
-      currentDisjunction = {
-        type: 'Disjunction',
-        left: currentDisjunction,
-        right: disjunctions[index],
-      };
-    }
-    tokens.push(currentDisjunction);
-  }
-}
-
-/**
- * Build the AST corresponding to the passed instance of RegExp
- */
-export function tokenizeRegex(regex: RegExp): RegexToken {
-  const flags = [...regex.flags];
-  const unicodeSetsMode = flags.indexOf('v') !== -1;
-  const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const regexSource = regex.source;
-  const tokens: RegexToken[] = [];
-  pushTokens(tokens, regexSource, unicodeMode, unicodeSetsMode, { lastIndex: 0, named: new Map<string, number>() });
-  return toSingleToken(tokens);
+  return { type: 'Pattern', alternatives };
 }

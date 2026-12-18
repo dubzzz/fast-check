@@ -1,11 +1,4 @@
-export type ResolvedUnicodeProperty = {
-  type: 'UnicodeProperty';
-  name: string;
-  value: string;
-  negative: boolean;
-  shorthand: boolean;
-  binary: boolean;
-};
+import type { UnicodePropertyCharacterSet } from './RegexAst.js';
 
 function isSupportedUnicodeProperty(propertySpec: string): boolean {
   try {
@@ -27,49 +20,35 @@ export const supportedPropertiesOfStrings: string[] = [
 ];
 
 /**
- * Resolve a Unicode property escape specification into a structured token
- * that matches the regexp-tree AST format (without canonical names and values).
+ * Resolve a Unicode property escape specification into a structured token,
+ * the same as the one regexpp would build for it.
  *
  * @param propertySpec - The content between \p\{ and \}, e.g. "Letter", "Script=Latin", "Emoji"
- * @param negative - true for \P\{\}, false for \p\{\}
+ * @param negate - true for \P\{\}, false for \p\{\}
  */
-export function resolveUnicodeProperty(propertySpec: string, negative: boolean): ResolvedUnicodeProperty {
-  if (!isSupportedUnicodeProperty(propertySpec) && !supportedPropertiesOfStrings.includes(propertySpec)) {
+export function resolveUnicodeProperty(propertySpec: string, negate: boolean): UnicodePropertyCharacterSet {
+  const strings = supportedPropertiesOfStrings.includes(propertySpec);
+  if (!strings && !isSupportedUnicodeProperty(propertySpec)) {
     throw new Error(`Invalid Unicode property: ${propertySpec}`);
   }
-
   const equalIndex = propertySpec.indexOf('=');
   if (equalIndex !== -1) {
     // Explicit form: \p{Name=Value}
-    return {
-      type: 'UnicodeProperty',
-      name: propertySpec.substring(0, equalIndex),
-      value: propertySpec.substring(equalIndex + 1),
-      negative,
-      shorthand: false,
-      binary: false,
-    };
+    const key = propertySpec.substring(0, equalIndex);
+    const value = propertySpec.substring(equalIndex + 1);
+    return { type: 'CharacterSet', kind: 'property', strings: false, key, value, negate };
   }
-
-  if (isSupportedUnicodeProperty(`General_Category=${propertySpec}`)) {
+  if (!strings && isSupportedUnicodeProperty(`General_Category=${propertySpec}`)) {
     // Shorthand form: \p{Value} for a value of General_Category
     return {
-      type: 'UnicodeProperty',
-      name: 'General_Category',
+      type: 'CharacterSet',
+      kind: 'property',
+      strings: false,
+      key: 'General_Category',
       value: propertySpec,
-      negative,
-      shorthand: true,
-      binary: false,
+      negate,
     };
   }
-
   // Binary form: \p{Name}
-  return {
-    type: 'UnicodeProperty',
-    name: propertySpec,
-    value: propertySpec,
-    negative,
-    shorthand: false,
-    binary: true,
-  };
+  return { type: 'CharacterSet', kind: 'property', strings, key: propertySpec, value: null, negate };
 }

@@ -3,7 +3,6 @@ export const RegexesOfInterest: {
   invalidInUnicodeMode?: boolean; // invalid with the /u flag
   invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
-  skipAstComparison?: boolean; // tokens differ from the ones derived from regexpp: known defect of the tokenizer
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
 }[] = [
   // Characters
@@ -82,12 +81,12 @@ export const RegexesOfInterest: {
 
   // Octal
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\125/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches 'U' ; tokenized as decimal instead of octal
+  { regex: /\125/, invalidInUnicodeMode: true }, // matches 'U'
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /\1/, invalidInUnicodeMode: true },
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\1000/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // in non-unicode: \100 then 0 ; matches '@0' ; tokenized as decimal instead of octal
+  { regex: /\1000/, invalidInUnicodeMode: true }, // in non-unicode: \100 then 0 ; matches '@0'
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /(a)\2/, invalidInUnicodeMode: true }, // in non-unicode: \2 is considered as an octal
@@ -136,7 +135,7 @@ export const RegexesOfInterest: {
   { regex: /[A-Z][a-z]*/ },
   { regex: /[a\-z]/ },
   { regex: /[.-f]/ },
-  { regex: /[\w-z]/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches any character from A–Z, a–z, 0–9, _ or - ; tokenized as a range
+  { regex: /[\w-z]/, invalidInUnicodeMode: true }, // matches any character from A–Z, a–z, 0–9, _ or -
   { regex: /[-az]/, invalidInUnicodeSetsMode: true },
   { regex: /[\x41-\x5a]/ },
   { regex: /[\u{1f431}-\u{1f434}]/u },

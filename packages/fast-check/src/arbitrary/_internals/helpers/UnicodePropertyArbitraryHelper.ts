@@ -6,14 +6,14 @@ import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
 import { convertGraphemeRangeToMapToConstantEntry } from './GraphemeRangesHelpers.js';
-import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
+import type { UnicodePropertyCharacterSet } from './RegexAst.js';
 import { supportedPropertiesOfStrings } from './UnicodePropertyData.js';
 
-function getPropertySpec(astNode: ResolvedUnicodeProperty): string {
-  if (astNode.binary || astNode.shorthand) {
-    return astNode.value;
+function getPropertySpec(astNode: UnicodePropertyCharacterSet): string {
+  if (astNode.value === null) {
+    return astNode.key;
   }
-  return `${astNode.name}=${astNode.value}`;
+  return `${astNode.key}=${astNode.value}`;
 }
 
 export function appendRangesForRegex(regex: RegExp, from: number, to: number, ranges: GraphemeRange[]): void {
@@ -128,12 +128,12 @@ export function buildArbitraryForRanges(ranges: GraphemeRange[]): Arbitrary<stri
 const cache = new Map<string, Arbitrary<string> | null>();
 const rangesCache = new Map<string, GraphemeRange[]>();
 
-export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): GraphemeRange[] {
-  const escape = astNode.negative ? 'P' : 'p';
+export function unicodePropertyRanges(astNode: UnicodePropertyCharacterSet): GraphemeRange[] {
+  const escape = astNode.negate ? 'P' : 'p';
   const spec = getPropertySpec(astNode);
   let ranges = rangesCache.get(`${escape}:${spec}`);
   if (ranges === undefined) {
-    ranges = extractRangesForProperty(new RegExp(`^\\${escape}{${spec}}$`, 'u'));
+    ranges = extractRangesForProperty(new RegExp(`^\\${escape}{${spec}}$`, astNode.strings ? 'v' : 'u'));
     rangesCache.set(`${escape}:${spec}`, ranges);
   }
   return ranges;
@@ -142,9 +142,9 @@ export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): Graphem
 /**
  * Build an arbitrary producing characters matching a Unicode property (`\p{…}` / `\P{…}`).
  */
-export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbitrary<string> {
+export function unicodePropertyArbitrary(astNode: UnicodePropertyCharacterSet): Arbitrary<string> {
   const spec = getPropertySpec(astNode);
-  const escape = astNode.negative ? 'P' : 'p';
+  const escape = astNode.negate ? 'P' : 'p';
   const cacheKey = `${escape}:${spec}`;
   let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
@@ -155,18 +155,6 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   }
   if (arbitrary === null) {
     throw new Error(`No character matches the Unicode property \\${escape}{${spec}}`);
-  }
-  return arbitrary;
-}
-
-export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
-  let arbitrary = cache.get(classSource);
-  if (arbitrary === undefined) {
-    arbitrary = buildArbitraryForRanges(extractRangesForProperty(new RegExp(`^${classSource}$`, 'v')));
-    cache.set(classSource, arbitrary);
-  }
-  if (arbitrary === null) {
-    throw new Error(`No character matches the class ${classSource}`);
   }
   return arbitrary;
 }

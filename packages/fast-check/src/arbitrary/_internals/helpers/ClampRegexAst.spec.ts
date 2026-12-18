@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { clampRegexAst } from './ClampRegexAst.js';
 import { addMissingDotStar } from './SanitizeRegexAst.js';
@@ -21,8 +20,8 @@ describe('clampRegexAst', () => {
     { source: /[^a-z]*/, target: /[^a-z]{0,10}/, maxLength: 10 }, // unbound "*" range must be clamped
     { source: /ab|cde/, target: /ab/, maxLength: 2 }, // drop too large static parts from "Disjunction"
     { source: /a|b|cde/, target: /a|b/, maxLength: 2 }, // drop too large static parts from "Disjunction"
-    { source: /|cde/, target: /|/, maxLength: 2 }, // drop too large static parts from "Disjunction" when mixed with empty parts
-    { source: /cde|/, target: /|/, maxLength: 2 }, // drop too large static parts from "Disjunction" when mixed with empty parts
+    { source: /(|cde)/, target: /()/, maxLength: 2 }, // drop too large static parts from "Disjunction" when mixed with empty parts
+    { source: /(cde|)/, target: /()/, maxLength: 2 }, // drop too large static parts from "Disjunction" when mixed with empty parts
     { source: /a|bc|def|hijk|lmn|op|q/, target: /a|bc|op|q/, maxLength: 2 }, // drop too large static parts from "Disjunction"
     { source: /abcd*|efg*h|i*jkl*|mn*o*p*/, target: /i{0,0}jkl{0,0}|mn{0,1}o{0,1}p{0,1}/, maxLength: 2 }, // drop too large "*" parts from "Disjunction"
     { source: /(abc)+/, target: /(abc){1,3}/, maxLength: 10 }, // restrict non-unitary repetetions
@@ -47,7 +46,7 @@ describe('clampRegexAst', () => {
     { source: /(cd|efg|h?i[a-z]k*){5,}/, target: /(cd|h{0,0}i[a-z]k{0,0}){5,5}/, maxLength: 10 }, // complex mix A (step 4)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,5}){2,10}/, maxLength: 20 }, // complex mix A (step 5)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
-    { source: /[\q{abc|d}]+/v, target: /[d]{1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
+    { source: /[\q{abc|d}]+/v, target: /[\q{d}]{1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
   ])('should transform $source into $target for $maxLength', ({ source, target, maxLength }) => {
     const sourceAst = tokenizeRegex(source);
     const targetAst = tokenizeRegex(target);
@@ -64,7 +63,8 @@ describe('clampRegexAst', () => {
     const transformedAst = clampRegexAst(sourceAst, maxLength);
 
     // Assert
-    expect(transformedAst.type).toBe('Group');
-    expect((transformedAst as RegexToken & { type: 'Group' }).expression).toEqual(targetAst);
+    expect(transformedAst.alternatives[0].elements).toEqual([
+      { type: 'Group', modifiers: null, alternatives: targetAst.alternatives },
+    ]);
   });
 });
