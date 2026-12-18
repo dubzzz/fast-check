@@ -63,7 +63,19 @@ type RegexFlags = {
   unicode: boolean;
 };
 
+const canOnlyProduceEmptyCache = new WeakMap<RegexToken, boolean>();
+
 function canOnlyProduceEmpty(astNode: RegexToken, flags: RegexFlags): boolean {
+  let result = canOnlyProduceEmptyCache.get(astNode);
+  if (result === undefined) {
+    // oxlint-disable-next-line no-use-before-define
+    result = canOnlyProduceEmptyUncached(astNode, flags);
+    canOnlyProduceEmptyCache.set(astNode, result);
+  }
+  return result;
+}
+
+function canOnlyProduceEmptyUncached(astNode: RegexToken, flags: RegexFlags): boolean {
   switch (astNode.type) {
     case 'Quantifier':
       return astNode.min <= astNode.max && (astNode.max === 0 || canOnlyProduceEmpty(astNode.element, flags));
