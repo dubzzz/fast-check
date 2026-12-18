@@ -19,11 +19,11 @@ ULID values.
 ```js
 fc.ulid();
 // Examples of generated values:
-// • "7AVDFZJAXCM0F25E3SZZZZZZYZ"
-// • "7ZZZZZZZYP5XN60H51ZZZZZZZP"
-// • "2VXXEMQ2HWRSNWMP9PZZZZZZZA"
-// • "15RQ23H1M8YB80EVPD2EG8W7K1"
-// • "6QV4RKC7C8ZZZZZZZFSF7PWQF5"
+// • "6BPHPQZ5A100000004TETDA5DY"
+// • "7ZZZZZZZZ3AEN9Y1B40000000N"
+// • "1CY7GQ5NJF7KS0Y7Y4ZZZZZZZQ"
+// • "62A6EDSKP1JYCD6TQV668R4PVM"
+// • "7CADBB44RTZBKB6KBH4YXQRAZR"
 // • …
 ```
 
@@ -48,29 +48,29 @@ UUID values including versions 1 to 5 and going up to 15 when asked to.
 ```js
 fc.uuid();
 // Examples of generated values:
-// • "4ebb3995-0009-1000-8b20-2254b7902e27"
-// • "ffffffef-50fb-40b5-aa9f-05640000001d"
-// • "87a8e397-ffec-8fff-8000-001a00000004"
-// • "17983d5d-001b-1000-98d3-6afba08e1e61"
-// • "7da15579-001d-1000-a6b3-4d71cf6e5de5"
+// • "5ff92bac-e3f2-7afb-8b20-2254b7902e27"
+// • "fffffff9-44a1-7a60-bfff-ffe2642ef399"
+// • "5d4b8a3c-12cd-7873-8000-001a00000004"
+// • "c4388688-2ffb-445a-98d3-6afba08e1e61"
+// • "31361d88-fff6-8fff-981a-470fbb7c2bf8"
 // • …
 
 fc.uuid({ version: 4 });
 // Examples of generated values:
-// • "00000009-2401-464f-bd6c-b85100000018"
-// • "ffffffea-ffe7-4fff-af56-be4ec6ccfa3c"
-// • "00000013-6705-4bdd-bfe3-0669d6ee4e9a"
-// • "ed7479b3-cef8-4562-bc9c-0b0d8b2be3ae"
-// • "58dbd17a-7152-4770-8d89-9485fffffff6"
+// • "ffffffe7-fae7-4283-8adb-069e91ce1b38"
+// • "a2b560ea-ffe7-4fff-a2b5-60eaa2b560ea"
+// • "2543c713-6705-4bdd-bfe3-0669d6ee4e9a"
+// • "5149d56b-ffed-4fff-8b2b-e3ae5149d56b"
+// • "fffffff2-9485-4d89-bfff-ffec00000000"
 // • …
 
 fc.uuid({ version: [4, 7] });
 // Examples of generated values:
-// • "ffffffe8-4e61-40c1-8000-001d7f621812"
-// • "0000001f-b6dc-7d7d-b40c-08568ae90153"
-// • "0000000b-0002-4000-9003-de96d8957794"
-// • "8b8e8b89-251e-78e7-8000-000000000000"
-// • "ffffffe5-000d-4000-bfff-fff496517cc4"
+// • "00000005-1e9e-4e6e-bfff-fffbfffffff1"
+// • "0000001b-fffa-7fff-8ae9-01535762febb"
+// • "00000016-9714-7ca9-9003-de96d8957794"
+// • "675d72f1-0003-4000-bfff-ffe60000001b"
+// • "73051005-000d-4000-bfff-fff496517cc4"
 // • …
 ```
 

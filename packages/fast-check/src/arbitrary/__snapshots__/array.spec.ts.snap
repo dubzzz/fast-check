@@ -62,7 +62,8 @@ exports[`array (integration) > should be able to shrink [ 2, 4, 8 ] given constr
 |  |  |        └> [1,2]
 |  |  ├> [3,6]
 |  |  |  ├> [3,3]
-|  |  |  |  └> [3,0]
+|  |  |  |  ├> [3,0]
+|  |  |  |  └> [0,0]
 |  |  |  └> [3,4]
 |  |  |     ├> [3,0]
 |  |  |     └> [3,1]
@@ -100,8 +101,7 @@ exports[`array (integration) > should be able to shrink [ 2, 4, 8 ] given constr
 |  |  |  |     ├> [0,4]
 |  |  |  |     |  ├> [0,0]
 |  |  |  |     |  └> [0,1]
-|  |  |  |     └> [0,5]
-|  |  |  |        └> …
+|  |  |  |     └> …
 |  |  |  └> …
 |  |  └> …
 |  └> …
@@ -170,7 +170,8 @@ exports[`array (integration) > should be able to shrink [ 2, 4, 8 ] given constr
 |  |  |        └> [0,1,2]
 |  |  ├> [0,3,6]
 |  |  |  ├> [0,3,3]
-|  |  |  |  └> [0,3,0]
+|  |  |  |  ├> [0,3,0]
+|  |  |  |  └> [0,0,0]
 |  |  |  └> [0,3,4]
 |  |  |     ├> [0,3,0]
 |  |  |     └> [0,3,1]
@@ -208,7 +209,6 @@ exports[`array (integration) > should be able to shrink [ 2, 4, 8 ] given constr
 |  |  |     |  ├> [1,0,0]
 |  |  |     |  └> [1,0,1]
 |  |  |     └> [1,0,5]
-|  |  |        ├> [1,0,1]
 |  |  |        └> …
 |  |  └> …
 |  └> …
