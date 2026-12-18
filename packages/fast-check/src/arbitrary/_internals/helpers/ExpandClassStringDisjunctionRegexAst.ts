@@ -44,7 +44,6 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
     case 'CharacterSet':
     case 'CharacterClassRange':
     case 'Backreference':
-    case 'UnicodeProperty':
       return astNode;
     case 'Quantifier': {
       const element = expandClassStringDisjunctions(astNode.element);

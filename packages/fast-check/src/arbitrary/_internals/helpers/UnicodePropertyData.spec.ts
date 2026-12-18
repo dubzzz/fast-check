@@ -3,26 +3,27 @@ import { resolveUnicodeProperty } from './UnicodePropertyData.js';
 
 describe('resolveUnicodeProperty', () => {
   it.each`
-    propertySpec                  | name                   | value           | shorthand | binary
-    ${'Letter'}                   | ${'General_Category'}  | ${'Letter'}     | ${true}   | ${false}
-    ${'L'}                        | ${'General_Category'}  | ${'L'}          | ${true}   | ${false}
-    ${'Alphabetic'}               | ${'Alphabetic'}        | ${'Alphabetic'} | ${false}  | ${true}
-    ${'Alpha'}                    | ${'Alpha'}             | ${'Alpha'}      | ${false}  | ${true}
-    ${'Emoji'}                    | ${'Emoji'}             | ${'Emoji'}      | ${false}  | ${true}
-    ${'General_Category=Letter'}  | ${'General_Category'}  | ${'Letter'}     | ${false}  | ${false}
-    ${'gc=L'}                     | ${'gc'}                | ${'L'}          | ${false}  | ${false}
-    ${'Script=Latin'}             | ${'Script'}            | ${'Latin'}      | ${false}  | ${false}
-    ${'sc=Latn'}                  | ${'sc'}                | ${'Latn'}       | ${false}  | ${false}
-    ${'Script_Extensions=Thaana'} | ${'Script_Extensions'} | ${'Thaana'}     | ${false}  | ${false}
-    ${'scx=Thaa'}                 | ${'scx'}               | ${'Thaa'}       | ${false}  | ${false}
-  `('should resolve $propertySpec', ({ propertySpec, name, value, shorthand, binary }) => {
+    propertySpec                  | key                    | value       | strings
+    ${'Letter'}                   | ${'General_Category'}  | ${'Letter'} | ${false}
+    ${'L'}                        | ${'General_Category'}  | ${'L'}      | ${false}
+    ${'Alphabetic'}               | ${'Alphabetic'}        | ${null}     | ${false}
+    ${'Alpha'}                    | ${'Alpha'}             | ${null}     | ${false}
+    ${'Emoji'}                    | ${'Emoji'}             | ${null}     | ${false}
+    ${'RGI_Emoji'}                | ${'RGI_Emoji'}         | ${null}     | ${true}
+    ${'General_Category=Letter'}  | ${'General_Category'}  | ${'Letter'} | ${false}
+    ${'gc=L'}                     | ${'gc'}                | ${'L'}      | ${false}
+    ${'Script=Latin'}             | ${'Script'}            | ${'Latin'}  | ${false}
+    ${'sc=Latn'}                  | ${'sc'}                | ${'Latn'}   | ${false}
+    ${'Script_Extensions=Thaana'} | ${'Script_Extensions'} | ${'Thaana'} | ${false}
+    ${'scx=Thaa'}                 | ${'scx'}               | ${'Thaa'}   | ${false}
+  `('should resolve $propertySpec', ({ propertySpec, key, value, strings }) => {
     // Arrange / Act
     const resolved = resolveUnicodeProperty(propertySpec, false);
     const resolvedNegative = resolveUnicodeProperty(propertySpec, true);
 
     // Assert
-    expect(resolved).toEqual({ type: 'UnicodeProperty', name, value, negative: false, shorthand, binary });
-    expect(resolvedNegative).toEqual({ type: 'UnicodeProperty', name, value, negative: true, shorthand, binary });
+    expect(resolved).toEqual({ type: 'CharacterSet', kind: 'property', key, value, negate: false, strings });
+    expect(resolvedNegative).toEqual({ type: 'CharacterSet', kind: 'property', key, value, negate: true, strings });
   });
 
   it.each`
@@ -39,12 +40,12 @@ describe('resolveUnicodeProperty', () => {
 
     // Assert
     expect(resolved).toEqual({
-      type: 'UnicodeProperty',
-      name: propertySpec.substring(0, equalIndex),
+      type: 'CharacterSet',
+      kind: 'property',
+      key: propertySpec.substring(0, equalIndex),
       value: propertySpec.substring(equalIndex + 1),
-      negative: false,
-      shorthand: false,
-      binary: false,
+      negate: false,
+      strings: false,
     });
   });
 

@@ -54,11 +54,12 @@ function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
         return [[astNode.min.value, astNode.max.value]];
       }
       break;
-    case 'UnicodeProperty':
-      return unicodePropertyRanges(astNode);
     case 'Character':
       return [[astNode.value, astNode.value]];
     case 'CharacterSet':
+      if (astNode.kind === 'property') {
+        return unicodePropertyRanges(astNode);
+      }
       if (astNode.kind !== 'any') {
         return characterSetRanges(astNode.kind, astNode.negate);
       }

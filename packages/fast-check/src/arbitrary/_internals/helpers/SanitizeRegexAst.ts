@@ -96,8 +96,6 @@ function addMissingDotStarTraversal(
     }
     case 'Backreference':
       return astNode;
-    case 'UnicodeProperty':
-      return astNode;
     case 'ClassStringDisjunction':
       throw new Error(`Wrongly defined AST tree, ClassStringDisjunction nodes not supposed to be scanned!`);
     default:
