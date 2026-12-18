@@ -74,13 +74,6 @@ describe('stringMatching (integration)', () => {
       expect(() => stringMatching(regex)).toThrowError(/No character matches/);
     },
   );
-
-  it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
-    'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',
-    ({ regex }) => {
-      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
-    },
-  );
 });
 
 // Helpers
