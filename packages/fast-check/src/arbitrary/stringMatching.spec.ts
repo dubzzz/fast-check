@@ -5,7 +5,6 @@ import { stringMatching } from './stringMatching.js';
 import {
   assertProduceCorrectValues,
   assertProduceSameValueGivenSameSeed,
-  assertProduceSomeSpecificValues,
 } from './__test-helpers__/ArbitraryAssertions.js';
 import { RegexesOfInterest } from './_internals/helpers/__test-helpers__/RegexesOfInterest.js';
 
