@@ -4,7 +4,7 @@ import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_intern
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
-import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
+import { addMissingDotStar, removeEmptyRepetitions } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
@@ -63,34 +63,6 @@ type RegexFlags = {
   unicode: boolean;
 };
 
-const canOnlyProduceEmptyCache = new WeakMap<RegexToken, boolean>();
-
-function canOnlyProduceEmpty(astNode: RegexToken, flags: RegexFlags): boolean {
-  let result = canOnlyProduceEmptyCache.get(astNode);
-  if (result === undefined) {
-    // oxlint-disable-next-line no-use-before-define
-    result = canOnlyProduceEmptyUncached(astNode, flags);
-    canOnlyProduceEmptyCache.set(astNode, result);
-  }
-  return result;
-}
-
-function canOnlyProduceEmptyUncached(astNode: RegexToken, flags: RegexFlags): boolean {
-  switch (astNode.type) {
-    case 'Quantifier':
-      return astNode.min <= astNode.max && (astNode.max === 0 || canOnlyProduceEmpty(astNode.element, flags));
-    case 'Alternative':
-      return astNode.elements.every((element) => canOnlyProduceEmpty(element, flags));
-    case 'Group':
-    case 'CapturingGroup':
-      return astNode.alternatives.every((alternative) => canOnlyProduceEmpty(alternative, flags));
-    case 'Assertion':
-      return !flags.multiline && (astNode.kind === 'start' || astNode.kind === 'end');
-    default:
-      return false;
-  }
-}
-
 /**
  * Convert an AST of tokens into an arbitrary able to produce the requested pattern
  */
@@ -133,11 +105,11 @@ function toMatchingArbitrary(
       }
     }
     case 'Quantifier': {
-      if (astNode.max === 0 && astNode.min > 0) {
-        throw new Error('Cannot have min>max on Quantifier nodes');
-      }
-      if (canOnlyProduceEmpty(astNode, flags)) {
-        return constant('');
+      if (astNode.max === 0) {
+        if (astNode.min > 0) {
+          throw new Error('Cannot have min>max on Quantifier nodes');
+        }
+        return constant(''); // Never build an element repeated zero times
       }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
@@ -297,6 +269,7 @@ export function stringMatching(
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
   }
+  regexRootToken = removeEmptyRepetitions(regexRootToken, flags.multiline);
   const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {
     return baseArbitrary.filter((s) => [...s].length <= maxLength);
