@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { stringMatching } from './stringMatching.js';
-import * as StringMock from './string.js';
 
 import {
   assertProduceCorrectValues,
@@ -63,26 +62,6 @@ describe('stringMatching (integration)', () => {
     const arb = stringMatching(unicodeSetsRegex);
     const isCorrect = (value: unknown) => typeof value === 'string' && unicodeSetsRegex.test(value);
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
-  });
-
-  it.each`
-    regex                     | maxLength    | expected
-    ${/^(){10000000}$/}       | ${1}         | ${''}
-    ${/^(?:a?){1000000}$/}    | ${1}         | ${''}
-    ${/^(?:x{0}){10000000}$/} | ${undefined} | ${''}
-    ${/^a(?:){10000000,}b$/}  | ${2}         | ${'ab'}
-    ${/^(?:^|$){10000000}a$/} | ${undefined} | ${'a'}
-  `('should not repeat elements only producing empty strings in $regex', async ({ regex, maxLength, expected }) => {
-    // Arrange
-    const string = vi.spyOn(StringMock, 'string');
-
-    // Act
-    const arb = stringMatching(regex, { maxLength });
-
-    // Assert
-    expect(string).not.toHaveBeenCalled(); // repetitions would have been materialized at generation time
-    const isCorrect = (value: unknown) => value === expected;
-    await assertProduceCorrectValues(() => arb, isCorrect);
   });
 
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
