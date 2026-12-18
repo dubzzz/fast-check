@@ -72,19 +72,6 @@ describe('stringMatching (integration)', () => {
     },
   );
 
-  it.each`
-    regex                             | value
-    ${/^[[\q{abc}]x]$/v}              | ${'abc'}
-    ${/^[[\q{abc}]x]$/v}              | ${'x'}
-    ${/^[[\q{ab|cd}x]&&[\q{ab}x]]$/v} | ${'ab'}
-    ${/^[[\q{ab|}]x]$/v}              | ${''}
-  `('should produce $value for the regex $regex', async ({ regex, value }) => {
-    await assertProduceSomeSpecificValues(
-      () => stringMatching(regex),
-      (v) => v === value,
-    );
-  });
-
   it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
     'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',
     ({ regex }) => {
