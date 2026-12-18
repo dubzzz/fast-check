@@ -7,13 +7,21 @@ const anyTone = '\u{1F3FB}';
 const tones = /[\u{1F3FB}-\u{1F3FF}]/gu;
 const withOrWithoutTones = (shape) => {
   const [first, ...rest] = shape.split(anyTone);
-  return rest.reduce(
-    (acc, part) => acc.flatMap((a) => ['', ...Array.from('🏻🏼🏽🏾🏿')].map((t) => a + t + part)),
-    [first],
-  );
+  let variants = [first];
+  for (const part of rest) {
+    const next = [];
+    for (const v of variants) {
+      for (const t of ['', '🏻', '🏼', '🏽', '🏾', '🏿']) {
+        next.push(v + t + part);
+      }
+    }
+    variants = next;
+  }
+  return variants;
 };
 
 const sequences = await readEmojiSequences();
+
 // Every skin tone becomes 🏻, standing for any or no skin tone: drop the shapes it already covers
 const shapes = [
   ...new Set(
@@ -25,6 +33,7 @@ const shapes = [
 const covered = new Set(
   shapes.filter((s) => s.includes(anyTone)).flatMap((s) => withOrWithoutTones(s).map((v) => v.replace(tones, anyTone))),
 );
+
 // Split shapes after their last U+200D into prefix and suffix, then merge the prefixes sharing the same suffixes
 const suffixesByPrefix = new Map();
 for (const shape of shapes.filter((s) => s.includes(anyTone) || !covered.has(s))) {
@@ -40,6 +49,7 @@ for (const [prefix, suffixes] of suffixesByPrefix) {
   prefixesBySuffixes.get(key).push(prefix);
 }
 const rows = [...prefixesBySuffixes].map(([suffixes, prefixes]) => `${prefixes.join(',')}:${suffixes}`);
+
 // Rows are written into string literals: refuse anything but emojis and the separators above
 const unexpected = rows.find((row) => !/^[\p{Emoji}\p{Emoji_Component},:-]*$/u.test(row));
 if (unexpected !== undefined) {
