@@ -83,6 +83,15 @@ describe('stringMatching (integration)', () => {
       expect(values).toContain('😀');
     },
   );
+
+  it.each([{ regex: /^(?:a{2}|b)?$/, maxLength: 0 }])(
+    'should produce "" for $regex with maxLength $maxLength',
+    async ({ regex, maxLength }) => {
+      const values = await sample(stringMatching(regex, { maxLength }), { seed: 0, numRuns: 100 });
+      expect(values.every((v) => regex.test(v))).toBe(true);
+      expect(values).toContain('');
+    },
+  );
 });
 
 // Helpers

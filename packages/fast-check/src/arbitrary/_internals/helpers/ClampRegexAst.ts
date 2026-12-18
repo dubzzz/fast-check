@@ -2,6 +2,22 @@ import type { RegexToken } from './TokenizeRegex.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
+/** Check that no quantifier of a clamped AST asks for more repetitions than it allows */
+function isBuildable(astNode: RegexToken): boolean {
+  switch (astNode.type) {
+    case 'Quantifier':
+      return astNode.min <= astNode.max && isBuildable(astNode.element);
+    case 'Alternative':
+      return astNode.elements.every(isBuildable);
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup':
+      return astNode.alternatives.every(isBuildable);
+    default:
+      return true;
+  }
+}
+
 function clampAlternative(
   astNode: AlternativeRegexToken,
   maxLength: number,
@@ -68,8 +84,12 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
     case 'CapturingGroup': {
       // Drop the alternatives too long for maxLength, unless none fits
       const clampeds = astNode.alternatives.map((alternative) => clampAlternative(alternative, maxLength));
-      const fitting = clampeds.filter((clamped) => clamped.minLength <= maxLength);
-      const kept = fitting.length !== 0 ? fitting : clampeds;
+      let kept = clampeds.filter((clamped) => clamped.minLength <= maxLength);
+      if (kept.length === 0) {
+        // Still drop the ones that can no longer be built, such as a{2} clamped to a{2,0}
+        const buildable = clampeds.filter((clamped) => isBuildable(clamped.astNode));
+        kept = buildable.length !== 0 ? buildable : clampeds;
+      }
       const alternatives = kept.map((clamped) => clamped.astNode);
       return {
         astNode: { ...astNode, alternatives },
