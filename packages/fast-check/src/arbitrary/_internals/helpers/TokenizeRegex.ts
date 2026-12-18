@@ -88,20 +88,10 @@ type AssertionRegexToken =
       kind: 'word'; // \b and its negation \B
       negate: boolean;
     };
-type BackreferenceRegexToken =
-  | {
-      type: 'Backreference';
-      kind: 'number';
-      number: number;
-      reference: number;
-    }
-  | {
-      type: 'Backreference';
-      kind: 'name';
-      number: number;
-      referenceRaw: string;
-      reference: string;
-    };
+type BackreferenceRegexToken = {
+  type: 'Backreference';
+  ref: number | string; // number of the group for \1, name of the group for \k<name>
+};
 type StringAlternativeRegexToken = {
   type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
   elements: RegexToken[];
@@ -227,7 +217,7 @@ function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
-  groups: { lastIndex: number; named: Map<string, number> },
+  groups: { lastIndex: number }, // number of capturing groups opened so far
 ): AlternativeRegexToken[] {
   const alternatives: AlternativeRegexToken[] = [];
   let tokens: RegexToken[] = [];
@@ -379,9 +369,8 @@ function tokenizeAlternatives(
             if (chunks.length < 2 || chunks[0][1] !== '<') {
               throw new Error(`Unsupported regex content found at ${JSON.stringify(block)}`);
             }
-            const groupIndex = ++groups.lastIndex;
+            ++groups.lastIndex;
             const name = chunks[0].substring(2);
-            groups.named.set(name, groupIndex);
             const content = chunks.slice(1).join('>');
             const alternatives = tokenizeAlternatives(content, unicodeMode, unicodeSetsMode, groups);
             tokens.push({ type: 'CapturingGroup', name, alternatives });
@@ -403,19 +392,12 @@ function tokenizeAlternatives(
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
           if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {
-            tokens.push({ type: 'Backreference', kind: 'number', number: reference, reference });
+            tokens.push({ type: 'Backreference', ref: reference });
           } else {
             tokens.push(blockToCharToken(block));
           }
         } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
-          const referenceRaw = block.substring(3, block.length - 1);
-          tokens.push({
-            type: 'Backreference',
-            kind: 'name',
-            number: groups.named.get(referenceRaw) || 0,
-            referenceRaw,
-            reference: referenceRaw,
-          });
+          tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
         } else {
           tokens.push(blockToCharToken(block));
         }
@@ -434,6 +416,6 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const groups = { lastIndex: 0, named: new Map<string, number>() };
+  const groups = { lastIndex: 0 };
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }
