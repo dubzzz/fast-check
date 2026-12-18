@@ -140,6 +140,11 @@ export const RegexesOfInterest: {
   { regex: /[.-f]/ },
   { regex: /[\w-z]/, invalidInUnicodeMode: true }, // matches any character from A–Z, a–z, 0–9, _ or -
   { regex: /[^a-\d]/, invalidInUnicodeMode: true }, // matches anything but a, - and digits
+  { regex: /^[\d-a-z]$/, invalidInUnicodeMode: true }, // matches a digit, -, a or z
+  { regex: /^[\w-z-a]$/, invalidInUnicodeMode: true }, // matches any character from A–Z, a–z, 0–9, _ or -
+  { regex: /^[\d-a-c]$/, invalidInUnicodeMode: true }, // matches a digit, -, a or c
+  { regex: /^[\d--b]$/, invalidInUnicodeMode: true }, // matches a digit, - or b
+  { regex: /^[!--b]$/ }, // matches any character from ! to - or b, but ! minus b with the /v flag
   { regex: /[-az]/, invalidInUnicodeSetsMode: true },
   { regex: /[\x41-\x5a]/ },
   { regex: /[\u{1f431}-\u{1f434}]/u },
