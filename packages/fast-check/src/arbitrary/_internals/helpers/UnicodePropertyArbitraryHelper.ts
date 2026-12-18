@@ -160,10 +160,8 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
 
 export function unicodeSetsClassSource(astNode: RegexToken): string {
   switch (astNode.type) {
-    case 'Character': {
-      const char = String.fromCodePoint(astNode.value);
+    case 'Character':
       return `\\u{${astNode.value.toString(16)}}`;
-    }
     case 'CharacterClassRange':
       return `${unicodeSetsClassSource(astNode.min)}-${unicodeSetsClassSource(astNode.max)}`;
     case 'CharacterSet':
