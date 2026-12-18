@@ -1,5 +1,7 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { SchedulerArbitrary } from './SchedulerArbitrary.js';
+import { xorshift128plus } from 'pure-rand/generator/xorshift128plus';
+import { Random } from '../../random/generator/Random.js';
 import { fakeRandom } from '../__test-helpers__/RandomHelpers.js';
 
 import * as SchedulerImplemMock from './implementations/SchedulerImplem.js';
@@ -13,14 +15,11 @@ beforeEach(beforeEachHook);
 
 describe('SchedulerArbitrary', () => {
   describe('generate', () => {
-    it('should instanciate a SchedulerImplem on generate and clone the random generator', () => {
+    it('should instanciate a SchedulerImplem seeded by a single draw of the received random generator', () => {
       // Arrange
       const act = vi.fn();
-      const { instance: mrng, clone } = fakeRandom(); // random received by generate (risk to be altered from the outside so we clone it)
-      const { instance: mrng1, clone: clone1 } = fakeRandom(); // random used by the first taskScheduler
-      const { instance: mrng2 } = fakeRandom(); // random used by the clone of taskScheduler is needed
-      clone.mockReturnValueOnce(mrng1);
-      clone1.mockReturnValueOnce(mrng2);
+      const { instance: mrng, clone, nextInt } = fakeRandom();
+      nextInt.mockReturnValueOnce(42);
       const fakeScheduler = {} as SchedulerImplemMock.SchedulerImplem<unknown>;
       const SchedulerImplem = vi.spyOn(SchedulerImplemMock, 'SchedulerImplem');
       SchedulerImplem.mockImplementation(function () {
@@ -38,52 +37,49 @@ describe('SchedulerArbitrary', () => {
         act,
         expect.objectContaining({ clone: expect.any(Function), nextTaskIndex: expect.any(Function) }),
       );
-      expect(clone).toHaveBeenCalledTimes(1);
-      expect(clone1).toHaveBeenCalledTimes(1);
+      expect(nextInt).toHaveBeenCalledTimes(1);
+      expect(nextInt).toHaveBeenCalledWith(-0x80000000, 0x7fffffff);
+      expect(clone).not.toHaveBeenCalled();
     });
 
-    it('should build a taskScheduler pulling random values out of the cloned instance of Random', () => {
+    it('should build the same taskScheduler for the same draw of the received random generator', () => {
       // Arrange
       const act = vi.fn();
       const scheduledTasks = [{}, {}, {}, {}, {}, {}, {}, {}] as ScheduledTask<unknown>[];
-      const { instance: mrng, clone } = fakeRandom();
-      const { instance: mrng1, clone: clone1 } = fakeRandom();
-      const { instance: mrng2, nextInt } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
-      clone1.mockReturnValueOnce(mrng2);
-      const fakeScheduler = {} as SchedulerImplemMock.SchedulerImplem<unknown>;
+      const { instance: mrngA, nextInt: nextIntA } = fakeRandom();
+      const { instance: mrngB, nextInt: nextIntB } = fakeRandom();
+      nextIntA.mockReturnValueOnce(42);
+      nextIntB.mockReturnValueOnce(42);
       const SchedulerImplem = vi.spyOn(SchedulerImplemMock, 'SchedulerImplem');
       SchedulerImplem.mockImplementation(function () {
-        return fakeScheduler;
+        return {} as SchedulerImplemMock.SchedulerImplem<unknown>;
       });
       const arb = new SchedulerArbitrary(act);
-      arb.generate(mrng, undefined);
+      arb.generate(mrngA, undefined);
+      arb.generate(mrngB, undefined);
 
       // Act
-      const taskScheduler = SchedulerImplem.mock.calls[0][1];
-      taskScheduler.nextTaskIndex(scheduledTasks);
+      const taskSchedulerA = SchedulerImplem.mock.calls[0][1];
+      const taskSchedulerB = SchedulerImplem.mock.calls[1][1];
+      const indexesA = [...Array(10)].map(() => taskSchedulerA.nextTaskIndex(scheduledTasks));
+      const indexesB = [...Array(10)].map(() => taskSchedulerB.nextTaskIndex(scheduledTasks));
 
       // Assert
-      expect(nextInt).toHaveBeenCalledTimes(1);
-      expect(nextInt).toHaveBeenCalledWith(0, scheduledTasks.length - 1);
+      expect(indexesA).toEqual(indexesB);
+      for (const index of indexesA) {
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(index).toBeLessThan(scheduledTasks.length);
+      }
     });
 
     it('should build a taskScheduler that can be cloned and create the same values', () => {
       // Arrange
       const act = vi.fn();
       const scheduledTasks = [{}, {}, {}, {}, {}, {}, {}, {}] as ScheduledTask<unknown>[];
-      const { instance: mrng, clone } = fakeRandom();
-      const { instance: mrng1, clone: clone1, nextInt: nextIntOnSource } = fakeRandom();
-      const { instance: mrng2, nextInt } = fakeRandom();
-      const { instance: mrng3, nextInt: nextIntBis } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
-      clone1.mockReturnValueOnce(mrng2).mockReturnValueOnce(mrng3);
-      nextInt.mockReturnValueOnce(5).mockReturnValueOnce(2);
-      nextIntBis.mockReturnValueOnce(5).mockReturnValueOnce(2);
-      const fakeScheduler = {} as SchedulerImplemMock.SchedulerImplem<unknown>;
+      const mrng = new Random(xorshift128plus(1));
       const SchedulerImplem = vi.spyOn(SchedulerImplemMock, 'SchedulerImplem');
       SchedulerImplem.mockImplementation(function () {
-        return fakeScheduler;
+        return {} as SchedulerImplemMock.SchedulerImplem<unknown>;
       });
       const arb = new SchedulerArbitrary(act);
       arb.generate(mrng, undefined);
@@ -97,14 +93,31 @@ describe('SchedulerArbitrary', () => {
       const u2 = taskScheduler2.nextTaskIndex(scheduledTasks);
 
       // Assert
-      expect(nextInt).toHaveBeenCalledTimes(2);
-      expect(nextInt).toHaveBeenCalledWith(0, scheduledTasks.length - 1);
-      expect(nextIntBis).toHaveBeenCalledTimes(2);
-      expect(nextIntBis).toHaveBeenCalledWith(0, scheduledTasks.length - 1);
-      expect(nextIntOnSource).not.toHaveBeenCalled(); // the source Random must stay pristine to produce identical clones
-      expect(clone1).toHaveBeenCalledTimes(2);
-      expect(v1).toBe(u1);
-      expect(v2).toBe(u2);
+      expect(u1).toBe(v1);
+      expect(u2).toBe(v2);
+    });
+
+    it('should not draw the order of tasks out of the values generated after the scheduler', () => {
+      // Arrange
+      const act = vi.fn();
+      const scheduledTasks = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}] as ScheduledTask<unknown>[];
+      const SchedulerImplem = vi.spyOn(SchedulerImplemMock, 'SchedulerImplem');
+      SchedulerImplem.mockImplementation(function () {
+        return {} as SchedulerImplemMock.SchedulerImplem<unknown>;
+      });
+      const arb = new SchedulerArbitrary(act);
+
+      for (let seed = 0; seed !== 10; ++seed) {
+        // Act
+        const mrng = new Random(xorshift128plus(seed));
+        arb.generate(mrng, undefined);
+        const taskScheduler = SchedulerImplem.mock.calls[seed][1];
+        const orderOfTasks = [...Array(20)].map(() => taskScheduler.nextTaskIndex(scheduledTasks));
+        const nextValues = [...Array(20)].map(() => mrng.nextInt(0, scheduledTasks.length - 1));
+
+        // Assert
+        expect(orderOfTasks).not.toEqual(nextValues);
+      }
     });
   });
 
@@ -126,11 +139,7 @@ describe('SchedulerArbitrary', () => {
     it('should return false even for its own values', () => {
       // Arrange
       const act = vi.fn();
-      const { instance: mrng, clone } = fakeRandom();
-      const { instance: mrng1, clone: clone1 } = fakeRandom();
-      const { instance: mrng2 } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
-      clone1.mockReturnValueOnce(mrng2);
+      const { instance: mrng } = fakeRandom();
 
       // Act
       const arb = new SchedulerArbitrary(act);
@@ -146,11 +155,7 @@ describe('SchedulerArbitrary', () => {
     it('should always shrink to nil', () => {
       // Arrange
       const act = vi.fn();
-      const { instance: mrng, clone } = fakeRandom();
-      const { instance: mrng1, clone: clone1 } = fakeRandom();
-      const { instance: mrng2 } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
-      clone1.mockReturnValueOnce(mrng2);
+      const { instance: mrng } = fakeRandom();
 
       // Act
       const arb = new SchedulerArbitrary(act);

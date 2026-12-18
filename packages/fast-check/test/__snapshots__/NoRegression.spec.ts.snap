@@ -709,8 +709,8 @@ Execution summary:
 `;
 
 exports[`NoRegression (async) > scheduler 1`] = `
-[Error: Property failed after 74 tests
-{ seed: 42, path: "73", endOnFailure: true }
+[Error: Property failed after 61 tests
+{ seed: 42, path: "60", endOnFailure: true }
 Counterexample: [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
 -> [task\${1}] promise resolved with value "a"
@@ -722,12 +722,124 @@ Shrunk 0 time(s)
 
 Execution summary:
 [32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
 -> [task\${4}] promise resolved with value "B"
 -> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
 -> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
+-> [task\${6}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "B"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${3}] promise resolved with value "c"
 -> [task\${2}] promise resolved with value "b"
@@ -736,6 +848,83 @@ Execution summary:
 -> [task\${1}] promise resolved with value "a"
 -> [task\${6}] promise resolved with value "A"\`]
 [32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${6}] promise resolved with value "B"
+-> [task\${5}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${6}] promise resolved with value "B"
+-> [task\${5}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
 -> [task\${3}] promise resolved with value "c"
 -> [task\${1}] promise resolved with value "a"
@@ -743,24 +932,66 @@ Execution summary:
 -> [task\${6}] promise resolved with value "A"
 -> [task\${5}] promise resolved with value "C"\`]
 [32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${6}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${6}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
 -> [task\${1}] promise resolved with value "a"
 -> [task\${2}] promise resolved with value "b"
 -> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "B"
 -> [task\${3}] promise resolved with value "c"
 -> [task\${6}] promise resolved with value "C"\`]
 [32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
 -> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
 -> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "B"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "A"
 -> [task\${3}] promise resolved with value "c"
 -> [task\${6}] promise resolved with value "C"\`]
 [32m√[0m [schedulerFor()\`
@@ -774,58 +1005,37 @@ Execution summary:
 -> [task\${2}] promise resolved with value "b"
 -> [task\${4}] promise resolved with value "B"
 -> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "C"
 -> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "C"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
+-> [task\${6}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "C"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${1}] promise resolved with value "a"
 -> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
 -> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"\`]
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
 -> [task\${4}] promise resolved with value "B"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
 -> [task\${1}] promise resolved with value "a"
 -> [task\${3}] promise resolved with value "c"
 -> [task\${6}] promise resolved with value "C"
+-> [task\${4}] promise resolved with value "B"
 -> [task\${5}] promise resolved with value "A"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
 -> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
+-> [task\${5}] promise resolved with value "A"
 -> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
+-> [task\${4}] promise resolved with value "C"
+-> [task\${6}] promise resolved with value "B"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${3}] promise resolved with value "c"
 -> [task\${1}] promise resolved with value "a"
@@ -834,61 +1044,82 @@ Execution summary:
 -> [task\${5}] promise resolved with value "A"
 -> [task\${6}] promise resolved with value "B"\`]
 [32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${6}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${5}] promise resolved with value "A"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "A"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${6}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${1}] promise resolved with value "a"
 -> [task\${2}] promise resolved with value "b"
 -> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "C"
+-> [task\${6}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${4}] promise resolved with value "B"
+-> [task\${3}] promise resolved with value "c"
 -> [task\${1}] promise resolved with value "a"
 -> [task\${6}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "C"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${3}] promise resolved with value "c"
+-> [task\${2}] promise resolved with value "b"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"\`]
+[32m√[0m [schedulerFor()\`
+-> [task\${2}] promise resolved with value "b"
+-> [task\${3}] promise resolved with value "c"
+-> [task\${1}] promise resolved with value "a"
+-> [task\${6}] promise resolved with value "A"
+-> [task\${5}] promise resolved with value "C"
 -> [task\${4}] promise resolved with value "B"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
 -> [task\${4}] promise resolved with value "B"
 -> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
 -> [task\${3}] promise resolved with value "c"
+-> [task\${5}] promise resolved with value "A"
 -> [task\${6}] promise resolved with value "C"\`]
 [32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
 -> [task\${3}] promise resolved with value "c"
+-> [task\${4}] promise resolved with value "C"
 -> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "C"
--> [task\${4}] promise resolved with value "B"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
 -> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "A"
 -> [task\${6}] promise resolved with value "B"\`]
 [32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "A"
 -> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
+-> [task\${4}] promise resolved with value "C"
+-> [task\${5}] promise resolved with value "B"
 -> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "B"\`]
+-> [task\${6}] promise resolved with value "A"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
 -> [task\${4}] promise resolved with value "B"
@@ -897,340 +1128,18 @@ Execution summary:
 -> [task\${6}] promise resolved with value "A"
 -> [task\${5}] promise resolved with value "C"\`]
 [32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "A"
 -> [task\${3}] promise resolved with value "c"
 -> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
+-> [task\${4}] promise resolved with value "C"
 -> [task\${5}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "C"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
 -> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "B"
--> [task\${6}] promise resolved with value "A"
--> [task\${4}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
--> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"
--> [task\${4}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "A"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "B"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "A"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "C"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "A"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "A"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "C"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "B"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "A"
--> [task\${6}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${6}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${4}] promise resolved with value "B"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "B"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "C"
--> [task\${5}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${4}] promise resolved with value "B"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${5}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${4}] promise resolved with value "B"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${6}] promise resolved with value "C"
--> [task\${4}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "B"
 -> [task\${6}] promise resolved with value "A"\`]
 [32m√[0m [schedulerFor()\`
 -> [task\${3}] promise resolved with value "c"
 -> [task\${1}] promise resolved with value "a"
 -> [task\${5}] promise resolved with value "A"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"
--> [task\${4}] promise resolved with value "C"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "C"
--> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
 -> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"
--> [task\${5}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${5}] promise resolved with value "A"
 -> [task\${2}] promise resolved with value "b"
--> [task\${6}] promise resolved with value "B"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${2}] promise resolved with value "b"
--> [task\${3}] promise resolved with value "c"
--> [task\${4}] promise resolved with value "B"
--> [task\${5}] promise resolved with value "C"
--> [task\${1}] promise resolved with value "a"
--> [task\${6}] promise resolved with value "A"\`]
-[32m√[0m [schedulerFor()\`
--> [task\${1}] promise resolved with value "a"
--> [task\${4}] promise resolved with value "A"
--> [task\${3}] promise resolved with value "c"
--> [task\${2}] promise resolved with value "b"
--> [task\${5}] promise resolved with value "C"
 -> [task\${6}] promise resolved with value "B"\`]
 [31m×[0m [schedulerFor()\`
 -> [task\${2}] promise resolved with value "b"
