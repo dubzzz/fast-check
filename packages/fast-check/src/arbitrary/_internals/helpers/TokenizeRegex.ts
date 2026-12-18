@@ -227,9 +227,6 @@ function blockToClassCharToken(block: string): CharacterRegexToken | CharacterSe
   return blockToCharToken(block);
 }
 
-/**
- * Read the string literals \q{ab|c|} starting at index from of the content of a class, only with the v flag
- */
 function readClassStringDisjunction(
   content: string,
   from: number,
