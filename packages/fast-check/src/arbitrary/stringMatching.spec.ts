@@ -93,6 +93,14 @@ describe('stringMatching (integration)', () => {
       expect(value).toMatch(/^abc[\u{10000}-\u{10ffff}]$/u);
     }
   });
+
+  it('should read the flags only once', async () => {
+    const regex = new RegExp('^[\\q{abc}]$', 'v');
+    let reads = 0;
+    Object.defineProperty(regex, 'flags', { get: () => (reads++ === 0 ? 'v' : '') });
+    const values = await sample(stringMatching(regex), { seed: 0, numRuns: 10 });
+    expect(values).toEqual(Array.from({ length: 10 }, () => 'abc'));
+  });
 });
 
 // Helpers
