@@ -10,10 +10,7 @@ import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
 import { supportedPropertiesOfStrings } from './UnicodePropertyData.js';
 
 function getPropertySpec(astNode: ResolvedUnicodeProperty): string {
-  if (astNode.binary || astNode.shorthand) {
-    return astNode.value;
-  }
-  return `${astNode.name}=${astNode.value}`;
+  return astNode.value !== null ? `${astNode.key}=${astNode.value}` : astNode.key;
 }
 
 export function appendRangesForRegex(regex: RegExp, from: number, to: number, ranges: GraphemeRange[]): void {
@@ -129,7 +126,7 @@ const cache = new Map<string, Arbitrary<string> | null>();
 const rangesCache = new Map<string, GraphemeRange[]>();
 
 export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): GraphemeRange[] {
-  const escape = astNode.negative ? 'P' : 'p';
+  const escape = astNode.negate ? 'P' : 'p';
   const spec = getPropertySpec(astNode);
   let ranges = rangesCache.get(`${escape}:${spec}`);
   if (ranges === undefined) {
@@ -144,11 +141,11 @@ export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): Graphem
  */
 export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbitrary<string> {
   const spec = getPropertySpec(astNode);
-  const escape = astNode.negative ? 'P' : 'p';
+  const escape = astNode.negate ? 'P' : 'p';
   const cacheKey = `${escape}:${spec}`;
   let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
-    arbitrary = supportedPropertiesOfStrings.includes(spec)
+    arbitrary = astNode.strings
       ? buildArbitraryForPropertyOfStrings(spec)
       : buildArbitraryForRanges(unicodePropertyRanges(astNode));
     cache.set(cacheKey, arbitrary);

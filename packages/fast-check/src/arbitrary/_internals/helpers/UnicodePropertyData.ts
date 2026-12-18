@@ -1,10 +1,10 @@
 export type ResolvedUnicodeProperty = {
-  type: 'UnicodeProperty';
-  name: string;
-  value: string;
-  negative: boolean;
-  shorthand: boolean;
-  binary: boolean;
+  type: 'CharacterSet';
+  kind: 'property';
+  key: string; // General_Category for the shorthand form \p{Value}
+  value: string | null; // null for binary properties and properties of strings
+  negate: boolean; // true for \P{...}
+  strings: boolean; // true for properties of strings, such as RGI_Emoji
 };
 
 function isSupportedUnicodeProperty(propertySpec: string): boolean {
@@ -27,49 +27,34 @@ export const supportedPropertiesOfStrings: string[] = [
 ];
 
 /**
- * Resolve a Unicode property escape specification into a structured token
- * that matches the regexp-tree AST format (without canonical names and values).
+ * Resolve a Unicode property escape specification into a structured token, shaped as regexpp does.
  *
  * @param propertySpec - The content between \p\{ and \}, e.g. "Letter", "Script=Latin", "Emoji"
- * @param negative - true for \P\{\}, false for \p\{\}
+ * @param negate - true for \P\{\}, false for \p\{\}
  */
-export function resolveUnicodeProperty(propertySpec: string, negative: boolean): ResolvedUnicodeProperty {
+export function resolveUnicodeProperty(propertySpec: string, negate: boolean): ResolvedUnicodeProperty {
   if (!isSupportedUnicodeProperty(propertySpec) && !supportedPropertiesOfStrings.includes(propertySpec)) {
     throw new Error(`Invalid Unicode property: ${propertySpec}`);
   }
-
   const equalIndex = propertySpec.indexOf('=');
   if (equalIndex !== -1) {
     // Explicit form: \p{Name=Value}
-    return {
-      type: 'UnicodeProperty',
-      name: propertySpec.substring(0, equalIndex),
-      value: propertySpec.substring(equalIndex + 1),
-      negative,
-      shorthand: false,
-      binary: false,
-    };
+    const key = propertySpec.substring(0, equalIndex);
+    const value = propertySpec.substring(equalIndex + 1);
+    return { type: 'CharacterSet', kind: 'property', key, value, negate, strings: false };
   }
-
   if (isSupportedUnicodeProperty(`General_Category=${propertySpec}`)) {
     // Shorthand form: \p{Value} for a value of General_Category
     return {
-      type: 'UnicodeProperty',
-      name: 'General_Category',
+      type: 'CharacterSet',
+      kind: 'property',
+      key: 'General_Category',
       value: propertySpec,
-      negative,
-      shorthand: true,
-      binary: false,
+      negate,
+      strings: false,
     };
   }
-
-  // Binary form: \p{Name}
-  return {
-    type: 'UnicodeProperty',
-    name: propertySpec,
-    value: propertySpec,
-    negative,
-    shorthand: false,
-    binary: true,
-  };
+  // Binary form: \p{Name} or property of strings
+  const strings = supportedPropertiesOfStrings.includes(propertySpec);
+  return { type: 'CharacterSet', kind: 'property', key: propertySpec, value: null, negate, strings };
 }

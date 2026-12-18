@@ -96,6 +96,9 @@ function toMatchingArbitrary(
             ? defaultChar(flags.unicode).filter((c) => !spaceCharsSet.has(c))
             : constantFrom(...spaceChars);
         }
+        case 'property': {
+          return unicodePropertyArbitrary(astNode);
+        }
         default: {
           throw raiseUnsupportedASTNode(astNode);
         }
@@ -217,9 +220,6 @@ function toMatchingArbitrary(
     }
     case 'Backreference': {
       throw new Error(`Backreference nodes not implemented yet!`);
-    }
-    case 'UnicodeProperty': {
-      return unicodePropertyArbitrary(astNode);
     }
     case 'ClassStringDisjunction': {
       throw new Error(`Wrongly defined AST tree, ClassStringDisjunction nodes not supposed to be scanned!`);

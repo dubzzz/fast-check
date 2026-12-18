@@ -34,7 +34,8 @@ type CharacterSetRegexToken =
       type: 'CharacterSet';
       kind: 'digit' | 'space' | 'word';
       negate: boolean;
-    };
+    }
+  | ResolvedUnicodeProperty;
 type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
@@ -114,7 +115,6 @@ type BackreferenceRegexToken =
       referenceRaw: string;
       reference: string;
     };
-type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
 type StringAlternativeRegexToken = {
   type: 'StringAlternative';
   elements: RegexToken[];
@@ -135,7 +135,6 @@ export type RegexToken =
   | DisjunctionRegexToken
   | AssertionRegexToken
   | BackreferenceRegexToken
-  | UnicodePropertyRegexToken
   | ClassStringDisjunctionRegexToken;
 
 /**
@@ -165,7 +164,7 @@ function toSingleToken(tokens: RegexToken[], allowEmpty?: boolean): RegexToken |
  * This function does not check the block itself, only call it with valid blocks.
  * Word boundaries \b and \B are not characters, callers have to handle them beforehand.
  */
-function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRegexToken | UnicodePropertyRegexToken {
+function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRegexToken {
   if (block[0] === '\\') {
     const next = block[1];
     switch (next) {
@@ -228,9 +227,8 @@ function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRege
           return { type: 'Character', value: Number(block.substring(1)) };
         }
         if (block.length > 2 && (next === 'p' || next === 'P')) {
-          const negative = next === 'P';
           const propertySpec = block.substring(3, block.length - 1);
-          return resolveUnicodeProperty(propertySpec, negative);
+          return resolveUnicodeProperty(propertySpec, next === 'P');
         }
         return character(block.substring(1)); // TODO - Properly handle unicode
       }
@@ -239,9 +237,7 @@ function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRege
   return character(block);
 }
 
-function blockToClassCharToken(
-  block: string,
-): CharacterRegexToken | CharacterSetRegexToken | UnicodePropertyRegexToken {
+function blockToClassCharToken(block: string): CharacterRegexToken | CharacterSetRegexToken {
   if (block === '\\b') {
     return character('\b'); // backspace within classes
   }
@@ -322,7 +318,6 @@ function pushTokens(
           | CharacterRegexToken
           | CharacterSetRegexToken
           | CharacterClassRangeRegexToken
-          | UnicodePropertyRegexToken
           | ClassStringDisjunctionRegexToken
         )[] = [];
         let hasMultiCharacterStrings = false; // strings of \q{...} not made of exactly one character

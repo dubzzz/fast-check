@@ -102,25 +102,15 @@ function fromCharacterSet(node: AST.CharacterSet): RegexToken {
     case 'space':
     case 'word':
       return { type: 'CharacterSet', kind: node.kind, negate: node.negate };
-    case 'property': {
-      const negative = node.negate;
-      if (node.raw.includes('=')) {
-        // oxlint-disable-next-line typescript/no-non-null-assertion
-        return {
-          type: 'UnicodeProperty',
-          name: node.key,
-          value: node.value!,
-          negative,
-          shorthand: false,
-          binary: false,
-        };
-      }
-      if (node.value !== null) {
-        const value = node.value;
-        return { type: 'UnicodeProperty', name: 'General_Category', value, negative, shorthand: true, binary: false };
-      }
-      return { type: 'UnicodeProperty', name: node.key, value: node.key, negative, shorthand: false, binary: true };
-    }
+    case 'property':
+      return {
+        type: 'CharacterSet',
+        kind: 'property',
+        key: node.key,
+        value: node.value,
+        negate: node.negate,
+        strings: node.strings,
+      };
   }
 }
 
