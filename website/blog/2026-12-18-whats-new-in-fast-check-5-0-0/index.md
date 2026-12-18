@@ -43,7 +43,7 @@ Our recommendation is to review the changes, commit them and make sure that your
 
 ## Key takeaways
 
-Heading to v5 has been a long journey. It took literally months and way more time than we expected. But we finally made it and are pretty happy with the proposed version.
+Heading to v5 has been a long journey. It took literally months and way more time than we expected. But we finally made it and are pretty proud of what we shipped.
 
 ### One `property` to rule them all
 
