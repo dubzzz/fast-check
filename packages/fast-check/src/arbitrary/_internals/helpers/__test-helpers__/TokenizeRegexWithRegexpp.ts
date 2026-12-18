@@ -3,7 +3,7 @@ import type { AST } from '@eslint-community/regexpp';
 import type { RegexToken } from '../TokenizeRegex.js';
 
 type CharRegexToken = Extract<RegexToken, { type: 'Char' }>;
-type Context = { groups: AST.CapturingGroup[]; unicodeSetsMode: boolean };
+type Context = { groups: AST.CapturingGroup[] };
 
 /**
  * Reference implementation of tokenizeRegex for its tests: parse the regex with regexpp,
@@ -13,10 +13,10 @@ type Context = { groups: AST.CapturingGroup[]; unicodeSetsMode: boolean };
  * while the purely syntactic fields (kind, value, escaped...) mirror the choices of tokenizeRegex.
  */
 export function tokenizeRegexWithRegexpp(regex: RegExp): RegexToken {
-  const { pattern, flags } = parseRegExpLiteral(regex);
+  const { pattern } = parseRegExpLiteral(regex);
   const groups: AST.CapturingGroup[] = []; // in the order of their opening parenthesis
   visitRegExpAST(pattern, { onCapturingGroupEnter: (group) => groups.push(group) });
-  return fromAlternatives(pattern.alternatives, { groups, unicodeSetsMode: flags.unicodeSets });
+  return fromAlternatives(pattern.alternatives, { groups });
 }
 
 function fromAlternatives(alternatives: AST.Alternative[], context: Context): RegexToken {
@@ -184,25 +184,24 @@ function fromAssertion(node: AST.Assertion, context: Context): RegexToken {
 }
 
 function fromClassRange(node: AST.CharacterClassRange): RegexToken {
-  return { type: 'ClassRange', from: fromCharacter(node.min), to: fromCharacter(node.max) };
+  return { type: 'CharacterClassRange', min: fromCharacter(node.min), max: fromCharacter(node.max) };
 }
 
 function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterClass, context: Context): RegexToken {
-  const negative = node.negate ? true : undefined;
-  if (!context.unicodeSetsMode) {
-    const expressions = (node as AST.ClassRangesCharacterClass).elements.map((element) =>
-      element.type === 'CharacterClassRange' ? fromClassRange(element) : fromElement(element, context),
-    );
-    return { type: 'CharacterClass', expressions, negative };
-  }
   if (
     node.type === 'ExpressionCharacterClass' ||
     node.elements.some((element) => element.type === 'CharacterClass' || element.type === 'ExpressionCharacterClass')
   ) {
     // Nested classes, differences and intersections: the class is kept as a whole
-    return { type: 'CharacterClass', expressions: [], unicodeSetsSource: node.raw };
+    return {
+      type: 'CharacterClass',
+      negate: node.negate,
+      unicodeSets: true,
+      elements: [],
+      unicodeSetsSource: node.raw,
+    };
   }
-  const expressions = node.elements.map((element): RegexToken => {
+  const elements = (node.elements as AST.CharacterClassElement[]).map((element): RegexToken => {
     switch (element.type) {
       case 'ClassStringDisjunction': // string literals \q{ab|c|}
         return {
@@ -218,5 +217,5 @@ function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterCl
         return fromElement(element, context);
     }
   });
-  return { type: 'CharacterClass', expressions, negative };
+  return { type: 'CharacterClass', negate: node.negate, unicodeSets: node.unicodeSets, elements };
 }

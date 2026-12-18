@@ -3,26 +3,26 @@ import type { RegexToken } from './TokenizeRegex.js';
 
 /** Replace a class holding string literals \q{...} by an equivalent version without them */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
-  if (!astNode.expressions.some((n) => n.type === 'ClassStringDisjunction')) {
+  if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
     return astNode;
   }
-  const expressions: RegexToken[] = [];
+  const elements: RegexToken[] = [];
   const strings: RegexToken[] = [];
-  for (const expression of astNode.expressions) {
-    if (expression.type !== 'ClassStringDisjunction') {
-      expressions.push(expression);
+  for (const element of astNode.elements) {
+    if (element.type !== 'ClassStringDisjunction') {
+      elements.push(element);
       continue;
     }
-    for (const string of expression.alternatives) {
+    for (const string of element.alternatives) {
       if (string.elements.length === 1) {
-        expressions.push(string.elements[0]);
+        elements.push(string.elements[0]);
       } else {
         strings.push({ type: 'Alternative', expressions: string.elements });
       }
     }
   }
   const branches: RegexToken[] =
-    expressions.length !== 0 || strings.length === 0 ? [{ ...astNode, expressions }, ...strings] : strings;
+    elements.length !== 0 || strings.length === 0 ? [{ ...astNode, elements }, ...strings] : strings;
   return branches.reduce((left, right) => ({ type: 'Disjunction', left, right }));
 }
 
@@ -34,7 +34,7 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
   switch (astNode.type) {
     case 'Char':
     case 'Quantifier':
-    case 'ClassRange':
+    case 'CharacterClassRange':
     case 'Backreference':
     case 'UnicodeProperty':
       return astNode;

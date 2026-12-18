@@ -107,7 +107,7 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
     case 'CharacterClass': {
       return { astNode, minLength: 1 };
     }
-    case 'ClassRange': {
+    case 'CharacterClassRange': {
       return { astNode, minLength: 1 };
     }
     case 'Group': {

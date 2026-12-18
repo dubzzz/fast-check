@@ -53,7 +53,13 @@ describe('tokenizeRegex', () => {
         expect(tokenized).toEqual({
           type: 'Alternative',
           expressions: [
-            { type: 'CharacterClass', expressions: [], unicodeSetsSource: source },
+            {
+              type: 'CharacterClass',
+              negate: source[1] === '^',
+              unicodeSets: true,
+              elements: [],
+              unicodeSetsSource: source,
+            },
             { type: 'Char', kind: 'simple', symbol: 'a', value: 'a', codePoint: 97 },
           ],
         });
@@ -72,7 +78,7 @@ describe('tokenizeRegex', () => {
       ({ source, strings }) => {
         const tokenized = tokenizeRegex(new RegExp(source, 'v'));
         const branches: RegexToken[] = [
-          { type: 'CharacterClass', expressions: [], unicodeSetsSource: source },
+          { type: 'CharacterClass', negate: false, unicodeSets: true, elements: [], unicodeSetsSource: source },
           ...strings.map((string: string) => tokenizeRegex(new RegExp(string, 'v'))),
         ];
         expect(tokenized).toEqual(branches.reduce((left, right) => ({ type: 'Disjunction', left, right })));

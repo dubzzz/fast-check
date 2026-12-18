@@ -54,14 +54,15 @@ type AlternativeRegexToken = {
 };
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
-  expressions: RegexToken[];
-  negative?: true;
-  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, expressions left empty
+  negate: boolean;
+  unicodeSets: boolean;
+  elements: RegexToken[];
+  unicodeSetsSource?: string;
 };
-type ClassRangeRegexToken = {
-  type: 'ClassRange';
-  from: CharRegexToken;
-  to: CharRegexToken;
+type CharacterClassRangeRegexToken = {
+  type: 'CharacterClassRange';
+  min: CharRegexToken;
+  max: CharRegexToken;
 };
 type GroupRegexToken =
   | {
@@ -130,7 +131,7 @@ export type RegexToken =
   | QuantifierRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
-  | ClassRangeRegexToken
+  | CharacterClassRangeRegexToken
   | GroupRegexToken
   | DisjunctionRegexToken
   | AssertionRegexToken
@@ -322,8 +323,14 @@ function multiCharacterStrings(members: RegexToken[]): AlternativeRegexToken[] {
  * or intersections. The class is kept as a whole for its code points. Out of its strings of \q{...} not made of
  * exactly one character, the ones it still contains once its operations applied become alternatives to it.
  */
-function unicodeSetsClassToken(classSource: string, strings: AlternativeRegexToken[]): RegexToken {
-  const classToken: RegexToken = { type: 'CharacterClass', expressions: [], unicodeSetsSource: classSource };
+function unicodeSetsClassToken(classSource: string, negate: boolean, strings: AlternativeRegexToken[]): RegexToken {
+  const classToken: RegexToken = {
+    type: 'CharacterClass',
+    negate,
+    unicodeSets: true,
+    elements: [],
+    unicodeSetsSource: classSource,
+  };
   if (strings.length === 0) {
     return classToken;
   }
@@ -432,12 +439,12 @@ function pushTokens(
         const blockContent = block.substring(1, block.length - 1);
         const subTokens: (
           | CharRegexToken
-          | ClassRangeRegexToken
+          | CharacterClassRangeRegexToken
           | UnicodePropertyRegexToken
           | ClassStringDisjunctionRegexToken
         )[] = [];
 
-        let negative: true | undefined = undefined;
+        let negate = false;
         let previousWasSimpleDash = false;
         let previousSubBlock = '';
         let unicodeSetsOnly = false;
@@ -448,7 +455,7 @@ function pushTokens(
             subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character)
         ) {
           if (subIndex === 0 && subBlock === '^') {
-            negative = true;
+            negate = true;
             continue;
           }
           if (
@@ -488,7 +495,7 @@ function pushTokens(
             ) {
               subTokens.pop(); // dash
               subTokens.pop(); // operator 1
-              subTokens.push({ type: 'ClassRange', from: operand1Token, to: newToken });
+              subTokens.push({ type: 'CharacterClassRange', min: operand1Token, max: newToken });
             } else {
               subTokens.push(newToken);
             }
@@ -496,10 +503,10 @@ function pushTokens(
           }
         }
         if (unicodeSetsOnly) {
-          tokens.push(unicodeSetsClassToken(block, multiCharacterStrings(subTokens)));
+          tokens.push(unicodeSetsClassToken(block, negate, multiCharacterStrings(subTokens)));
           break;
         }
-        tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
+        tokens.push({ type: 'CharacterClass', negate, unicodeSets: unicodeSetsMode, elements: subTokens });
         break;
       }
       case '(': {
