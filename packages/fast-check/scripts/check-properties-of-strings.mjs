@@ -28,15 +28,40 @@ for (const [property, listed] of sequences) {
   // canShrinkWithoutContext tells whether the arbitrary can produce exactly this value
   const missing = [...listed].filter((v) => !arbitrary.canShrinkWithoutContext(v));
   // Nothing outside of the Unicode files should be produced, checked on many random values
-  const samples = await fc.sample(fc.noBias(arbitrary), { numRuns: 20 * listed.size });
-  const unlisted = [...new Set(samples.filter((v) => !listed.has(v)))];
-  const ok = unknownToNode.length === 0 && missing.length === 0 && unlisted.length === 0;
+  const unlisted = [];
+  const notDrawn = new Set(listed);
+  let effectiveRuns = 0;
+  await fc.assert(
+    fc.property(fc.noBias(arbitrary), (v) => {
+      effectiveRuns += 1;
+      if (!listed.has(v)) {
+        unlisted.push(v);
+      }
+      notDrawn.delete(v);
+    }),
+    {
+      numRuns: 20 * listed.size,
+      plugins: [
+        () => ({
+          decorateRun: (nestedRun) => async (v, ctx) => {
+            const out = nestedRun(v, ctx);
+            if (notDrawn.size === 0) {
+              return new fc.PreconditionFailure(true);
+            }
+            return out;
+          },
+        }),
+      ],
+    },
+  );
+  const ok = unknownToNode.length === 0 && missing.length === 0 && unlisted.length === 0 && notDrawn.size === 0;
   failed ||= !ok;
   console.log(
-    `${ok ? '✓' : '✗'} ${property}: ${listed.size} listed by Unicode, ${listed.size - missing.length} produced`,
+    `${ok ? '✓' : '✗'} ${property}: ${listed.size} listed by Unicode, ${listed.size - missing.length} producible, ${listed.size - notDrawn.size} drawn in ${effectiveRuns} runs`,
   );
   if (unknownToNode.length !== 0) console.log(`  ${unknownToNode.length} rejected by Node:`, show(unknownToNode));
-  if (missing.length !== 0) console.log(`  ${missing.length} never produced:`, show(missing));
+  if (missing.length !== 0) console.log(`  ${missing.length} cannot be produced:`, show(missing));
+  if (notDrawn.size !== 0) console.log(`  ${notDrawn.size} not drawn in ${effectiveRuns} runs:`, show([...notDrawn]));
   if (unlisted.length !== 0) console.log(`  ${unlisted.length} produced but not listed:`, show(unlisted));
 }
 process.exitCode = failed ? 1 : 0;
