@@ -42,7 +42,9 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
       if (astNode.max * scaledClampedMinLength > maxLength) {
         // On unbounded quantifiers such as *, + or {3,} or on bounded ones with an upper bound too high for maxLength,
         // fallback to the number of repetitions of the element fitting in maxLength
-        const max = Math.floor(maxLength / scaledClampedMinLength);
+        const fittingMax = Math.floor(maxLength / scaledClampedMinLength);
+        // An element that can be empty still fits its minimal number of repetitions
+        const max = clamped.minLength === 0 ? Math.max(astNode.min, fittingMax) : fittingMax;
         return { astNode: { ...astNode, max, element: clamped.astNode }, minLength };
       }
       // Quantifier already bounded at or below maxLength, no adjustment needed on quantifier

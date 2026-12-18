@@ -4598,20 +4598,21 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (no flag) 1`] = `
-[Error: Property failed after 2 tests
-{ seed: 42, path: "1:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["Aa 0xa\\u0000"]
+[Error: Property failed after 3 tests
+{ seed: 42, path: "2:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["Aa-0xa\\u0000"]
 Shrunk 6 time(s)
 
 Execution summary:
-[32m√[0m ["Zvx_0x4a1￼A"]
-[31m×[0m ["Cc 0x43e\\u0000é"]
-. [31m×[0m ["Ac 0x43e\\u0000é"]
-. . [31m×[0m ["Aa 0x43e\\u0000é"]
-. . . [31m×[0m ["Aa 0x43e\\u0000é"]
-. . . . [31m×[0m ["Aa 0xe\\u0000é"]
-. . . . . [31m×[0m ["Aa 0xa\\u0000é"]
-. . . . . . [31m×[0m ["Aa 0xa\\u0000"]]
+[32m√[0m ["Zvx\\n0xb￼A"]
+[32m√[0m ["Cc-804�"]
+[31m×[0m ["Cllfr-0xc1f\\u000e"]
+. [31m×[0m ["Allfr-0xc1f\\u000e"]
+. . [31m×[0m ["Ar-0xc1f\\u000e"]
+. . . [31m×[0m ["Aa-0xc1f\\u000e"]
+. . . . [31m×[0m ["Aa-0xf\\u000e"]
+. . . . . [31m×[0m ["Aa-0xa\\u000e"]
+. . . . . . [31m×[0m ["Aa-0xa\\u0000"]]
 `;
 
 exports[`NoRegression > stringMatching (u flag) 1`] = `
@@ -4663,24 +4664,33 @@ Execution summary:
 `;
 
 exports[`NoRegression > stringMatching (v flag) 1`] = `
-[Error: Property failed after 6 tests
-{ seed: 42, path: "5:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["bb-Aabc"]
-Shrunk 6 time(s)
+[Error: Property failed after 16 tests
+{ seed: 42, path: "15:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["bb-A0"]
+Shrunk 5 time(s)
 
 Execution summary:
-[32m√[0m ["bg-uabcabcdeabcabcde0️⃣"]
-[32m√[0m ["kwc-udeabc"]
-[32m√[0m ["tbq-Vfdedefdeabc2abc9️⃣"]
-[32m√[0m ["bg-ufdeabcde4️⃣"]
-[32m√[0m ["wdp-Ode"]
-[31m×[0m ["xflk-Bdeabcdeabcff0deabc3️⃣"]
-. [31m×[0m ["lk-Bdeabcdeabcff0deabc3️⃣"]
-. . [31m×[0m ["bk-Bdeabcdeabcff0deabc3️⃣"]
-. . . [31m×[0m ["bb-Bdeabcdeabcff0deabc3️⃣"]
-. . . . [31m×[0m ["bb-Adeabcdeabcff0deabc3️⃣"]
-. . . . . [31m×[0m ["bb-Aabc3️⃣"]
-. . . . . . [31m×[0m ["bb-Aabc"]]
+[32m√[0m ["bg-u0fabcdeabcf"]
+[32m√[0m ["kwc-uabcf"]
+[32m√[0m ["tbq-Vdeabcabcabcdedeabcf"]
+[32m√[0m ["bg-udedeabcf4️⃣"]
+[32m√[0m ["wdp-Oabc"]
+[32m√[0m ["xflk-Babcf1defdeabcabc06️⃣"]
+[32m√[0m ["jl-gdeabc02dedeabcabc0de9️⃣"]
+[32m√[0m ["wkm-Fabcdeabc"]
+[32m√[0m ["wyf-Qabcdef1"]
+[32m√[0m ["ghc-Adefabcfdeabc9️⃣"]
+[32m√[0m ["xswt-Kdedeabc2"]
+[32m√[0m ["zf-Sdeabcabc1"]
+[32m√[0m ["phqm-v2defabcabcabcabcabcabcabcabcf"]
+[32m√[0m ["bzg-Bfdedeabcde2defabc2"]
+[32m√[0m ["gzt-vabcdeabc2abcdeabcfabcf8️⃣"]
+[31m×[0m ["gz-r1abcabcdeabcdeabcff0abc06️⃣"]
+. [31m×[0m ["bz-r1abcabcdeabcdeabcff0abc06️⃣"]
+. . [31m×[0m ["bb-r1abcabcdeabcdeabcff0abc06️⃣"]
+. . . [31m×[0m ["bb-A1abcabcdeabcdeabcff0abc06️⃣"]
+. . . . [31m×[0m ["bb-A06️⃣"]
+. . . . . [31m×[0m ["bb-A0"]]
 `;
 
 exports[`NoRegression > stringMatching 1`] = `
