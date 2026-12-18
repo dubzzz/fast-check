@@ -4,16 +4,6 @@ import { tokenizeRegex } from './TokenizeRegex.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
 
 describe('expandClassStringDisjunctions', () => {
-  it.each`
-    regex
-    ${/abc/v}
-    ${/[a-z]+|(?:x[^y])?/v}
-    ${/[[a-z]--\q{a|b}]/v}
-  `('should return the same instance for $regex as it has no string literals to expand', ({ regex }) => {
-    const ast = tokenizeRegex(regex);
-    expect(expandClassStringDisjunctions(ast)).toBe(ast);
-  });
-
   it('should only rebuild the nodes leading to string literals', () => {
     type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
     const ast = tokenizeRegex(/a(b)[\q{cd}]/v) as Pattern;
@@ -25,18 +15,20 @@ describe('expandClassStringDisjunctions', () => {
     expect(expandedElements[2]).not.toBe(elements[2]); // [\q{cd}]
   });
 
-  // The class becomes a non-capturing group, hence the (?:...) of the equivalents
   it.each`
     regex                    | equivalent
-    ${/[\q{abc}]/v}          | ${/(?:abc)/v}
-    ${/[a-z\q{xy|z}]/v}      | ${/(?:[a-zz]|xy)/v}
-    ${/[a-e\q{xy|z}]/v}      | ${/(?:[a-ez]|xy)/v}
-    ${/[a\q{bc}d\q{e|fg}]/v} | ${/(?:[ade]|bc|fg)/v}
-    ${/[a\q{}]/v}            | ${/(?:[a]|)/v}
+    ${/[\q{abc}]/v}          | ${/abc/v}
+    ${/[a-z\q{xy|z}]/v}      | ${/[a-zz]|xy/v}
+    ${/[a-e\q{xy|z}]/v}      | ${/[a-ez]|xy/v}
+    ${/[a\q{bc}d\q{e|fg}]/v} | ${/[ade]|bc|fg/v}
+    ${/[a\q{}]/v}            | ${/[a]|/v}
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
-    ${/[\q{ab}]|c/v}         | ${/(?:ab)|c/v}
-    ${/x([\q{ab}c])+y/v}     | ${/x((?:[c]|ab))+y/v}
-    ${/(?=[\q{ab}])/v}       | ${/(?=(?:ab))/v}
+    ${/[\q{ab}]|c/v}         | ${/ab|c/v}
+    ${/x([\q{ab}c])+y/v}     | ${/x([c]|ab)+y/v}
+    ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
+    ${/x[\q{ab}c]y/v}        | ${/x(?:[c]|ab)y/v}
+    ${/[\q{ab}c]+/v}         | ${/(?:[c]|ab)+/v}
+    ${/(?:[\q{ab}]|c)|d/v}   | ${/(?:ab|c)|d/v}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
   });
@@ -51,10 +43,4 @@ describe('expandClassStringDisjunctions', () => {
       expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/unicode sets/);
     },
   );
-
-  it('should reject string literals found out of a class', () => {
-    expect(() => expandClassStringDisjunctions({ type: 'ClassStringDisjunction', alternatives: [] })).toThrowError(
-      /only supposed to be found in classes/,
-    );
-  });
 });

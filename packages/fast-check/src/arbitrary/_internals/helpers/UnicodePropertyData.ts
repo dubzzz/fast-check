@@ -54,7 +54,7 @@ export function resolveUnicodeProperty(propertySpec: string, negate: boolean): R
       strings: false,
     };
   }
-  // Binary form: \p{Name}, or property of strings
+  // Binary form: \p{Name} or property of strings
   const strings = supportedPropertiesOfStrings.includes(propertySpec);
   return { type: 'CharacterSet', kind: 'property', key: propertySpec, value: null, negate, strings };
 }
