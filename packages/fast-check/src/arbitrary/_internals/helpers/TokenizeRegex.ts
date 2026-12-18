@@ -402,7 +402,7 @@ function tokenizeAlternatives(
             subTokens.push(newToken);
           }
           // Operands of a dash cannot start a range, even when read as three characters as in [\d-a-z]
-          const isRangeDash = subBlock === '-' && previousCanStartRange;
+          const isRangeDash: boolean = subBlock === '-' && previousCanStartRange;
           previousCanStartRange = !isRangeDash && !previousWasRangeDash;
           previousWasRangeDash = isRangeDash;
         }
