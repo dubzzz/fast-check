@@ -3,6 +3,7 @@ import type { AST } from '@eslint-community/regexpp';
 import type { RegexToken } from '../TokenizeRegex.js';
 
 type Context = { groups: AST.CapturingGroup[] };
+type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
 /**
  * Reference implementation of tokenizeRegex for its tests: parse the regex with regexpp,
@@ -15,27 +16,14 @@ export function tokenizeRegexWithRegexpp(regex: RegExp): RegexToken {
   const { pattern } = parseRegExpLiteral(regex);
   const groups: AST.CapturingGroup[] = []; // in the order of their opening parenthesis
   visitRegExpAST(pattern, { onCapturingGroupEnter: (group) => groups.push(group) });
-  return fromAlternatives(pattern.alternatives, { groups });
+  return { type: 'Pattern', alternatives: fromAlternatives(pattern.alternatives, { groups }) };
 }
 
-function fromAlternatives(alternatives: AST.Alternative[], context: Context): RegexToken {
-  if (alternatives.length === 1) {
-    return fromElements(alternatives[0].elements, context) ?? { type: 'Alternative', expressions: [] };
-  }
-  const tokens = alternatives.map((alternative) => fromElements(alternative.elements, context) ?? null);
-  let disjunction: RegexToken = { type: 'Disjunction', left: tokens[0], right: tokens[1] };
-  for (const token of tokens.slice(2)) {
-    disjunction = { type: 'Disjunction', left: disjunction, right: token };
-  }
-  return disjunction;
-}
-
-function fromElements(elements: AST.Element[], context: Context): RegexToken | undefined {
-  const tokens = elements.map((element) => fromElement(element, context));
-  if (tokens.length <= 1) {
-    return tokens[0];
-  }
-  return { type: 'Alternative', expressions: tokens };
+function fromAlternatives(alternatives: AST.Alternative[], context: Context): AlternativeRegexToken[] {
+  return alternatives.map((alternative) => ({
+    type: 'Alternative',
+    elements: alternative.elements.map((element) => fromElement(element, context)),
+  }));
 }
 
 function fromElement(node: AST.Element, context: Context): RegexToken {
@@ -53,17 +41,10 @@ function fromElement(node: AST.Element, context: Context): RegexToken {
       if (node.modifiers !== null) {
         throw new Error(`Unsupported modifiers in ${node.raw}`);
       }
-      return { type: 'Group', capturing: false, expression: fromAlternatives(node.alternatives, context) };
+      return { type: 'Group', alternatives: fromAlternatives(node.alternatives, context) };
     }
-    case 'CapturingGroup': {
-      const number = context.groups.indexOf(node) + 1;
-      const expression = fromAlternatives(node.alternatives, context);
-      if (node.name === null) {
-        return { type: 'Group', capturing: true, number, expression };
-      }
-      const nameRaw = node.raw.substring(3, node.raw.indexOf('>'));
-      return { type: 'Group', capturing: true, nameRaw, name: node.name, number, expression };
-    }
+    case 'CapturingGroup':
+      return { type: 'CapturingGroup', name: node.name, alternatives: fromAlternatives(node.alternatives, context) };
     case 'Quantifier':
       return {
         type: 'Quantifier',
@@ -127,7 +108,7 @@ function fromAssertion(node: AST.Assertion, context: Context): RegexToken {
         type: 'Assertion',
         kind: node.kind,
         negate: node.negate,
-        assertion: fromAlternatives(node.alternatives, context),
+        alternatives: fromAlternatives(node.alternatives, context),
       };
   }
 }

@@ -1,13 +1,15 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { RegexToken } from './TokenizeRegex.js';
 
+type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
+
 /** Replace a class holding string literals \q{...} by an equivalent version without them */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
   if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
     return astNode;
   }
   const elements: RegexToken[] = [];
-  const strings: RegexToken[] = [];
+  const strings: AlternativeRegexToken[] = [];
   for (const element of astNode.elements) {
     if (element.type !== 'ClassStringDisjunction') {
       elements.push(element);
@@ -17,13 +19,40 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
       if (string.elements.length === 1) {
         elements.push(string.elements[0]);
       } else {
-        strings.push({ type: 'Alternative', expressions: string.elements });
+        strings.push({ type: 'Alternative', elements: string.elements });
       }
     }
   }
-  const branches: RegexToken[] =
-    elements.length !== 0 || strings.length === 0 ? [{ ...astNode, elements }, ...strings] : strings;
-  return branches.reduce((left, right) => ({ type: 'Disjunction', left, right }));
+  const classToken: RegexToken = { ...astNode, elements };
+  if (strings.length === 0) {
+    return classToken; // only one-character strings
+  }
+  const classAlternative: AlternativeRegexToken = { type: 'Alternative', elements: [classToken] };
+  const alternatives = elements.length !== 0 ? [classAlternative, ...strings] : strings;
+  return { type: 'Group', alternatives };
+}
+
+function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToken {
+  // oxlint-disable-next-line no-use-before-define
+  const elements = astNode.elements.map((n) => expandClassStringDisjunctions(n));
+  return elements.some((n, index) => n !== astNode.elements[index]) ? { ...astNode, elements } : astNode;
+}
+
+function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeRegexToken[] {
+  let changed = false;
+  const expanded: AlternativeRegexToken[] = [];
+  for (const alternative of alternatives) {
+    const expandedAlternative = expandAlternative(alternative);
+    changed ||= expandedAlternative !== alternative;
+    const isOnlyClass = alternative.elements.length === 1 && alternative.elements[0].type === 'CharacterClass';
+    const [expandedElement] = expandedAlternative.elements;
+    if (isOnlyClass && expandedElement.type === 'Group') {
+      expanded.push(...expandedElement.alternatives);
+    } else {
+      expanded.push(expandedAlternative);
+    }
+  }
+  return changed ? expanded : alternatives;
 }
 
 /**
@@ -41,25 +70,20 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
       const element = expandClassStringDisjunctions(astNode.element);
       return element !== astNode.element ? { ...astNode, element } : astNode;
     }
-    case 'Alternative': {
-      const expressions = astNode.expressions.map((n) => expandClassStringDisjunctions(n));
-      return expressions.some((n, index) => n !== astNode.expressions[index]) ? { ...astNode, expressions } : astNode;
-    }
+    case 'Alternative':
+      return expandAlternative(astNode);
     case 'CharacterClass':
       return expandClass(astNode);
-    case 'Group': {
-      const expression = expandClassStringDisjunctions(astNode.expression);
-      return expression !== astNode.expression ? { ...astNode, expression } : astNode;
-    }
-    case 'Disjunction': {
-      const left = astNode.left !== null ? expandClassStringDisjunctions(astNode.left) : null;
-      const right = astNode.right !== null ? expandClassStringDisjunctions(astNode.right) : null;
-      return left !== astNode.left || right !== astNode.right ? { ...astNode, left, right } : astNode;
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      const alternatives = expandAlternatives(astNode.alternatives);
+      return alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode;
     }
     case 'Assertion': {
       if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
-        const assertion = expandClassStringDisjunctions(astNode.assertion);
-        return assertion !== astNode.assertion ? { ...astNode, assertion } : astNode;
+        const alternatives = expandAlternatives(astNode.alternatives);
+        return alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode;
       }
       return astNode;
     }

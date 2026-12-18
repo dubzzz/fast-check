@@ -47,16 +47,21 @@ describe('tokenizeRegex', () => {
       ({ source }) => {
         const tokenized = tokenizeRegex(new RegExp(`${source}a`, 'v'));
         expect(tokenized).toEqual({
-          type: 'Alternative',
-          expressions: [
+          type: 'Pattern',
+          alternatives: [
             {
-              type: 'CharacterClass',
-              negate: source[1] === '^',
-              unicodeSets: true,
-              elements: [],
-              unicodeSetsSource: source,
+              type: 'Alternative',
+              elements: [
+                {
+                  type: 'CharacterClass',
+                  negate: source[1] === '^',
+                  unicodeSets: true,
+                  elements: [],
+                  unicodeSetsSource: source,
+                },
+                { type: 'Character', value: 97 },
+              ],
             },
-            { type: 'Character', value: 97 },
           ],
         });
       },

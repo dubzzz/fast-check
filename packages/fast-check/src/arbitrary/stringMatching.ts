@@ -105,6 +105,12 @@ function toMatchingArbitrary(
       }
     }
     case 'Quantifier': {
+      if (astNode.max === 0) {
+        if (astNode.min > 0) {
+          throw new Error('Cannot have min>max on Quantifier nodes');
+        }
+        return constant(''); // Never build an element repeated zero times
+      }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
       return string({ ...constraints, minLength: astNode.min, maxLength, unit: node });
@@ -113,7 +119,7 @@ function toMatchingArbitrary(
       // Glue consecutive Char nodes (and drop ^/$ assertions in no-multiline mode) into fewer children, so we generate faster.
       const childrenArbitraries: Arbitrary<string>[] = [];
       let pendingAggregatedValue = '';
-      for (const n of astNode.expressions) {
+      for (const n of astNode.elements) {
         if (n.type === 'Character') {
           // Plain character: accumulate it into the pending run instead of a dedicated child leading to a constant
           pendingAggregatedValue += String.fromCodePoint(n.value);
@@ -165,24 +171,13 @@ function toMatchingArbitrary(
         },
       );
     }
-    case 'Group': {
-      return toMatchingArbitrary(astNode.expression, constraints, flags);
-    }
-    case 'Disjunction': {
-      const stack = [astNode.left, astNode.right];
-      const branches: Arbitrary<string>[] = [];
-      for (let i = 0; i !== stack.length; ++i) {
-        const node = stack[i];
-        if (node === null) {
-          branches.push(constant(''));
-        } else if (node.type === 'Disjunction') {
-          stack.push(node.left);
-          stack.push(node.right);
-        } else {
-          branches.push(toMatchingArbitrary(node, constraints, flags));
-        }
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      if (astNode.alternatives.length === 1) {
+        return toMatchingArbitrary(astNode.alternatives[0], constraints, flags);
       }
-      return oneof(...branches);
+      return oneof(...astNode.alternatives.map((n) => toMatchingArbitrary(n, constraints, flags)));
     }
     case 'Assertion': {
       if (astNode.kind === 'start' || astNode.kind === 'end') {
