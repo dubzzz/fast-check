@@ -158,10 +158,7 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
-/**
- * Write the source of a class with the v flag, or of one of its members, to have it run by the regex engine.
- * Characters other than letters and digits are written as \u{...} so that none of them needs any other escaping.
- */
+export function unicodeSetsClassSource(astNode: RegexToken): string {
   switch (astNode.type) {
     case 'Character': {
       const char = String.fromCodePoint(astNode.value);
