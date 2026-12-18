@@ -199,9 +199,6 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
 }
 
-/**
- * Build an arbitrary producing the characters of a class with the v flag, as run by the regex engine.
- */
 export function unicodeSetsClassArbitrary(astNode: RegexToken): Arbitrary<string> {
   const classSource = unicodeSetsClassSource(astNode);
   let arbitrary = cache.get(classSource);
