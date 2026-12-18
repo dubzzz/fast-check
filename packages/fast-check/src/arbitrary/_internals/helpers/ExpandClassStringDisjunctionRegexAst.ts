@@ -22,10 +22,10 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
       continue;
     }
     for (const string of expression.alternatives) {
-      if (string.expressions.length === 1) {
-        expressions.push(string.expressions[0]);
+      if (string.elements.length === 1) {
+        expressions.push(string.elements[0]);
       } else {
-        strings.push(string);
+        strings.push({ type: 'Alternative', expressions: string.elements });
       }
     }
   }
@@ -46,25 +46,32 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
     case 'Backreference':
     case 'UnicodeProperty':
       return astNode;
-    case 'Repetition':
-      return { ...astNode, expression: expandClassStringDisjunctions(astNode.expression) };
-    case 'Alternative':
-      return { ...astNode, expressions: astNode.expressions.map((n) => expandClassStringDisjunctions(n)) };
+    case 'Repetition': {
+      const expression = expandClassStringDisjunctions(astNode.expression);
+      return expression !== astNode.expression ? { ...astNode, expression } : astNode;
+    }
+    case 'Alternative': {
+      const expressions = astNode.expressions.map((n) => expandClassStringDisjunctions(n));
+      return expressions.some((n, index) => n !== astNode.expressions[index]) ? { ...astNode, expressions } : astNode;
+    }
     case 'CharacterClass':
       return expandClass(astNode);
-    case 'Group':
-      return { ...astNode, expression: expandClassStringDisjunctions(astNode.expression) };
-    case 'Disjunction':
-      return {
-        ...astNode,
-        left: astNode.left !== null ? expandClassStringDisjunctions(astNode.left) : null,
-        right: astNode.right !== null ? expandClassStringDisjunctions(astNode.right) : null,
-      };
-    case 'Assertion':
+    case 'Group': {
+      const expression = expandClassStringDisjunctions(astNode.expression);
+      return expression !== astNode.expression ? { ...astNode, expression } : astNode;
+    }
+    case 'Disjunction': {
+      const left = astNode.left !== null ? expandClassStringDisjunctions(astNode.left) : null;
+      const right = astNode.right !== null ? expandClassStringDisjunctions(astNode.right) : null;
+      return left !== astNode.left || right !== astNode.right ? { ...astNode, left, right } : astNode;
+    }
+    case 'Assertion': {
       if (astNode.kind === 'Lookahead' || astNode.kind === 'Lookbehind') {
-        return { ...astNode, assertion: expandClassStringDisjunctions(astNode.assertion) };
+        const assertion = expandClassStringDisjunctions(astNode.assertion);
+        return assertion !== astNode.assertion ? { ...astNode, assertion } : astNode;
       }
       return astNode;
+    }
     case 'ClassStringDisjunction':
       throw new Error(
         `Wrongly defined AST tree, ClassStringDisjunction nodes are only supposed to be found in classes!`,

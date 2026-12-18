@@ -115,9 +115,13 @@ type BackreferenceRegexToken =
       reference: string;
     };
 type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
+type StringAlternativeRegexToken = {
+  type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
+  elements: RegexToken[];
+};
 type ClassStringDisjunctionRegexToken = {
   type: 'ClassStringDisjunction'; // string literals \q{ab|c|} of a class with the v flag
-  alternatives: AlternativeRegexToken[]; // one per string, even when made of one or zero character
+  alternatives: StringAlternativeRegexToken[];
 };
 
 export type RegexToken =
@@ -377,16 +381,16 @@ function pushTokens(
             unicodeSetsOnly = true;
           } else if (unicodeSetsMode && subBlock === '\\q') {
             // String literals \q{ab|c|}: one string per alternative
-            const strings: AlternativeRegexToken[] = [{ type: 'Alternative', expressions: [] }];
+            const strings: StringAlternativeRegexToken[] = [{ type: 'StringAlternative', elements: [] }];
             for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
               subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
               if (subBlock === '|') {
-                strings.push({ type: 'Alternative', expressions: [] });
+                strings.push({ type: 'StringAlternative', elements: [] });
               } else {
-                strings[strings.length - 1].expressions.push(blockToClassCharToken(subBlock));
+                strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
               }
             }
-            hasMultiCharacterStrings ||= strings.some((string) => string.expressions.length !== 1);
+            hasMultiCharacterStrings ||= strings.some((string) => string.elements.length !== 1);
             subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
             previousSubBlock = '}';
             subBlock = '}'; // the closing brace, skipped by the loop increment

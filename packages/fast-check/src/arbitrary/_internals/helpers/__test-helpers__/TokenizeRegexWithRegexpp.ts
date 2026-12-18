@@ -208,8 +208,8 @@ function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterCl
         return {
           type: 'ClassStringDisjunction',
           alternatives: element.alternatives.map((string) => ({
-            type: 'Alternative',
-            expressions: string.elements.map(fromCharacter),
+            type: 'StringAlternative',
+            elements: string.elements.map(fromCharacter),
           })),
         };
       case 'CharacterClassRange':

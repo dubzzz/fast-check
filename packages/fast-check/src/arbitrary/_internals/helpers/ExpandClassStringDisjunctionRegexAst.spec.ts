@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
 
@@ -8,8 +9,18 @@ describe('expandClassStringDisjunctions', () => {
     ${/abc/v}
     ${/[a-z]+|(?:x[^y])?/v}
     ${/[[a-z]--\q{a|b}]/v}
-  `('should leave $regex unchanged as it has no string literals to expand', ({ regex }) => {
-    expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(regex));
+  `('should return the same instance for $regex as it has no string literals to expand', ({ regex }) => {
+    const ast = tokenizeRegex(regex);
+    expect(expandClassStringDisjunctions(ast)).toBe(ast);
+  });
+
+  it('should only rebuild the nodes leading to string literals', () => {
+    const ast = tokenizeRegex(/a(b)[\q{cd}]/v) as Extract<RegexToken, { type: 'Alternative' }>;
+    const expanded = expandClassStringDisjunctions(ast) as Extract<RegexToken, { type: 'Alternative' }>;
+    expect(expanded).not.toBe(ast);
+    expect(expanded.expressions[0]).toBe(ast.expressions[0]); // a
+    expect(expanded.expressions[1]).toBe(ast.expressions[1]); // (b)
+    expect(expanded.expressions[2]).not.toBe(ast.expressions[2]); // [\q{cd}]
   });
 
   // Each equivalent holds as a whole regex. Within a larger regex, it stands for (?:...):
