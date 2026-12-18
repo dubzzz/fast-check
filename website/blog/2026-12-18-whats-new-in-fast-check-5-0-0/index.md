@@ -12,7 +12,7 @@ Continue reading to explore the detailed updates it brings.
 
 ## Migration guide
 
-The migration process to get to v5 has been fully detailed on our [migration guide from 4.x to 5.x](/docs/migration-guide/from-4.x-to-5.x/). That said in many cases it can be summurized by the following steps:
+The migration process to get to v5 has been fully detailed in our [migration guide from 4.x to 5.x](/docs/migration-guide/from-4.x-to-5.x/). That said, in many cases it can be summarized by the following steps:
 
 ```bash npm2yarn
 # Bump to latest 4.x
@@ -39,21 +39,21 @@ npx @fast-check/codemod@latest v5/minimal <path>
 npx @fast-check/codemod@latest v5/recommended <path>
 ```
 
-Our recommendation is to review, commit the changes and make sure that your CI passes after each of the proposed steps. In case of doubts refer to our migration guide.
+Our recommendation is to review the changes, commit them and make sure that your CI passes after each of the proposed steps. In case of doubt, refer to our migration guide.
 
 ## Key takeaways
 
-Heading to v5 has been a long journey. It took literally months and way more time than what we have been expected. But we finally make it and are pretty happy with the proposed version.
+Heading to v5 has been a long journey. It took literally months and way more time than we expected. But we finally made it and are pretty happy with the proposed version.
 
 ### One `property` to rule them all
 
-Since the early days of fast-check, we had this dilemma of synchronous versus asynchronous workflows. When we started the project back in 2017, asynchronous was real but many test runners were not making it the default. It also used to be pretty slow compared to the equivalent synchronous code.
+Since the early days of fast-check, we have had this dilemma of synchronous versus asynchronous workflows. When we started the project back in 2017, asynchronous code was already around but many test runners did not make it the default. It also used to be pretty slow compared to the equivalent synchronous code.
 
-As such we came up with two primitives: `property` for any synchonous predicate and `asyncProperty` for the asynchronous ones.
+As such, we came up with two primitives: `property` for any synchronous predicate and `asyncProperty` for asynchronous ones.
 
-But it made the API less shiny. Our documentation had to clearly introduce both concepts very early and our end-users had to think of them whenever switching from one to the other.
+But it made the API less shiny. Our documentation had to clearly introduce both concepts very early and our end-users had to think about them whenever switching from one to the other.
 
-With 5.0.0, we relaxed that complexity. Now both synchrnous and asynchronous are supported by `property`. All calls to `assert` have to be awaited, there is no more synchronous flow. And all of that with the performance being preserved. Our new execution flow is supposed to be on-par with v4 for synchronous predicates and way faster for asynchrnous ones. Performance of properties on asynchronous predicates now close to match the one of a synchrnous predicate.
+With 5.0.0, we removed that complexity. Now both synchronous and asynchronous predicates are supported by `property`. All calls to `assert` have to be awaited. There is no more synchronous flow. And all of that while preserving performance. Our new execution flow is supposed to be on par with v4 for synchronous predicates and way faster for asynchronous ones. The performance of properties with asynchronous predicates is now close to that of synchronous ones.
 
 ```ts
 test('strings survive a JSON round trip', async () => {
@@ -63,15 +63,15 @@ test('strings survive a JSON round trip', async () => {
 
 ### Extend the framework with plugins
 
-Our second big proposal has been our plugin system. First released in 4.10.0 and then extended on 4.11.0, this newly added plugin system has been designed to offer to our users an higher degree of customization. For quite some times some issues were hardly solveable given they required a development mostly answering to one user specific need. Even for needs spread across users there was always a balance to find between what should be the core and what has to be userland.
+Our second big addition has been our plugin system. First released in 4.10.0 and then extended in 4.11.0, it has been designed to offer our users a higher degree of customization. For quite some time, some issues were hard to solve given they required developments mostly answering one user's specific need. Even for needs spread across users, there was always a balance to find between what should be in the core and what should stay in userland.
 
-As a maintainer, this plugin system has been awaited for a long time. I built it in a way to help you to extend the framework and me to keep focusing on the core of it.
+As a maintainer, I had been waiting for this plugin system for a long time. I built it in a way that lets you extend the framework and lets me keep focusing on its core.
 
-You can learn more on our plugins on their [documentation](/docs/reference/configuration/plugins/). We also expect to add more materials to describe them, how to build them and some of the best ones built by our community.
+You can learn more about our plugins in their [documentation](/docs/reference/configuration/plugins/). We also plan to add more material describing them, explaining how to build them and showcasing some of the best ones built by our community.
 
 ### A lighter and more modern core
 
-Finally, fast-check 5.0.0 drop CommonJS support. The new version only ship an ESM version. We also relied more on the latest features provided by ECMAScript notable on iterators to reduce the size of our produced bundle. This release is 66% lighter than the last 4.x version.
+Finally, fast-check 5.0.0 drops CommonJS support. The new version only ships an ESM build. We also relied more on the latest features provided by ECMAScript, notably iterator helpers, to reduce the size of our bundle. This release is 66% lighter than the last 4.x version.
 
 ## Changelog since 4.10.1
 
