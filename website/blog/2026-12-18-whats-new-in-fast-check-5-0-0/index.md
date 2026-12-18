@@ -53,7 +53,7 @@ As such, we came up with two primitives: `property` for any synchronous predicat
 
 But it made the API less shiny. Our documentation had to clearly introduce both concepts very early and our end-users had to think about them whenever switching from one to the other.
 
-With 5.0.0, we removed that complexity. Now both synchronous and asynchronous predicates are supported by `property`. All calls to `assert` have to be awaited. There is no more synchronous flow. And all of that while preserving performance. Our new execution flow is supposed to be on par with v4 for synchronous predicates and way faster for asynchronous ones. The performance of properties with asynchronous predicates is now close to that of synchronous ones.
+With 5.0.0, we removed that complexity. Now both synchronous and asynchronous predicates are supported by `property`. All calls to `assert` have to be awaited. There is no more synchronous flow. And all of that while preserving performance. Our new execution flow is on par with v4 for synchronous predicates and way faster for asynchronous ones. The performance of properties with asynchronous predicates is now close to that of synchronous ones.
 
 ```ts
 test('strings survive a JSON round trip', async () => {
