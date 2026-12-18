@@ -4,7 +4,6 @@ export const RegexesOfInterest: {
   invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
   skipAstComparison?: boolean; // tokens differ from the ones derived from regexpp: known defect of the tokenizer
-  unmodeledByAstReference?: boolean; // the regexpp reference ignores strings kept by nested classes, -- or &&
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
 }[] = [
   // Characters
@@ -30,6 +29,8 @@ export const RegexesOfInterest: {
   { regex: /a{0,3}/ },
   { regex: /(?:ab)+/ },
   { regex: /(ab|cd){2,3}?/ },
+  { regex: /^()a$/ }, // empty capturing group
+  { regex: /^a(?:)b$/ }, // empty non-capturing group
   { regex: new RegExp('\\x1+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\u123+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\x{2}'), invalidInUnicodeMode: true },
@@ -137,7 +138,8 @@ export const RegexesOfInterest: {
   { regex: /[A-Z][a-z]*/ },
   { regex: /[a\-z]/ },
   { regex: /[.-f]/ },
-  { regex: /[\w-z]/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches any character from A–Z, a–z, 0–9, _ or - ; tokenized as a range
+  { regex: /[\w-z]/, invalidInUnicodeMode: true }, // matches any character from A–Z, a–z, 0–9, _ or -
+  { regex: /[^a-\d]/, invalidInUnicodeMode: true }, // matches anything but a, - and digits
   { regex: /[-az]/, invalidInUnicodeSetsMode: true },
   { regex: /[\x41-\x5a]/ },
   { regex: /[\u{1f431}-\u{1f434}]/u },
@@ -251,13 +253,13 @@ export const RegexesOfInterest: {
   { regex: /[^\q{a|b}c]/v }, // one-character strings within a negated class
 
   // Unicode sets: string literals within nested classes, differences and intersections
-  { regex: /^[[\q{abc}]x]$/v, unmodeledByAstReference: true }, // string within a nested class
-  { regex: /^[\q{abc|x}--x]$/v, unmodeledByAstReference: true }, // strings only, no code point left
-  { regex: /^[[\q{ab|c}]--\q{ab}]$/v }, // string dropped by a difference
-  { regex: /^[[\q{abc|ab}]&&\q{ab}]$/v, unmodeledByAstReference: true }, // string dropped by an intersection
-  { regex: /^[[\q{a|}]--a]$/v, unmodeledByAstReference: true }, // empty string, no code point left
-  { regex: /^[[\q{ab}][\q{ab|c}]]$/v, unmodeledByAstReference: true }, // duplicated string
-  { regex: /^[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]$/v, unmodeledByAstReference: true }, // string within a property of strings
+  { regex: /^[[\q{abc}]x]$/v, unsupportedByStringMatching: true }, // string within a nested class
+  { regex: /^[\q{abc|x}--x]$/v, unsupportedByStringMatching: true }, // strings only, no code point left
+  { regex: /^[[\q{ab|c}]--\q{ab}]$/v, unsupportedByStringMatching: true }, // string dropped by a difference
+  { regex: /^[[\q{abc|ab}]&&\q{ab}]$/v, unsupportedByStringMatching: true }, // string dropped by an intersection
+  { regex: /^[[\q{a|}]--a]$/v, unsupportedByStringMatching: true }, // empty string, no code point left
+  { regex: /^[[\q{ab}][\q{ab|c}]]$/v, unsupportedByStringMatching: true }, // duplicated string
+  { regex: /^[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]$/v, unsupportedByStringMatching: true }, // string within a property of strings
 
   // NUL
   { regex: /\0/ },

@@ -1,150 +1,78 @@
-import { noSuchValue } from '../../../utils/noSuchValue.js';
 import type { RegexToken } from './TokenizeRegex.js';
+
+type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
+
+function clampAlternative(
+  astNode: AlternativeRegexToken,
+  maxLength: number,
+): { astNode: AlternativeRegexToken; minLength: number } {
+  let totalMinLength = 0;
+  // oxlint-disable-next-line no-use-before-define
+  const extendedClampeds: { value: ReturnType<typeof clampRegexAstInternal>; allowance: number }[] = [];
+  for (let index = 0; index !== astNode.elements.length; ++index) {
+    const temporaryAllowance = maxLength - totalMinLength;
+    // oxlint-disable-next-line no-use-before-define
+    const clamped = clampRegexAstInternal(astNode.elements[index], temporaryAllowance);
+    totalMinLength += clamped.minLength;
+    extendedClampeds.push({ value: clamped, allowance: temporaryAllowance });
+  }
+  const refinedExpressions: RegexToken[] = [];
+  for (let index = 0; index !== extendedClampeds.length; ++index) {
+    const current = extendedClampeds[index].value;
+    const pastAllowance = extendedClampeds[index].allowance;
+    const allowance = maxLength - totalMinLength + current.minLength;
+    // oxlint-disable-next-line no-use-before-define
+    const reclamped = allowance !== pastAllowance ? clampRegexAstInternal(current.astNode, allowance) : current;
+    refinedExpressions.push(reclamped.astNode);
+  }
+  return { astNode: { ...astNode, elements: refinedExpressions }, minLength: totalMinLength };
+}
 
 function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNode: RegexToken; minLength: number } {
   switch (astNode.type) {
-    case 'Char': {
+    case 'Character':
+    case 'CharacterSet': {
       return { astNode, minLength: 1 };
     }
-    case 'Repetition': {
-      switch (astNode.quantifier.kind) {
-        case '*': {
-          const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-          return {
-            astNode: {
-              type: 'Repetition',
-              quantifier: { ...astNode.quantifier, kind: 'Range', from: 0, to: maxLength },
-              expression: clamped.astNode,
-            },
-            minLength: 0,
-          };
-        }
-        case '+': {
-          const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-          const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
-          return {
-            astNode: {
-              type: 'Repetition',
-              quantifier: {
-                ...astNode.quantifier,
-                kind: 'Range',
-                from: 1,
-                to: Math.floor(maxLength / scaledClampedMinLength),
-              },
-              expression: clamped.astNode,
-            },
-            minLength: clamped.minLength,
-          };
-        }
-        case '?': {
-          const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-          if (maxLength < clamped.minLength) {
-            return {
-              astNode: {
-                type: 'Repetition',
-                quantifier: { ...astNode.quantifier, kind: 'Range', from: 0, to: 0 },
-                expression: clamped.astNode,
-              },
-              minLength: 0,
-            };
-          }
-          return { astNode: { ...astNode, expression: clamped.astNode }, minLength: 0 };
-        }
-        case 'Range': {
-          const scaledMaxLength =
-            astNode.quantifier.from > 1 ? Math.floor(maxLength / astNode.quantifier.from) : maxLength;
-          const clamped = clampRegexAstInternal(astNode.expression, scaledMaxLength);
-          const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
-          if (astNode.quantifier.to === undefined || astNode.quantifier.to * scaledClampedMinLength > maxLength) {
-            // On unbounded range like {3,} or on bounded range with upper bound strictly higher than the requested maxLength,
-            // fallback to the requested maxLength
-            return {
-              astNode: {
-                type: 'Repetition',
-                quantifier: {
-                  ...astNode.quantifier,
-                  kind: 'Range',
-                  to: Math.floor(maxLength / scaledClampedMinLength),
-                },
-                expression: clamped.astNode,
-              },
-              minLength: astNode.quantifier.from * clamped.minLength,
-            };
-          }
-          // Quantifier already bounded at or below maxLength, no adjustment needed on quantifier
-          return {
-            astNode: { ...astNode, expression: clamped.astNode },
-            minLength: astNode.quantifier.from * clamped.minLength,
-          };
-        }
-        default: {
-          return noSuchValue(astNode.quantifier, { astNode, minLength: 0 });
-        }
-      }
-    }
     case 'Quantifier': {
-      return { astNode, minLength: 0 }; // Not supported
+      const scaledMaxLength = astNode.min > 1 ? Math.floor(maxLength / astNode.min) : maxLength;
+      const clamped = clampRegexAstInternal(astNode.element, scaledMaxLength);
+      const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
+      const minLength = astNode.min * clamped.minLength;
+      if (astNode.max * scaledClampedMinLength > maxLength) {
+        // On unbounded quantifiers such as *, + or {3,} or on bounded ones with an upper bound too high for maxLength,
+        // fallback to the number of repetitions of the element fitting in maxLength
+        const fittingMax = Math.floor(maxLength / scaledClampedMinLength);
+        // An element that can be empty still fits its minimal number of repetitions
+        const max = clamped.minLength === 0 ? Math.max(astNode.min, fittingMax) : fittingMax;
+        return { astNode: { ...astNode, max, element: clamped.astNode }, minLength };
+      }
+      // Quantifier already bounded at or below maxLength, no adjustment needed on quantifier
+      return { astNode: { ...astNode, element: clamped.astNode }, minLength };
     }
     case 'Alternative': {
-      let totalMinLength = 0;
-      const extendedClampeds: { value: ReturnType<typeof clampRegexAstInternal>; allowance: number }[] = [];
-      for (let index = 0; index !== astNode.expressions.length; ++index) {
-        const temporaryAllowance = maxLength - totalMinLength;
-        const clamped = clampRegexAstInternal(astNode.expressions[index], temporaryAllowance);
-        totalMinLength += clamped.minLength;
-        extendedClampeds.push({ value: clamped, allowance: temporaryAllowance });
-      }
-      const refinedExpressions: RegexToken[] = [];
-      for (let index = 0; index !== extendedClampeds.length; ++index) {
-        const current = extendedClampeds[index].value;
-        const pastAllowance = extendedClampeds[index].allowance;
-        const allowance = maxLength - totalMinLength + current.minLength;
-        const reclamped = allowance !== pastAllowance ? clampRegexAstInternal(current.astNode, allowance) : current;
-        refinedExpressions.push(reclamped.astNode);
-      }
-      return { astNode: { ...astNode, expressions: refinedExpressions }, minLength: totalMinLength };
+      return clampAlternative(astNode, maxLength);
     }
-    case 'CharacterClass': {
+    case 'CharacterClass':
+    case 'ExpressionCharacterClass':
+    case 'ClassSubtraction':
+    case 'ClassIntersection': {
       return { astNode, minLength: 1 };
     }
     case 'CharacterClassRange': {
       return { astNode, minLength: 1 };
     }
-    case 'Group': {
-      const clamped = clampRegexAstInternal(astNode.expression, maxLength);
-      return { astNode: { ...astNode, expression: clamped.astNode }, minLength: clamped.minLength };
-    }
-    case 'Disjunction': {
-      if (astNode.left === null) {
-        if (astNode.right === null) {
-          return { astNode, minLength: 0 };
-        }
-        const clampedRight = clampRegexAstInternal(astNode.right, maxLength);
-        const refinedRight = clampedRight.minLength > maxLength ? null : clampedRight.astNode;
-        return {
-          astNode: { ...astNode, left: null, right: refinedRight },
-          minLength: 0,
-        };
-      }
-      if (astNode.right === null) {
-        const clampLeft = clampRegexAstInternal(astNode.left, maxLength);
-        const refinedLeft = clampLeft.minLength > maxLength ? null : clampLeft.astNode;
-        return {
-          astNode: { ...astNode, left: refinedLeft, right: null },
-          minLength: 0,
-        };
-      }
-      const clampedLeft = clampRegexAstInternal(astNode.left, maxLength);
-      const clampedRight = clampRegexAstInternal(astNode.right, maxLength);
-      if (clampedLeft.minLength > maxLength) {
-        return clampedRight;
-      }
-      if (clampedRight.minLength > maxLength) {
-        return clampedLeft;
-      }
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      // Drop the alternatives too long for maxLength, unless none fits
+      const clampeds = astNode.alternatives.map((alternative) => clampAlternative(alternative, maxLength));
+      const fitting = clampeds.filter((clamped) => clamped.minLength <= maxLength);
+      const kept = fitting.length !== 0 ? fitting : clampeds;
+      const alternatives = kept.map((clamped) => clamped.astNode);
       return {
-        astNode: { ...astNode, left: clampedLeft.astNode, right: clampedRight.astNode },
-        minLength: Math.min(clampedLeft.minLength, clampedRight.minLength),
+        astNode: { ...astNode, alternatives },
+        minLength: Math.min(...kept.map((clamped) => clamped.minLength)),
       };
     }
     case 'Assertion': {
@@ -152,9 +80,6 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
     }
     case 'Backreference': {
       return { astNode, minLength: 0 }; // Not supported
-    }
-    case 'UnicodeProperty': {
-      return { astNode, minLength: 1 };
     }
     case 'ClassStringDisjunction': {
       return { astNode, minLength: 0 }; // Not supported, only found in classes before expandClassStringDisjunctions

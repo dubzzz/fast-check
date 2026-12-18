@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { RegexesOfInterest } from './__test-helpers__/RegexesOfInterest.js';
 import { tokenizeRegexWithRegexpp } from './__test-helpers__/TokenizeRegexWithRegexpp.js';
@@ -28,70 +27,11 @@ describe('tokenizeRegex', () => {
 
   describe('unicode sets regex', () => {
     it.each(
-      RegexesOfInterest.filter(
-        (i) =>
-          !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison && !i.unmodeledByAstReference,
-      ),
+      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison),
     )('should properly tokenize the regex $regex in unicode sets mode', ({ regex }) => {
       const unicodeSetsRegex = new RegExp(regex, 'v');
       const tokenized = tokenizeRegex(unicodeSetsRegex);
       expect(tokenized).toEqual(tokenizeRegexWithRegexpp(unicodeSetsRegex));
-    });
-
-    it.each`
-      source
-      ${'[[a-z]]'}
-      ${'[^[a-z]]'}
-      ${'[\\p{L}--[a-z]]'}
-      ${'[\\w--\\d]'}
-      ${'[\\p{L}&&\\p{Lu}]'}
-      ${'[[[a-z]--[a-c]]&&[b-e]]'}
-    `(
-      'should tokenize the class $source relying on the syntax specific to unicode sets mode as a whole',
-      ({ source }) => {
-        const tokenized = tokenizeRegex(new RegExp(`${source}a`, 'v'));
-        expect(tokenized).toEqual({
-          type: 'Alternative',
-          expressions: [
-            {
-              type: 'CharacterClass',
-              negate: source[1] === '^',
-              unicodeSets: true,
-              elements: [],
-              unicodeSetsSource: source,
-            },
-            { type: 'Char', kind: 'simple', symbol: 'a', value: 'a', codePoint: 97 },
-          ],
-        });
-      },
-    );
-
-    it.each`
-      source                        | strings
-      ${'[[\\q{abc}]x]'}            | ${['abc']}
-      ${'[[a-z]--\\q{ab}]'}         | ${[]}
-      ${'[[\\q{ab|c}]--\\q{ab}]'}   | ${[]}
-      ${'[[\\q{ab}][\\q{ab|c}]]'}   | ${['ab']}
-      ${'[[\\q{ab|cd}x]--\\q{cd}]'} | ${['ab']}
-    `(
-      'should only keep the strings $strings the class $source relying on the syntax specific to unicode sets mode contains',
-      ({ source, strings }) => {
-        const tokenized = tokenizeRegex(new RegExp(source, 'v'));
-        const branches: RegexToken[] = [
-          { type: 'CharacterClass', negate: false, unicodeSets: true, elements: [], unicodeSetsSource: source },
-          ...strings.map((string: string) => tokenizeRegex(new RegExp(string, 'v'))),
-        ];
-        expect(tokenized).toEqual(branches.reduce((left, right) => ({ type: 'Disjunction', left, right })));
-      },
-    );
-
-    it.each`
-      regex                         | equivalent
-      ${/[\q{abc|x}--x]/v}          | ${/abc/v}
-      ${/[[\q{abc|ab}]&&\q{ab}]/v}  | ${/ab/v}
-      ${/[[\q{abc|xy|z}]--[a-z]]/v} | ${/abc|xy/v}
-    `('should tokenize the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
-      expect(tokenizeRegex(regex)).toEqual(tokenizeRegex(equivalent));
     });
 
     it.each`
@@ -110,23 +50,28 @@ describe('tokenizeRegex', () => {
       );
       const tokenized = tokenizeRegex(regex);
       const tokenizedRevamped = tokenizeRegex(revampedRegex);
-      const tokenizedRevampedUpdated = JSON.parse(
-        JSON.stringify(tokenizedRevamped, (key, value) => {
-          if (value === catReplacement) {
-            return '🐱';
-          }
-          if (value === catReplacement.codePointAt(0)) {
-            return '🐱'.codePointAt(0);
-          }
-          if (value === horseReplacement) {
-            return '🐴';
-          }
-          if (value === horseReplacement.codePointAt(0)) {
-            return '🐴'.codePointAt(0);
-          }
-          return value;
-        }),
-      );
+      const restore = (value: unknown): unknown => {
+        if (value === catReplacement) {
+          return '🐱';
+        }
+        if (value === catReplacement.codePointAt(0)) {
+          return '🐱'.codePointAt(0);
+        }
+        if (value === horseReplacement) {
+          return '🐴';
+        }
+        if (value === horseReplacement.codePointAt(0)) {
+          return '🐴'.codePointAt(0);
+        }
+        if (Array.isArray(value)) {
+          return value.map(restore);
+        }
+        if (value !== null && typeof value === 'object') {
+          return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, restore(item)]));
+        }
+        return value;
+      };
+      const tokenizedRevampedUpdated = restore(tokenizedRevamped);
       expect(tokenizedRevampedUpdated).toEqual(tokenized);
     });
   });

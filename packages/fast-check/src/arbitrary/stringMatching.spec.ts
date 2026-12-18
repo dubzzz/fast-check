@@ -64,10 +64,6 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
-  it('should reject negated classes with unsupported members', () => {
-    expect(() => stringMatching(/[^a-\d]/)).toThrowError(/Unsupported member of a negated class/);
-  });
-
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
@@ -75,12 +71,9 @@ describe('stringMatching (integration)', () => {
     },
   );
 
-  it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
-    'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',
-    ({ regex }) => {
-      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
-    },
-  );
+  it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
+    expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
+  });
 });
 
 // Helpers

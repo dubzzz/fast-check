@@ -6,6 +6,24 @@ function raiseUnsupportedASTNode(astNode: never): Error {
 }
 
 type TraversalResults = { hasStart: boolean; hasEnd: boolean };
+type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
+
+function dotStar(): RegexToken {
+  const dot: RegexToken = { type: 'CharacterSet', kind: 'any' };
+  return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
+}
+
+function wrapWithDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): RegexToken {
+  const wrapped: RegexToken[] = [];
+  if (missingStart) {
+    wrapped.push({ type: 'Assertion', kind: 'start' }, dotStar());
+  }
+  wrapped.push(...elements);
+  if (missingEnd) {
+    wrapped.push(dotStar(), { type: 'Assertion', kind: 'end' });
+  }
+  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: wrapped }] };
+}
 
 function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: boolean, isLast: boolean): RegexToken {
   if (!isFirst && !isLast) {
@@ -19,25 +37,42 @@ function addMissingDotStarTraversalAddMissing(astNode: RegexToken, isFirst: bool
   if (!missingStart && !missingEnd) {
     return revampedNode;
   }
-  const expressions: RegexToken[] = [];
-  if (missingStart) {
-    expressions.push({ type: 'Assertion', kind: '^' });
-    expressions.push({
-      type: 'Repetition',
-      quantifier: { type: 'Quantifier', kind: '*', greedy: true },
-      expression: { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN },
-    });
+  return wrapWithDotStar([revampedNode], missingStart, missingEnd);
+}
+
+function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
+  const elements = alternative.elements.map((node, index) =>
+    addMissingDotStarTraversalAddMissing(
+      node,
+      isFirst && index === 0,
+      isLast && index === alternative.elements.length - 1,
+    ),
+  );
+  return { ...alternative, elements };
+}
+
+function addMissingDotStarTraversalAlternatives(
+  alternatives: AlternativeRegexToken[],
+  isFirst: boolean,
+  isLast: boolean,
+  traversalResults: TraversalResults,
+): AlternativeRegexToken[] {
+  if (alternatives.length === 1) {
+    const alternative = alternatives[0];
+    if (alternative.elements.length === 0) {
+      return alternatives; // nothing to traverse
+    }
+    if (alternative.elements.length === 1) {
+      // A single element is traversed as is: it may define the start or the end
+      // oxlint-disable-next-line no-use-before-define
+      const element = addMissingDotStarTraversal(alternative.elements[0], isFirst, isLast, traversalResults);
+      return [{ ...alternative, elements: [element] }];
+    }
   }
-  expressions.push(revampedNode);
-  if (missingEnd) {
-    expressions.push({
-      type: 'Repetition',
-      quantifier: { type: 'Quantifier', kind: '*', greedy: true },
-      expression: { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN },
-    });
-    expressions.push({ type: 'Assertion', kind: '$' });
-  }
-  return { type: 'Group', capturing: false, expression: { type: 'Alternative', expressions } };
+  // Several elements or several alternatives always add their own missing start and end if any
+  traversalResults.hasStart = true;
+  traversalResults.hasEnd = true;
+  return alternatives.map((alternative) => addMissingDotStarToElements(alternative, isFirst, isLast));
 }
 
 function addMissingDotStarTraversal(
@@ -47,58 +82,45 @@ function addMissingDotStarTraversal(
   traversalResults: TraversalResults,
 ): RegexToken {
   switch (astNode.type) {
-    case 'Char':
-      return astNode;
-    case 'Repetition':
+    case 'Character':
+    case 'CharacterSet':
       return astNode;
     case 'Quantifier':
-      throw new Error(`Wrongly defined AST tree, Quantifier nodes not supposed to be scanned!`);
+      return astNode;
     case 'Alternative':
-      traversalResults.hasStart = true; // disjunction always adds missing start and end if any
-      traversalResults.hasEnd = true;
-      return {
-        ...astNode,
-        expressions: astNode.expressions.map((node, index) =>
-          addMissingDotStarTraversalAddMissing(
-            node,
-            isFirst && index === 0,
-            isLast && index === astNode.expressions.length - 1,
-          ),
-        ),
-      };
+      return addMissingDotStarTraversalAlternatives([astNode], isFirst, isLast, traversalResults)[0];
     case 'CharacterClass':
+    case 'ExpressionCharacterClass':
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
       return astNode;
     case 'CharacterClassRange':
       return astNode;
-    case 'Group': {
-      return {
-        ...astNode,
-        expression: addMissingDotStarTraversal(astNode.expression, isFirst, isLast, traversalResults),
-      };
-    }
-    case 'Disjunction': {
-      traversalResults.hasStart = true; // disjunction always adds missing start and end if any
-      traversalResults.hasEnd = true;
-      return {
-        ...astNode,
-        left: astNode.left !== null ? addMissingDotStarTraversalAddMissing(astNode.left, isFirst, isLast) : null,
-        right: astNode.right !== null ? addMissingDotStarTraversalAddMissing(astNode.right, isFirst, isLast) : null,
-      };
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      const alternatives = addMissingDotStarTraversalAlternatives(
+        astNode.alternatives,
+        isFirst,
+        isLast,
+        traversalResults,
+      );
+      return { ...astNode, alternatives };
     }
     case 'Assertion': {
-      if (astNode.kind === '^' || astNode.kind === 'Lookahead') {
+      if (astNode.kind === 'start' || astNode.kind === 'lookahead') {
         traversalResults.hasStart = true;
         return astNode;
-      } else if (astNode.kind === '$' || astNode.kind === 'Lookbehind') {
+      } else if (astNode.kind === 'end' || astNode.kind === 'lookbehind') {
         traversalResults.hasEnd = true;
+        return astNode;
+      } else if (astNode.kind === 'word') {
         return astNode;
       } else {
         throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
       }
     }
     case 'Backreference':
-      return astNode;
-    case 'UnicodeProperty':
       return astNode;
     case 'ClassStringDisjunction':
       throw new Error(`Wrongly defined AST tree, ClassStringDisjunction nodes not supposed to be scanned!`);
@@ -114,5 +136,16 @@ function addMissingDotStarTraversal(
  * Refer to the unit tests for more details on this limitation.
  */
 export function addMissingDotStar(astNode: RegexToken): RegexToken {
-  return addMissingDotStarTraversalAddMissing(astNode, true, true);
+  if (astNode.type !== 'Pattern') {
+    return addMissingDotStarTraversalAddMissing(astNode, true, true);
+  }
+  // The pattern stays the root: what it misses is added within it
+  const traversalResults = { hasStart: false, hasEnd: false };
+  const alternatives = addMissingDotStarTraversalAlternatives(astNode.alternatives, true, true, traversalResults);
+  if (traversalResults.hasStart && traversalResults.hasEnd) {
+    return { ...astNode, alternatives };
+  }
+  // Only reachable with a single alternative made of at most one element
+  const wrapped = wrapWithDotStar(alternatives[0].elements, !traversalResults.hasStart, !traversalResults.hasEnd);
+  return { ...astNode, alternatives: [{ type: 'Alternative', elements: [wrapped] }] };
 }

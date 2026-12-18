@@ -21,101 +21,91 @@ function isDigit(char: string): boolean {
   return char >= '0' && char <= '9';
 }
 
-type CharRegexToken = {
-  type: 'Char';
-  kind: 'meta' | 'simple' | 'decimal' | 'hex' | 'unicode';
-  symbol: string | undefined;
-  value: string;
-  codePoint: number;
-  escaped?: true;
-  isSurrogatePair?: true;
+type CharacterRegexToken = {
+  type: 'Character';
+  value: number;
 };
-type RepetitionRegexToken = {
-  type: 'Repetition';
-  expression: RegexToken;
-  quantifier: QuantifierRegexToken;
-};
-type QuantifierRegexToken =
+type CharacterSetRegexToken =
   | {
-      type: 'Quantifier';
-      kind: '+' | '*' | '?';
-      greedy: boolean;
+      type: 'CharacterSet';
+      kind: 'any';
     }
   | {
-      type: 'Quantifier';
-      kind: 'Range';
-      greedy: boolean;
-      from: number;
-      to: number | undefined; // undefined for an unbounded range such as {n,}
-    };
+      type: 'CharacterSet';
+      kind: 'digit' | 'space' | 'word';
+      negate: boolean;
+    }
+  | ResolvedUnicodeProperty;
+type QuantifierRegexToken = {
+  type: 'Quantifier';
+  min: number;
+  max: number;
+  greedy: boolean;
+  element: RegexToken;
+};
+type PatternRegexToken = {
+  type: 'Pattern';
+  alternatives: AlternativeRegexToken[];
+};
 type AlternativeRegexToken = {
   type: 'Alternative';
-  expressions: RegexToken[];
+  elements: RegexToken[];
 };
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
   negate: boolean;
   unicodeSets: boolean;
   elements: RegexToken[];
-  unicodeSetsSource?: string;
+};
+type ExpressionCharacterClassRegexToken = {
+  type: 'ExpressionCharacterClass';
+  negate: boolean;
+  expression: ClassSubtractionRegexToken | ClassIntersectionRegexToken;
+};
+type ClassSubtractionRegexToken = {
+  type: 'ClassSubtraction';
+  left: RegexToken;
+  right: RegexToken;
+};
+type ClassIntersectionRegexToken = {
+  type: 'ClassIntersection';
+  left: RegexToken;
+  right: RegexToken;
 };
 type CharacterClassRangeRegexToken = {
   type: 'CharacterClassRange';
-  min: CharRegexToken;
-  max: CharRegexToken;
+  min: CharacterRegexToken;
+  max: CharacterRegexToken;
 };
-type GroupRegexToken =
-  | {
-      type: 'Group';
-      capturing: true;
-      number: number;
-      expression: RegexToken;
-    }
-  | {
-      type: 'Group';
-      capturing: true;
-      nameRaw: string;
-      name: string;
-      number: number;
-      expression: RegexToken;
-    }
-  | {
-      type: 'Group';
-      capturing: false;
-      expression: RegexToken;
-    };
-type DisjunctionRegexToken = {
-  type: 'Disjunction';
-  left: RegexToken | null;
-  right: RegexToken | null;
+type GroupRegexToken = {
+  type: 'Group';
+  alternatives: AlternativeRegexToken[];
+};
+type CapturingGroupRegexToken = {
+  type: 'CapturingGroup';
+  name: string | null;
+  alternatives: AlternativeRegexToken[];
 };
 type AssertionRegexToken =
   | {
       type: 'Assertion';
-      kind: '^' | '$';
-      negative?: true;
+      kind: 'start' | 'end';
     }
   | {
       type: 'Assertion';
-      kind: 'Lookahead' | 'Lookbehind';
-      negative?: true;
-      assertion: RegexToken;
-    };
-type BackreferenceRegexToken =
-  | {
-      type: 'Backreference';
-      kind: 'number';
-      number: number;
-      reference: number;
+      kind: 'lookahead' | 'lookbehind';
+      negate: boolean;
+      alternatives: AlternativeRegexToken[];
     }
   | {
-      type: 'Backreference';
-      kind: 'name';
-      number: number;
-      referenceRaw: string;
-      reference: string;
+      type: 'Assertion';
+      kind: 'word';
+      negate: boolean;
     };
-type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
+type BackreferenceRegexToken = {
+  type: 'Backreference';
+  ref: number | string;
+};
 type StringAlternativeRegexToken = {
   type: 'StringAlternative';
   elements: RegexToken[];
@@ -126,250 +116,199 @@ type ClassStringDisjunctionRegexToken = {
 };
 
 export type RegexToken =
-  | CharRegexToken
-  | RepetitionRegexToken
+  | CharacterRegexToken
+  | CharacterSetRegexToken
   | QuantifierRegexToken
+  | PatternRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
+  | ExpressionCharacterClassRegexToken
+  | ClassSubtractionRegexToken
+  | ClassIntersectionRegexToken
   | CharacterClassRangeRegexToken
   | GroupRegexToken
-  | DisjunctionRegexToken
+  | CapturingGroupRegexToken
   | AssertionRegexToken
   | BackreferenceRegexToken
-  | UnicodePropertyRegexToken
   | ClassStringDisjunctionRegexToken;
 
 /**
- * Create a simple char token
+ * Create a character token for the first code point of the received string
  */
-function simpleChar(char: string, escaped?: true): CharRegexToken {
-  return {
-    type: 'Char',
-    kind: 'simple',
-    symbol: char,
-    value: char,
-    codePoint: char.codePointAt(0) ?? -1,
-    escaped,
-  };
-}
-
-/**
- * Create a meta char token corresponding to things such as \t, \n...
- */
-function metaEscapedChar(block: string, symbol: string): CharRegexToken {
-  return {
-    type: 'Char',
-    kind: 'meta',
-    symbol, // eg.: \t
-    value: block, // eg.: \\t
-    // oxlint-disable-next-line typescript/no-non-null-assertion
-    codePoint: symbol.codePointAt(0)!, // never unset by construct (see callers)
-  };
-}
-
-function toSingleToken(tokens: RegexToken[], allowEmpty?: false): RegexToken;
-function toSingleToken(tokens: RegexToken[], allowEmpty: true): RegexToken | undefined;
-function toSingleToken(tokens: RegexToken[], allowEmpty?: boolean): RegexToken | undefined {
-  if (tokens.length > 1) {
-    return {
-      type: 'Alternative',
-      expressions: tokens,
-    };
-  }
-  if (!allowEmpty && tokens.length === 0) {
-    throw new Error(`Unsupported no token`);
-  }
-  return tokens[0];
+function character(char: string): CharacterRegexToken {
+  return { type: 'Character', value: char.codePointAt(0) ?? -1 };
 }
 
 /**
  * Create a character token based on a full block.
  * This function does not check the block itself, only call it with valid blocks.
+ * Word boundaries \b and \B are not characters, callers have to handle them beforehand.
  */
-function blockToCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
+function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRegexToken {
   if (block[0] === '\\') {
     const next = block[1];
     switch (next) {
       case 'c': {
         if (block.length === 3) {
-          return metaEscapedChar(block, String.fromCharCode(block.charCodeAt(2) % 32));
+          return { type: 'Character', value: block.charCodeAt(2) % 32 };
         }
-        return simpleChar('c', true);
+        return character('c');
       }
       case 'x': {
         if (block === '\\x') {
-          return simpleChar('x', true);
+          return character('x');
         }
-        const allDigits = block.substring(2);
-        const codePoint = Number.parseInt(allDigits, 16);
-        const symbol = String.fromCodePoint(codePoint);
-        return { type: 'Char', kind: 'hex', symbol, value: block, codePoint };
+        return { type: 'Character', value: Number.parseInt(block.substring(2), 16) };
       }
       case 'u': {
         if (block === '\\u') {
-          return simpleChar('u', true);
+          return character('u');
         }
         if (block[2] !== '{' && block.length === 12) {
           const lead = Number.parseInt(block.substring(2, 6), 16);
           const trail = Number.parseInt(block.substring(8), 16);
-          const codePoint = (lead - 0xd800) * 0x400 + (trail - 0xdc00) + 0x10000;
-          const symbol = String.fromCodePoint(codePoint);
-          return { type: 'Char', kind: 'unicode', symbol, value: block, codePoint, isSurrogatePair: true };
+          return { type: 'Character', value: (lead - 0xd800) * 0x400 + (trail - 0xdc00) + 0x10000 };
         }
         const allDigits = block[2] === '{' ? block.substring(3, block.length - 1) : block.substring(2);
-        const codePoint = Number.parseInt(allDigits, 16);
-        const symbol = String.fromCodePoint(codePoint);
-        return { type: 'Char', kind: 'unicode', symbol, value: block, codePoint };
+        return { type: 'Character', value: Number.parseInt(allDigits, 16) };
       }
-
       case '0': {
-        return { type: 'Char', kind: 'decimal', symbol: '\0', value: block, codePoint: 0 };
+        return { type: 'Character', value: 0 };
       }
       case 'n': {
-        return metaEscapedChar(block, '\n');
+        return character('\n');
       }
       case 'f': {
-        return metaEscapedChar(block, '\f');
+        return character('\f');
       }
       case 'r': {
-        return metaEscapedChar(block, '\r');
+        return character('\r');
       }
       case 't': {
-        return metaEscapedChar(block, '\t');
+        return character('\t');
       }
       case 'v': {
-        return metaEscapedChar(block, '\v');
+        return character('\v');
+      }
+      case 'd':
+      case 'D': {
+        return { type: 'CharacterSet', kind: 'digit', negate: next === 'D' };
+      }
+      case 's':
+      case 'S': {
+        return { type: 'CharacterSet', kind: 'space', negate: next === 'S' };
       }
       case 'w':
-      case 'W':
-      case 'd':
-      case 'D':
-      case 's':
-      case 'S':
-      case 'b':
-      case 'B': {
-        return { type: 'Char', kind: 'meta', symbol: undefined, value: block, codePoint: Number.NaN };
+      case 'W': {
+        return { type: 'CharacterSet', kind: 'word', negate: next === 'W' };
       }
       default: {
         if (isDigit(next)) {
-          const allDigits = block.substring(1);
-          const codePoint = Number(allDigits);
-          const symbol = String.fromCodePoint(codePoint);
-          return { type: 'Char', kind: 'decimal', symbol, value: block, codePoint };
+          return { type: 'Character', value: Number(block.substring(1)) };
         }
         if (block.length > 2 && (next === 'p' || next === 'P')) {
-          const negative = next === 'P';
           const propertySpec = block.substring(3, block.length - 1);
-          return resolveUnicodeProperty(propertySpec, negative);
+          return resolveUnicodeProperty(propertySpec, next === 'P');
         }
-        const char = block.substring(1); // TODO - Properly handle unicode
-        return simpleChar(char, true);
+        return character(block.substring(1)); // TODO - Properly handle unicode
       }
     }
   }
-  return simpleChar(block);
+  return character(block);
 }
 
-function blockToClassCharToken(block: string): CharRegexToken | UnicodePropertyRegexToken {
-  return block === '\\b' ? simpleChar('\b') : blockToCharToken(block);
+function blockToClassCharToken(block: string): CharacterRegexToken | CharacterSetRegexToken {
+  if (block === '\\b') {
+    return character('\b'); // backspace within classes
+  }
+  if (block === '\\B') {
+    return character('B'); // only valid without the u and v flags, as an identity escape
+  }
+  return blockToCharToken(block);
 }
 
-/**
- * Check if at least one code point, surrogates excluded, matches the regex
- */
-function matchesSomeCodePoint(regex: RegExp): boolean {
-  for (let codePoint = 0; codePoint <= 0x10ffff; codePoint = codePoint !== 0xd7ff ? codePoint + 1 : 0xe000) {
-    if (regex.test(String.fromCodePoint(codePoint))) {
-      return true;
+function readClassStringDisjunction(
+  content: string,
+  from: number,
+): { token: ClassStringDisjunctionRegexToken; end: number } {
+  const strings: StringAlternativeRegexToken[] = [{ type: 'StringAlternative', elements: [] }];
+  let index = from + 3; // skip \q{
+  while (content[index] !== '}') {
+    const block = readFrom(content, index, true, TokenizerBlockMode.Character);
+    if (block === '|') {
+      strings.push({ type: 'StringAlternative', elements: [] });
+    } else {
+      strings[strings.length - 1].elements.push(blockToClassCharToken(block));
     }
+    index += block.length;
   }
-  return false;
+  return { token: { type: 'ClassStringDisjunction', alternatives: strings }, end: index + 1 };
 }
 
-/**
- * Read the value of a string of \q{...}.
- * The RegExp constructor only accepts characters within \q{...}, so all its tokens are characters with a symbol.
- */
-function stringLiteralValue(string: AlternativeRegexToken): string {
-  let value = '';
-  for (const char of string.expressions) {
-    if (char.type !== 'Char' || char.symbol === undefined) {
-      throw new Error(`Unexpected token within a string of \\q{...}: ${JSON.stringify(char)}`);
-    }
-    value += char.symbol;
-  }
-  return value;
-}
-
-/**
- * Collect the strings of \q{...} not made of exactly one character, out of the members of a class
- */
-function multiCharacterStrings(members: RegexToken[]): AlternativeRegexToken[] {
-  const strings: AlternativeRegexToken[] = [];
-  for (const member of members) {
-    if (member.type === 'ClassStringDisjunction') {
-      for (const string of member.alternatives) {
-        if (string.elements.length !== 1) {
-          strings.push({ type: 'Alternative', expressions: string.elements });
-        }
-      }
-    }
-  }
-  return strings;
-}
-
-/**
- * Build the token of a class relying on the syntax specific to unicode sets mode, such as nested classes, differences
- * or intersections. The class is kept as a whole for its code points. Out of its strings of \q{...} not made of
- * exactly one character, the ones it still contains once its operations applied become alternatives to it.
- */
-function unicodeSetsClassToken(classSource: string, negate: boolean, strings: AlternativeRegexToken[]): RegexToken {
-  const classToken: RegexToken = {
-    type: 'CharacterClass',
-    negate,
-    unicodeSets: true,
-    elements: [],
-    unicodeSetsSource: classSource,
-  };
-  if (strings.length === 0) {
-    return classToken;
-  }
-  const classRegex = new RegExp(`^${classSource}$`, 'v');
-  const seen = new Set<string>();
-  const containedStrings: AlternativeRegexToken[] = [];
-  for (const string of strings) {
-    const value = stringLiteralValue(string);
-    // For [[\q{ab|cd}x]&&[\q{ab}x]], strings are "ab", "cd" and "ab" again (x is a single character, not a string).
-    // We don't push the second "ab": an intersection only keeps the strings written on both of its sides, so they
-    // always come more than once. Pushing each copy would make "ab" two branches against one for x, so "ab" would be
-    // generated 2/3 of the time instead of 1/2 as for the equivalent [x\q{ab}].
-    if (seen.has(value)) {
+function tokenizeUnicodeSetsClass(content: string): CharacterClassRegexToken | ExpressionCharacterClassRegexToken {
+  const negate = content[0] === '^';
+  const operands: RegexToken[] = []; // members of the class, or operands of its difference or intersection
+  let operation: 'ClassSubtraction' | 'ClassIntersection' | undefined = undefined;
+  let pendingRange = false;
+  let index = negate ? 1 : 0;
+  while (index !== content.length) {
+    const block = readFrom(content, index, true, TokenizerBlockMode.CharacterUnicodeSets);
+    if ((block === '-' || block === '&') && content[index + 1] === block) {
+      operation = block === '-' ? 'ClassSubtraction' : 'ClassIntersection';
+      index += 2;
       continue;
     }
-    seen.add(value);
-    // We don't push "cd" either: only written on the left side of the intersection, the class doesn't contain it
-    if (classRegex.test(value)) {
-      containedStrings.push(string);
+    if (block === '-') {
+      pendingRange = true; // with the v flag, a dash on its own can only define a range
+      index += 1;
+      continue;
     }
+    let token: RegexToken;
+    if (block === '\\q') {
+      const stringDisjunction = readClassStringDisjunction(content, index);
+      token = stringDisjunction.token;
+      index = stringDisjunction.end;
+    } else {
+      token =
+        block[0] === '['
+          ? tokenizeUnicodeSetsClass(block.substring(1, block.length - 1))
+          : blockToClassCharToken(block);
+      index += block.length;
+    }
+    const min = pendingRange ? operands[operands.length - 1] : undefined;
+    if (min !== undefined && min.type === 'Character' && token.type === 'Character') {
+      operands[operands.length - 1] = { type: 'CharacterClassRange', min, max: token };
+    } else {
+      operands.push(token);
+    }
+    pendingRange = false;
   }
-  const branches: RegexToken[] =
-    containedStrings.length === 0 || matchesSomeCodePoint(classRegex)
-      ? [classToken, ...containedStrings]
-      : containedStrings;
-  return branches.reduce((left, right) => ({ type: 'Disjunction', left, right }));
+  if (operation === undefined) {
+    return { type: 'CharacterClass', negate, unicodeSets: true, elements: operands };
+  }
+  // As in a--b--c, operations chain from the left: (a--b)--c
+  let expression: ExpressionCharacterClassRegexToken['expression'] = {
+    type: operation,
+    left: operands[0],
+    right: operands[1],
+  };
+  for (const right of operands.slice(2)) {
+    expression = { type: operation, left: expression, right };
+  }
+  return { type: 'ExpressionCharacterClass', negate, expression };
 }
 
 /**
- * Build tokens corresponding to the received regex and push them into the passed array of tokens
+ * Build the alternatives corresponding to the received regex source, as many as its top-level | plus one
  */
-function pushTokens(
-  tokens: RegexToken[],
+function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
-  groups: { lastIndex: number; named: Map<string, number> },
-): void {
-  let disjunctions: (RegexToken | null)[] | null = null;
+  groups: { lastIndex: number },
+): AlternativeRegexToken[] {
+  const alternatives: AlternativeRegexToken[] = [];
+  let tokens: RegexToken[] = [];
   const blockMode = unicodeSetsMode ? TokenizerBlockMode.FullUnicodeSets : TokenizerBlockMode.Full;
   for (
     let index = 0, block = readFrom(regexSource, index, unicodeMode, blockMode);
@@ -379,75 +318,58 @@ function pushTokens(
     const firstInBlock = block[0];
     switch (firstInBlock) {
       case '|': {
-        if (disjunctions === null) {
-          disjunctions = [];
-        }
-        disjunctions.push(toSingleToken(tokens.splice(0), true) || null);
+        alternatives.push({ type: 'Alternative', elements: tokens });
+        tokens = [];
         break;
       }
       case '.': {
-        tokens.push({ type: 'Char', kind: 'meta', symbol: block, value: block, codePoint: Number.NaN });
+        tokens.push({ type: 'CharacterSet', kind: 'any' });
         break;
       }
       case '*':
       case '+': {
         const previous = safePop(tokens);
-        tokens.push({
-          type: 'Repetition',
-          expression: previous,
-          quantifier: { type: 'Quantifier', kind: firstInBlock, greedy: true },
-        });
+        const min = firstInBlock === '*' ? 0 : 1;
+        tokens.push({ type: 'Quantifier', min, max: Number.POSITIVE_INFINITY, greedy: true, element: previous });
         break;
       }
       case '?': {
         const previous = safePop(tokens);
-        if (previous.type === 'Repetition') {
-          previous.quantifier.greedy = false;
+        if (previous.type === 'Quantifier') {
+          previous.greedy = false;
           tokens.push(previous);
         } else {
-          tokens.push({
-            type: 'Repetition',
-            expression: previous,
-            quantifier: { type: 'Quantifier', kind: firstInBlock, greedy: true },
-          });
+          tokens.push({ type: 'Quantifier', min: 0, max: 1, greedy: true, element: previous });
         }
         break;
       }
       case '{': {
         if (block === '{') {
-          tokens.push(simpleChar(block));
+          tokens.push(character(block));
           break;
         }
         const previous = safePop(tokens);
         const quantifierText = block.substring(1, block.length - 1);
         const quantifierTokens = quantifierText.split(','); // at that point quantifierTokens.length is either 1 or 2 by construct
-        const from = Number(quantifierTokens[0]);
-        const to =
+        const min = Number(quantifierTokens[0]);
+        const max =
           quantifierTokens.length === 1
-            ? from // to = from, only {from} characters accepted, not less not more
+            ? min // {min}: exactly min repetitions, not less not more
             : quantifierTokens[1].length !== 0
-              ? Number(quantifierTokens[1]) // from and to may diverge
-              : undefined; // to is accepting anything >=from
-        tokens.push({
-          type: 'Repetition',
-          expression: previous,
-          quantifier: { type: 'Quantifier', kind: 'Range', greedy: true, from, to },
-        });
+              ? Number(quantifierTokens[1]) // {min,max}
+              : Number.POSITIVE_INFINITY; // {min,}: anything >=min
+        tokens.push({ type: 'Quantifier', min, max, greedy: true, element: previous });
         break;
       }
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
-        const subTokens: (
-          | CharRegexToken
-          | CharacterClassRangeRegexToken
-          | UnicodePropertyRegexToken
-          | ClassStringDisjunctionRegexToken
-        )[] = [];
-
+        if (unicodeSetsMode) {
+          tokens.push(tokenizeUnicodeSetsClass(blockContent));
+          break;
+        }
+        const subTokens: (CharacterRegexToken | CharacterSetRegexToken | CharacterClassRangeRegexToken)[] = [];
         let negate = false;
         let previousWasSimpleDash = false;
-        let previousSubBlock = '';
-        let unicodeSetsOnly = false;
         for (
           let subIndex = 0, subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
           subIndex !== blockContent.length;
@@ -458,29 +380,6 @@ function pushTokens(
             negate = true;
             continue;
           }
-          if (
-            unicodeSetsMode &&
-            (subBlock === '[' || // nested class
-              ((subBlock === '-' || subBlock === '&') && subBlock === previousSubBlock)) // difference or intersection
-          ) {
-            unicodeSetsOnly = true;
-          } else if (unicodeSetsMode && subBlock === '\\q') {
-            // String literals \q{ab|c|}: one string per alternative
-            const strings: StringAlternativeRegexToken[] = [{ type: 'StringAlternative', elements: [] }];
-            for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
-              subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
-              if (subBlock === '|') {
-                strings.push({ type: 'StringAlternative', elements: [] });
-              } else {
-                strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
-              }
-            }
-            subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
-            previousSubBlock = '}';
-            subBlock = '}'; // the closing brace, skipped by the loop increment
-            continue;
-          }
-          previousSubBlock = subBlock;
           const newToken = blockToClassCharToken(subBlock);
           if (subBlock === '-') {
             subTokens.push(newToken);
@@ -490,8 +389,8 @@ function pushTokens(
             if (
               previousWasSimpleDash &&
               operand1Token !== undefined &&
-              operand1Token.type === 'Char' &&
-              newToken.type === 'Char' // Always true for unicode regexes: JavaScript engines forbids /[a-\p{Letter}]/u
+              operand1Token.type === 'Character' &&
+              newToken.type === 'Character' // Always true for unicode regexes: JavaScript engines forbids /[a-\d]/u
             ) {
               subTokens.pop(); // dash
               subTokens.pop(); // operator 1
@@ -502,91 +401,55 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        if (unicodeSetsOnly) {
-          tokens.push(unicodeSetsClassToken(block, negate, multiCharacterStrings(subTokens)));
-          break;
-        }
-        tokens.push({ type: 'CharacterClass', negate, unicodeSets: unicodeSetsMode, elements: subTokens });
+        tokens.push({ type: 'CharacterClass', negate, unicodeSets: false, elements: subTokens });
         break;
       }
       case '(': {
         const blockContent = block.substring(1, block.length - 1);
-        const subTokens: RegexToken[] = [];
         if (blockContent[0] === '?') {
           if (blockContent[1] === ':') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Group',
-              capturing: false,
-              expression: toSingleToken(subTokens),
-            });
+            const alternatives = tokenizeAlternatives(blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'Group', alternatives });
           } else if (blockContent[1] === '=' || blockContent[1] === '!') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Assertion',
-              kind: 'Lookahead',
-              negative: blockContent[1] === '!' ? true : undefined,
-              assertion: toSingleToken(subTokens),
-            });
+            const alternatives = tokenizeAlternatives(blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'Assertion', kind: 'lookahead', negate: blockContent[1] === '!', alternatives });
           } else if (blockContent[1] === '<' && (blockContent[2] === '=' || blockContent[2] === '!')) {
-            pushTokens(subTokens, blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Assertion',
-              kind: 'Lookbehind',
-              negative: blockContent[2] === '!' ? true : undefined,
-              assertion: toSingleToken(subTokens),
-            });
+            const alternatives = tokenizeAlternatives(blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'Assertion', kind: 'lookbehind', negate: blockContent[2] === '!', alternatives });
           } else {
             const chunks = blockContent.split('>');
             if (chunks.length < 2 || chunks[0][1] !== '<') {
               throw new Error(`Unsupported regex content found at ${JSON.stringify(block)}`);
             }
-            const groupIndex = ++groups.lastIndex;
-            const nameRaw = chunks[0].substring(2);
-            groups.named.set(nameRaw, groupIndex);
-            pushTokens(subTokens, chunks.slice(1).join('>'), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Group',
-              capturing: true,
-              nameRaw,
-              name: nameRaw,
-              number: groupIndex,
-              expression: toSingleToken(subTokens),
-            });
+            ++groups.lastIndex;
+            const name = chunks[0].substring(2);
+            const content = chunks.slice(1).join('>');
+            const alternatives = tokenizeAlternatives(content, unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'CapturingGroup', name, alternatives });
           }
         } else {
-          const groupIndex = ++groups.lastIndex;
-          pushTokens(subTokens, blockContent, unicodeMode, unicodeSetsMode, groups);
-          tokens.push({
-            type: 'Group',
-            capturing: true,
-            number: groupIndex,
-            expression: toSingleToken(subTokens),
-          });
+          ++groups.lastIndex;
+          const alternatives = tokenizeAlternatives(blockContent, unicodeMode, unicodeSetsMode, groups);
+          tokens.push({ type: 'CapturingGroup', name: null, alternatives });
         }
         break;
       }
       default: {
         if (block === '^') {
-          tokens.push({ type: 'Assertion', kind: block });
+          tokens.push({ type: 'Assertion', kind: 'start' });
         } else if (block === '$') {
-          tokens.push({ type: 'Assertion', kind: block });
+          tokens.push({ type: 'Assertion', kind: 'end' });
+        } else if (block === '\\b' || block === '\\B') {
+          tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
           if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {
-            tokens.push({ type: 'Backreference', kind: 'number', number: reference, reference });
+            tokens.push({ type: 'Backreference', ref: reference });
           } else {
             tokens.push(blockToCharToken(block));
           }
         } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
-          const referenceRaw = block.substring(3, block.length - 1);
-          tokens.push({
-            type: 'Backreference',
-            kind: 'name',
-            number: groups.named.get(referenceRaw) || 0,
-            referenceRaw,
-            reference: referenceRaw,
-          });
+          tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
         } else {
           tokens.push(blockToCharToken(block));
         }
@@ -594,22 +457,8 @@ function pushTokens(
       }
     }
   }
-  if (disjunctions !== null) {
-    disjunctions.push(toSingleToken(tokens.splice(0), true) || null);
-    let currentDisjunction: DisjunctionRegexToken = {
-      type: 'Disjunction',
-      left: disjunctions[0],
-      right: disjunctions[1],
-    };
-    for (let index = 2; index < disjunctions.length; ++index) {
-      currentDisjunction = {
-        type: 'Disjunction',
-        left: currentDisjunction,
-        right: disjunctions[index],
-      };
-    }
-    tokens.push(currentDisjunction);
-  }
+  alternatives.push({ type: 'Alternative', elements: tokens });
+  return alternatives;
 }
 
 /**
@@ -619,8 +468,6 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const regexSource = regex.source;
-  const tokens: RegexToken[] = [];
-  pushTokens(tokens, regexSource, unicodeMode, unicodeSetsMode, { lastIndex: 0, named: new Map<string, number>() });
-  return toSingleToken(tokens);
+  const groups = { lastIndex: 0 };
+  return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }

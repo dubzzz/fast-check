@@ -72,80 +72,58 @@ function toMatchingArbitrary(
   flags: RegexFlags,
 ): Arbitrary<string> {
   switch (astNode.type) {
-    case 'Char': {
-      if (astNode.kind === 'meta') {
-        switch (astNode.value) {
-          case '\\w': {
-            return constantFrom(...wordChars);
-          }
-          case '\\W': {
-            return defaultChar(flags.unicode).filter((c) => !wordCharsSet.has(c));
-          }
-          case '\\d': {
-            return constantFrom(...digitChars);
-          }
-          case '\\D': {
-            return defaultChar(flags.unicode).filter((c) => !digitCharsSet.has(c));
-          }
-          case '\\s': {
-            return constantFrom(...spaceChars);
-          }
-
-          case '\\S': {
-            return defaultChar(flags.unicode).filter((c) => !spaceCharsSet.has(c));
-          }
-          case '\\b':
-          case '\\B': {
-            throw new Error(`Meta character ${astNode.value} not implemented yet!`);
-          }
-          case '.': {
-            const forbiddenChars = flags.dotAll ? terminatorCharsSet : newLineAndTerminatorCharsSet;
-            return defaultChar(flags.unicode).filter((c) => !forbiddenChars.has(c));
-          }
-        }
-      }
-      if (astNode.symbol === undefined) {
-        throw new Error(`Unexpected undefined symbol received for non-meta Char! Received: ${stringify(astNode)}`);
-      }
-      return constant(astNode.symbol);
+    case 'Character': {
+      return constant(String.fromCodePoint(astNode.value));
     }
-    case 'Repetition': {
-      const node = toMatchingArbitrary(astNode.expression, constraints, flags);
-      switch (astNode.quantifier.kind) {
-        case '*': {
-          return string({ ...constraints, unit: node });
+    case 'CharacterSet': {
+      switch (astNode.kind) {
+        case 'any': {
+          const forbiddenChars = flags.dotAll ? terminatorCharsSet : newLineAndTerminatorCharsSet;
+          return defaultChar(flags.unicode).filter((c) => !forbiddenChars.has(c));
         }
-        case '+': {
-          return string({ ...constraints, minLength: 1, unit: node });
+        case 'word': {
+          return astNode.negate
+            ? defaultChar(flags.unicode).filter((c) => !wordCharsSet.has(c))
+            : constantFrom(...wordChars);
         }
-        case '?': {
-          return string({ ...constraints, minLength: 0, maxLength: 1, unit: node });
+        case 'digit': {
+          return astNode.negate
+            ? defaultChar(flags.unicode).filter((c) => !digitCharsSet.has(c))
+            : constantFrom(...digitChars);
         }
-        case 'Range': {
-          return string({
-            ...constraints,
-            minLength: astNode.quantifier.from,
-            maxLength: astNode.quantifier.to,
-            unit: node,
-          });
+        case 'space': {
+          return astNode.negate
+            ? defaultChar(flags.unicode).filter((c) => !spaceCharsSet.has(c))
+            : constantFrom(...spaceChars);
+        }
+        case 'property': {
+          return unicodePropertyArbitrary(astNode);
         }
         default: {
-          throw raiseUnsupportedASTNode(astNode.quantifier);
+          throw raiseUnsupportedASTNode(astNode);
         }
       }
     }
     case 'Quantifier': {
-      throw new Error(`Wrongly defined AST tree, Quantifier nodes not supposed to be scanned!`);
+      if (astNode.max === 0) {
+        if (astNode.min > 0) {
+          throw new Error('Cannot have min>max on Quantifier nodes');
+        }
+        return constant(''); // Never build an element repeated zero times
+      }
+      const node = toMatchingArbitrary(astNode.element, constraints, flags);
+      const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
+      return string({ ...constraints, minLength: astNode.min, maxLength, unit: node });
     }
     case 'Alternative': {
       // Glue consecutive Char nodes (and drop ^/$ assertions in no-multiline mode) into fewer children, so we generate faster.
       const childrenArbitraries: Arbitrary<string>[] = [];
       let pendingAggregatedValue = '';
-      for (const n of astNode.expressions) {
-        if (n.type === 'Char' && n.kind !== 'meta' && n.symbol !== undefined) {
-          // Plain char: accumulate it into the pending run instead of a dedicated child leading to a constant of one Char
-          pendingAggregatedValue += n.symbol;
-        } else if (flags.multiline || n.type !== 'Assertion' || (n.kind !== '^' && n.kind !== '$')) {
+      for (const n of astNode.elements) {
+        if (n.type === 'Character') {
+          // Plain character: accumulate it into the pending run instead of a dedicated child leading to a constant
+          pendingAggregatedValue += String.fromCodePoint(n.value);
+        } else if (flags.multiline || n.type !== 'Assertion' || (n.kind !== 'start' && n.kind !== 'end')) {
           // Any other node, except ^/$ assertions when in no-multiline mode
           if (pendingAggregatedValue !== '') {
             childrenArbitraries.push(constant(pendingAggregatedValue));
@@ -169,8 +147,8 @@ function toMatchingArbitrary(
       return tuple(...childrenArbitraries).map((vs) => vs.join(''));
     }
     case 'CharacterClass':
-      if (astNode.unicodeSetsSource !== undefined) {
-        return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
+      if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
+        return unicodeSetsClassArbitrary(astNode); // nested classes, only with the v flag, are run by the regex engine
       }
       if (astNode.negate) {
         const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.elements, flags.unicode));
@@ -180,9 +158,14 @@ function toMatchingArbitrary(
         return arbitrary;
       }
       return oneof(...astNode.elements.map((n) => toMatchingArbitrary(n, constraints, flags)));
+    case 'ExpressionCharacterClass':
+      return unicodeSetsClassArbitrary(astNode); // differences and intersections are run by the regex engine
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
+      throw new Error(`Wrongly defined AST tree, ${astNode.type} nodes are only supposed to be found in classes!`);
     case 'CharacterClassRange': {
-      const min = astNode.min.codePoint;
-      const max = astNode.max.codePoint;
+      const min = astNode.min.value;
+      const max = astNode.max.value;
       return integer({ min, max }).map(
         (n) => String.fromCodePoint(n),
         (c) => {
@@ -193,29 +176,18 @@ function toMatchingArbitrary(
         },
       );
     }
-    case 'Group': {
-      return toMatchingArbitrary(astNode.expression, constraints, flags);
-    }
-    case 'Disjunction': {
-      const stack = [astNode.left, astNode.right];
-      const branches: Arbitrary<string>[] = [];
-      for (let i = 0; i !== stack.length; ++i) {
-        const node = stack[i];
-        if (node === null) {
-          branches.push(constant(''));
-        } else if (node.type === 'Disjunction') {
-          stack.push(node.left);
-          stack.push(node.right);
-        } else {
-          branches.push(toMatchingArbitrary(node, constraints, flags));
-        }
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      if (astNode.alternatives.length === 1) {
+        return toMatchingArbitrary(astNode.alternatives[0], constraints, flags);
       }
-      return oneof(...branches);
+      return oneof(...astNode.alternatives.map((n) => toMatchingArbitrary(n, constraints, flags)));
     }
     case 'Assertion': {
-      if (astNode.kind === '^' || astNode.kind === '$') {
+      if (astNode.kind === 'start' || astNode.kind === 'end') {
         if (flags.multiline) {
-          if (astNode.kind === '^') {
+          if (astNode.kind === 'start') {
             return oneof(
               constant(''),
               tuple(string({ unit: defaultChar(flags.unicode) }), constantFrom(...newLineChars)).map(
@@ -241,13 +213,13 @@ function toMatchingArbitrary(
         }
         return constant('');
       }
+      if (astNode.kind === 'word') {
+        throw new Error(`Meta character ${astNode.negate ? '\\B' : '\\b'} not implemented yet!`);
+      }
       throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
     }
     case 'Backreference': {
       throw new Error(`Backreference nodes not implemented yet!`);
-    }
-    case 'UnicodeProperty': {
-      return unicodePropertyArbitrary(astNode);
     }
     case 'ClassStringDisjunction': {
       throw new Error(`Wrongly defined AST tree, ClassStringDisjunction nodes not supposed to be scanned!`);

@@ -93,6 +93,7 @@ export enum TokenizerBlockMode {
   Full = 0,
   Character = 1,
   FullUnicodeSets = 2, // as Full, but squared-bracket blocks can be nested
+  CharacterUnicodeSets = 3, // as Character, but nested squared-bracket blocks are read as a whole
 }
 
 /**
@@ -104,10 +105,11 @@ function blockEndFrom(text: string, from: number, unicodeMode: boolean, mode: To
       if (mode === TokenizerBlockMode.Character) {
         return from + 1;
       }
-      return squaredBracketBlockContentEndFrom(text, from + 1, mode === TokenizerBlockMode.FullUnicodeSets) + 1;
+      const nested = mode === TokenizerBlockMode.FullUnicodeSets || mode === TokenizerBlockMode.CharacterUnicodeSets;
+      return squaredBracketBlockContentEndFrom(text, from + 1, nested) + 1;
     }
     case '{': {
-      if (mode === TokenizerBlockMode.Character) {
+      if (mode === TokenizerBlockMode.Character || mode === TokenizerBlockMode.CharacterUnicodeSets) {
         return from + 1;
       }
       const foundEnd = curlyBracketBlockContentEndFrom(text, from + 1);
@@ -117,7 +119,7 @@ function blockEndFrom(text: string, from: number, unicodeMode: boolean, mode: To
       return foundEnd + 1;
     }
     case '(': {
-      if (mode === TokenizerBlockMode.Character) {
+      if (mode === TokenizerBlockMode.Character || mode === TokenizerBlockMode.CharacterUnicodeSets) {
         return from + 1;
       }
       return parenthesisBlockContentEndFrom(text, from + 1) + 1;

@@ -6,14 +6,13 @@ import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
 import { convertGraphemeRangeToMapToConstantEntry } from './GraphemeRangesHelpers.js';
+import { stringify } from '../../../utils/stringify.js';
+import type { RegexToken } from './TokenizeRegex.js';
 import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
 import { supportedPropertiesOfStrings } from './UnicodePropertyData.js';
 
 function getPropertySpec(astNode: ResolvedUnicodeProperty): string {
-  if (astNode.binary || astNode.shorthand) {
-    return astNode.value;
-  }
-  return `${astNode.name}=${astNode.value}`;
+  return astNode.value !== null ? `${astNode.key}=${astNode.value}` : astNode.key;
 }
 
 export function appendRangesForRegex(regex: RegExp, from: number, to: number, ranges: GraphemeRange[]): void {
@@ -129,7 +128,7 @@ const cache = new Map<string, Arbitrary<string> | null>();
 const rangesCache = new Map<string, GraphemeRange[]>();
 
 export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): GraphemeRange[] {
-  const escape = astNode.negative ? 'P' : 'p';
+  const escape = astNode.negate ? 'P' : 'p';
   const spec = getPropertySpec(astNode);
   let ranges = rangesCache.get(`${escape}:${spec}`);
   if (ranges === undefined) {
@@ -144,11 +143,11 @@ export function unicodePropertyRanges(astNode: ResolvedUnicodeProperty): Graphem
  */
 export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbitrary<string> {
   const spec = getPropertySpec(astNode);
-  const escape = astNode.negative ? 'P' : 'p';
+  const escape = astNode.negate ? 'P' : 'p';
   const cacheKey = `${escape}:${spec}`;
   let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
-    arbitrary = supportedPropertiesOfStrings.includes(spec)
+    arbitrary = astNode.strings
       ? buildArbitraryForPropertyOfStrings(spec)
       : buildArbitraryForRanges(unicodePropertyRanges(astNode));
     cache.set(cacheKey, arbitrary);
@@ -159,7 +158,44 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
-export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
+export function unicodeSetsClassSource(astNode: RegexToken): string {
+  switch (astNode.type) {
+    case 'Character':
+      return `\\u{${astNode.value.toString(16)}}`;
+    case 'CharacterClassRange':
+      return `${unicodeSetsClassSource(astNode.min)}-${unicodeSetsClassSource(astNode.max)}`;
+    case 'CharacterSet':
+      switch (astNode.kind) {
+        case 'digit':
+          return astNode.negate ? '\\D' : '\\d';
+        case 'space':
+          return astNode.negate ? '\\S' : '\\s';
+        case 'word':
+          return astNode.negate ? '\\W' : '\\w';
+        case 'property':
+          return `\\${astNode.negate ? 'P' : 'p'}{${getPropertySpec(astNode)}}`;
+      }
+      break; // . cannot be part of a class
+    case 'ClassStringDisjunction': {
+      const strings = astNode.alternatives.map((string) =>
+        string.elements.map((n) => unicodeSetsClassSource(n)).join(''),
+      );
+      return `\\q{${strings.join('|')}}`;
+    }
+    case 'CharacterClass':
+      return `[${astNode.negate ? '^' : ''}${astNode.elements.map((n) => unicodeSetsClassSource(n)).join('')}]`;
+    case 'ExpressionCharacterClass':
+      return `[${astNode.negate ? '^' : ''}${unicodeSetsClassSource(astNode.expression)}]`;
+    case 'ClassSubtraction':
+      return `${unicodeSetsClassSource(astNode.left)}--${unicodeSetsClassSource(astNode.right)}`;
+    case 'ClassIntersection':
+      return `${unicodeSetsClassSource(astNode.left)}&&${unicodeSetsClassSource(astNode.right)}`;
+  }
+  throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
+}
+
+export function unicodeSetsClassArbitrary(astNode: RegexToken): Arbitrary<string> {
+  const classSource = unicodeSetsClassSource(astNode);
   let arbitrary = cache.get(classSource);
   if (arbitrary === undefined) {
     arbitrary = buildArbitraryForRanges(extractRangesForProperty(new RegExp(`^${classSource}$`, 'v')));

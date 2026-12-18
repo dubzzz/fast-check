@@ -5,6 +5,9 @@ import { clampRegexAst } from './ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
 import { addMissingDotStar } from './SanitizeRegexAst.js';
 
+// No regex literal holds a single empty alternative: new RegExp('') is (?:)
+const onlyEmptyAlternative: RegexToken = { type: 'Pattern', alternatives: [{ type: 'Alternative', elements: [] }] };
+
 describe('clampRegexAst', () => {
   it.each([
     { source: /a/, target: /a/, maxLength: 10 }, // nothing can be clamped
@@ -13,8 +16,11 @@ describe('clampRegexAst', () => {
     { source: /a{2,50}/, target: /a{2,10}/, maxLength: 10 }, // bound range with acceptable higher bound must be unchanged
     { source: /a*/, target: /a{0,10}/, maxLength: 10 }, // unbound "*" range must be clamped
     { source: /a+/, target: /a{1,10}/, maxLength: 10 }, // unbound "+" range must be clamped
+    { source: /(abc)*/, target: /(abc){0,3}/, maxLength: 10 }, // unbound "*" range must only allow repetitions fitting in maxLength
+    { source: /(abc){0,}/, target: /(abc){0,3}/, maxLength: 10 }, // same as "*"
     { source: /a?/, target: /a?/, maxLength: 10 }, // optional must be unchanged when length >0
     { source: /a?/, target: /a{0,0}/, maxLength: 0 }, // optional must be dropped when length=0
+    { source: /(a*)?/, target: /(a{0,0}){0,0}/, maxLength: 0 }, // optional must be dropped when length=0, even if it can be empty
     { source: /(a*)/, target: /(a{0,10})/, maxLength: 10 }, // forward clamping through "(<something>)"
     { source: /a*|b*/, target: /a{0,10}|b{0,10}/, maxLength: 10 }, // forward clamping through "<something>|<something>"
     { source: /a*b*/, target: /a{0,10}b{0,10}/, maxLength: 10 }, // forward clamping through "<something><something>"
@@ -22,8 +28,8 @@ describe('clampRegexAst', () => {
     { source: /[^a-z]*/, target: /[^a-z]{0,10}/, maxLength: 10 }, // unbound "*" range must be clamped
     { source: /ab|cde/, target: /ab/, maxLength: 2 }, // drop too large static parts from "Disjunction"
     { source: /a|b|cde/, target: /a|b/, maxLength: 2 }, // drop too large static parts from "Disjunction"
-    { source: /|cde/, target: /|/, maxLength: 2 }, // drop too large static parts from "Disjunction" when mixed with empty parts
-    { source: /cde|/, target: /|/, maxLength: 2 }, // drop too large static parts from "Disjunction" when mixed with empty parts
+    { source: /|cde/, target: onlyEmptyAlternative, maxLength: 2 }, // drop too large static parts even when mixed with empty parts
+    { source: /cde|/, target: onlyEmptyAlternative, maxLength: 2 }, // drop too large static parts even when mixed with empty parts
     { source: /a|bc|def|hijk|lmn|op|q/, target: /a|bc|op|q/, maxLength: 2 }, // drop too large static parts from "Disjunction"
     { source: /abcd*|efg*h|i*jkl*|mn*o*p*/, target: /i{0,0}jkl{0,0}|mn{0,1}o{0,1}p{0,1}/, maxLength: 2 }, // drop too large "*" parts from "Disjunction"
     { source: /(abc)+/, target: /(abc){1,3}/, maxLength: 10 }, // restrict non-unitary repetetions
@@ -48,11 +54,13 @@ describe('clampRegexAst', () => {
     { source: /(cd|efg|h?i[a-z]k*){5,}/, target: /(cd|h{0,0}i[a-z]k{0,0}){5,5}/, maxLength: 10 }, // complex mix A (step 4)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,5}){2,10}/, maxLength: 20 }, // complex mix A (step 5)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
-    { source: /[\q{abc|d}]+/v, target: /[d]{1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
+    { source: /(){2,}/, target: /(){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /(?:a?){2}/, target: /(?:a{0,0}){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
   ])('should transform $source into $target for $maxLength', ({ source, target, maxLength }) => {
     // As done by stringMatching, string literals \q{...} are expanded before clamping
     const sourceAst = expandClassStringDisjunctions(tokenizeRegex(source));
-    const targetAst = expandClassStringDisjunctions(tokenizeRegex(target));
+    const targetAst = target instanceof RegExp ? expandClassStringDisjunctions(tokenizeRegex(target)) : target;
     expect(clampRegexAst(sourceAst, maxLength)).toEqual(targetAst);
   });
 
@@ -60,13 +68,12 @@ describe('clampRegexAst', () => {
     // Arrange
     const maxLength = 10;
     const sourceAst = addMissingDotStar(tokenizeRegex(/a/));
-    const targetAst = tokenizeRegex(/^.{0,9}a.{0,9}$/);
+    const targetAst = tokenizeRegex(/(?:^.{0,9}a.{0,9}$)/);
 
     // Act
     const transformedAst = clampRegexAst(sourceAst, maxLength);
 
     // Assert
-    expect(transformedAst.type).toBe('Group');
-    expect((transformedAst as RegexToken & { type: 'Group' }).expression).toEqual(targetAst);
+    expect(transformedAst).toEqual(targetAst);
   });
 });
