@@ -71,7 +71,7 @@ You can learn more about our plugins in their [documentation](/docs/reference/co
 
 ### A lighter and more modern core
 
-Finally, fast-check 5.0.0 drops CommonJS support. The new version only ships an ESM build. We also relied more on the latest features provided by ECMAScript, notably iterator helpers, to reduce the size of our bundle. This release is 66% lighter than the last 4.x version.
+Finally, fast-check 5.0.0 drops CommonJS support. The new version only ships an ESM build. We also relied more on the latest features provided by ECMAScript, notably iterator helpers, to reduce the size of our bundle. This release is 66% lighter than the last 4.x version in install size.
 
 ## Changelog since 4.10.1
 
