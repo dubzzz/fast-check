@@ -65,14 +65,6 @@ describe('tokenizeRegex', () => {
     });
 
     it.each`
-      regex               | equivalent
-      ${/[\q{abc}]/v}     | ${/abc/v}
-      ${/[a-z\q{xy|z}]/v} | ${/[a-zz]|xy/v}
-    `('should tokenize the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
-      expect(tokenizeRegex(regex)).toEqual(tokenizeRegex(equivalent));
-    });
-
-    it.each`
       regex
       ${/🐱/u}
       ${/🐱+/u}

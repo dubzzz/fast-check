@@ -156,6 +156,9 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
     case 'UnicodeProperty': {
       return { astNode, minLength: 1 };
     }
+    case 'ClassStringDisjunction': {
+      return { astNode, minLength: 0 }; // Not supported, only found in classes before expandClassStringDisjunctions
+    }
   }
 }
 

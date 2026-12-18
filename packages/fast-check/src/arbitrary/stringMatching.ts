@@ -2,6 +2,7 @@ import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { stringify } from '../utils/stringify.js';
 import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_internals/helpers/CharacterClassRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
+import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
@@ -248,6 +249,9 @@ function toMatchingArbitrary(
     case 'UnicodeProperty': {
       return unicodePropertyArbitrary(astNode);
     }
+    case 'ClassStringDisjunction': {
+      throw new Error(`Wrongly defined AST tree, ClassStringDisjunction nodes not supposed to be scanned!`);
+    }
     default: {
       throw raiseUnsupportedASTNode(astNode);
     }
@@ -288,7 +292,7 @@ export function stringMatching(
     dotAll: regex.dotAll,
     unicode: regex.unicode || regex.unicodeSets,
   };
-  let regexRootToken = addMissingDotStar(tokenizeRegex(regex));
+  let regexRootToken = addMissingDotStar(expandClassStringDisjunctions(tokenizeRegex(regex)));
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
   }
