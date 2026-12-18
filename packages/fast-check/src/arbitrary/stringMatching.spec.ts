@@ -82,6 +82,8 @@ describe('stringMatching (integration)', () => {
     { regex: /^(?:a{2}|b{3})?$/, maxLength: 1 },
     { regex: /^(?:a{2})?$/, maxLength: 0 },
     { regex: /^(?:a{2}|b{2})*$/, maxLength: 1 },
+    { regex: /^(){2}$/, maxLength: 1 },
+    { regex: /^(?:){2}$/, maxLength: 1 },
   ])('should produce "" for $regex with maxLength $maxLength', async ({ regex, maxLength }) => {
     const values = await sample(stringMatching(regex, { maxLength }), { seed: 0, numRuns: 100 });
     expect(values.every((v) => regex.test(v))).toBe(true);
