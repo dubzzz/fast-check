@@ -5,6 +5,7 @@ import { stringMatching } from './stringMatching.js';
 import {
   assertProduceCorrectValues,
   assertProduceSameValueGivenSameSeed,
+  assertProduceSomeSpecificValues,
 } from './__test-helpers__/ArbitraryAssertions.js';
 import { RegexesOfInterest } from './_internals/helpers/__test-helpers__/RegexesOfInterest.js';
 
@@ -71,9 +72,25 @@ describe('stringMatching (integration)', () => {
     },
   );
 
-  it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
-    expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
+  it.each`
+    regex                             | value
+    ${/^[[\q{abc}]x]$/v}              | ${'abc'}
+    ${/^[[\q{abc}]x]$/v}              | ${'x'}
+    ${/^[[\q{ab|cd}x]&&[\q{ab}x]]$/v} | ${'ab'}
+    ${/^[[\q{ab|}]x]$/v}              | ${''}
+  `('should produce $value for the regex $regex', async ({ regex, value }) => {
+    await assertProduceSomeSpecificValues(
+      () => stringMatching(regex),
+      (v) => v === value,
+    );
   });
+
+  it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
+    'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
+    },
+  );
 });
 
 // Helpers

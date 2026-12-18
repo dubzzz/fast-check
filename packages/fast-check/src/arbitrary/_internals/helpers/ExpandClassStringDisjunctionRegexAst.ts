@@ -1,42 +1,90 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { RegexToken } from './TokenizeRegex.js';
-import { unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
+import { unicodeSetsClassRanges, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
+type StringAlternativeRegexToken = Extract<RegexToken, { type: 'ClassStringDisjunction' }>['alternatives'][number];
 
-function hasMultiCharacterStrings(astNode: RegexToken): boolean {
+/**
+ * As in the spec (ECMA-262, CompileAtom: https://tc39.es/ecma262/#sec-compileatom), longer strings come first, from
+ * the longest to the shortest, then the single characters and finally the empty string, so that [a-e\q{xy|z|}]
+ * becomes (?:xy|[a-ez]|) and [\q{a|bc|def}] becomes (?:def|bc|[a]).
+ */
+function stringsAndClassGroup(strings: AlternativeRegexToken[], classToken: RegexToken | undefined): RegexToken {
+  // Strings of the same length end at the same place whichever comes first: the sort keeps their order of appearance
+  const longerStrings = strings
+    .filter((s) => s.elements.length !== 0)
+    .sort((a, b) => b.elements.length - a.elements.length);
+  const singleCharacters: AlternativeRegexToken[] =
+    classToken !== undefined ? [{ type: 'Alternative', elements: [classToken] }] : [];
+  const emptyStrings = strings.filter((s) => s.elements.length === 0);
+  return { type: 'Group', alternatives: [...longerStrings, ...singleCharacters, ...emptyStrings] };
+}
+
+function multiCharacterStrings(astNode: RegexToken): StringAlternativeRegexToken[] {
   switch (astNode.type) {
     case 'ClassStringDisjunction':
-      return astNode.alternatives.some((string) => string.elements.length !== 1);
+      return astNode.alternatives.filter((string) => string.elements.length !== 1);
     case 'CharacterClass':
-      return astNode.elements.some((n) => hasMultiCharacterStrings(n));
+      return astNode.elements.flatMap((n) => multiCharacterStrings(n));
     case 'ExpressionCharacterClass':
-      return hasMultiCharacterStrings(astNode.expression);
+      return multiCharacterStrings(astNode.expression);
     case 'ClassSubtraction':
     case 'ClassIntersection':
-      return hasMultiCharacterStrings(astNode.left) || hasMultiCharacterStrings(astNode.right);
+      return [...multiCharacterStrings(astNode.left), ...multiCharacterStrings(astNode.right)];
     default:
-      return false;
+      return [];
   }
 }
 
-function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
-  if (hasMultiCharacterStrings(astNode)) {
-    throw new Error(`Unsupported unicode sets syntax found in ${unicodeSetsClassSource(astNode)}`);
+function stringValue(string: StringAlternativeRegexToken): string {
+  let value = '';
+  for (const n of string.elements) {
+    if (n.type !== 'Character') {
+      throw new Error(`Unexpected member of a string of \\q{...}! Received: ${stringify(n)}`);
+    }
+    value += String.fromCodePoint(n.value);
   }
-  return astNode;
+  return value;
+}
+
+function expandUnicodeSetsClass(
+  astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
+): RegexToken {
+  const strings = multiCharacterStrings(astNode);
+  if (strings.length === 0) {
+    return astNode;
+  }
+  const classRegex = new RegExp(`^${unicodeSetsClassSource(astNode)}$`, 'v');
+  // For [[\q{ab|cd}x]&&[\q{ab}x]], strings are "ab", "cd" and "ab" again (x is a single character, not a string).
+  // We don't push the second "ab": an intersection only keeps the strings written on both of its sides, so they
+  // always come more than once. Pushing each copy would make "ab" two branches against one for x, so "ab" would be
+  // generated 2/3 of the time instead of 1/2 as for the equivalent [x\q{ab}].
+  const seen = new Set<string>();
+  const containedStrings: AlternativeRegexToken[] = [];
+  for (const string of strings) {
+    const value = stringValue(string);
+    if (seen.has(value)) {
+      continue;
+    }
+    seen.add(value);
+    if (classRegex.test(value)) {
+      containedStrings.push({ type: 'Alternative', elements: string.elements });
+    }
+  }
+  if (containedStrings.length === 0) {
+    return astNode;
+  }
+  return stringsAndClassGroup(containedStrings, unicodeSetsClassRanges(astNode).length !== 0 ? astNode : undefined);
 }
 
 /**
  * Replace a class holding string literals \q{...} by an equivalent version without them.
- * One-character strings become members of the class, others become alternatives to it. As in the spec (ECMA-262,
- * CompileAtom: https://tc39.es/ecma262/#sec-compileatom), longer strings come first, from the longest to the shortest,
- * then the single characters and finally the empty string, so that [a-e\q{xy|z|}] becomes (?:xy|[a-ez]|) and
- * [\q{a|bc|def}] becomes (?:def|bc|[a]).
+ * One-character strings become members of the class, others become alternatives to it.
  */
 function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
   if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
-    return rejectMultiCharacterStrings(astNode); // nested classes are run as a whole by the regex engine
+    return expandUnicodeSetsClass(astNode); // nested classes are run as a whole by the regex engine
   }
   if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
     return astNode;
@@ -60,14 +108,7 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
   if (strings.length === 0) {
     return classToken; // only one-character strings
   }
-  // Strings of the same length end at the same place whichever comes first: the sort keeps their order of appearance
-  const longerStrings = strings
-    .filter((s) => s.elements.length !== 0)
-    .sort((a, b) => b.elements.length - a.elements.length);
-  const singleCharacters: AlternativeRegexToken[] =
-    elements.length !== 0 ? [{ type: 'Alternative', elements: [classToken] }] : [];
-  const emptyStrings = strings.filter((s) => s.elements.length === 0);
-  return { type: 'Group', alternatives: [...longerStrings, ...singleCharacters, ...emptyStrings] };
+  return stringsAndClassGroup(strings, elements.length !== 0 ? classToken : undefined);
 }
 
 function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToken {
@@ -82,7 +123,10 @@ function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeR
   for (const alternative of alternatives) {
     const expandedAlternative = expandAlternative(alternative);
     changed ||= expandedAlternative !== alternative;
-    const isOnlyClass = alternative.elements.length === 1 && alternative.elements[0].type === 'CharacterClass';
+    const isOnlyClass =
+      alternative.elements.length === 1 &&
+      (alternative.elements[0].type === 'CharacterClass' ||
+        alternative.elements[0].type === 'ExpressionCharacterClass');
     const [expandedElement] = expandedAlternative.elements;
     if (isOnlyClass && expandedElement.type === 'Group') {
       expanded.push(...expandedElement.alternatives);
@@ -113,7 +157,7 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
     case 'CharacterClass':
       return expandClass(astNode);
     case 'ExpressionCharacterClass':
-      return rejectMultiCharacterStrings(astNode);
+      return expandUnicodeSetsClass(astNode);
     case 'ClassSubtraction':
     case 'ClassIntersection':
       return astNode;
