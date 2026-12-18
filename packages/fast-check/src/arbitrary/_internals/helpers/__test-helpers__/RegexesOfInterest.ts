@@ -190,6 +190,21 @@ export const RegexesOfInterest: {
   { regex: /(?<label>[A-Z][a-z]*) \k<label>/, unsupportedByStringMatching: true },
   { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
   { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
+  // @ts-expect-error Referencing non-existing group in Regex
+  { regex: /\k<a>/, invalidInUnicodeMode: true }, // matches 'k<a>' as there is no named group
+  // @ts-expect-error Referencing non-existing group in Regex
+  { regex: /\k<a>+/, invalidInUnicodeMode: true }, // matches 'k<a' followed by one or more '>'
+  // oxlint-disable-next-line no-useless-escape
+  { regex: /^[\k<a>]$/, invalidInUnicodeMode: true }, // matches 'k', '<', 'a' or '>'
+  // @ts-expect-error Referencing non-existing group in Regex
+  { regex: /(?<=a)\k<a>/, invalidInUnicodeMode: true, unsupportedByStringMatching: true }, // a lookbehind is not a named group
+  // @ts-expect-error Referencing non-existing group in Regex
+  { regex: /^[(?<a>)]\k<a>+$/, invalidInUnicodeMode: true }, // a class is not a named group ; matches 'ak<a>>>'
+  // @ts-expect-error Referencing non-existing group in Regex
+  { regex: /^\(?<a>\k<a>$/, invalidInUnicodeMode: true }, // an escaped parenthesis is not a named group ; matches '(<a>k<a>'
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /\k<a>(?<a>x)/, unsupportedByStringMatching: true }, // a named group declared after enables \k<a>
+  { regex: /(?<a>x)\k<a>/, unsupportedByStringMatching: true },
 
   // Lookarounds
   { regex: /(?=a)/, unsupportedByStringMatching: true },
