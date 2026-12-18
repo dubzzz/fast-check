@@ -33,7 +33,7 @@ type CharRegexToken = {
 type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
-  max: number; // Infinity for unbounded quantifiers such as *, + or {n,}
+  max: number;
   greedy: boolean;
   element: RegexToken;
 };
