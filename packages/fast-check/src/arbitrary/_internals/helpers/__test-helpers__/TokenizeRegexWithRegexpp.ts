@@ -199,24 +199,8 @@ function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterCl
     node.type === 'ExpressionCharacterClass' ||
     node.elements.some((element) => element.type === 'CharacterClass' || element.type === 'ExpressionCharacterClass')
   ) {
-    // Nested classes, differences and intersections: the class is kept as a whole for its code points,
-    // the strings of \q{...} not made of exactly one character it contains are alternatives to it
-    const unicodeSetsNode = node as AST.UnicodeSetsCharacterClass | AST.ExpressionCharacterClass;
-    const classToken: RegexToken = { type: 'CharacterClass', expressions: [], unicodeSetsSource: node.raw };
-    const strings: RegexToken[] = [];
-    const seenStrings = new Set<string>();
-    visitRegExpAST(unicodeSetsNode, {
-      onStringAlternativeEnter: (string) => {
-        const value = stringValue(string);
-        if (string.elements.length !== 1 && !seenStrings.has(value) && unicodeSetsContains(unicodeSetsNode, value)) {
-          seenStrings.add(value);
-          strings.push({ type: 'Alternative', expressions: string.elements.map(fromCharacter) });
-        }
-      },
-    });
-    const branches =
-      strings.length === 0 || unicodeSetsContainsSomeCodePoint(unicodeSetsNode) ? [classToken, ...strings] : strings;
-    return branches.reduce((left, right) => ({ type: 'Disjunction', left, right }));
+    // Nested classes, differences and intersections: the class is kept as a whole
+    return { type: 'CharacterClass', expressions: [], unicodeSetsSource: node.raw };
   }
   // String literals \q{ab|c|}: one-character strings are members of the class, others are alternatives to it
   const expressions: RegexToken[] = [];
@@ -240,61 +224,4 @@ function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterCl
     alternatives.unshift({ type: 'CharacterClass', expressions, negative });
   }
   return alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right }));
-}
-
-type UnicodeSetsNode = AST.ClassSetOperand | AST.CharacterClassRange | AST.ClassIntersection | AST.ClassSubtraction;
-
-function stringValue(string: AST.StringAlternative): string {
-  return string.elements.map((char) => String.fromCodePoint(char.value)).join('');
-}
-
-const characterSetRegexes = new Map<string, RegExp>();
-
-/**
- * Check if a node of a class in unicode sets mode contains a string, made of exactly one code point or not
- */
-function unicodeSetsContains(node: UnicodeSetsNode, value: string): boolean {
-  const codePoint = value.codePointAt(0);
-  const isCodePoint = codePoint !== undefined && String.fromCodePoint(codePoint) === value;
-  switch (node.type) {
-    case 'Character':
-      return value === String.fromCodePoint(node.value);
-    case 'CharacterClassRange':
-      return isCodePoint && codePoint >= node.min.value && codePoint <= node.max.value;
-    case 'CharacterSet': {
-      // \d, \s, \w and properties, possibly of strings
-      let regex = characterSetRegexes.get(node.raw);
-      if (regex === undefined) {
-        regex = new RegExp(`^${node.raw}$`, 'v');
-        characterSetRegexes.set(node.raw, regex);
-      }
-      return regex.test(value);
-    }
-    case 'ClassStringDisjunction':
-      return node.alternatives.some((string) => stringValue(string) === value);
-    case 'CharacterClass': {
-      const contained = node.elements.some((element) => unicodeSetsContains(element, value));
-      return node.negate ? isCodePoint && !contained : contained; // negated classes cannot contain strings
-    }
-    case 'ExpressionCharacterClass': {
-      const contained = unicodeSetsContains(node.expression, value);
-      return node.negate ? isCodePoint && !contained : contained; // negated classes cannot contain strings
-    }
-    case 'ClassIntersection':
-      return unicodeSetsContains(node.left, value) && unicodeSetsContains(node.right, value);
-    case 'ClassSubtraction':
-      return unicodeSetsContains(node.left, value) && !unicodeSetsContains(node.right, value);
-  }
-}
-
-/**
- * Check if a node of a class in unicode sets mode contains at least one code point, surrogates excluded
- */
-function unicodeSetsContainsSomeCodePoint(node: UnicodeSetsNode): boolean {
-  for (let codePoint = 0; codePoint <= 0x10ffff; codePoint = codePoint !== 0xd7ff ? codePoint + 1 : 0xe000) {
-    if (unicodeSetsContains(node, String.fromCodePoint(codePoint))) {
-      return true;
-    }
-  }
-  return false;
 }

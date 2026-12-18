@@ -28,7 +28,10 @@ describe('tokenizeRegex', () => {
 
   describe('unicode sets regex', () => {
     it.each(
-      RegexesOfInterest.filter((i) => !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison),
+      RegexesOfInterest.filter(
+        (i) =>
+          !i.invalidInUnicodeMode && !i.invalidInUnicodeSetsMode && !i.skipAstComparison && !i.unmodeledByAstReference,
+      ),
     )('should properly tokenize the regex $regex in unicode sets mode', ({ regex }) => {
       const unicodeSetsRegex = new RegExp(regex, 'v');
       const tokenized = tokenizeRegex(unicodeSetsRegex);

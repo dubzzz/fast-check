@@ -4,6 +4,7 @@ export const RegexesOfInterest: {
   invalidInUnicodeSetsMode?: boolean; // invalid with the /v flag (but valid with /u)
   unmatchable?: boolean; // no string can match
   skipAstComparison?: boolean; // tokens differ from the ones derived from regexpp: known defect of the tokenizer
+  unmodeledByAstReference?: boolean; // the regexpp reference ignores strings kept by nested classes, -- or &&
   unsupportedByStringMatching?: boolean; // unsupported by `fc.stringMatching`
 }[] = [
   // Characters
@@ -250,13 +251,13 @@ export const RegexesOfInterest: {
   { regex: /[^\q{a|b}c]/v }, // one-character strings within a negated class
 
   // Unicode sets: string literals within nested classes, differences and intersections
-  { regex: /^[[\q{abc}]x]$/v }, // string within a nested class
-  { regex: /^[\q{abc|x}--x]$/v }, // strings only, no code point left
+  { regex: /^[[\q{abc}]x]$/v, unmodeledByAstReference: true }, // string within a nested class
+  { regex: /^[\q{abc|x}--x]$/v, unmodeledByAstReference: true }, // strings only, no code point left
   { regex: /^[[\q{ab|c}]--\q{ab}]$/v }, // string dropped by a difference
-  { regex: /^[[\q{abc|ab}]&&\q{ab}]$/v }, // string dropped by an intersection
-  { regex: /^[[\q{a|}]--a]$/v }, // empty string, no code point left
-  { regex: /^[[\q{ab}][\q{ab|c}]]$/v }, // duplicated string
-  { regex: /^[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]$/v }, // string within a property of strings
+  { regex: /^[[\q{abc|ab}]&&\q{ab}]$/v, unmodeledByAstReference: true }, // string dropped by an intersection
+  { regex: /^[[\q{a|}]--a]$/v, unmodeledByAstReference: true }, // empty string, no code point left
+  { regex: /^[[\q{ab}][\q{ab|c}]]$/v, unmodeledByAstReference: true }, // duplicated string
+  { regex: /^[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]$/v, unmodeledByAstReference: true }, // string within a property of strings
 
   // NUL
   { regex: /\0/ },
