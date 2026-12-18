@@ -158,16 +158,10 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
-/**
- * Write the source of a class with the v flag, or of one of its members, to have it run by the regex engine.
- * Characters other than letters and digits are written as \u{...} so that none of them needs any other escaping.
- */
 export function unicodeSetsClassSource(astNode: RegexToken): string {
   switch (astNode.type) {
-    case 'Character': {
-      const char = String.fromCodePoint(astNode.value);
-      return /^[\da-zA-Z]$/.test(char) ? char : `\\u{${astNode.value.toString(16)}}`;
-    }
+    case 'Character':
+      return `\\u{${astNode.value.toString(16)}}`;
     case 'CharacterClassRange':
       return `${unicodeSetsClassSource(astNode.min)}-${unicodeSetsClassSource(astNode.max)}`;
     case 'CharacterSet':
@@ -200,9 +194,6 @@ export function unicodeSetsClassSource(astNode: RegexToken): string {
   throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
 }
 
-/**
- * Build an arbitrary producing the characters of a class with the v flag, as run by the regex engine.
- */
 export function unicodeSetsClassArbitrary(astNode: RegexToken): Arbitrary<string> {
   const classSource = unicodeSetsClassSource(astNode);
   let arbitrary = cache.get(classSource);

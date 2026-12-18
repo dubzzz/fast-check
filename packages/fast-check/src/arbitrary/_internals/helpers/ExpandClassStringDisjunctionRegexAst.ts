@@ -4,13 +4,6 @@ import { unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
-function raiseUnsupportedASTNode(astNode: never): Error {
-  return new Error(`Unsupported AST node! Received: ${stringify(astNode)}`);
-}
-
-/**
- * Check if a class or one of its members holds strings of \q{...} not made of exactly one character
- */
 function hasMultiCharacterStrings(astNode: RegexToken): boolean {
   switch (astNode.type) {
     case 'ClassStringDisjunction':
@@ -27,10 +20,6 @@ function hasMultiCharacterStrings(astNode: RegexToken): boolean {
   }
 }
 
-/**
- * Classes with nested classes, differences or intersections are run as a whole by the regex engine, one code point
- * at a time: strings not made of exactly one character are not supported in them yet
- */
 function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
   if (hasMultiCharacterStrings(astNode)) {
     throw new Error(`Unsupported unicode sets syntax found in ${unicodeSetsClassSource(astNode)}`);
@@ -39,7 +28,7 @@ function rejectMultiCharacterStrings<T extends RegexToken>(astNode: T): T {
 }
 
 /**
- * Replace a class holding string literals \q{...} by its version without them.
+ * Replace a class holding string literals \q{...} by an equivalent version without them.
  * One-character strings become members of the class, others become alternatives to it. As in the spec (ECMA-262,
  * CompileAtom: https://tc39.es/ecma262/#sec-compileatom), longer strings come first, from the longest to the shortest,
  * then the single characters and finally the empty string, so that [a-e\q{xy|z|}] becomes (?:xy|[a-ez]|) and
@@ -87,12 +76,21 @@ function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToke
   return elements.some((n, index) => n !== astNode.elements[index]) ? { ...astNode, elements } : astNode;
 }
 
-/**
- * Expand the alternatives, the very same array is returned when none of them changed
- */
 function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeRegexToken[] {
-  const expanded = alternatives.map((n) => expandAlternative(n));
-  return expanded.some((n, index) => n !== alternatives[index]) ? expanded : alternatives;
+  let changed = false;
+  const expanded: AlternativeRegexToken[] = [];
+  for (const alternative of alternatives) {
+    const expandedAlternative = expandAlternative(alternative);
+    changed ||= expandedAlternative !== alternative;
+    const isOnlyClass = alternative.elements.length === 1 && alternative.elements[0].type === 'CharacterClass';
+    const [expandedElement] = expandedAlternative.elements;
+    if (isOnlyClass && expandedElement.type === 'Group') {
+      expanded.push(...expandedElement.alternatives);
+    } else {
+      expanded.push(expandedAlternative);
+    }
+  }
+  return changed ? expanded : alternatives;
 }
 
 /**
@@ -133,10 +131,10 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
       return astNode;
     }
     case 'ClassStringDisjunction':
-      throw new Error(
-        `Wrongly defined AST tree, ClassStringDisjunction nodes are only supposed to be found in classes!`,
-      );
-    default:
-      throw raiseUnsupportedASTNode(astNode);
+      throw new Error('Wrongly defined AST tree, unexpected ClassStringDisjunction node found!');
+    default: {
+      const error: never = astNode;
+      throw new Error(`Unsupported AST node! Got: ${stringify(error)}`);
+    }
   }
 }
