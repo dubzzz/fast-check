@@ -2,15 +2,14 @@ import { parseRegExpLiteral, visitRegExpAST } from '@eslint-community/regexpp';
 import type { AST } from '@eslint-community/regexpp';
 import type { RegexToken } from '../TokenizeRegex.js';
 
-type CharRegexToken = Extract<RegexToken, { type: 'Char' }>;
 type Context = { groups: AST.CapturingGroup[] };
 
 /**
  * Reference implementation of tokenizeRegex for its tests: parse the regex with regexpp,
  * then convert the resulting AST into the tokens tokenizeRegex is expected to produce.
  *
- * The meaning of each token comes from regexpp (code points, ranges, groups, quantifiers...),
- * while the purely syntactic fields (kind, value, escaped...) mirror the choices of tokenizeRegex.
+ * Nodes that tokenizeRegex already builds as regexpp does are copied field for field,
+ * the others are converted into the shapes tokenizeRegex still builds for them.
  */
 export function tokenizeRegexWithRegexpp(regex: RegExp): RegexToken {
   const { pattern } = parseRegExpLiteral(regex);
@@ -91,48 +90,18 @@ function fromElement(node: AST.Element, context: Context): RegexToken {
   }
 }
 
-function fromCharacter(node: AST.Character): CharRegexToken {
-  const { raw, value: codePoint } = node;
-  const symbol = String.fromCodePoint(codePoint);
-  if (raw[0] !== '\\') {
-    return { type: 'Char', kind: 'simple', symbol, value: raw, codePoint };
-  }
-  if (raw.length === 2 && (raw[1] === 'x' || raw[1] === 'u')) {
-    return { type: 'Char', kind: 'simple', symbol, value: symbol, codePoint, escaped: true }; // eg.: \x not followed by two hex digits
-  }
-  switch (raw[1]) {
-    case 'b': // backspace, only reachable within classes
-      return { type: 'Char', kind: 'simple', symbol, value: symbol, codePoint };
-    case 'c': // control letter, eg.: \cJ
-    case 'f':
-    case 'n':
-    case 'r':
-    case 't':
-    case 'v':
-      return { type: 'Char', kind: 'meta', symbol, value: raw, codePoint };
-    case 'x':
-      return { type: 'Char', kind: 'hex', symbol, value: raw, codePoint };
-    case 'u':
-      return raw[2] !== '{' && raw.length === 12
-        ? { type: 'Char', kind: 'unicode', symbol, value: raw, codePoint, isSurrogatePair: true }
-        : { type: 'Char', kind: 'unicode', symbol, value: raw, codePoint };
-    default: {
-      if (raw[1] >= '0' && raw[1] <= '7') {
-        return { type: 'Char', kind: 'decimal', symbol, value: raw, codePoint }; // eg.: \0 or legacy octal escapes
-      }
-      return { type: 'Char', kind: 'simple', symbol, value: symbol, codePoint, escaped: true }; // identity escapes
-    }
-  }
+function fromCharacter(node: AST.Character): Extract<RegexToken, { type: 'Character' }> {
+  return { type: 'Character', value: node.value };
 }
 
 function fromCharacterSet(node: AST.CharacterSet): RegexToken {
   switch (node.kind) {
     case 'any':
-      return { type: 'Char', kind: 'meta', symbol: '.', value: '.', codePoint: Number.NaN };
+      return { type: 'CharacterSet', kind: 'any' };
     case 'digit':
     case 'space':
     case 'word':
-      return { type: 'Char', kind: 'meta', symbol: undefined, value: node.raw, codePoint: Number.NaN };
+      return { type: 'CharacterSet', kind: node.kind, negate: node.negate };
     case 'property': {
       const negative = node.negate;
       if (node.raw.includes('=')) {
@@ -161,8 +130,8 @@ function fromAssertion(node: AST.Assertion, context: Context): RegexToken {
       return { type: 'Assertion', kind: '^' };
     case 'end':
       return { type: 'Assertion', kind: '$' };
-    case 'word': // word boundaries are tokenized as characters
-      return { type: 'Char', kind: 'meta', symbol: undefined, value: node.raw, codePoint: Number.NaN };
+    case 'word':
+      return { type: 'Assertion', kind: 'word', negate: node.negate };
     case 'lookahead':
     case 'lookbehind':
       return {

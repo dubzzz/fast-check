@@ -2,7 +2,8 @@ import type { RegexToken } from './TokenizeRegex.js';
 
 function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNode: RegexToken; minLength: number } {
   switch (astNode.type) {
-    case 'Char': {
+    case 'Character':
+    case 'CharacterSet': {
       return { astNode, minLength: 1 };
     }
     case 'Quantifier': {

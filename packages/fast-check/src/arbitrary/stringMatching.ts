@@ -72,42 +72,34 @@ function toMatchingArbitrary(
   flags: RegexFlags,
 ): Arbitrary<string> {
   switch (astNode.type) {
-    case 'Char': {
-      if (astNode.kind === 'meta') {
-        switch (astNode.value) {
-          case '\\w': {
-            return constantFrom(...wordChars);
-          }
-          case '\\W': {
-            return defaultChar(flags.unicode).filter((c) => !wordCharsSet.has(c));
-          }
-          case '\\d': {
-            return constantFrom(...digitChars);
-          }
-          case '\\D': {
-            return defaultChar(flags.unicode).filter((c) => !digitCharsSet.has(c));
-          }
-          case '\\s': {
-            return constantFrom(...spaceChars);
-          }
-
-          case '\\S': {
-            return defaultChar(flags.unicode).filter((c) => !spaceCharsSet.has(c));
-          }
-          case '\\b':
-          case '\\B': {
-            throw new Error(`Meta character ${astNode.value} not implemented yet!`);
-          }
-          case '.': {
-            const forbiddenChars = flags.dotAll ? terminatorCharsSet : newLineAndTerminatorCharsSet;
-            return defaultChar(flags.unicode).filter((c) => !forbiddenChars.has(c));
-          }
+    case 'Character': {
+      return constant(String.fromCodePoint(astNode.value));
+    }
+    case 'CharacterSet': {
+      switch (astNode.kind) {
+        case 'any': {
+          const forbiddenChars = flags.dotAll ? terminatorCharsSet : newLineAndTerminatorCharsSet;
+          return defaultChar(flags.unicode).filter((c) => !forbiddenChars.has(c));
+        }
+        case 'word': {
+          return astNode.negate
+            ? defaultChar(flags.unicode).filter((c) => !wordCharsSet.has(c))
+            : constantFrom(...wordChars);
+        }
+        case 'digit': {
+          return astNode.negate
+            ? defaultChar(flags.unicode).filter((c) => !digitCharsSet.has(c))
+            : constantFrom(...digitChars);
+        }
+        case 'space': {
+          return astNode.negate
+            ? defaultChar(flags.unicode).filter((c) => !spaceCharsSet.has(c))
+            : constantFrom(...spaceChars);
+        }
+        default: {
+          throw raiseUnsupportedASTNode(astNode);
         }
       }
-      if (astNode.symbol === undefined) {
-        throw new Error(`Unexpected undefined symbol received for non-meta Char! Received: ${stringify(astNode)}`);
-      }
-      return constant(astNode.symbol);
     }
     case 'Quantifier': {
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
@@ -119,9 +111,9 @@ function toMatchingArbitrary(
       const childrenArbitraries: Arbitrary<string>[] = [];
       let pendingAggregatedValue = '';
       for (const n of astNode.expressions) {
-        if (n.type === 'Char' && n.kind !== 'meta' && n.symbol !== undefined) {
-          // Plain char: accumulate it into the pending run instead of a dedicated child leading to a constant of one Char
-          pendingAggregatedValue += n.symbol;
+        if (n.type === 'Character') {
+          // Plain character: accumulate it into the pending run instead of a dedicated child leading to a constant
+          pendingAggregatedValue += String.fromCodePoint(n.value);
         } else if (flags.multiline || n.type !== 'Assertion' || (n.kind !== '^' && n.kind !== '$')) {
           // Any other node, except ^/$ assertions when in no-multiline mode
           if (pendingAggregatedValue !== '') {
@@ -158,8 +150,8 @@ function toMatchingArbitrary(
       }
       return oneof(...astNode.elements.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'CharacterClassRange': {
-      const min = astNode.min.codePoint;
-      const max = astNode.max.codePoint;
+      const min = astNode.min.value;
+      const max = astNode.max.value;
       return integer({ min, max }).map(
         (n) => String.fromCodePoint(n),
         (c) => {
@@ -217,6 +209,9 @@ function toMatchingArbitrary(
           }
         }
         return constant('');
+      }
+      if (astNode.kind === 'word') {
+        throw new Error(`Meta character ${astNode.negate ? '\\B' : '\\b'} not implemented yet!`);
       }
       throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
     }

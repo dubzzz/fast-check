@@ -27,35 +27,22 @@ function complementRanges(ranges: GraphemeRange[]): GraphemeRange[] {
   return complement;
 }
 
-function escapeChars(escape: string): string[] | undefined {
-  switch (escape.toLowerCase()) {
-    case '\\d':
-      return digitChars;
-    case '\\w':
-      return wordChars;
-    case '\\s':
-      return spaceChars;
-  }
-  return undefined;
-}
+const characterSetChars = { digit: digitChars, space: spaceChars, word: wordChars };
 
-const escapeRangesCache = new Map<string, GraphemeRange[]>();
+const characterSetRangesCache = new Map<string, GraphemeRange[]>();
 
-function escapeRanges(escape: string): GraphemeRange[] | undefined {
-  let ranges = escapeRangesCache.get(escape);
+function characterSetRanges(kind: 'digit' | 'space' | 'word', negate: boolean): GraphemeRange[] {
+  const cacheKey = `${kind}:${negate}`;
+  let ranges = characterSetRangesCache.get(cacheKey);
   if (ranges === undefined) {
-    const chars = escapeChars(escape);
-    if (chars === undefined) {
-      return undefined;
-    }
-    ranges = chars
+    ranges = characterSetChars[kind]
       .map((c) => c.charCodeAt(0))
       .sort((a, b) => a - b)
       .map((c) => [c, c]);
-    if (escape !== escape.toLowerCase()) {
+    if (negate) {
       ranges = complementRanges(ranges); // \D, \W, \S
     }
-    escapeRangesCache.set(escape, ranges);
+    characterSetRangesCache.set(cacheKey, ranges);
   }
   return ranges;
 }
@@ -63,18 +50,19 @@ function escapeRanges(escape: string): GraphemeRange[] | undefined {
 function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
   switch (astNode.type) {
     case 'CharacterClassRange':
-      if (astNode.min.codePoint <= astNode.max.codePoint) {
-        return [[astNode.min.codePoint, astNode.max.codePoint]];
+      if (astNode.min.value <= astNode.max.value) {
+        return [[astNode.min.value, astNode.max.value]];
       }
-      break; // eg.: [^a-\d]
+      break;
     case 'UnicodeProperty':
       return unicodePropertyRanges(astNode);
-    case 'Char': {
-      const ranges = escapeRanges(astNode.value);
-      if (ranges !== undefined || !Number.isNaN(astNode.codePoint)) {
-        return ranges ?? [[astNode.codePoint, astNode.codePoint]];
+    case 'Character':
+      return [[astNode.value, astNode.value]];
+    case 'CharacterSet':
+      if (astNode.kind !== 'any') {
+        return characterSetRanges(astNode.kind, astNode.negate);
       }
-    }
+      break;
   }
   throw new Error(`Unsupported member of a negated class! Received: ${stringify(astNode)}`);
 }

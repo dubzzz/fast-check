@@ -40,7 +40,8 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
  */
 export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
   switch (astNode.type) {
-    case 'Char':
+    case 'Character':
+    case 'CharacterSet':
     case 'CharacterClassRange':
     case 'Backreference':
     case 'UnicodeProperty':
