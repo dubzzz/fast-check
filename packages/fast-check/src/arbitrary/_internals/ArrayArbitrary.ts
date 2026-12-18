@@ -40,6 +40,10 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
     // it's output just in case produced values are too small (below minLength)
     readonly setBuilder: CustomSetBuilder<Value<T>> | undefined,
     readonly customSlices: T[][],
+    // Only forward the bias to the items when the length is biased too (historical behaviour of all arrays).
+    // Arrays of characters rely on it: biased characters concentrate on the edges of the alphabet and would make
+    // strings far less diverse.
+    readonly itemsBiasedWithLengthOnly: boolean = false,
   ) {
     super();
     this.lengthArb = integer({ min: minLength, max: maxGeneratedLength });
@@ -198,8 +202,10 @@ export class ArrayArbitrary<T> extends Arbitrary<T[]> {
       biasFactorItems = biasFactor;
       // oxlint-disable-next-line no-dupe-else-if
     } else if (mrng.nextInt(1, biasFactor) !== 1) {
-      // We don't bias anything
+      // We don't bias the length but we forward the bias to the items ((biasFactor-1) chances over biasFactor):
+      // as for tuples, each item then decides on its own whether it produces a biased value or not
       targetSize = this.lengthArb.generate(mrng, undefined).value;
+      biasFactorItems = this.itemsBiasedWithLengthOnly ? undefined : biasFactor;
     }
     // We apply bias (1 chance over biasFactor)
     else if (mrng.nextInt(1, biasFactor) !== 1) {

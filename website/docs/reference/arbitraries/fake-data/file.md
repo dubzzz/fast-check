@@ -70,17 +70,17 @@ All the string values (from keys to values) are generated using `fc.string()`.
 ```js
 fc.json();
 // Examples of generated values:
-// • "[\"oU6LT>'\",{\"Z#YU\":true,\"Pc#B\":null,\">*49wq&B1\":null,\"n=\":\"CZTPpisxH\",\"u`)})\":\"_a-\",\"\":null,\"dY~Dn>k\":true,\"=nC#&uS5l%\":\"0\\\"j-o,JV\"},[[],\"EfS;\\\"k'\",false]]"
+// • "[\"U6L\",[\"#\",null,true,null,\"\\\"\",-9.921161897668954e+101,null,1.2752607406349334e+162,-8e-323,false],{}]"
 // • "\"al[->g\""
 // • "null"
 // • "-5e-323"
-// • "[null,-1.5485504457576672e+192,null,{},-1.417727947024272e-287,null,null,null]"
+// • "[null,8.584554868139147e+74,{},null,true,null,null,null]"
 // • …
 
 fc.json({ stringUnit: 'binary' });
 // Examples of generated values:
 // • "true"
-// • "[{\"􆟂𝵑񜘶󏷿󎌗𠮠󬫁鍛񥚓񚮾\":[],\"񡐻𿝚󀀊񆲽񩾸򡐚񔸵𛖉󆻬񸣸\":{},\"雹򍲒󹖁𺰚󁢷񉽿󯹮𩩿\":1.018007307880622e-58},{\"񏯉󥐏\":false,\"陑񆶹𰰃\":[],\"񽀴򐂿􁭭ꃛ󖽹􇯥􉋾\":\"\",\"󕕞󰒬򌼚񍈀򞑡򈩴\":false,\"𥞮𴗫󭼫\":\"􋔝𣒗󭐿\",\"◁𴤵󳰜𦜗񙔢𲩐􂚵񢯢󉑣𧒂\":\"򒭹򣨜񮷂񨗚򜡳򩎭脟򹰵񆴶\",\"򹱷\":true},-1.416868484023308e-63,null]"
+// • "[{\"𠮠鍛񚮾𥢒􏿭􏿼􏿶􏿳\\u0012\":2.5e-323,\"�󐥓\\u000f\\t\\u000e𝠠􏿵\":2.548246953333635e-39,\"na\":null,\"񤒂\":2.278665344536236e+61,\"󳰜𦜗񙔢𲩐\":\"񏂾򧻚𤪴򒭹򣨜񮷂\",\"񆴶􏿼\\u0005񻄩􏿰\":true,\"__l\":-5.486549288643476e-47,\"key\":\"⿛\",\"񧄤\":\"\\u0012\\u0006򙧟\",\"򂛩􏿹\":null},false,null,\"񀡲\\u0010􏿳\\u0012󰤻\\u0014\"]"
 // • "[[],[],true]"
 // • "false"
 // • "{}"
@@ -95,10 +95,10 @@ fc.json({ maxDepth: 1 });
 fc.json({ depthSize: 'medium' });
 // Examples of generated values:
 // • "4.4e-323"
-// • "[\"v!56\",true,{},true,1.294267936970972e+59,{},3.120825108816049e-235]"
+// • "[\"y\\\"\",null,-7.2488213247700825e+146,-6.4e-323,null,\"~\",\"B\"]"
 // • "5e-323"
 // • "{\"valueOf\":{\"Cu2[ '}\":null,\"u\":null,\" \":-3.513352379596904e-60,\"\":false,\"&* ~o\":[],\"^6Y\":false,\"dc{T\":false,\"{b*Ow\":[]},\"+yN`HsBaY\":[],\".f[*vo\":[[],[],{}]}"
-// • "{\"5\":[null,[],1.6520984130948745e+39,false,3.565749886076134e+238],\"L|hZ\":{},\"~(\":{},\"4jKldvae;X\":\"(bvLV5Q\",\"\":1.267307532296178e-55}"
+// • "{\"5\":[true,-1.7976931348623147e+308,\"key\",null,null,1.7976931348623137e+308],\"\":{},\"refl \":[],\"U(bvLV5Q<X\":null,\"8-SV3md\":[{},false,\"valueOf\",false,-1.4992080954141423e-34,-1.7976931348623137e+308]}"
 // • …
 ```
 
@@ -134,31 +134,25 @@ fc.jsonValue();
 // Examples of generated values:
 // • true
 // • {"a":false,"&{v%":true,"O}u&;O":"ef","^69fY8G[M":false,"^%":null,"iC":-2.11992523062418e-82,"F%]8l0g6|":null}
-// • [{},{".`1Y":null,"":"c>u(_5","z":"E\\~zB^B","HZM9R<-RA":true,"FI88='":null,"$":"x`","r4":-207.48134248014782,">6)\\<\"ZNM":"92PP;Icocb","`Cv":false}]
+// • [{},{"length{":false,"zzvjCE\\":5.4e-323,"x":"eqHZM9R","L":false," $||4yw}":"7&\"","":"`Cv","B_":4.4e-323,"N0#GK|":true,"+lT=C_W#B":true}]
 // • false
-// • [null,true,true,"`l+$I","kSros",null]
+// • [null,true,true,"l+$I-qVkSr",false,null]
 // • …
 
 fc.jsonValue({ stringUnit: 'binary' });
 // Examples of generated values:
-// • {"󐋚򲮃󺮞􍶈󂾓񅙎򼝄󒂁񌸩򌻜":null,"":[]}
-// • {"󠣈𲃭":null,"􏼺񢍃󤋐󩝌󛹅򾶤𷢱򖸮𽶑":"󛔃𤻧񞅖󽚪딿񬿎󇃡򸻛򠻔󭟧","񩪙󻇓":-1.7747824624786926e-217,"򽜶󏗶񁎠𞨪":null,"񴂍𑛡􋻧𶸊񗱺󚨝򄓐󠟋󷜬":false}
+// • {"ref":[null,null,[]],"󯆇񡑡󞁒򱏿󈌰򻄅":"􍛤𤀬񧠰󴐔򀮃𜂱򴅺񰁂"}
+// • {"_":[],"򾶤𷢱򖸮𽶑󹬰󟀞𗓺":null,"􏿫􃓌\b":{"񴂍𑛡􋻧𶸊񗱺󚨝򄓐󠟋󷜬":false,"𚔴򛼲󁝥󦁕捽򍼄":false},"key":null,"":false}
 // • {"򥠷":null,"򄗶򬴜񽪼":[],"򵧆󊶬󱚜񺆞򧄲򝞍󏡥𗊷򄷥":1.8966585788571038e+304,"defi":"\u0005񗷤񪅮򳛟𴷠󉥚\u0001񝚃\r\n","񰥭􌋦򾽡𔯛򒿩󝢡𬥘捯򇽩":false,"":"󖧯󸊞񨛎𞙖󎥘𺁆󧙜񉹊𯾯","\f􏿻":true,"񂏀":[]}
-// • {"򱶇򯥧󣆠󀂼򀗀𺃳𱓤󑬂":{}}
-// • [true,{"𡺉":-26234181.826592408,"ㅙ󾭽󮩪񟪛󮟁距񅉛􆡈񇈨򿦅":null,"񚜼𫓲璝򗪭򢘡𰋮𖤸":1.48811436300331e-132,"􅥽󴹴񟗧񦚩":"󤏕񧀶","":1.2189214074886491e+290,"󵩒񸾸򞤳򥭨󻻶򱁟󐷂":null,"򟂒":null,"󬧒򹥟󩙏򎎏񟤨󨏟񚢗񌝨񎸦":7.170172673247772e-132},{"򼨈񵄗򇟀𙘗񍆐򶫪򈈉󴙮񍈶":null}]
+// • {"l􏿻property":[null,-5e-324,"򸒃󣩵񬨓𧮕򆿪񧖬􆀙",true,"𮗘򎊖􇟐󆏡炠򟅘𬨟𨷄𕗣",[]]}
+// • [true,{"":-5.4e-323,"􆡈\u0006򑗚􏿷򢘡\u0011󗙺񜓽󴹴񦚩":"񧀶𘕺󲶉񝃵񎏺󅋥𽠩","ref":null,"򟂒":null,"񟤨񚢗�":null,"򸷂񲼋򂩳󐂩򼨈񵄗򇟀𙘗񍆐":[],"𸢻":null,"caller":"na"},[]]
 // • …
 
 fc.jsonValue({ maxDepth: 0 });
 // Examples of generated values: true, null, false, "prototype", "L4)5M"…
 
 fc.jsonValue({ maxDepth: 1 });
-// Examples of generated values:
-// • 1.1084525170506737e-156
-// • [null,"co",null]
-// • [null,null]
-// • [null,"_",-4.808983581881553e-305,1.3122779113832298e-87,"<tiQ8",null]
-// • true
-// • …
+// Examples of generated values: 1.1084525170506737e-156, [null,"co",null], [null,null], [null,"!",null,true,"tc~X0Y",1.797693134862313e+308], true…
 
 fc.logStatistics(
   await fc.statistics(fc.jsonValue(), (v) => {
@@ -180,15 +174,15 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.22%
-// • 5 to 9 items....29.73%
-// • 10 to 49 items..20.05%
+// • 1 to 4 items....50.36%
+// • 5 to 9 items....29.88%
+// • 10 to 49 items..19.76%
 // For size = "medium":
 // • 1 to 4 items......34.32%
-// • 50 to 99 items....34.32%
-// • 10 to 49 items....24.96%
-// • 100 to 499 items...6.23%
-// • 500 to 999 items...0.09%
+// • 50 to 99 items....34.24%
+// • 10 to 49 items....25.16%
+// • 100 to 499 items...6.15%
+// • 5 to 9 items.......0.10%
 // • …
 
 fc.logStatistics(
@@ -211,15 +205,15 @@ fc.logStatistics(
 // For size = "xsmall":
 // • 1 to 4 items..100.00%
 // For size = "small":
-// • 1 to 4 items....50.62%
-// • 5 to 9 items....32.81%
-// • 10 to 49 items..16.57%
+// • 1 to 4 items....50.64%
+// • 5 to 9 items....32.91%
+// • 10 to 49 items..16.45%
 // For size = "medium":
-// • 1 to 4 items......35.43%
-// • 50 to 99 items....32.97%
-// • 10 to 49 items....25.32%
-// • 100 to 499 items...4.94%
-// • 5 to 9 items.......1.34%
+// • 1 to 4 items......35.46%
+// • 50 to 99 items....32.92%
+// • 10 to 49 items....25.36%
+// • 100 to 499 items...4.93%
+// • 5 to 9 items.......1.33%
 ```
 
 Resources: [API reference](/docs/api/functions/jsonValue).  
@@ -257,11 +251,11 @@ fc.lorem({ maxCount: 3 });
 
 fc.lorem({ maxCount: 3, mode: 'sentences' });
 // Examples of generated values:
-// • "Nec, dolor congue vitae pellentesque orci amet."
-// • "Amet augue metus nibh rhoncus nulla morbi dui sed ac. Aliquam massa, et vestibulum integer suscipit magna pellentesque nonummy. Mi tellus, posuere vestibulum nibh."
+// • "Congue vitae pellentesque orci amet aliquam eleifend ultricies felis dolor."
+// • "Augue metus nibh rhoncus nulla morbi dui sed ac nec. Et. Magna pellentesque nonummy id."
 // • "Ullamcorper orci ipsum diam ultrices convallis mollis, ullamcorper. Vitae faucibus bibendum ligula."
 // • "Elementum semper iaculis ligula mauris ipsum mauris. Cursus massa nulla semper feugiat, sed scelerisque."
-// • "Vitae. Dolor primis aenean convallis adipiscing mauris in odio ante. Massa, faucibus."
+// • "Dolor primis aenean convallis adipiscing mauris in odio ante. Faucibus, amet. Curabitur primis pharetra purus."
 // • …
 ```
 

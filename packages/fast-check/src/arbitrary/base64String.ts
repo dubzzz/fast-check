@@ -57,6 +57,8 @@ export function base64String(constraints: Readonly<StringSharedConstraints> = {}
     maxLength,
     size: requestedSize,
     experimentalCustomSlices,
+    // Items are characters: keep them unbiased unless the length is biased too
+    experimentalItemsBiasedWithLengthOnly: true,
   };
   return array(charArbitrary, enrichedConstraints)
     .map(codePointsToStringMapper, codePointsToStringUnmapper)

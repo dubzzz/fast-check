@@ -66,6 +66,11 @@ export function string(constraints: Readonly<StringConstraints> = {}): Arbitrary
   const charArbitrary = extractUnitArbitrary(constraints);
   const unmapper = patternsToStringUnmapperFor(charArbitrary, constraints);
   const experimentalCustomSlices = createSlicesForString(charArbitrary, constraints);
-  const enrichedConstraints: ArrayConstraintsInternal<string> = { ...constraints, experimentalCustomSlices };
+  const enrichedConstraints: ArrayConstraintsInternal<string> = {
+    ...constraints,
+    experimentalCustomSlices,
+    // Units are characters: keep them unbiased unless the length is biased too
+    experimentalItemsBiasedWithLengthOnly: true,
+  };
   return array(charArbitrary, enrichedConstraints).map(patternsToStringMapper, unmapper);
 }

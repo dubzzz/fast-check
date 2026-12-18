@@ -152,13 +152,13 @@ fc.func(fc.nat());
 //   }
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
-//     const outs = [1192604909,672581076,1502245668,31791972,1761768821,396996837,676877520,1919262427,641285424];
-//     return outs[hash('-493007294' + stringify(args)) % outs.length];
+//     const outs = [672581076,2147483626,676877520,641285424,1654476354,1413990832,267373941,729292577,99907523];
+//     return outs[hash('-845766243' + stringify(args)) % outs.length];
 //   }
 // • function(...args) {
 //     // With hash and stringify coming from fast-check
-//     const outs = [624842423,32338439,1321248893,980127887,850807339,1583851385,1093421004,1758229721,464930963];
-//     return outs[hash('-2147483642' + stringify(args)) % outs.length];
+//     const outs = [32338439,980127887,1583851385,2147483619,2147483637,8,2147483633,210069416,1439654389];
+//     return outs[hash('496497395' + stringify(args)) % outs.length];
 //   }
 // • …
 ```

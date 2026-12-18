@@ -178,6 +178,38 @@ describe('ArrayArbitrary', () => {
       );
     });
 
+    it.each`
+      itemsBiasedWithLengthOnly | expectBiasedItems
+      ${false}                  | ${true}
+      ${true}                   | ${false}
+    `(
+      'should forward the bias to items when the length is not biased: $expectBiasedItems (itemsBiasedWithLengthOnly: $itemsBiasedWithLengthOnly)',
+      ({ itemsBiasedWithLengthOnly, expectBiasedItems }) => {
+        // Arrange
+        const biasFactor = 3;
+        const { instance: itemInstance, generate: generateItem } = fakeArbitrary<number>();
+        generateItem.mockReturnValue(new Value(0, undefined));
+        const { instance: integerInstance, generate: generateInteger } = fakeArbitrary<number>();
+        generateInteger.mockReturnValue(new Value(4, undefined));
+        const integer = vi.spyOn(IntegerMock, 'integer');
+        integer.mockReturnValue(integerInstance);
+        const { instance: mrng, nextInt } = fakeRandom();
+        nextInt.mockReturnValueOnce(2); // anything but 1: the length is not biased
+
+        // Act
+        const arb = new ArrayArbitrary(itemInstance, 0, 10, 10, undefined, 0, undefined, [], itemsBiasedWithLengthOnly);
+        const g = arb.generate(mrng, biasFactor);
+
+        // Assert
+        expect(g.value).toEqual([0, 0, 0, 0]);
+        expect(generateInteger).toHaveBeenCalledWith(mrng, undefined); // length not biased
+        expect(generateItem).toHaveBeenCalledTimes(4);
+        for (const call of generateItem.mock.calls) {
+          expect(call).toEqual([mrng, expectBiasedItems ? biasFactor : undefined]);
+        }
+      },
+    );
+
     it('should bias depth the same way for any child and reset it at the end', async () => {
       await fc.assert(
         fc.property(

@@ -63,6 +63,12 @@ export interface ArrayConstraintsInternal<T> extends ArrayConstraints {
    * Each T must be a value acceptable for the arbitrary passed to the array.
    */
   experimentalCustomSlices?: T[][];
+  /**
+   * Only forward the bias to the items when the length is biased too.
+   * By default, items receive the bias whatever the length: an item is then biased with the same probability as any
+   * other value. Arbitraries whose items are characters set it, biased characters would make strings less diverse.
+   */
+  experimentalItemsBiasedWithLengthOnly?: boolean;
 }
 
 /**
@@ -83,6 +89,8 @@ export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstrain
   const maxGeneratedLength = maxGeneratedLengthFromSizeForArbitrary(size, minLength, maxLength, specifiedMaxLength);
   const depthBias = depthBiasFromSizeForArbitrary(size, specifiedMaxLength);
   const customSlices = (constraints as Readonly<ArrayConstraintsInternal<T>>).experimentalCustomSlices || [];
+  const itemsBiasedWithLengthOnly =
+    (constraints as Readonly<ArrayConstraintsInternal<T>>).experimentalItemsBiasedWithLengthOnly === true;
   return new ArrayArbitrary<T>(
     arb,
     minLength,
@@ -92,5 +100,6 @@ export function array<T>(arb: Arbitrary<T>, constraints: Readonly<ArrayConstrain
     depthBias,
     undefined,
     customSlices,
+    itemsBiasedWithLengthOnly,
   );
 }
