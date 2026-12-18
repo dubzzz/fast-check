@@ -1,6 +1,7 @@
 import type { Arbitrary } from '../../../check/arbitrary/definition/Arbitrary.js';
 import { constantFrom } from '../../constantFrom.js';
 import { nat } from '../../nat.js';
+import { emojiSequences } from '../data/EmojiSequences.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
@@ -39,30 +40,69 @@ function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
   return ranges;
 }
 
-const emojiRegex = /^\p{Emoji}$/u;
-const emojiComponentRegex = /^\p{Emoji_Component}$/u;
+const skinTones = ['🏻', '🏼', '🏽', '🏾', '🏿'];
 
 function buildArbitraryForPropertyOfStrings(propertySpec: string): Arbitrary<string> {
-  // Each string is an emoji, alone or followed by U+FE0F, by U+FE0F U+20E3 or by an emoji component
-  const regex = new RegExp(`^\\p{${propertySpec}}$`, 'v');
-  const emojiRanges = extractRangesForProperty(emojiRegex);
-  const suffixes = ['', '\uFE0F', '\uFE0F\u20E3'];
-  for (const [from, to] of emojiRanges) {
-    for (let cp = from; cp <= to; ++cp) {
+  const specs =
+    propertySpec === 'RGI_Emoji'
+      ? supportedPropertiesOfStrings.filter((p) => p !== 'RGI_Emoji') // Much faster to test as the union of the other properties
+      : [propertySpec];
+  const specsSet = new Set(specs);
+  const regex = new RegExp(`^(?:\\p{${specs.join('}|\\p{')}})$`, 'v');
+  const strings: string[] = [];
+  const tryPush = (candidate: string): void => {
+    if (regex.test(candidate)) {
+      strings.push(candidate);
+    }
+  };
+  if (specsSet.has('Basic_Emoji') || specsSet.has('RGI_Emoji_Modifier_Sequence')) {
+    const emojiRegex = /^\p{Emoji}$/u;
+    const emojiModifierBaseRegex = /^\p{Emoji_Modifier_Base}$/u;
+    for (let cp = 0; cp !== 0x20000; cp = cp !== 0x32ff ? cp + 1 : 0x1f000) {
+      // From 0 (included) to 0x3300 (excluded) and from 0x1F000 (included) to 0x1FFFF (included)
       const emoji = String.fromCodePoint(cp);
-      if (emojiComponentRegex.test(emoji)) {
-        suffixes.push(emoji);
+      if (emojiRegex.test(emoji)) {
+        tryPush(emoji);
+        tryPush(emoji + '\uFE0F');
+        if (emojiModifierBaseRegex.test(emoji)) {
+          for (const tone of skinTones) {
+            tryPush(emoji + tone);
+          }
+        }
       }
     }
   }
-  const strings: string[] = [];
-  for (const [from, to] of emojiRanges) {
-    for (let cp = from; cp <= to; ++cp) {
-      const emoji = String.fromCodePoint(cp);
-      for (const suffix of suffixes) {
-        const candidate = emoji + suffix;
-        if (regex.test(candidate)) {
-          strings.push(candidate);
+  if (specsSet.has('Emoji_Keycap_Sequence')) {
+    for (const key of '#*0123456789') {
+      tryPush(key + '\uFE0F\u20E3');
+    }
+  }
+  if (specsSet.has('RGI_Emoji_Flag_Sequence')) {
+    for (let first = 0x1f1e6; first <= 0x1f1ff; ++first) {
+      for (let second = 0x1f1e6; second <= 0x1f1ff; ++second) {
+        tryPush(String.fromCodePoint(first, second)); // Pairs of regional indicators
+      }
+    }
+  }
+  if (specsSet.has('RGI_Emoji_Tag_Sequence') || specsSet.has('RGI_Emoji_ZWJ_Sequence')) {
+    const tryPushWithSkinTones = (shape: string, from: number): void => {
+      const index = shape.indexOf('🏻', from); //  🏻 stands for any or no skin tone
+      if (index === -1) {
+        tryPush(shape);
+        return;
+      }
+      const before = shape.slice(0, index);
+      const after = shape.slice(index + 2);
+      tryPushWithSkinTones(before + after, index);
+      for (const tone of skinTones) {
+        tryPushWithSkinTones(before + tone + after, index + 2);
+      }
+    };
+    for (const row of emojiSequences) {
+      const [prefixes, suffixes] = row.replaceAll('-', '\u200D').split(':');
+      for (const prefix of prefixes.split(',')) {
+        for (const suffix of suffixes.split(',')) {
+          tryPushWithSkinTones(prefix + suffix, 0);
         }
       }
     }

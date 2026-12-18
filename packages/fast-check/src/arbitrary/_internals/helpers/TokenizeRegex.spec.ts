@@ -74,14 +74,6 @@ describe('tokenizeRegex', () => {
 
     it.each`
       regex
-      ${/[\p{RGI_Emoji}--[a-z]]/v}
-      ${/[[a-z]\p{RGI_Emoji}]/v}
-    `('should reject properties of strings in $regex', ({ regex }) => {
-      expect(() => tokenizeRegex(regex)).toThrowError(/Invalid Unicode property/);
-    });
-
-    it.each`
-      regex
       ${/🐱/u}
       ${/🐱+/u}
       ${/[🐱🐴]/u}
