@@ -1,8 +1,7 @@
-import { parseRegExpLiteral, visitRegExpAST } from '@eslint-community/regexpp';
+import { parseRegExpLiteral } from '@eslint-community/regexpp';
 import type { AST } from '@eslint-community/regexpp';
 import type { RegexToken } from '../TokenizeRegex.js';
 
-type Context = { groups: AST.CapturingGroup[] };
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
 /**
@@ -14,19 +13,17 @@ type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
  */
 export function tokenizeRegexWithRegexpp(regex: RegExp): RegexToken {
   const { pattern } = parseRegExpLiteral(regex);
-  const groups: AST.CapturingGroup[] = []; // in the order of their opening parenthesis
-  visitRegExpAST(pattern, { onCapturingGroupEnter: (group) => groups.push(group) });
-  return { type: 'Pattern', alternatives: fromAlternatives(pattern.alternatives, { groups }) };
+  return { type: 'Pattern', alternatives: fromAlternatives(pattern.alternatives) };
 }
 
-function fromAlternatives(alternatives: AST.Alternative[], context: Context): AlternativeRegexToken[] {
+function fromAlternatives(alternatives: AST.Alternative[]): AlternativeRegexToken[] {
   return alternatives.map((alternative) => ({
     type: 'Alternative',
-    elements: alternative.elements.map((element) => fromElement(element, context)),
+    elements: alternative.elements.map((element) => fromElement(element)),
   }));
 }
 
-function fromElement(node: AST.Element, context: Context): RegexToken {
+function fromElement(node: AST.Element): RegexToken {
   switch (node.type) {
     case 'Character':
       return fromCharacter(node);
@@ -34,40 +31,27 @@ function fromElement(node: AST.Element, context: Context): RegexToken {
       return fromCharacterSet(node);
     case 'CharacterClass':
     case 'ExpressionCharacterClass':
-      return fromCharacterClass(node, context);
+      return fromCharacterClass(node);
     case 'Assertion':
-      return fromAssertion(node, context);
+      return fromAssertion(node);
     case 'Group': {
       if (node.modifiers !== null) {
         throw new Error(`Unsupported modifiers in ${node.raw}`);
       }
-      return { type: 'Group', alternatives: fromAlternatives(node.alternatives, context) };
+      return { type: 'Group', alternatives: fromAlternatives(node.alternatives) };
     }
     case 'CapturingGroup':
-      return { type: 'CapturingGroup', name: node.name, alternatives: fromAlternatives(node.alternatives, context) };
+      return { type: 'CapturingGroup', name: node.name, alternatives: fromAlternatives(node.alternatives) };
     case 'Quantifier':
       return {
         type: 'Quantifier',
         min: node.min,
         max: node.max,
         greedy: node.greedy,
-        element: fromElement(node.element, context),
+        element: fromElement(node.element),
       };
-    case 'Backreference': {
-      if (Array.isArray(node.resolved)) {
-        throw new Error(`Unsupported ambiguous backreference ${node.raw}`);
-      }
-      if (typeof node.ref === 'number') {
-        return { type: 'Backreference', kind: 'number', number: node.ref, reference: node.ref };
-      }
-      return {
-        type: 'Backreference',
-        kind: 'name',
-        number: context.groups.indexOf(node.resolved) + 1,
-        referenceRaw: node.raw.substring(3, node.raw.length - 1),
-        reference: node.ref,
-      };
-    }
+    case 'Backreference':
+      return { type: 'Backreference', ref: node.ref };
   }
 }
 
@@ -95,7 +79,7 @@ function fromCharacterSet(node: AST.CharacterSet): RegexToken {
   }
 }
 
-function fromAssertion(node: AST.Assertion, context: Context): RegexToken {
+function fromAssertion(node: AST.Assertion): RegexToken {
   switch (node.kind) {
     case 'start':
     case 'end':
@@ -108,7 +92,7 @@ function fromAssertion(node: AST.Assertion, context: Context): RegexToken {
         type: 'Assertion',
         kind: node.kind,
         negate: node.negate,
-        alternatives: fromAlternatives(node.alternatives, context),
+        alternatives: fromAlternatives(node.alternatives),
       };
   }
 }
@@ -117,7 +101,7 @@ function fromClassRange(node: AST.CharacterClassRange): RegexToken {
   return { type: 'CharacterClassRange', min: fromCharacter(node.min), max: fromCharacter(node.max) };
 }
 
-function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterClass, context: Context): RegexToken {
+function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterClass): RegexToken {
   if (
     node.type === 'ExpressionCharacterClass' ||
     node.elements.some((element) => element.type === 'CharacterClass' || element.type === 'ExpressionCharacterClass')
@@ -144,7 +128,7 @@ function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterCl
       case 'CharacterClassRange':
         return fromClassRange(element);
       default:
-        return fromElement(element, context);
+        return fromElement(element);
     }
   });
   return { type: 'CharacterClass', negate: node.negate, unicodeSets: node.unicodeSets, elements };
