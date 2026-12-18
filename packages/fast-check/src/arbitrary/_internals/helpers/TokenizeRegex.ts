@@ -369,7 +369,8 @@ function tokenizeAlternatives(
         }
         const subTokens: (CharacterRegexToken | CharacterSetRegexToken | CharacterClassRangeRegexToken)[] = [];
         let negate = false;
-        let previousWasSimpleDash = false;
+        let previousCanStartRange = false;
+        let previousWasRangeDash = false;
         for (
           let subIndex = 0, subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
           subIndex !== blockContent.length;
@@ -381,25 +382,23 @@ function tokenizeAlternatives(
             continue;
           }
           const newToken = blockToClassCharToken(subBlock);
-          if (subBlock === '-') {
-            subTokens.push(newToken);
-            previousWasSimpleDash = true;
+          const operand1Token = subTokens.length >= 2 ? subTokens[subTokens.length - 2] : undefined;
+          if (
+            previousWasRangeDash &&
+            operand1Token !== undefined &&
+            operand1Token.type === 'Character' &&
+            newToken.type === 'Character' // Always true for unicode regexes: JavaScript engines forbids /[a-\d]/u
+          ) {
+            subTokens.pop(); // dash
+            subTokens.pop(); // operator 1
+            subTokens.push({ type: 'CharacterClassRange', min: operand1Token, max: newToken });
           } else {
-            const operand1Token = subTokens.length >= 2 ? subTokens[subTokens.length - 2] : undefined;
-            if (
-              previousWasSimpleDash &&
-              operand1Token !== undefined &&
-              operand1Token.type === 'Character' &&
-              newToken.type === 'Character' // Always true for unicode regexes: JavaScript engines forbids /[a-\d]/u
-            ) {
-              subTokens.pop(); // dash
-              subTokens.pop(); // operator 1
-              subTokens.push({ type: 'CharacterClassRange', min: operand1Token, max: newToken });
-            } else {
-              subTokens.push(newToken);
-            }
-            previousWasSimpleDash = false;
+            subTokens.push(newToken);
           }
+          // Operands of a dash cannot start a range, even when read as three characters as in [\d-a-z]
+          const isRangeDash: boolean = subBlock === '-' && previousCanStartRange;
+          previousCanStartRange = !isRangeDash && !previousWasRangeDash;
+          previousWasRangeDash = isRangeDash;
         }
         tokens.push({ type: 'CharacterClass', negate, unicodeSets: false, elements: subTokens });
         break;
