@@ -165,7 +165,7 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   switch (astNode.type) {
     case 'Character': {
       const char = String.fromCodePoint(astNode.value);
-      return /^[\da-zA-Z]$/.test(char) ? char : `\\u{${astNode.value.toString(16)}}`;
+      return `\\u{${astNode.value.toString(16)}}`;
     }
     case 'CharacterClassRange':
       return `${unicodeSetsClassSource(astNode.min)}-${unicodeSetsClassSource(astNode.max)}`;
