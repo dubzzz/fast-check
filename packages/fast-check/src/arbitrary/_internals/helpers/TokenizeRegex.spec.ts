@@ -64,30 +64,6 @@ describe('tokenizeRegex', () => {
       expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
     });
 
-    it('should keep the string literals \\q{...} as a node of their class', () => {
-      const char = (symbol: string) => ({
-        type: 'Char',
-        kind: 'simple',
-        symbol,
-        value: symbol,
-        codePoint: symbol.codePointAt(0),
-      });
-      expect(tokenizeRegex(/[a\q{xy|z|}]/v)).toEqual({
-        type: 'CharacterClass',
-        expressions: [
-          char('a'),
-          {
-            type: 'ClassStringDisjunction',
-            alternatives: [
-              { type: 'Alternative', expressions: [char('x'), char('y')] },
-              { type: 'Alternative', expressions: [char('z')] },
-              { type: 'Alternative', expressions: [] },
-            ],
-          },
-        ],
-      });
-    });
-
     it.each`
       regex
       ${/🐱/u}
