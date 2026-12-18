@@ -464,8 +464,8 @@ function tokenizeAlternatives(
 /**
  * Build the AST corresponding to the passed instance of RegExp
  */
-export function tokenizeRegex(regex: RegExp): RegexToken {
-  const flags = [...regex.flags];
+export function tokenizeRegex(regex: RegExp, regexFlags: string = regex.flags): RegexToken {
+  const flags = [...regexFlags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
   const groups = { lastIndex: 0 };
