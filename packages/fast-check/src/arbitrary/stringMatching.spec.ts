@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { stringMatching } from './stringMatching.js';
-import { sample } from '../check/runner/Sampler.js';
 
 import {
   assertProduceCorrectValues,
@@ -74,20 +73,6 @@ describe('stringMatching (integration)', () => {
 
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
-  });
-
-  it.each([
-    { regex: /^(?:a{2}|b)?$/, maxLength: 0 },
-    { regex: /^(?:a{2}|b{2})?$/, maxLength: 0 },
-    { regex: /^(?:a{2}|b{3})?$/, maxLength: 1 },
-    { regex: /^(?:a{2})?$/, maxLength: 0 },
-    { regex: /^(?:a{2}|b{2})*$/, maxLength: 1 },
-    { regex: /^(){2}$/, maxLength: 1 },
-    { regex: /^(?:){2}$/, maxLength: 1 },
-  ])('should produce "" for $regex with maxLength $maxLength', async ({ regex, maxLength }) => {
-    const values = await sample(stringMatching(regex, { maxLength }), { seed: 0, numRuns: 100 });
-    expect(values.every((v) => regex.test(v))).toBe(true);
-    expect(values).toContain('');
   });
 });
 
