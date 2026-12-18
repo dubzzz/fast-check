@@ -80,6 +80,7 @@ describe('tokenizeRegex', () => {
       regex                         | equivalent
       ${/[\q{abc}]/v}               | ${/abc/v}
       ${/[a-z\q{xy|z}]/v}           | ${/[a-zz]|xy/v}
+      ${/[a-e\q{xy|z}]/v}           | ${/[a-ez]|xy/v}
       ${/[\q{abc|x}--x]/v}          | ${/abc/v}
       ${/[[\q{abc|ab}]&&\q{ab}]/v}  | ${/ab/v}
       ${/[[\q{abc|xy|z}]--[a-z]]/v} | ${/abc|xy/v}
