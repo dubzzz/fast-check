@@ -66,6 +66,20 @@ function canOnlyBeEmpty(astNode: RegexToken): boolean {
   }
 }
 
+function holdsLiveAssertion(astNode: RegexToken): boolean {
+  switch (astNode.type) {
+    case 'Assertion':
+      return true;
+    case 'Quantifier':
+      return astNode.max !== 0 && holdsLiveAssertion(astNode.element);
+    case 'Group':
+    case 'CapturingGroup':
+      return astNode.alternatives.some((alternative) => alternative.elements.some(holdsLiveAssertion));
+    default:
+      return false;
+  }
+}
+
 function findBoundaryIndex(elements: RegexToken[], indices: number[], kind: 'start' | 'end'): number {
   // Elements able to match '' do not hide the ^ (or $) next to them
   let anchorIndex = -1;
@@ -99,7 +113,7 @@ function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst
     : alternative.elements.length;
   const elements = alternative.elements.map((node, index) => {
     if (index < firstIndex || index > lastIndex) {
-      return node.type !== 'Assertion' ? emptyGroup() : node; // only '' can be found before ^ or after $
+      return holdsLiveAssertion(node) ? node : emptyGroup(); // only '' can be found before ^ or after $
     }
     return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex);
   });

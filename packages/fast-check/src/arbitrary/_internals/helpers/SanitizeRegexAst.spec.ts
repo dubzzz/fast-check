@@ -24,6 +24,9 @@ describe('addMissingDotStar', () => {
     ${/(a?)^b$/}        | ${/(?:)^b$/ /* only the empty string can be found before ^ */}
     ${/^a$(?:b|c*)/}    | ${/^a$(?:)/ /* only the empty string can be found after $ */}
     ${/a*^$b*/}         | ${/(?:)^$(?:)/}
+    ${/(?:(?!a))^b$/}   | ${/(?:(?!a))^b$/ /* assertions are kept */}
+    ${/^b$(?:(?<!a))/}  | ${/^b$(?:(?<!a))/}
+    ${/(?:\b){0}^b$/}   | ${/(?:)^b$/ /* unless repeated zero times */}
   `('should transform $source into $target', ({ source, target }) => {
     const sourceAst = tokenizeRegex(source);
     const targetAst = tokenizeRegex(target);
