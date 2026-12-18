@@ -1,7 +1,7 @@
 ---
 title: What's new in fast-check 5.0.0?
 authors: [dubzzz]
-tags: [release, major-version, migration, breaking-changes, plugins]
+tags: [release, major-version, migration, breaking-changes, codemods, plugins]
 ---
 
 The release of fast-check 5.0.0 marks the end of the 4.x series. With this new version, synchronous and asynchronous properties merge into a single `property`, many runner options move to plugins and a lot of code kept for older environments got dropped. The result is a lighter core that is simpler to understand and easier to extend.
