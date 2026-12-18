@@ -277,6 +277,21 @@ function matchesSomeCodePoint(regex: RegExp): boolean {
 }
 
 /**
+ * Read the value of a string of \q{...}.
+ * The RegExp constructor only accepts characters within \q{...}, so all its tokens are characters with a symbol.
+ */
+function stringLiteralValue(string: AlternativeRegexToken): string {
+  let value = '';
+  for (const char of string.expressions) {
+    if (char.type !== 'Char' || char.symbol === undefined) {
+      throw new Error(`Unexpected token within a string of \\q{...}: ${JSON.stringify(char)}`);
+    }
+    value += char.symbol;
+  }
+  return value;
+}
+
+/**
  * Build the token of a class relying on the syntax specific to unicode sets mode, such as nested classes, differences
  * or intersections. The class is kept as a whole for its code points. Out of its strings of \q{...} not made of
  * exactly one character, the ones it still contains once its operations applied become alternatives to it.
@@ -289,7 +304,7 @@ function unicodeSetsClassToken(classSource: string, strings: AlternativeRegexTok
   const classRegex = new RegExp(`^${classSource}$`, 'v');
   const seen = new Set<string>();
   const containedStrings = strings.filter((string) => {
-    const value = string.expressions.map((char) => (char.type === 'Char' ? char.symbol : '')).join('');
+    const value = stringLiteralValue(string);
     if (seen.has(value) || !classRegex.test(value)) {
       return false; // duplicated or dropped by the operations of the class
     }
