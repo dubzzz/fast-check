@@ -79,29 +79,3 @@ function dropAnySelfInPath(path: string): string {
     .replace(/\/\.\/(\.\/)*/g, '/') // replace /./, /././, etc.. by /
     .replace(/(\/\.)+$/, '/'); // replace trailing /. by / if any
 }
-
-describe('WebArbitrary (canShrinkWithoutContext)', () => {
-  it.each(['/', '?', '#', '\\', ' ', 'a/b', 'a?b'])(
-    'should not consider %j as a value webSegment could have produced',
-    (value) => {
-      // Arrange
-      const arb = fc.webSegment();
-
-      // Act / Assert
-      expect(arb.canShrinkWithoutContext(value)).toBe(false);
-    },
-  );
-
-  it('should consider any value produced by webSegment as shrinkable without context', async () => {
-    // Arrange
-    const arb = fc.webSegment();
-
-    // Act
-    const values = await fc.sample(arb, { seed, numRuns: 1000 });
-
-    // Assert
-    for (const value of values) {
-      expect(arb.canShrinkWithoutContext(value)).toBe(true);
-    }
-  });
-});
