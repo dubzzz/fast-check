@@ -23,23 +23,23 @@ function isDigit(char: string): boolean {
 
 type CharacterRegexToken = {
   type: 'Character';
-  value: number; // code point
+  value: number;
 };
 type CharacterSetRegexToken =
   | {
       type: 'CharacterSet';
-      kind: 'any'; // .
+      kind: 'any';
     }
   | {
       type: 'CharacterSet';
-      kind: 'digit' | 'space' | 'word'; // \d, \s, \w and their negations \D, \S, \W
+      kind: 'digit' | 'space' | 'word';
       negate: boolean;
     }
   | ResolvedUnicodeProperty; // \p{...} and its negation \P{...}
 type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
-  max: number; // Infinity for unbounded quantifiers such as *, + or {n,}
+  max: number;
   greedy: boolean;
   element: RegexToken;
 };
@@ -50,9 +50,9 @@ type AlternativeRegexToken = {
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
   negate: boolean;
-  unicodeSets: boolean; // true with the v flag
+  unicodeSets: boolean;
   elements: RegexToken[];
-  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, elements left empty
+  unicodeSetsSource?: string;
 };
 type CharacterClassRangeRegexToken = {
   type: 'CharacterClassRange';
@@ -98,7 +98,7 @@ type AssertionRegexToken =
     }
   | {
       type: 'Assertion';
-      kind: 'word'; // \b and its negation \B
+      kind: 'word';
       negate: boolean;
     };
 type BackreferenceRegexToken =
@@ -116,11 +116,11 @@ type BackreferenceRegexToken =
       reference: string;
     };
 type StringAlternativeRegexToken = {
-  type: 'StringAlternative'; // one string of \q{ab|c|}, even when made of one or zero character
+  type: 'StringAlternative';
   elements: RegexToken[];
 };
 type ClassStringDisjunctionRegexToken = {
-  type: 'ClassStringDisjunction'; // string literals \q{ab|c|} of a class with the v flag
+  type: 'ClassStringDisjunction';
   alternatives: StringAlternativeRegexToken[];
 };
 
@@ -348,12 +348,13 @@ function pushTokens(
             for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
               subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
               if (subBlock === '|') {
+                hasMultiCharacterStrings ||= strings[strings.length - 1].elements.length !== 1;
                 strings.push({ type: 'StringAlternative', elements: [] });
               } else {
                 strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
               }
             }
-            hasMultiCharacterStrings ||= strings.some((string) => string.elements.length !== 1);
+            hasMultiCharacterStrings ||= strings[strings.length - 1].elements.length !== 1;
             subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
             previousSubBlock = '}';
             subBlock = '}'; // the closing brace, skipped by the loop increment
