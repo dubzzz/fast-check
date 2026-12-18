@@ -86,7 +86,6 @@ describe('tokenizeRegex', () => {
       );
       const tokenized = tokenizeRegex(regex);
       const tokenizedRevamped = tokenizeRegex(revampedRegex);
-      // Not a JSON round trip: it would turn the max of unbounded quantifiers, Infinity, into null
       const restore = (value: unknown): unknown => {
         if (value === catReplacement) {
           return '🐱';
