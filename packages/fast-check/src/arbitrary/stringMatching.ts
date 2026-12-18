@@ -116,7 +116,8 @@ function toMatchingArbitrary(
       }
     }
     case 'Quantifier': {
-      const node = toMatchingArbitrary(astNode.element, constraints, flags);
+      // Never build an element repeated zero times: once clamped by maxLength, it may not even be buildable
+      const node = astNode.max !== 0 ? toMatchingArbitrary(astNode.element, constraints, flags) : constant('');
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
       return string({ ...constraints, minLength: astNode.min, maxLength, unit: node });
     }
