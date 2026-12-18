@@ -211,11 +211,21 @@ export function unicodeSetsClassSource(astNode: RegexToken): string {
   throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
 }
 
+export function unicodeSetsClassRanges(astNode: RegexToken): GraphemeRange[] {
+  const classSource = unicodeSetsClassSource(astNode);
+  let ranges = rangesCache.get(classSource);
+  if (ranges === undefined) {
+    ranges = extractRangesForProperty(new RegExp(`^${classSource}$`, 'v'));
+    rangesCache.set(classSource, ranges);
+  }
+  return ranges;
+}
+
 export function unicodeSetsClassArbitrary(astNode: RegexToken): Arbitrary<string> {
   const classSource = unicodeSetsClassSource(astNode);
   let arbitrary = cache.get(classSource);
   if (arbitrary === undefined) {
-    arbitrary = buildArbitraryForRanges(extractRangesForProperty(new RegExp(`^${classSource}$`, 'v')));
+    arbitrary = buildArbitraryForRanges(unicodeSetsClassRanges(astNode));
     cache.set(classSource, arbitrary);
   }
   if (arbitrary === null) {
