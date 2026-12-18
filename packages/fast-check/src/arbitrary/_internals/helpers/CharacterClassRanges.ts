@@ -62,9 +62,9 @@ function escapeRanges(escape: string): GraphemeRange[] | undefined {
 
 function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
   switch (astNode.type) {
-    case 'ClassRange':
-      if (astNode.from.codePoint <= astNode.to.codePoint) {
-        return [[astNode.from.codePoint, astNode.to.codePoint]];
+    case 'CharacterClassRange':
+      if (astNode.min.codePoint <= astNode.max.codePoint) {
+        return [[astNode.min.codePoint, astNode.max.codePoint]];
       }
       break; // eg.: [^a-\d]
     case 'UnicodeProperty':
@@ -79,8 +79,8 @@ function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
   throw new Error(`Unsupported member of a negated class! Received: ${stringify(astNode)}`);
 }
 
-export function negatedClassRanges(expressions: RegexToken[], unicode: boolean): GraphemeRange[] {
-  const ranges = expressions.reduce<GraphemeRange[]>(
+export function negatedClassRanges(elements: RegexToken[], unicode: boolean): GraphemeRange[] {
+  const ranges = elements.reduce<GraphemeRange[]>(
     (acc, n) => intersectGraphemeRanges(acc, complementRanges(classMemberRanges(n))),
     [[0, unicode ? 0x10ffff : 0xffff]],
   );

@@ -49,7 +49,13 @@ describe('tokenizeRegex', () => {
         expect(tokenized).toEqual({
           type: 'Alternative',
           expressions: [
-            { type: 'CharacterClass', expressions: [], unicodeSetsSource: source },
+            {
+              type: 'CharacterClass',
+              negate: source[1] === '^',
+              unicodeSets: true,
+              elements: [],
+              unicodeSetsSource: source,
+            },
             { type: 'Char', kind: 'simple', symbol: 'a', value: 'a', codePoint: 97 },
           ],
         });

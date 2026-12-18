@@ -172,17 +172,17 @@ function toMatchingArbitrary(
       if (astNode.unicodeSetsSource !== undefined) {
         return unicodeSetsClassArbitrary(astNode.unicodeSetsSource);
       }
-      if (astNode.negative) {
-        const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.expressions, flags.unicode));
+      if (astNode.negate) {
+        const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.elements, flags.unicode));
         if (arbitrary === null) {
           throw new Error(`No character matches the negated class ${stringify(astNode)}`);
         }
         return arbitrary;
       }
-      return oneof(...astNode.expressions.map((n) => toMatchingArbitrary(n, constraints, flags)));
-    case 'ClassRange': {
-      const min = astNode.from.codePoint;
-      const max = astNode.to.codePoint;
+      return oneof(...astNode.elements.map((n) => toMatchingArbitrary(n, constraints, flags)));
+    case 'CharacterClassRange': {
+      const min = astNode.min.codePoint;
+      const max = astNode.max.codePoint;
       return integer({ min, max }).map(
         (n) => String.fromCodePoint(n),
         (c) => {

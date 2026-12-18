@@ -68,7 +68,7 @@ function addMissingDotStarTraversal(
       };
     case 'CharacterClass':
       return astNode;
-    case 'ClassRange':
+    case 'CharacterClassRange':
       return astNode;
     case 'Group': {
       return {
