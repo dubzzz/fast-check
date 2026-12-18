@@ -12,49 +12,48 @@ Continue reading to explore the detailed updates it brings.
 
 ## Migration guide
 
-If you are lucky enough, migrating from v4 is just a matter of running the following commands, with `<path>` pointing to the code to migrate.
-
-**Step 1.** Bump to latest 4.x:
+The migration process to get to v5 has been fully detailed on our [migration guide from 4.x to 5.x](/docs/migration-guide/from-4.x-to-5.x/). That said in many cases it can be summurized by the following steps:
 
 ```bash npm2yarn
+# Bump to latest 4.x
 npm install --save-dev fast-check@4
 ```
 
-**Step 2.** Prepare for 5.x while still on 4.x:
-
 ```bash npm2yarn
+# Prepare for 5.x while still on 4.x
 npx @fast-check/codemod@latest v5/preUpgrade <path>
 ```
 
-**Step 3.** Upgrade to 5.x and apply the last required changes:
-
 ```bash npm2yarn
+# Upgrade to 5.x
 npm install --save-dev fast-check@5
 ```
 
 ```bash npm2yarn
+# Apply the last required changes
 npx @fast-check/codemod@latest v5/minimal <path>
 ```
 
-**Step 4 (optional).** Drop deprecated APIs:
-
 ```bash npm2yarn
+# Drop deprecated APIs (optional)
 npx @fast-check/codemod@latest v5/recommended <path>
 ```
 
-After each step, review and commit your changes, then make sure your CI still passes. Patterns the codemods cannot migrate are left unchanged and reported with their location.
-
-These commands only cover the happy path. We highly recommend reading our [migration guide from 4.x to 5.x](/docs/migration-guide/from-4.x-to-5.x/) before starting: it details each step, the new minimal requirements and the breaking changes that need manual work.
+Our recommendation is to review, commit the changes and make sure that your CI passes after each of the proposed steps. In case of doubts refer to our migration guide.
 
 ## Key takeaways
 
-If I had to summarize this release in three major changes, they would be:
+Heading to v5 has been a long journey. It took literally months and way more time than what we have been expected. But we finally make it and are pretty happy with the proposed version.
 
-### One `property` for sync and async
+### One `property` to rule them all
 
-Until now, fast-check had two kinds of properties: `property` for synchronous predicates and `asyncProperty` for asynchronous ones. This split leaked into many other APIs. `assert` returned a promise or not depending on the property, hooks and reporters came in synchronous and asynchronous flavors, and users had to pick the right variant everywhere.
+Since the early days of fast-check, we had this dilemma of synchronous versus asynchronous workflows. When we started the project back in 2017, asynchronous was real but many test runners were not making it the default. It also used to be pretty slow compared to the equivalent synchronous code.
 
-Starting with 5.0.0, there is a single `property`. It accepts both synchronous and asynchronous predicates, and `assert` always returns a promise that has to be awaited:
+As such we came up with two primitives: `property` for any synchonous predicate and `asyncProperty` for the asynchronous ones.
+
+But it made the API less shiny. Our documentation had to clearly introduce both concepts very early and our end-users had to think of them whenever switching from one to the other.
+
+With 5.0.0, we relaxed that complexity. Now both synchrnous and asynchronous are supported by `property`. All calls to `assert` have to be awaited, there is no more synchronous flow. And all of that with the performance being preserved. Our new execution flow is supposed to be on-par with v4 for synchronous predicates and way faster for asynchrnous ones. Performance of properties on asynchronous predicates now close to match the one of a synchrnous predicate.
 
 ```ts
 test('strings survive a JSON round trip', async () => {
@@ -62,38 +61,17 @@ test('strings survive a JSON round trip', async () => {
 });
 ```
 
-Synchronous predicates do not pay for this unification: the runner skips intermediate `await`s and microtasks whenever it can. `asyncProperty` is still there as a deprecated alias of `property`, so code migrated on 4.11.x keeps working.
+### Extend the framework with plugins
 
-The `sample` and `statistics` runners follow the same path. They are now asynchronous, accept options closer to the ones of `assert`, and run plugins too.
+Our second big proposal has been our plugin system. First released in 4.10.0 and then extended on 4.11.0, this newly added plugin system has been designed to offer to our users an higher degree of customization. For quite some times some issues were hardly solveable given they required a development mostly answering to one user specific need. Even for needs spread across users there was always a balance to find between what should be the core and what has to be userland.
 
-### Plugins at the core
+As a maintainer, this plugin system has been awaited for a long time. I built it in a way to help you to extend the framework and me to keep focusing on the core of it.
 
-In 4.10.0 and 4.11.0, we introduced plugins and deprecated the runner parameters they were meant to replace. In 5.0.0, these parameters are gone: `timeout`, `interruptAfterTimeLimit`, `skipEqualValues`, `ignoreEqualValues`, `unbiased`, `beforeEach` and `afterEach` only exist as [plugins](/docs/reference/configuration/plugins/). Even the default error reporting is now a plugin, called `defaultReporter`, that you can opt out of with `noDefaultPlugins`. With all of this in place, `check` and the `reporter` and `asyncReporter` parameters were not needed anymore and have been removed.
-
-Plugins also come with new capabilities. Predicates now receive an execution context after the generated values, and plugins can use it to pass extra information down to them. For instance, `timeout` and `interruptAfterTimeLimit` provide an `AbortSignal`, so that your code can stop its work once the limit is reached instead of running in the background:
-
-```ts
-await fc.assert(
-  fc.property(fc.string(), async (query, { signal }) => {
-    const results = await searchService.search(query, { signal });
-    // ...assertions on the results...
-  }),
-  { plugins: [fc.timeout(1000)] },
-);
-```
-
-On top of that, plugins can now define a `beforeAll` hook, and `timeout` marks synchronous predicates exceeding the limit as failed once they return.
+You can learn more on our plugins on their [documentation](/docs/reference/configuration/plugins/). We also expect to add more materials to describe them, how to build them and some of the best ones built by our community.
 
 ### A lighter and more modern core
 
-fast-check 5.0.0 requires Node 22.12.0 or later and targets ES2025. This let us drop a lot of code that only existed for older environments:
-
-- We only ship ES Modules. CommonJS projects can still call `require('fast-check')`, as Node supports requiring ES Modules since 22.12.0.
-- Our `Stream` class has been replaced by native iterators. Custom arbitraries return an `IteratorObject` from `shrink`, and `infiniteStream` became `iterator`, which can also generate finite iterators.
-- We stopped capturing globals and built-in methods to resist tests altering them. If your tests may do so, [`@fast-check/poisoning`](https://npmx.dev/package/@fast-check/poisoning) can detect it and restore them.
-- We removed runtime checks already covered by our typings.
-
-We also reworked the way we store Unicode data and stopped bundling the extra features of `anything` into `json` and `jsonValue`, making the package even lighter.
+Finally, fast-check 5.0.0 drop CommonJS support. The new version only ship an ESM version. We also relied more on the latest features provided by ECMAScript notable on iterators to reduce the size of our produced bundle. This release is 66% lighter than the last 4.x version.
 
 ## Changelog since 4.10.1
 
@@ -113,7 +91,7 @@ The version 5.0.0 is based on version 4.10.1.
 - ([PR#7316](https://github.com/dubzzz/fast-check/pull/7316)) Drop global capture of methods [Batch 2]
 - ([PR#7319](https://github.com/dubzzz/fast-check/pull/7319)) Drop global capture of methods [Batch 1]
 - ([PR#7320](https://github.com/dubzzz/fast-check/pull/7320)) Return instances of `Iterator` from `shrink`
-- ([PR#7321](https://github.com/dubzzz/fast-check/pull/7321)) Drop support for TypeScript &lt;5.7
+- ([PR#7321](https://github.com/dubzzz/fast-check/pull/7321)) Drop support for TypeScript <5.7
 - ([PR#7318](https://github.com/dubzzz/fast-check/pull/7318)) Drop global capture of methods [Batch 3]
 - ([PR#7323](https://github.com/dubzzz/fast-check/pull/7323)) Rename `infiniteStream` into `iterator`
 - ([PR#7324](https://github.com/dubzzz/fast-check/pull/7324)) Drop support for `asyncReporter`
@@ -231,7 +209,7 @@ The version 5.0.0 is based on version 4.10.1.
 - ([PR#7793](https://github.com/dubzzz/fast-check/pull/7793)) Doc: Add Content-Signal to robots.txt
 - ([PR#7795](https://github.com/dubzzz/fast-check/pull/7795)) Doc: Serve pages as Markdown
 - ([PR#7799](https://github.com/dubzzz/fast-check/pull/7799)) Doc: Send Markdown as text/markdown
-- ([PR#7797](https://github.com/dubzzz/fast-check/pull/7797)) Doc: Link Markdown pages from `<head>`
+- ([PR#7797](https://github.com/dubzzz/fast-check/pull/7797)) Doc: Link Markdown pages from <head>
 - ([PR#7796](https://github.com/dubzzz/fast-check/pull/7796)) Doc: Add Link headers to Markdown pages
 - ([PR#7803](https://github.com/dubzzz/fast-check/pull/7803)) Doc: Convert the homepage to Markdown
 - ([PR#7806](https://github.com/dubzzz/fast-check/pull/7806)) Doc: Link npm packages to npmx.dev
