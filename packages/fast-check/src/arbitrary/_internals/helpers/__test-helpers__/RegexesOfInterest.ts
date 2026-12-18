@@ -29,6 +29,8 @@ export const RegexesOfInterest: {
   { regex: /a{0,3}/ },
   { regex: /(?:ab)+/ },
   { regex: /(ab|cd){2,3}?/ },
+  { regex: /^()a$/ }, // empty capturing group
+  { regex: /^a(?:)b$/ }, // empty non-capturing group
   { regex: new RegExp('\\x1+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\u123+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\x{2}'), invalidInUnicodeMode: true },

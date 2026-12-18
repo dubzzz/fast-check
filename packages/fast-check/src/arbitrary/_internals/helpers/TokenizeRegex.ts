@@ -43,9 +43,13 @@ type QuantifierRegexToken = {
   greedy: boolean;
   element: RegexToken;
 };
+type PatternRegexToken = {
+  type: 'Pattern';
+  alternatives: AlternativeRegexToken[];
+};
 type AlternativeRegexToken = {
   type: 'Alternative';
-  expressions: RegexToken[];
+  elements: RegexToken[];
 };
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
@@ -59,30 +63,14 @@ type CharacterClassRangeRegexToken = {
   min: CharacterRegexToken;
   max: CharacterRegexToken;
 };
-type GroupRegexToken =
-  | {
-      type: 'Group';
-      capturing: true;
-      number: number;
-      expression: RegexToken;
-    }
-  | {
-      type: 'Group';
-      capturing: true;
-      nameRaw: string;
-      name: string;
-      number: number;
-      expression: RegexToken;
-    }
-  | {
-      type: 'Group';
-      capturing: false;
-      expression: RegexToken;
-    };
-type DisjunctionRegexToken = {
-  type: 'Disjunction';
-  left: RegexToken | null;
-  right: RegexToken | null;
+type GroupRegexToken = {
+  type: 'Group'; // non-capturing group (?:...)
+  alternatives: AlternativeRegexToken[];
+};
+type CapturingGroupRegexToken = {
+  type: 'CapturingGroup';
+  name: string | null;
+  alternatives: AlternativeRegexToken[];
 };
 type AssertionRegexToken =
   | {
@@ -93,7 +81,7 @@ type AssertionRegexToken =
       type: 'Assertion';
       kind: 'lookahead' | 'lookbehind';
       negate: boolean;
-      assertion: RegexToken;
+      alternatives: AlternativeRegexToken[];
     }
   | {
       type: 'Assertion';
@@ -127,11 +115,12 @@ export type RegexToken =
   | CharacterRegexToken
   | CharacterSetRegexToken
   | QuantifierRegexToken
+  | PatternRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
   | CharacterClassRangeRegexToken
   | GroupRegexToken
-  | DisjunctionRegexToken
+  | CapturingGroupRegexToken
   | AssertionRegexToken
   | BackreferenceRegexToken
   | ClassStringDisjunctionRegexToken;
@@ -141,21 +130,6 @@ export type RegexToken =
  */
 function character(char: string): CharacterRegexToken {
   return { type: 'Character', value: char.codePointAt(0) ?? -1 };
-}
-
-function toSingleToken(tokens: RegexToken[], allowEmpty?: false): RegexToken;
-function toSingleToken(tokens: RegexToken[], allowEmpty: true): RegexToken | undefined;
-function toSingleToken(tokens: RegexToken[], allowEmpty?: boolean): RegexToken | undefined {
-  if (tokens.length > 1) {
-    return {
-      type: 'Alternative',
-      expressions: tokens,
-    };
-  }
-  if (!allowEmpty && tokens.length === 0) {
-    throw new Error(`Unsupported no token`);
-  }
-  return tokens[0];
 }
 
 /**
@@ -247,16 +221,16 @@ function blockToClassCharToken(block: string): CharacterRegexToken | CharacterSe
 }
 
 /**
- * Build tokens corresponding to the received regex and push them into the passed array of tokens
+ * Build the alternatives corresponding to the received regex source, as many as its top-level | plus one
  */
-function pushTokens(
-  tokens: RegexToken[],
+function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
   groups: { lastIndex: number; named: Map<string, number> },
-): void {
-  let disjunctions: (RegexToken | null)[] | null = null;
+): AlternativeRegexToken[] {
+  const alternatives: AlternativeRegexToken[] = [];
+  let tokens: RegexToken[] = [];
   const blockMode = unicodeSetsMode ? TokenizerBlockMode.FullUnicodeSets : TokenizerBlockMode.Full;
   for (
     let index = 0, block = readFrom(regexSource, index, unicodeMode, blockMode);
@@ -266,10 +240,8 @@ function pushTokens(
     const firstInBlock = block[0];
     switch (firstInBlock) {
       case '|': {
-        if (disjunctions === null) {
-          disjunctions = [];
-        }
-        disjunctions.push(toSingleToken(tokens.splice(0), true) || null);
+        alternatives.push({ type: 'Alternative', elements: tokens });
+        tokens = [];
         break;
       }
       case '.': {
@@ -392,58 +364,32 @@ function pushTokens(
       }
       case '(': {
         const blockContent = block.substring(1, block.length - 1);
-        const subTokens: RegexToken[] = [];
         if (blockContent[0] === '?') {
           if (blockContent[1] === ':') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Group',
-              capturing: false,
-              expression: toSingleToken(subTokens),
-            });
+            const alternatives = tokenizeAlternatives(blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'Group', alternatives });
           } else if (blockContent[1] === '=' || blockContent[1] === '!') {
-            pushTokens(subTokens, blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Assertion',
-              kind: 'lookahead',
-              negate: blockContent[1] === '!',
-              assertion: toSingleToken(subTokens),
-            });
+            const alternatives = tokenizeAlternatives(blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'Assertion', kind: 'lookahead', negate: blockContent[1] === '!', alternatives });
           } else if (blockContent[1] === '<' && (blockContent[2] === '=' || blockContent[2] === '!')) {
-            pushTokens(subTokens, blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Assertion',
-              kind: 'lookbehind',
-              negate: blockContent[2] === '!',
-              assertion: toSingleToken(subTokens),
-            });
+            const alternatives = tokenizeAlternatives(blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'Assertion', kind: 'lookbehind', negate: blockContent[2] === '!', alternatives });
           } else {
             const chunks = blockContent.split('>');
             if (chunks.length < 2 || chunks[0][1] !== '<') {
               throw new Error(`Unsupported regex content found at ${JSON.stringify(block)}`);
             }
             const groupIndex = ++groups.lastIndex;
-            const nameRaw = chunks[0].substring(2);
-            groups.named.set(nameRaw, groupIndex);
-            pushTokens(subTokens, chunks.slice(1).join('>'), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({
-              type: 'Group',
-              capturing: true,
-              nameRaw,
-              name: nameRaw,
-              number: groupIndex,
-              expression: toSingleToken(subTokens),
-            });
+            const name = chunks[0].substring(2);
+            groups.named.set(name, groupIndex);
+            const content = chunks.slice(1).join('>');
+            const alternatives = tokenizeAlternatives(content, unicodeMode, unicodeSetsMode, groups);
+            tokens.push({ type: 'CapturingGroup', name, alternatives });
           }
         } else {
-          const groupIndex = ++groups.lastIndex;
-          pushTokens(subTokens, blockContent, unicodeMode, unicodeSetsMode, groups);
-          tokens.push({
-            type: 'Group',
-            capturing: true,
-            number: groupIndex,
-            expression: toSingleToken(subTokens),
-          });
+          ++groups.lastIndex;
+          const alternatives = tokenizeAlternatives(blockContent, unicodeMode, unicodeSetsMode, groups);
+          tokens.push({ type: 'CapturingGroup', name: null, alternatives });
         }
         break;
       }
@@ -477,22 +423,8 @@ function pushTokens(
       }
     }
   }
-  if (disjunctions !== null) {
-    disjunctions.push(toSingleToken(tokens.splice(0), true) || null);
-    let currentDisjunction: DisjunctionRegexToken = {
-      type: 'Disjunction',
-      left: disjunctions[0],
-      right: disjunctions[1],
-    };
-    for (let index = 2; index < disjunctions.length; ++index) {
-      currentDisjunction = {
-        type: 'Disjunction',
-        left: currentDisjunction,
-        right: disjunctions[index],
-      };
-    }
-    tokens.push(currentDisjunction);
-  }
+  alternatives.push({ type: 'Alternative', elements: tokens });
+  return alternatives;
 }
 
 /**
@@ -502,8 +434,6 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const regexSource = regex.source;
-  const tokens: RegexToken[] = [];
-  pushTokens(tokens, regexSource, unicodeMode, unicodeSetsMode, { lastIndex: 0, named: new Map<string, number>() });
-  return toSingleToken(tokens);
+  const groups = { lastIndex: 0, named: new Map<string, number>() };
+  return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }

@@ -15,36 +15,30 @@ describe('expandClassStringDisjunctions', () => {
   });
 
   it('should only rebuild the nodes leading to string literals', () => {
-    const ast = tokenizeRegex(/a(b)[\q{cd}]/v) as Extract<RegexToken, { type: 'Alternative' }>;
-    const expanded = expandClassStringDisjunctions(ast) as Extract<RegexToken, { type: 'Alternative' }>;
+    type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
+    const ast = tokenizeRegex(/a(b)[\q{cd}]/v) as Pattern;
+    const expanded = expandClassStringDisjunctions(ast) as Pattern;
     expect(expanded).not.toBe(ast);
-    expect(expanded.expressions[0]).toBe(ast.expressions[0]); // a
-    expect(expanded.expressions[1]).toBe(ast.expressions[1]); // (b)
-    expect(expanded.expressions[2]).not.toBe(ast.expressions[2]); // [\q{cd}]
+    const [elements, expandedElements] = [ast.alternatives[0].elements, expanded.alternatives[0].elements];
+    expect(expandedElements[0]).toBe(elements[0]); // a
+    expect(expandedElements[1]).toBe(elements[1]); // (b)
+    expect(expandedElements[2]).not.toBe(elements[2]); // [\q{cd}]
   });
 
-  // Each equivalent holds as a whole regex. Within a larger regex, it stands for (?:...):
-  // /^[a-e\q{xy|z}]$/v is the same as /^(?:[a-ez]|xy)$/v, not as /^[a-ez]|xy$/v
+  // The class becomes a non-capturing group, hence the (?:...) of the equivalents
   it.each`
     regex                    | equivalent
-    ${/[\q{abc}]/v}          | ${/abc/v}
-    ${/[a-z\q{xy|z}]/v}      | ${/[a-zz]|xy/v}
-    ${/[a-e\q{xy|z}]/v}      | ${/[a-ez]|xy/v}
-    ${/[a\q{bc}d\q{e|fg}]/v} | ${/[ade]|bc|fg/v}
+    ${/[\q{abc}]/v}          | ${/(?:abc)/v}
+    ${/[a-z\q{xy|z}]/v}      | ${/(?:[a-zz]|xy)/v}
+    ${/[a-e\q{xy|z}]/v}      | ${/(?:[a-ez]|xy)/v}
+    ${/[a\q{bc}d\q{e|fg}]/v} | ${/(?:[ade]|bc|fg)/v}
+    ${/[a\q{}]/v}            | ${/(?:[a]|)/v}
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
-    ${/[\q{ab}]|c/v}         | ${/ab|c/v}
-    ${/x([\q{ab}c])+y/v}     | ${/x([c]|ab)+y/v}
-    ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
+    ${/[\q{ab}]|c/v}         | ${/(?:ab)|c/v}
+    ${/x([\q{ab}c])+y/v}     | ${/x((?:[c]|ab))+y/v}
+    ${/(?=[\q{ab}])/v}       | ${/(?=(?:ab))/v}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
-  });
-
-  it('should expand empty strings as empty alternatives', () => {
-    expect(expandClassStringDisjunctions(tokenizeRegex(/[a\q{}]/v))).toEqual({
-      type: 'Disjunction',
-      left: tokenizeRegex(/[a]/v),
-      right: { type: 'Alternative', expressions: [] },
-    });
   });
 
   it('should reject string literals found out of a class', () => {

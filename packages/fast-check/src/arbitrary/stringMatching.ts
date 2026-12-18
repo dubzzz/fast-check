@@ -64,6 +64,17 @@ type RegexFlags = {
 };
 
 /**
+ * Order in which alternatives used to be visited back when they were nested as binary disjunctions, ((a|b)|c)|d:
+ * the last ones first and the first two at the end, as in d, c, a, b. Kept so that seeds keep producing the same values.
+ */
+function legacyAlternativesOrder<T>(alternatives: T[]): T[] {
+  if (alternatives.length <= 2) {
+    return alternatives;
+  }
+  return [...alternatives.slice(2).reverse(), alternatives[0], alternatives[1]];
+}
+
+/**
  * Convert an AST of tokens into an arbitrary able to produce the requested pattern
  */
 function toMatchingArbitrary(
@@ -113,7 +124,7 @@ function toMatchingArbitrary(
       // Glue consecutive Char nodes (and drop ^/$ assertions in no-multiline mode) into fewer children, so we generate faster.
       const childrenArbitraries: Arbitrary<string>[] = [];
       let pendingAggregatedValue = '';
-      for (const n of astNode.expressions) {
+      for (const n of astNode.elements) {
         if (n.type === 'Character') {
           // Plain character: accumulate it into the pending run instead of a dedicated child leading to a constant
           pendingAggregatedValue += String.fromCodePoint(n.value);
@@ -165,24 +176,14 @@ function toMatchingArbitrary(
         },
       );
     }
-    case 'Group': {
-      return toMatchingArbitrary(astNode.expression, constraints, flags);
-    }
-    case 'Disjunction': {
-      const stack = [astNode.left, astNode.right];
-      const branches: Arbitrary<string>[] = [];
-      for (let i = 0; i !== stack.length; ++i) {
-        const node = stack[i];
-        if (node === null) {
-          branches.push(constant(''));
-        } else if (node.type === 'Disjunction') {
-          stack.push(node.left);
-          stack.push(node.right);
-        } else {
-          branches.push(toMatchingArbitrary(node, constraints, flags));
-        }
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      if (astNode.alternatives.length === 1) {
+        return toMatchingArbitrary(astNode.alternatives[0], constraints, flags);
       }
-      return oneof(...branches);
+      const ordered = legacyAlternativesOrder(astNode.alternatives);
+      return oneof(...ordered.map((n) => toMatchingArbitrary(n, constraints, flags)));
     }
     case 'Assertion': {
       if (astNode.kind === 'start' || astNode.kind === 'end') {
