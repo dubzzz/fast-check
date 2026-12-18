@@ -202,26 +202,21 @@ function fromCharacterClass(node: AST.CharacterClass | AST.ExpressionCharacterCl
     // Nested classes, differences and intersections: the class is kept as a whole
     return { type: 'CharacterClass', expressions: [], unicodeSetsSource: node.raw };
   }
-  // String literals \q{ab|c|}: one-character strings are members of the class, others are alternatives to it
-  const expressions: RegexToken[] = [];
-  const alternatives: RegexToken[] = [];
-  for (const element of node.elements) {
-    if (element.type === 'ClassStringDisjunction') {
-      for (const string of element.alternatives) {
-        if (string.elements.length === 1) {
-          expressions.push(fromCharacter(string.elements[0]));
-        } else {
-          alternatives.push({ type: 'Alternative', expressions: string.elements.map(fromCharacter) });
-        }
-      }
-    } else if (element.type === 'CharacterClassRange') {
-      expressions.push(fromClassRange(element));
-    } else {
-      expressions.push(fromElement(element, context));
+  const expressions = node.elements.map((element): RegexToken => {
+    switch (element.type) {
+      case 'ClassStringDisjunction': // string literals \q{ab|c|}
+        return {
+          type: 'ClassStringDisjunction',
+          alternatives: element.alternatives.map((string) => ({
+            type: 'Alternative',
+            expressions: string.elements.map(fromCharacter),
+          })),
+        };
+      case 'CharacterClassRange':
+        return fromClassRange(element);
+      default:
+        return fromElement(element, context);
     }
-  }
-  if (expressions.length !== 0 || alternatives.length === 0) {
-    alternatives.unshift({ type: 'CharacterClass', expressions, negative });
-  }
-  return alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right }));
+  });
+  return { type: 'CharacterClass', expressions, negative };
 }

@@ -115,6 +115,10 @@ type BackreferenceRegexToken =
       reference: string;
     };
 type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
+type ClassStringDisjunctionRegexToken = {
+  type: 'ClassStringDisjunction'; // string literals \q{ab|c|} of a class with the v flag
+  alternatives: AlternativeRegexToken[]; // one per string, even when made of one or zero character
+};
 
 export type RegexToken =
   | CharRegexToken
@@ -127,7 +131,8 @@ export type RegexToken =
   | DisjunctionRegexToken
   | AssertionRegexToken
   | BackreferenceRegexToken
-  | UnicodePropertyRegexToken;
+  | UnicodePropertyRegexToken
+  | ClassStringDisjunctionRegexToken;
 
 /**
  * Create a simple char token
@@ -342,8 +347,13 @@ function pushTokens(
       }
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
-        const subTokens: (CharRegexToken | ClassRangeRegexToken | UnicodePropertyRegexToken)[] = [];
-        const alternatives: RegexToken[] = []; // strings of \q{...} not made of exactly one character
+        const subTokens: (
+          | CharRegexToken
+          | ClassRangeRegexToken
+          | UnicodePropertyRegexToken
+          | ClassStringDisjunctionRegexToken
+        )[] = [];
+        let hasMultiCharacterStrings = false; // strings of \q{...} not made of exactly one character
 
         let negative: true | undefined = undefined;
         let previousWasSimpleDash = false;
@@ -366,23 +376,18 @@ function pushTokens(
           ) {
             unicodeSetsOnly = true;
           } else if (unicodeSetsMode && subBlock === '\\q') {
-            // String literals \q{ab|c|}: one-character strings are members of the class, others are alternatives to it
-            const strings: (CharRegexToken | UnicodePropertyRegexToken)[][] = [[]];
+            // String literals \q{ab|c|}: one string per alternative
+            const strings: AlternativeRegexToken[] = [{ type: 'Alternative', expressions: [] }];
             for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
               subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
               if (subBlock === '|') {
-                strings.push([]);
+                strings.push({ type: 'Alternative', expressions: [] });
               } else {
-                strings[strings.length - 1].push(blockToClassCharToken(subBlock));
+                strings[strings.length - 1].expressions.push(blockToClassCharToken(subBlock));
               }
             }
-            for (const chars of strings) {
-              if (chars.length === 1) {
-                subTokens.push(chars[0]);
-              } else {
-                alternatives.push({ type: 'Alternative', expressions: chars });
-              }
-            }
+            hasMultiCharacterStrings ||= strings.some((string) => string.expressions.length !== 1);
+            subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
             previousSubBlock = '}';
             subBlock = '}'; // the closing brace, skipped by the loop increment
             continue;
@@ -409,21 +414,14 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        if (!unicodeSetsMode) {
-          tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
-          break;
-        }
         if (unicodeSetsOnly) {
-          if (alternatives.length !== 0) {
+          if (hasMultiCharacterStrings) {
             throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
           }
           tokens.push({ type: 'CharacterClass', expressions: [], unicodeSetsSource: block });
           break;
         }
-        if (subTokens.length !== 0 || alternatives.length === 0) {
-          alternatives.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
-        }
-        tokens.push(alternatives.reduce((left, right) => ({ type: 'Disjunction', left, right })));
+        tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
         break;
       }
       case '(': {
