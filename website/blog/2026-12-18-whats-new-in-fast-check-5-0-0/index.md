@@ -15,28 +15,28 @@ Continue reading to explore the detailed updates it brings.
 The migration process to get to v5 has been fully detailed in our [migration guide from 4.x to 5.x](/docs/migration-guide/from-4.x-to-5.x/). That said, in many cases it can be summarized by the following steps:
 
 ```bash npm2yarn
-# Bump to latest 4.x
 npm install --save-dev fast-check@4
+# Bump to latest 4.x
 ```
 
 ```bash npm2yarn
-# Prepare for 5.x while still on 4.x
 npx @fast-check/codemod@latest v5/preUpgrade <path>
+# Prepare for 5.x while still on 4.x
 ```
 
 ```bash npm2yarn
-# Upgrade to 5.x
 npm install --save-dev fast-check@5
+# Upgrade to 5.x
 ```
 
 ```bash npm2yarn
-# Apply the last required changes
 npx @fast-check/codemod@latest v5/minimal <path>
+# Apply the last required changes
 ```
 
 ```bash npm2yarn
-# Drop deprecated APIs (optional)
 npx @fast-check/codemod@latest v5/recommended <path>
+# Drop deprecated APIs (optional)
 ```
 
 Our recommendation is to review the changes, commit them and make sure that your CI passes after each of the proposed steps. In case of doubt, refer to our migration guide.
