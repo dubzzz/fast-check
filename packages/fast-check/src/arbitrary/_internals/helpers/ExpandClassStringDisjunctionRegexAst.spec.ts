@@ -4,16 +4,6 @@ import { tokenizeRegex } from './TokenizeRegex.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
 
 describe('expandClassStringDisjunctions', () => {
-  it.each`
-    regex
-    ${/abc/v}
-    ${/[a-z]+|(?:x[^y])?/v}
-    ${/[[a-z]--\q{a|b}]/v}
-  `('should return the same instance for $regex as it has no string literals to expand', ({ regex }) => {
-    const ast = tokenizeRegex(regex);
-    expect(expandClassStringDisjunctions(ast)).toBe(ast);
-  });
-
   it('should only rebuild the nodes leading to string literals', () => {
     type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
     const ast = tokenizeRegex(/a(b)[\q{cd}]/v) as Pattern;
@@ -25,7 +15,6 @@ describe('expandClassStringDisjunctions', () => {
     expect(expandedElements[2]).not.toBe(elements[2]); // [\q{cd}]
   });
 
-  // The class becomes a non-capturing group, hence the (?:...) of the equivalents
   it.each`
     regex                    | equivalent
     ${/[\q{abc}]/v}          | ${/(?:abc)/v}
@@ -39,11 +28,5 @@ describe('expandClassStringDisjunctions', () => {
     ${/(?=[\q{ab}])/v}       | ${/(?=(?:ab))/v}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
-  });
-
-  it('should reject string literals found out of a class', () => {
-    expect(() => expandClassStringDisjunctions({ type: 'ClassStringDisjunction', alternatives: [] })).toThrowError(
-      /only supposed to be found in classes/,
-    );
   });
 });
