@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { stringMatching } from './stringMatching.js';
+import { sample } from '../check/runner/Sampler.js';
 
 import {
   assertProduceCorrectValues,
@@ -73,6 +74,12 @@ describe('stringMatching (integration)', () => {
 
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
+  });
+
+  it('should read \\k as an identity escape when the regex has no named group', async () => {
+    // @ts-expect-error Referencing non-existing group in Regex
+    const values = await sample(stringMatching(/^\k<a>$/), { seed: 0, numRuns: 100 });
+    expect(values).toContain('k<a>');
   });
 });
 
