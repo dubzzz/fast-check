@@ -23,16 +23,16 @@ function isDigit(char: string): boolean {
 
 type CharacterRegexToken = {
   type: 'Character';
-  value: number; // code point
+  value: number;
 };
 type CharacterSetRegexToken =
   | {
       type: 'CharacterSet';
-      kind: 'any'; // .
+      kind: 'any';
     }
   | {
       type: 'CharacterSet';
-      kind: 'digit' | 'space' | 'word'; // \d, \s, \w and their negations \D, \S, \W
+      kind: 'digit' | 'space' | 'word';
       negate: boolean;
     };
 type QuantifierRegexToken = {
@@ -97,7 +97,7 @@ type AssertionRegexToken =
     }
   | {
       type: 'Assertion';
-      kind: 'word'; // \b and its negation \B
+      kind: 'word';
       negate: boolean;
     };
 type BackreferenceRegexToken =
