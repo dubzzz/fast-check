@@ -172,9 +172,6 @@ function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRege
         const allDigits = block[2] === '{' ? block.substring(3, block.length - 1) : block.substring(2);
         return { type: 'Character', value: Number.parseInt(allDigits, 16) };
       }
-      case '0': {
-        return { type: 'Character', value: 0 };
-      }
       case 'n': {
         return character('\n');
       }
@@ -204,7 +201,8 @@ function blockToCharToken(block: string): CharacterRegexToken | CharacterSetRege
       }
       default: {
         if (isDigit(next)) {
-          return { type: 'Character', value: Number(block.substring(1)) };
+          // \0, or without the u flag, legacy octal escape as \12 or identity escape as \8
+          return next > '7' ? character(next) : { type: 'Character', value: Number.parseInt(block.substring(1), 8) };
         }
         if (block.length > 2 && (next === 'p' || next === 'P')) {
           const propertySpec = block.substring(3, block.length - 1);
@@ -443,10 +441,12 @@ function tokenizeAlternatives(
           tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
-          if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {
+          if (block[1] !== '0' && (unicodeMode || reference <= groups.lastIndex)) {
             tokens.push({ type: 'Backreference', ref: reference });
           } else {
-            tokens.push(blockToCharToken(block));
+            // Not a backreference: an escape read as in classes, \18 being \1 then 8
+            const escape = readFrom(block, 0, unicodeMode, TokenizerBlockMode.Character);
+            tokens.push(blockToCharToken(escape), ...block.substring(escape.length).split('').map(character));
           }
         } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
           tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
