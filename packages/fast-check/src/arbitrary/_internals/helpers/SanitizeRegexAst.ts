@@ -80,6 +80,10 @@ function holdsLiveAssertion(astNode: RegexToken): boolean {
   }
 }
 
+function emptyGroup(): RegexToken {
+  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
+}
+
 function emptyPart(astNode: RegexToken): RegexToken | undefined {
   switch (astNode.type) {
     case 'Assertion':
@@ -119,10 +123,6 @@ function findBoundaryIndex(elements: RegexToken[], indices: number[], kind: 'sta
   }
   const boundaryIndex = indices.find((index) => !canOnlyBeEmpty(elements[index]));
   return boundaryIndex !== undefined ? boundaryIndex : indices[0];
-}
-
-function emptyGroup(): RegexToken {
-  return { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
 }
 
 function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst: boolean, isLast: boolean) {
