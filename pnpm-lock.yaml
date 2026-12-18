@@ -193,8 +193,8 @@ importers:
   .:
     devDependencies:
       '@atproto/api':
-        specifier: ^0.34.1
-        version: 0.34.1
+        specifier: ^0.34.2
+        version: 0.34.2
       '@changesets/cli':
         specifier: ^3.2.0
         version: 3.2.0
@@ -726,32 +726,32 @@ packages:
     peerDependencies:
       ajv: '>=8'
 
-  '@atproto/api@0.34.1':
-    resolution: {integrity: sha512-CMgPMOaICWVh4d1qCnguuHKxtb6Phkqz5DdJ86yrapHpH9ET+z6exFGceR/rFGx4uL4zdG2I8m/LSB3DToak4A==}
+  '@atproto/api@0.34.2':
+    resolution: {integrity: sha512-UpMKNqmrWV0g85uKyr3srubkq9YkjgnKy9ThARa25Im3JtoNjD7oQpmXrzOnfVfSRGH+II2lk6bl4ww1PTTWCA==}
     engines: {node: '>=22'}
 
-  '@atproto/common-web@0.5.22':
-    resolution: {integrity: sha512-2LRiXX6NNamK4CJY5AUabO5jp5V1Azs2ICoiQF7lzHv5ZidSiL0bypxpQlWyQ584xTJF0358RrFNCH35Mdfxfg==}
+  '@atproto/common-web@0.5.23':
+    resolution: {integrity: sha512-fp4pvdIpxwxe0f2Hyl+Mh3U6A20lDA0jTmkn2e+3KplwA6V0mbYL3bBLhQjyudKDnV24v3uAcZh1rYwof7jeug==}
     engines: {node: '>=22'}
 
-  '@atproto/lex-data@0.1.12':
-    resolution: {integrity: sha512-6YZEBboH173tn2drWhiTMe1q5bCrkEJXwFOOLWQW0+7RqRn3qdMlo3YzorLE2rBNSkcezXNKGqCaBq+xn5Ylsg==}
+  '@atproto/lex-data@0.1.13':
+    resolution: {integrity: sha512-UBcGlNgrAJZ+5QCD5VqwMZAI39ApBuLCtCb2pdWpbHeu3saOuN07xLgRNAeG0I+N0E4mG5gOc7Wb017iUp2bcQ==}
     engines: {node: '>=22'}
 
-  '@atproto/lex-json@0.2.0':
-    resolution: {integrity: sha512-Qel0Q7/Ujy8FogJz6uKpGGL6tX7X/4rfjdlUTEQEr3t8qrQqi9PhZh3DBkKwltjE6rzXbqBUD0sROjBgc3TqVQ==}
+  '@atproto/lex-json@0.2.1':
+    resolution: {integrity: sha512-6xM2Acdh0jzTwf/dd9dL1wDxd1lbkO62Kxl578nOgEzrku3G/6+QKV+gN6mkCYearvEDZbibVVcDnHIsCMBN8Q==}
     engines: {node: '>=22'}
 
-  '@atproto/lexicon@0.7.24':
-    resolution: {integrity: sha512-Rbyaj3MHsMNOGdnOXapQT1rMYcRfIBv7d05WU+AMnwN9MTZCez3rCD0ZdLJsqkK5qEeKqWZmt1DBn1EGkoLbFA==}
+  '@atproto/lexicon@0.7.25':
+    resolution: {integrity: sha512-4pj6sAnpQNWWXQske/4GNRSj3NOfnoDSZ7LtbrM/K1Hv023QqpBP8z3J3PraMJnITj8lCQpBlSMDHIfK6WntHA==}
     engines: {node: '>=22'}
 
   '@atproto/syntax@0.8.0':
     resolution: {integrity: sha512-CSpz8dMBY3dRiIPHtsrT6252dfn4AAHFynqhQqQoqKwht++ZD7PbGgrwfbxB5TgkkfeTz0IEOLmNh/gEgkSWDA==}
     engines: {node: '>=22'}
 
-  '@atproto/xrpc@0.9.0':
-    resolution: {integrity: sha512-KlPpGKalbV0RiPmBRP0m+1sX1AnKSx9ilt8/5nMsvFZpnbQbSt83Cm67/0K6jk1NIH0MiOuHFlaZ22CHhNRdHg==}
+  '@atproto/xrpc@0.9.1':
+    resolution: {integrity: sha512-450CTirNAcHBuOvIwYCR8dM6TvyoIIhrdpi0XjlJ3fi+Lieyxf8Dsy2vd313cTwsa6uniVnTvepj3WZZF06eog==}
     engines: {node: '>=22'}
 
   '@babel/code-frame@7.29.7':
@@ -10431,8 +10431,8 @@ packages:
     resolution: {integrity: sha512-hpbDzxUY9BFwX+UeBnxv3Sh1q7HFxj48DTmXchNgRa46lO8uj3/1iEn3MiNUYTg1g9ctIqXCCERn8gYZhHC5lQ==}
     engines: {node: '>=4'}
 
-  unicode-segmenter@0.14.5:
-    resolution: {integrity: sha512-jHGmj2LUuqDcX3hqY12Ql+uhUTn8huuxNZGq7GvtF6bSybzH3aFgedYu/KTzQStEgt1Ra2F3HxadNXsNjb3m3g==}
+  unicode-segmenter@0.17.3:
+    resolution: {integrity: sha512-hKZwqBjJDmqNrq1+LjDxck1qLzJFcLLJM2Xq92ORRHOuau6GSHeELmn+uyk6zNH1CK9mogrUJGP9WJCJUQXMAw==}
 
   unicorn-magic@0.4.1:
     resolution: {integrity: sha512-lzlXPoVB0Uy/FvTaUgX39RbixYiSKoc3JSoSf01+0c2B6FR3qdYIPN7Qjo/AV7n6sqLCk0509cT3LRj1oSZ1+A==}
@@ -11097,40 +11097,40 @@ snapshots:
       jsonpointer: 5.0.1
       leven: 3.1.0
 
-  '@atproto/api@0.34.1':
+  '@atproto/api@0.34.2':
     dependencies:
-      '@atproto/common-web': 0.5.22
-      '@atproto/lexicon': 0.7.24
+      '@atproto/common-web': 0.5.23
+      '@atproto/lexicon': 0.7.25
       '@atproto/syntax': 0.8.0
-      '@atproto/xrpc': 0.9.0
+      '@atproto/xrpc': 0.9.1
       await-lock: 3.0.0
       multiformats: 13.4.2
       tlds: 1.261.0
       zod: 3.25.76
 
-  '@atproto/common-web@0.5.22':
+  '@atproto/common-web@0.5.23':
     dependencies:
-      '@atproto/lex-data': 0.1.12
-      '@atproto/lex-json': 0.2.0
+      '@atproto/lex-data': 0.1.13
+      '@atproto/lex-json': 0.2.1
       '@atproto/syntax': 0.8.0
       zod: 3.25.76
 
-  '@atproto/lex-data@0.1.12':
+  '@atproto/lex-data@0.1.13':
     dependencies:
       multiformats: 13.4.2
       tslib: 2.9.1
-      unicode-segmenter: 0.14.5
+      unicode-segmenter: 0.17.3
 
-  '@atproto/lex-json@0.2.0':
+  '@atproto/lex-json@0.2.1':
     dependencies:
-      '@atproto/lex-data': 0.1.12
+      '@atproto/lex-data': 0.1.13
       tslib: 2.9.1
 
-  '@atproto/lexicon@0.7.24':
+  '@atproto/lexicon@0.7.25':
     dependencies:
-      '@atproto/common-web': 0.5.22
-      '@atproto/lex-data': 0.1.12
-      '@atproto/lex-json': 0.2.0
+      '@atproto/common-web': 0.5.23
+      '@atproto/lex-data': 0.1.13
+      '@atproto/lex-json': 0.2.1
       '@atproto/syntax': 0.8.0
       multiformats: 13.4.2
       zod: 3.25.76
@@ -11140,9 +11140,9 @@ snapshots:
       iso-datestring-validator: 2.2.2
       tslib: 2.9.1
 
-  '@atproto/xrpc@0.9.0':
+  '@atproto/xrpc@0.9.1':
     dependencies:
-      '@atproto/lexicon': 0.7.24
+      '@atproto/lexicon': 0.7.25
       zod: 3.25.76
 
   '@babel/code-frame@7.29.7':
@@ -22927,7 +22927,7 @@ snapshots:
 
   unicode-property-aliases-ecmascript@2.2.0: {}
 
-  unicode-segmenter@0.14.5: {}
+  unicode-segmenter@0.17.3: {}
 
   unicorn-magic@0.4.1: {}
 

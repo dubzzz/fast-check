@@ -115,6 +115,14 @@ type BackreferenceRegexToken =
       reference: string;
     };
 type UnicodePropertyRegexToken = ResolvedUnicodeProperty;
+type StringAlternativeRegexToken = {
+  type: 'StringAlternative';
+  elements: RegexToken[];
+};
+type ClassStringDisjunctionRegexToken = {
+  type: 'ClassStringDisjunction';
+  alternatives: StringAlternativeRegexToken[];
+};
 
 export type RegexToken =
   | CharRegexToken
@@ -127,7 +135,8 @@ export type RegexToken =
   | DisjunctionRegexToken
   | AssertionRegexToken
   | BackreferenceRegexToken
-  | UnicodePropertyRegexToken;
+  | UnicodePropertyRegexToken
+  | ClassStringDisjunctionRegexToken;
 
 /**
  * Create a simple char token
@@ -292,6 +301,23 @@ function stringLiteralValue(string: AlternativeRegexToken): string {
 }
 
 /**
+ * Collect the strings of \q{...} not made of exactly one character, out of the members of a class
+ */
+function multiCharacterStrings(members: RegexToken[]): AlternativeRegexToken[] {
+  const strings: AlternativeRegexToken[] = [];
+  for (const member of members) {
+    if (member.type === 'ClassStringDisjunction') {
+      for (const string of member.alternatives) {
+        if (string.elements.length !== 1) {
+          strings.push({ type: 'Alternative', expressions: string.elements });
+        }
+      }
+    }
+  }
+  return strings;
+}
+
+/**
  * Build the token of a class relying on the syntax specific to unicode sets mode, such as nested classes, differences
  * or intersections. The class is kept as a whole for its code points. Out of its strings of \q{...} not made of
  * exactly one character, the ones it still contains once its operations applied become alternatives to it.
@@ -404,8 +430,12 @@ function pushTokens(
       }
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
-        const subTokens: (CharRegexToken | ClassRangeRegexToken | UnicodePropertyRegexToken)[] = [];
-        const alternatives: AlternativeRegexToken[] = []; // strings of \q{...} not made of exactly one character
+        const subTokens: (
+          | CharRegexToken
+          | ClassRangeRegexToken
+          | UnicodePropertyRegexToken
+          | ClassStringDisjunctionRegexToken
+        )[] = [];
 
         let negative: true | undefined = undefined;
         let previousWasSimpleDash = false;
@@ -428,23 +458,17 @@ function pushTokens(
           ) {
             unicodeSetsOnly = true;
           } else if (unicodeSetsMode && subBlock === '\\q') {
-            // String literals \q{ab|c|}: one-character strings are members of the class, others are alternatives to it
-            const strings: (CharRegexToken | UnicodePropertyRegexToken)[][] = [[]];
+            // String literals \q{ab|c|}: one string per alternative
+            const strings: StringAlternativeRegexToken[] = [{ type: 'StringAlternative', elements: [] }];
             for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
               subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
               if (subBlock === '|') {
-                strings.push([]);
+                strings.push({ type: 'StringAlternative', elements: [] });
               } else {
-                strings[strings.length - 1].push(blockToClassCharToken(subBlock));
+                strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
               }
             }
-            for (const chars of strings) {
-              if (chars.length === 1) {
-                subTokens.push(chars[0]);
-              } else {
-                alternatives.push({ type: 'Alternative', expressions: chars });
-              }
-            }
+            subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
             previousSubBlock = '}';
             subBlock = '}'; // the closing brace, skipped by the loop increment
             continue;
@@ -471,19 +495,11 @@ function pushTokens(
             previousWasSimpleDash = false;
           }
         }
-        if (!unicodeSetsMode) {
-          tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
-          break;
-        }
         if (unicodeSetsOnly) {
-          tokens.push(unicodeSetsClassToken(block, alternatives));
+          tokens.push(unicodeSetsClassToken(block, multiCharacterStrings(subTokens)));
           break;
         }
-        const branches: RegexToken[] = [...alternatives];
-        if (subTokens.length !== 0 || alternatives.length === 0) {
-          branches.unshift({ type: 'CharacterClass', expressions: subTokens, negative });
-        }
-        tokens.push(branches.reduce((left, right) => ({ type: 'Disjunction', left, right })));
+        tokens.push({ type: 'CharacterClass', expressions: subTokens, negative });
         break;
       }
       case '(': {

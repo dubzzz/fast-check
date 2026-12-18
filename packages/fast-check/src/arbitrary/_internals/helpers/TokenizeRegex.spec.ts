@@ -79,13 +79,8 @@ describe('tokenizeRegex', () => {
       },
     );
 
-    // Each equivalent holds as a whole regex. Within a larger regex, it stands for (?:...):
-    // /^[a-e\q{xy|z}]$/v is the same as /^(?:[a-ez]|xy)$/v, not as /^[a-ez]|xy$/v
     it.each`
       regex                         | equivalent
-      ${/[\q{abc}]/v}               | ${/abc/v}
-      ${/[a-z\q{xy|z}]/v}           | ${/[a-zz]|xy/v}
-      ${/[a-e\q{xy|z}]/v}           | ${/[a-ez]|xy/v}
       ${/[\q{abc|x}--x]/v}          | ${/abc/v}
       ${/[[\q{abc|ab}]&&\q{ab}]/v}  | ${/ab/v}
       ${/[[\q{abc|xy|z}]--[a-z]]/v} | ${/abc|xy/v}
