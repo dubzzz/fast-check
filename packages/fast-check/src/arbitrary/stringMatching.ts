@@ -121,13 +121,10 @@ function toMatchingArbitrary(
       }
     }
     case 'Quantifier': {
-      if (astNode.max === 0) {
-        if (astNode.min > 0) {
-          throw new Error('Cannot have min>max on Quantifier nodes');
-        }
-        return constant(''); // Never build an element repeated zero times
+      if (astNode.max === 0 && astNode.min > 0) {
+        throw new Error('Cannot have min>max on Quantifier nodes');
       }
-      if (canOnlyProduceEmpty(astNode.element, flags)) {
+      if (canOnlyProduceEmpty(astNode, flags)) {
         return constant('');
       }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
