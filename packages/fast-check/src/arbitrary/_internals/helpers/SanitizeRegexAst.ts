@@ -179,8 +179,6 @@ function removeEmptyRepetitionsInternal(
         onlyEmpty: false,
       };
     }
-    case 'Alternative':
-      return removeEmptyRepetitionsInAlternative(astNode, multiline);
     case 'Pattern':
     case 'Group':
     case 'CapturingGroup': {
