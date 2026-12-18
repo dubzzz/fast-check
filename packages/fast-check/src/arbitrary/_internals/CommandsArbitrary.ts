@@ -45,14 +45,15 @@ export class CommandsArbitrary<Model extends object, Real, RunResult, CheckAsync
     return new Value(new CommandsIterable(commands, () => this.metadataForReplay()), context);
   }
 
-  generate(mrng: Random): Value<CommandsIterable<Model, Real, RunResult, CheckAsync>> {
-    // For the moment, we fully ignore the bias on commands...
+  generate(mrng: Random, biasFactor: number | undefined): Value<CommandsIterable<Model, Real, RunResult, CheckAsync>> {
+    // The number of commands is not biased: biased lengths would mostly favour very short sequences of commands
     const size = this.lengthArb.generate(mrng, undefined);
     const sizeValue = size.value;
     const items: Value<CommandWrapper<Model, Real, RunResult, CheckAsync>>[] = Array(sizeValue);
     for (let idx = 0; idx !== sizeValue; ++idx) {
-      // ...even when generating the commands themselves
-      const item = this.oneCommandArb.generate(mrng, undefined);
+      // The commands themselves receive the bias, as any other arbitrary would: their arguments get the usual
+      // biased values (small values, bounds...), so that several commands target the same key or index more often
+      const item = this.oneCommandArb.generate(mrng, biasFactor);
       items[idx] = item;
     }
     this.replayPathPosition = 0; // reset replay

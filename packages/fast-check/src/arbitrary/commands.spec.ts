@@ -19,6 +19,60 @@ type Cmd = Command<Model, Real>;
 const model: Model = Object.freeze({});
 const real: Real = Object.freeze({});
 
+describe('commands (bias)', () => {
+  class RecordingCommandArbitrary extends Arbitrary<Cmd> {
+    readonly receivedBiasFactors: (number | undefined)[] = [];
+    generate(mrng: Random, biasFactor: number | undefined): Value<Cmd> {
+      this.receivedBiasFactors.push(biasFactor);
+      const id = mrng.nextInt(0, 1000);
+      return new Value({ check: () => true, run: () => {}, toString: () => String(id) }, undefined);
+    }
+    canShrinkWithoutContext(_value: unknown): _value is Cmd {
+      return false;
+    }
+    shrink(): IteratorObject<Value<Cmd>> {
+      return nil;
+    }
+  }
+
+  it.each([undefined, 2, 3])('should forward the bias factor %s to the arbitraries of commands', (biasFactor) => {
+    // Arrange
+    const commandArb = new RecordingCommandArbitrary();
+    const commandsArb = commands([commandArb], { maxCommands: 50, size: 'max' });
+
+    // Act
+    for (let seed = 0; seed !== 20; ++seed) {
+      commandsArb.generate(new Random(xorshift128plus(seed)), biasFactor);
+    }
+
+    // Assert
+    expect(commandArb.receivedBiasFactors.length).toBeGreaterThan(0);
+    expect(new Set(commandArb.receivedBiasFactors)).toEqual(new Set([biasFactor]));
+  });
+
+  it('should produce commands sharing the same argument when generated with bias', () => {
+    // Arrange
+    const keyCommandArb = fc
+      .integer()
+      .map((key): Cmd => ({ check: () => true, run: () => {}, toString: () => String(key) }));
+    const commandsArb = commands([keyCommandArb], { maxCommands: 10 });
+
+    // Act
+    let withSharedKey = 0;
+    for (let seed = 0; seed !== 100; ++seed) {
+      const cmds = [...commandsArb.generate(new Random(xorshift128plus(seed)), 2).value];
+      const keys = cmds.map((c) => String(c));
+      if (new Set(keys).size !== keys.length) {
+        withSharedKey += 1;
+      }
+    }
+
+    // Assert
+    // Without bias, two of these keys would only collide with probability ~1/2^32 per pair
+    expect(withSharedKey).toBeGreaterThan(0);
+  });
+});
+
 describe('commands (integration)', () => {
   function simulateCommands(cmds: Iterable<Cmd>): void {
     for (const c of cmds) {
