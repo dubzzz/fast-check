@@ -89,7 +89,7 @@ function addMissingDotStarTraversal(
         traversalResults.hasEnd = true;
         return astNode;
       } else if (astNode.kind === 'word') {
-        return astNode; // neither a start nor an end
+        return astNode;
       } else {
         throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
       }
