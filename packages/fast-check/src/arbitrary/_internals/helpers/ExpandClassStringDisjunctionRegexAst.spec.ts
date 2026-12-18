@@ -41,6 +41,17 @@ describe('expandClassStringDisjunctions', () => {
     expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
   });
 
+  it.each`
+    regex
+    ${/[[a-z]--\q{ab}]/v}
+    ${/[[\q{ab}]]/v}
+  `(
+    'should reject strings not made of exactly one character within nested classes or operations in $regex',
+    ({ regex }) => {
+      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/unicode sets/);
+    },
+  );
+
   it('should reject string literals found out of a class', () => {
     expect(() => expandClassStringDisjunctions({ type: 'ClassStringDisjunction', alternatives: [] })).toThrowError(
       /only supposed to be found in classes/,

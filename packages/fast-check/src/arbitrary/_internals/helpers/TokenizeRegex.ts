@@ -55,8 +55,22 @@ type CharacterClassRegexToken = {
   type: 'CharacterClass';
   negate: boolean;
   unicodeSets: boolean; // true with the v flag
-  elements: RegexToken[];
-  unicodeSetsSource?: string; // source of a class relying on the syntax specific to the v flag, elements left empty
+  elements: RegexToken[]; // with the v flag, nested classes are elements too
+};
+type ExpressionCharacterClassRegexToken = {
+  type: 'ExpressionCharacterClass'; // class made of a difference or an intersection, only with the v flag
+  negate: boolean;
+  expression: ClassSubtractionRegexToken | ClassIntersectionRegexToken;
+};
+type ClassSubtractionRegexToken = {
+  type: 'ClassSubtraction'; // left--right
+  left: RegexToken;
+  right: RegexToken;
+};
+type ClassIntersectionRegexToken = {
+  type: 'ClassIntersection'; // left&&right
+  left: RegexToken;
+  right: RegexToken;
 };
 type CharacterClassRangeRegexToken = {
   type: 'CharacterClassRange';
@@ -108,6 +122,9 @@ export type RegexToken =
   | PatternRegexToken
   | AlternativeRegexToken
   | CharacterClassRegexToken
+  | ExpressionCharacterClassRegexToken
+  | ClassSubtractionRegexToken
+  | ClassIntersectionRegexToken
   | CharacterClassRangeRegexToken
   | GroupRegexToken
   | CapturingGroupRegexToken
@@ -211,6 +228,83 @@ function blockToClassCharToken(block: string): CharacterRegexToken | CharacterSe
 }
 
 /**
+ * Read the string literals \q{ab|c|} starting at index from of the content of a class, only with the v flag
+ */
+function readClassStringDisjunction(
+  content: string,
+  from: number,
+): { token: ClassStringDisjunctionRegexToken; end: number } {
+  const strings: StringAlternativeRegexToken[] = [{ type: 'StringAlternative', elements: [] }];
+  let index = from + 3; // skip \q{
+  while (content[index] !== '}') {
+    const block = readFrom(content, index, true, TokenizerBlockMode.Character);
+    if (block === '|') {
+      strings.push({ type: 'StringAlternative', elements: [] });
+    } else {
+      strings[strings.length - 1].elements.push(blockToClassCharToken(block));
+    }
+    index += block.length;
+  }
+  return { token: { type: 'ClassStringDisjunction', alternatives: strings }, end: index + 1 };
+}
+
+/**
+ * Build the token of a class with the v flag, from its content: what lies between its squared brackets
+ */
+function tokenizeUnicodeSetsClass(content: string): CharacterClassRegexToken | ExpressionCharacterClassRegexToken {
+  const negate = content[0] === '^';
+  const operands: RegexToken[] = []; // members of the class, or operands of its difference or intersection
+  let operation: 'ClassSubtraction' | 'ClassIntersection' | undefined = undefined;
+  let pendingRange = false;
+  let index = negate ? 1 : 0;
+  while (index !== content.length) {
+    const block = readFrom(content, index, true, TokenizerBlockMode.CharacterUnicodeSets);
+    if ((block === '-' || block === '&') && content[index + 1] === block) {
+      operation = block === '-' ? 'ClassSubtraction' : 'ClassIntersection';
+      index += 2;
+      continue;
+    }
+    if (block === '-') {
+      pendingRange = true; // with the v flag, a dash on its own can only define a range
+      index += 1;
+      continue;
+    }
+    let token: RegexToken;
+    if (block === '\\q') {
+      const stringDisjunction = readClassStringDisjunction(content, index);
+      token = stringDisjunction.token;
+      index = stringDisjunction.end;
+    } else {
+      token =
+        block[0] === '['
+          ? tokenizeUnicodeSetsClass(block.substring(1, block.length - 1))
+          : blockToClassCharToken(block);
+      index += block.length;
+    }
+    const min = pendingRange ? operands[operands.length - 1] : undefined;
+    if (min !== undefined && min.type === 'Character' && token.type === 'Character') {
+      operands[operands.length - 1] = { type: 'CharacterClassRange', min, max: token };
+    } else {
+      operands.push(token);
+    }
+    pendingRange = false;
+  }
+  if (operation === undefined) {
+    return { type: 'CharacterClass', negate, unicodeSets: true, elements: operands };
+  }
+  // As in a--b--c, operations chain from the left: (a--b)--c
+  let expression: ExpressionCharacterClassRegexToken['expression'] = {
+    type: operation,
+    left: operands[0],
+    right: operands[1],
+  };
+  for (const right of operands.slice(2)) {
+    expression = { type: operation, left: expression, right };
+  }
+  return { type: 'ExpressionCharacterClass', negate, expression };
+}
+
+/**
  * Build the alternatives corresponding to the received regex source, as many as its top-level | plus one
  */
 function tokenizeAlternatives(
@@ -275,18 +369,13 @@ function tokenizeAlternatives(
       }
       case '[': {
         const blockContent = block.substring(1, block.length - 1);
-        const subTokens: (
-          | CharacterRegexToken
-          | CharacterSetRegexToken
-          | CharacterClassRangeRegexToken
-          | ClassStringDisjunctionRegexToken
-        )[] = [];
-        let hasMultiCharacterStrings = false; // strings of \q{...} not made of exactly one character
-
+        if (unicodeSetsMode) {
+          tokens.push(tokenizeUnicodeSetsClass(blockContent));
+          break;
+        }
+        const subTokens: (CharacterRegexToken | CharacterSetRegexToken | CharacterClassRangeRegexToken)[] = [];
         let negate = false;
         let previousWasSimpleDash = false;
-        let previousSubBlock = '';
-        let unicodeSetsOnly = false;
         for (
           let subIndex = 0, subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
           subIndex !== blockContent.length;
@@ -297,30 +386,6 @@ function tokenizeAlternatives(
             negate = true;
             continue;
           }
-          if (
-            unicodeSetsMode &&
-            (subBlock === '[' || // nested class
-              ((subBlock === '-' || subBlock === '&') && subBlock === previousSubBlock)) // difference or intersection
-          ) {
-            unicodeSetsOnly = true;
-          } else if (unicodeSetsMode && subBlock === '\\q') {
-            // String literals \q{ab|c|}: one string per alternative
-            const strings: StringAlternativeRegexToken[] = [{ type: 'StringAlternative', elements: [] }];
-            for (subIndex += 3; blockContent[subIndex] !== '}'; subIndex += subBlock.length) {
-              subBlock = readFrom(blockContent, subIndex, unicodeMode, TokenizerBlockMode.Character);
-              if (subBlock === '|') {
-                strings.push({ type: 'StringAlternative', elements: [] });
-              } else {
-                strings[strings.length - 1].elements.push(blockToClassCharToken(subBlock));
-              }
-            }
-            hasMultiCharacterStrings ||= strings.some((string) => string.elements.length !== 1);
-            subTokens.push({ type: 'ClassStringDisjunction', alternatives: strings });
-            previousSubBlock = '}';
-            subBlock = '}'; // the closing brace, skipped by the loop increment
-            continue;
-          }
-          previousSubBlock = subBlock;
           const newToken = blockToClassCharToken(subBlock);
           if (subBlock === '-') {
             subTokens.push(newToken);
@@ -342,14 +407,7 @@ function tokenizeAlternatives(
             previousWasSimpleDash = false;
           }
         }
-        if (unicodeSetsOnly) {
-          if (hasMultiCharacterStrings) {
-            throw new Error(`Unsupported unicode sets syntax found in ${JSON.stringify(block)}`);
-          }
-          tokens.push({ type: 'CharacterClass', negate, unicodeSets: true, elements: [], unicodeSetsSource: block });
-          break;
-        }
-        tokens.push({ type: 'CharacterClass', negate, unicodeSets: unicodeSetsMode, elements: subTokens });
+        tokens.push({ type: 'CharacterClass', negate, unicodeSets: false, elements: subTokens });
         break;
       }
       case '(': {

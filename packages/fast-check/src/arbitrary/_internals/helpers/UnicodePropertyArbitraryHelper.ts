@@ -6,6 +6,8 @@ import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { indexToCodePointRangesUnmapperFor } from '../mappers/IndexToCodePointRanges.js';
 import { indexToMappedConstantMapperFor } from '../mappers/IndexToMappedConstant.js';
 import { convertGraphemeRangeToMapToConstantEntry } from './GraphemeRangesHelpers.js';
+import { stringify } from '../../../utils/stringify.js';
+import type { RegexToken } from './TokenizeRegex.js';
 import type { ResolvedUnicodeProperty } from './UnicodePropertyData.js';
 import { supportedPropertiesOfStrings } from './UnicodePropertyData.js';
 
@@ -156,7 +158,53 @@ export function unicodePropertyArbitrary(astNode: ResolvedUnicodeProperty): Arbi
   return arbitrary;
 }
 
-export function unicodeSetsClassArbitrary(classSource: string): Arbitrary<string> {
+/**
+ * Write the source of a class with the v flag, or of one of its members, to have it run by the regex engine.
+ * Characters other than letters and digits are written as \u{...} so that none of them needs any other escaping.
+ */
+export function unicodeSetsClassSource(astNode: RegexToken): string {
+  switch (astNode.type) {
+    case 'Character': {
+      const char = String.fromCodePoint(astNode.value);
+      return /^[\da-zA-Z]$/.test(char) ? char : `\\u{${astNode.value.toString(16)}}`;
+    }
+    case 'CharacterClassRange':
+      return `${unicodeSetsClassSource(astNode.min)}-${unicodeSetsClassSource(astNode.max)}`;
+    case 'CharacterSet':
+      switch (astNode.kind) {
+        case 'digit':
+          return astNode.negate ? '\\D' : '\\d';
+        case 'space':
+          return astNode.negate ? '\\S' : '\\s';
+        case 'word':
+          return astNode.negate ? '\\W' : '\\w';
+        case 'property':
+          return `\\${astNode.negate ? 'P' : 'p'}{${getPropertySpec(astNode)}}`;
+      }
+      break; // . cannot be part of a class
+    case 'ClassStringDisjunction': {
+      const strings = astNode.alternatives.map((string) =>
+        string.elements.map((n) => unicodeSetsClassSource(n)).join(''),
+      );
+      return `\\q{${strings.join('|')}}`;
+    }
+    case 'CharacterClass':
+      return `[${astNode.negate ? '^' : ''}${astNode.elements.map((n) => unicodeSetsClassSource(n)).join('')}]`;
+    case 'ExpressionCharacterClass':
+      return `[${astNode.negate ? '^' : ''}${unicodeSetsClassSource(astNode.expression)}]`;
+    case 'ClassSubtraction':
+      return `${unicodeSetsClassSource(astNode.left)}--${unicodeSetsClassSource(astNode.right)}`;
+    case 'ClassIntersection':
+      return `${unicodeSetsClassSource(astNode.left)}&&${unicodeSetsClassSource(astNode.right)}`;
+  }
+  throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
+}
+
+/**
+ * Build an arbitrary producing the characters of a class with the v flag, as run by the regex engine.
+ */
+export function unicodeSetsClassArbitrary(astNode: RegexToken): Arbitrary<string> {
+  const classSource = unicodeSetsClassSource(astNode);
   let arbitrary = cache.get(classSource);
   if (arbitrary === undefined) {
     arbitrary = buildArbitraryForRanges(extractRangesForProperty(new RegExp(`^${classSource}$`, 'v')));

@@ -35,47 +35,6 @@ describe('tokenizeRegex', () => {
     });
 
     it.each`
-      source
-      ${'[[a-z]]'}
-      ${'[^[a-z]]'}
-      ${'[\\p{L}--[a-z]]'}
-      ${'[\\w--\\d]'}
-      ${'[\\p{L}&&\\p{Lu}]'}
-      ${'[[[a-z]--[a-c]]&&[b-e]]'}
-    `(
-      'should tokenize the class $source relying on the syntax specific to unicode sets mode as a whole',
-      ({ source }) => {
-        const tokenized = tokenizeRegex(new RegExp(`${source}a`, 'v'));
-        expect(tokenized).toEqual({
-          type: 'Pattern',
-          alternatives: [
-            {
-              type: 'Alternative',
-              elements: [
-                {
-                  type: 'CharacterClass',
-                  negate: source[1] === '^',
-                  unicodeSets: true,
-                  elements: [],
-                  unicodeSetsSource: source,
-                },
-                { type: 'Character', value: 97 },
-              ],
-            },
-          ],
-        });
-      },
-    );
-
-    it.each`
-      regex
-      ${/[[a-z]--\q{ab}]/v}
-      ${/[[\q{ab}]]/v}
-    `('should reject the syntax specific to unicode sets mode in $regex', ({ regex }) => {
-      expect(() => tokenizeRegex(regex)).toThrowError(/unicode sets/);
-    });
-
-    it.each`
       regex
       ${/🐱/u}
       ${/🐱+/u}

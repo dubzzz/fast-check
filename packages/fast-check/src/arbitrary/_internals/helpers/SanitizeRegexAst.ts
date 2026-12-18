@@ -99,6 +99,9 @@ function addMissingDotStarTraversal(
     case 'Alternative':
       return addMissingDotStarTraversalAlternatives([astNode], isFirst, isLast, traversalResults)[0];
     case 'CharacterClass':
+    case 'ExpressionCharacterClass':
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
       return astNode;
     case 'CharacterClassRange':
       return astNode;
