@@ -245,9 +245,6 @@ function readClassStringDisjunction(
   return { token: { type: 'ClassStringDisjunction', alternatives: strings }, end: index + 1 };
 }
 
-/**
- * Build the token of a class with the v flag, from its content: what lies between its squared brackets
- */
 function tokenizeUnicodeSetsClass(content: string): CharacterClassRegexToken | ExpressionCharacterClassRegexToken {
   const negate = content[0] === '^';
   const operands: RegexToken[] = []; // members of the class, or operands of its difference or intersection
