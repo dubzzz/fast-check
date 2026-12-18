@@ -80,6 +80,29 @@ function holdsLiveAssertion(astNode: RegexToken): boolean {
   }
 }
 
+function emptyPart(astNode: RegexToken): RegexToken | undefined {
+  switch (astNode.type) {
+    case 'Assertion':
+    case 'Backreference':
+      return astNode;
+    case 'Quantifier':
+      return astNode.min === 0 ? emptyGroup() : emptyPart(astNode.element);
+    case 'Group':
+    case 'CapturingGroup': {
+      const alternatives: AlternativeRegexToken[] = [];
+      for (const alternative of astNode.alternatives) {
+        const elements = alternative.elements.map(emptyPart);
+        if (elements.every((element): element is RegexToken => element !== undefined)) {
+          alternatives.push({ ...alternative, elements });
+        }
+      }
+      return alternatives.length !== 0 ? { ...astNode, alternatives } : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
 function findBoundaryIndex(elements: RegexToken[], indices: number[], kind: 'start' | 'end'): number {
   // Elements able to match '' do not hide the ^ (or $) next to them
   let anchorIndex = -1;
@@ -113,7 +136,8 @@ function addMissingDotStarToElements(alternative: AlternativeRegexToken, isFirst
     : alternative.elements.length;
   const elements = alternative.elements.map((node, index) => {
     if (index < firstIndex || index > lastIndex) {
-      return holdsLiveAssertion(node) ? node : emptyGroup(); // only '' can be found before ^ or after $
+      // Only '' can be found before ^ or after $
+      return holdsLiveAssertion(node) ? (emptyPart(node) ?? node) : emptyGroup();
     }
     return addMissingDotStarTraversalAddMissing(node, index === firstIndex, index === lastIndex);
   });

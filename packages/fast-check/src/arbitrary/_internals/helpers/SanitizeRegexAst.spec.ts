@@ -27,6 +27,8 @@ describe('addMissingDotStar', () => {
     ${/(?:(?!a))^b$/}   | ${/(?:(?!a))^b$/ /* assertions are kept */}
     ${/^b$(?:(?<!a))/}  | ${/^b$(?:(?<!a))/}
     ${/(?:\b){0}^b$/}   | ${/(?:)^b$/ /* unless repeated zero times */}
+    ${/(?:a|^)^b$/}     | ${/(?:^)^b$/ /* but not what they hold able to consume characters */}
+    ${/^b$(?:a|$)/}     | ${/^b$(?:$)/}
   `('should transform $source into $target', ({ source, target }) => {
     const sourceAst = tokenizeRegex(source);
     const targetAst = tokenizeRegex(target);
