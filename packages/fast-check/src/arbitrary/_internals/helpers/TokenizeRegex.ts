@@ -64,7 +64,7 @@ type CharacterClassRangeRegexToken = {
   max: CharacterRegexToken;
 };
 type GroupRegexToken = {
-  type: 'Group'; // non-capturing group (?:...)
+  type: 'Group';
   alternatives: AlternativeRegexToken[];
 };
 type CapturingGroupRegexToken = {
