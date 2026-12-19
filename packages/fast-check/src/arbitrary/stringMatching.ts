@@ -265,10 +265,11 @@ export function stringMatching(
     unicode: regex.unicode || regex.unicodeSets,
   };
   const tokens = tokenizeRegex(regex);
-  let regexRootToken = addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens);
-  if (maxLength !== undefined) {
-    regexRootToken = clampRegexAst(regexRootToken, maxLength);
-  }
+  const regexRootToken = clampRegexAst(
+    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
+    maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
+    flags.multiline,
+  );
   const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {
     return baseArbitrary.filter((s) => [...s].length <= maxLength);
