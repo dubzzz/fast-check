@@ -6,7 +6,7 @@ function clampAlternative(
   astNode: AlternativeRegexToken,
   maxLength: number,
   multiline: boolean,
-): { astNode: AlternativeRegexToken; minLength: number; onlyEmpty: boolean } {
+): { astNode: AlternativeRegexToken; minLength: number; onlyEmpty: boolean; impossible: boolean } {
   let totalMinLength = 0;
   // oxlint-disable-next-line no-use-before-define
   const extendedClampeds: { value: ReturnType<typeof clampRegexAstInternal>; allowance: number }[] = [];
@@ -19,6 +19,7 @@ function clampAlternative(
   }
   const refinedExpressions: RegexToken[] = [];
   let onlyEmpty = true;
+  let impossible = false;
   for (let index = 0; index !== extendedClampeds.length; ++index) {
     const current = extendedClampeds[index].value;
     const pastAllowance = extendedClampeds[index].allowance;
@@ -28,19 +29,20 @@ function clampAlternative(
       allowance !== pastAllowance ? clampRegexAstInternal(current.astNode, allowance, multiline) : current;
     refinedExpressions.push(reclamped.astNode);
     onlyEmpty = onlyEmpty && reclamped.onlyEmpty;
+    impossible = impossible || reclamped.impossible;
   }
-  return { astNode: { ...astNode, elements: refinedExpressions }, minLength: totalMinLength, onlyEmpty };
+  return { astNode: { ...astNode, elements: refinedExpressions }, minLength: totalMinLength, onlyEmpty, impossible };
 }
 
 function clampRegexAstInternal(
   astNode: RegexToken,
   maxLength: number,
   multiline: boolean,
-): { astNode: RegexToken; minLength: number; onlyEmpty: boolean } {
+): { astNode: RegexToken; minLength: number; onlyEmpty: boolean; impossible: boolean } {
   switch (astNode.type) {
     case 'Character':
     case 'CharacterSet': {
-      return { astNode, minLength: 1, onlyEmpty: false };
+      return { astNode, minLength: 1, onlyEmpty: false, impossible: false };
     }
     case 'Quantifier': {
       const scaledMaxLength = astNode.min > 1 ? Math.floor(maxLength / astNode.min) : maxLength;
@@ -57,16 +59,21 @@ function clampRegexAstInternal(
       }
       if (astNode.min <= max && (max === 0 || clamped.onlyEmpty)) {
         const emptyGroup: RegexToken = { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
-        return { astNode: emptyGroup, minLength: 0, onlyEmpty: true };
+        return { astNode: emptyGroup, minLength: 0, onlyEmpty: true, impossible: false };
       }
-      return { astNode: { ...astNode, max, element: clamped.astNode }, minLength, onlyEmpty: false };
+      return {
+        astNode: { ...astNode, max, element: clamped.astNode },
+        minLength,
+        onlyEmpty: false,
+        impossible: astNode.min > max || clamped.impossible,
+      };
     }
     case 'CharacterClass':
     case 'ExpressionCharacterClass':
     case 'ClassSubtraction':
     case 'ClassIntersection':
     case 'CharacterClassRange': {
-      return { astNode, minLength: 1, onlyEmpty: false };
+      return { astNode, minLength: 1, onlyEmpty: false, impossible: false };
     }
     case 'Pattern':
     case 'Group':
@@ -80,15 +87,17 @@ function clampRegexAstInternal(
         astNode: { ...astNode, alternatives },
         minLength: Math.min(...kept.map((clamped) => clamped.minLength)),
         onlyEmpty: kept.every((clamped) => clamped.onlyEmpty),
+        impossible: kept.some((clamped) => clamped.impossible),
       };
     }
     case 'Assertion': {
-      return { astNode, minLength: 0, onlyEmpty: !multiline && (astNode.kind === 'start' || astNode.kind === 'end') };
+      const onlyEmpty = !multiline && (astNode.kind === 'start' || astNode.kind === 'end');
+      return { astNode, minLength: 0, onlyEmpty, impossible: false };
     }
     case 'Alternative': // Unreachable, alternatives are clamped by clampAlternative
     case 'Backreference': // Not supported
     case 'ClassStringDisjunction': {
-      return { astNode, minLength: 0, onlyEmpty: false }; // Not supported, only found in classes before expandClassStringDisjunctions
+      return { astNode, minLength: 0, onlyEmpty: false, impossible: false }; // Not supported, only found in classes before expandClassStringDisjunctions
     }
   }
 }
@@ -99,5 +108,9 @@ function clampRegexAstInternal(
  * @param maxLength - The max authorized length
  */
 export function clampRegexAst(astNode: RegexToken, maxLength: number, multiline = false): RegexToken {
-  return clampRegexAstInternal(astNode, maxLength, multiline).astNode;
+  const clamped = clampRegexAstInternal(astNode, maxLength, multiline);
+  if (clamped.impossible) {
+    throw new Error(`The regex has repetitions that no string of length at most ${maxLength} can satisfy (min>max)`);
+  }
+  return clamped.astNode;
 }

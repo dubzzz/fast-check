@@ -7,33 +7,6 @@ import { addMissingDotStar } from './SanitizeRegexAst.js';
 
 // No regex literal holds a single empty alternative: new RegExp('') is (?:)
 const onlyEmptyAlternative: RegexToken = { type: 'Pattern', alternatives: [{ type: 'Alternative', elements: [] }] };
-const impossibleRepetitions: RegexToken = {
-  type: 'Pattern',
-  alternatives: [
-    {
-      type: 'Alternative',
-      elements: [
-        {
-          type: 'Quantifier',
-          min: 2,
-          max: 1,
-          greedy: true,
-          element: {
-            type: 'Group',
-            alternatives: [
-              {
-                type: 'Alternative',
-                elements: [
-                  { type: 'Quantifier', min: 1, max: 0, greedy: true, element: { type: 'Character', value: 97 } },
-                ],
-              },
-            ],
-          },
-        },
-      ],
-    },
-  ],
-};
 
 describe('clampRegexAst', () => {
   it.each([
@@ -99,14 +72,17 @@ describe('clampRegexAst', () => {
     { source: /^(?:a?){3}$/, target: /^(?:a?){3}$/, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(a?)\1{10}$/, target: /^(a?)\1{10}$/, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(?:a?){1000000}$/, target: /^(?:)$/, maxLength: 1 },
-    { source: /(?:a{1}){2}/, target: impossibleRepetitions, maxLength: 1 },
+    { source: /^(?:a{3}|b)$/, target: /^(?:b)$/, maxLength: 1 },
   ])(
-    'should only replace repetitions producing empty strings in $source for $maxLength',
+    'should transform $source into $target for $maxLength, honoring the multiline flag',
     ({ source, target, maxLength }) => {
-      const targetAst = target instanceof RegExp ? tokenizeRegex(target) : target;
-      expect(clampRegexAst(tokenizeRegex(source), maxLength, source.multiline)).toEqual(targetAst);
+      expect(clampRegexAst(tokenizeRegex(source), maxLength, source.multiline)).toEqual(tokenizeRegex(target));
     },
   );
+
+  it('should throw when maxLength makes some repetitions impossible', () => {
+    expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/min>max/);
+  });
 
   it('should integrate well within the full flow', () => {
     // Arrange
