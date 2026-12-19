@@ -74,7 +74,7 @@ describe('clampRegexAst', () => {
   });
 
   it('should throw when maxLength makes some repetitions impossible', () => {
-    expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/min>max/);
+    expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/too long/);
   });
 
   it('should integrate well within the full flow', () => {
