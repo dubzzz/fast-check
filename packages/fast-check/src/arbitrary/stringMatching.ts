@@ -4,7 +4,7 @@ import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_intern
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
-import { addMissingDotStar, removeEmptyRepetitions } from './_internals/helpers/SanitizeRegexAst.js';
+import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
 import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
@@ -265,11 +265,11 @@ export function stringMatching(
     unicode: regex.unicode || regex.unicodeSets,
   };
   const tokens = tokenizeRegex(regex);
-  let regexRootToken = addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens);
-  if (maxLength !== undefined) {
-    regexRootToken = clampRegexAst(regexRootToken, maxLength);
-  }
-  regexRootToken = removeEmptyRepetitions(regexRootToken, flags.multiline);
+  const regexRootToken = clampRegexAst(
+    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
+    maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
+    flags.multiline,
+  );
   const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {
     return baseArbitrary.filter((s) => [...s].length <= maxLength);
