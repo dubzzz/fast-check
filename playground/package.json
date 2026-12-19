@@ -12,7 +12,7 @@
     "@types/node": "^26.6.6",
     "@vitest/ui": "^5.1.0",
     "fast-check": "latest",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.0",
     "vitest": "^5.1.0"
   },
   "stackblitz": {
