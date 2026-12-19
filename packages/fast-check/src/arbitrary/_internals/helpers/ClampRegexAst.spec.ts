@@ -97,6 +97,7 @@ describe('clampRegexAst', () => {
     { source: /^(?:^|$){10}a$/, target: /^(?:)a$/, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(?:^|$){10}a$/m, target: /^(?:^|$){10}a$/m, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(?:a?){3}$/, target: /^(?:a?){3}$/, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(a?)\1{10}$/, target: /^(a?)\1{10}$/, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(?:a?){1000000}$/, target: /^(?:)$/, maxLength: 1 },
     { source: /(?:a{1}){2}/, target: impossibleRepetitions, maxLength: 1 },
   ])(

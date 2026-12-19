@@ -61,15 +61,10 @@ function clampRegexAstInternal(
       }
       return { astNode: { ...astNode, max, element: clamped.astNode }, minLength, onlyEmpty: false };
     }
-    case 'Alternative': {
-      return clampAlternative(astNode, maxLength, multiline);
-    }
     case 'CharacterClass':
     case 'ExpressionCharacterClass':
     case 'ClassSubtraction':
-    case 'ClassIntersection': {
-      return { astNode, minLength: 1, onlyEmpty: false };
-    }
+    case 'ClassIntersection':
     case 'CharacterClassRange': {
       return { astNode, minLength: 1, onlyEmpty: false };
     }
@@ -90,9 +85,8 @@ function clampRegexAstInternal(
     case 'Assertion': {
       return { astNode, minLength: 0, onlyEmpty: !multiline && (astNode.kind === 'start' || astNode.kind === 'end') };
     }
-    case 'Backreference': {
-      return { astNode, minLength: 0, onlyEmpty: false }; // Not supported
-    }
+    case 'Alternative': // Unreachable, alternatives are clamped by clampAlternative
+    case 'Backreference': // Not supported
     case 'ClassStringDisjunction': {
       return { astNode, minLength: 0, onlyEmpty: false }; // Not supported, only found in classes before expandClassStringDisjunctions
     }
