@@ -79,6 +79,10 @@ describe('clampRegexAst', () => {
     expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/too long/);
   });
 
+  it('should throw when even the shortest match does not fit in maxLength', () => {
+    expect(() => clampRegexAst(tokenizeRegex(/^😃$/), 1, false)).toThrowError(/too long/);
+  });
+
   it('should integrate well within the full flow', () => {
     // Arrange
     const maxLength = 10;

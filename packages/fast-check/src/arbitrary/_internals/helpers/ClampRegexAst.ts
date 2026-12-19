@@ -114,5 +114,8 @@ export function clampRegexAst(astNode: RegexToken, maxLength: number, multiline:
   if (clamped.impossible) {
     throw new Error(`Repetitions too long for maxLength ${maxLength}`);
   }
+  if (clamped.minLength > maxLength) {
+    throw new Error(`Regex too long for maxLength ${maxLength}`);
+  }
   return clamped.astNode;
 }
