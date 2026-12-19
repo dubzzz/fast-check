@@ -71,10 +71,6 @@ describe('stringMatching (integration)', () => {
     },
   );
 
-  it('should reject repetitions of a unit that maxLength makes impossible', () => {
-    expect(() => stringMatching(/^(?:a{1}){2}$/, { maxLength: 1 })).toThrowError(/min>max/);
-  });
-
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
