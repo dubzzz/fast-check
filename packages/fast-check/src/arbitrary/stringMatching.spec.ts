@@ -75,13 +75,29 @@ describe('stringMatching (integration)', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
 
-  // oxlint-disable-next-line no-useless-backreference
-  it.each([{ regex: /^\1(a)$/ }, { regex: /^(?:\1(a)|b)+$/ }, { regex: /^\2(a)(b)$/ }])(
-    'should reject the backreference to a group opened later in $regex',
-    ({ regex }) => {
-      expect(() => stringMatching(regex)).toThrowError(/Backreference nodes not implemented yet/);
-    },
-  );
+  /* oxlint-disable no-useless-backreference */
+  it.each([
+    { regex: /^\1(a)$/ },
+    { regex: /^(?:\1(a)|b)+$/ },
+    { regex: /^\2(a)(b)$/ },
+    { regex: /^(a\1)+$/ },
+    { regex: /^(?:\1b|(a))+$/ }, // (a) is unset at the start of each repetition, before \1 runs
+    { regex: /^\k<n>(?<n>a)$/ },
+    { regex: /^\1(a)$/u },
+    { regex: /^\1(a)$/v },
+  ])('should only produce correct values for the backreference to a group not set yet in $regex', async ({ regex }) => {
+    const arb = stringMatching(regex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
+    await assertProduceCorrectValues(() => arb, isCorrect);
+  });
+
+  it.each([
+    { regex: /^(a)\1\2(b)$/, maxLength: undefined },
+    { regex: /^(?:(aaaa)|b)(c)\2$/, maxLength: 3 }, // clamping drops (aaaa) but \2 still refers to (c)
+  ])('should reject the backreference to a group already set in $regex', ({ regex, maxLength }) => {
+    expect(() => stringMatching(regex, { maxLength })).toThrowError(/Backreference nodes not implemented yet/);
+  });
+  /* oxlint-enable no-useless-backreference */
 });
 
 // Helpers

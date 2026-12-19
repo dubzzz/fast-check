@@ -191,11 +191,17 @@ export const RegexesOfInterest: {
   { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
   { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /\1(a)/, unsupportedByStringMatching: true }, // forward reference: \1 is reached before (a), it matches ''
+  { regex: /\1(a)/ }, // forward reference: \1 is reached before (a), it matches ''
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /(?:\1(a)|b)+/, unsupportedByStringMatching: true },
+  { regex: /(?:\1(a)|b)+/ },
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /\2(a)(b)/, unsupportedByStringMatching: true },
+  { regex: /\2(a)(b)/ },
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /(a\1)+/ }, // nested reference: \1 is reached before the end of (a\1), it matches ''
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /\k<n>(?<n>a)/ },
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /(a)\1\2(b)/, unsupportedByStringMatching: true }, // \2 matches '' but \1 does not
 
   // Lookarounds
   { regex: /(?=a)/, unsupportedByStringMatching: true },

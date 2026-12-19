@@ -63,6 +63,63 @@ type RegexFlags = {
   unicode: boolean;
 };
 
+type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
+type CapturingGroupsState = { opened: number; closed: Set<number | string> };
+
+function replaceBackreferencesToUnsetGroupsInAlternative(
+  astNode: AlternativeRegexToken,
+  groups: CapturingGroupsState,
+): AlternativeRegexToken {
+  // oxlint-disable-next-line no-use-before-define
+  return { ...astNode, elements: astNode.elements.map((n) => replaceBackreferencesToUnsetGroups(n, groups)) };
+}
+
+/**
+ * Replace by (?:) the backreferences reached before the end of their group, as in \1(a) or (a\1): they only match ''.
+ * An earlier repetition cannot have set the group either, as each repetition starts by unsetting the groups it holds
+ * (ECMA-262, RepeatMatcher: https://tc39.es/ecma262/#sec-runtime-semantics-repeatmatcher-abstract-operation).
+ * It has to run on the tokens of the whole regex: clamping may drop groups, and group numbers with them.
+ */
+function replaceBackreferencesToUnsetGroups(astNode: RegexToken, groups: CapturingGroupsState): RegexToken {
+  switch (astNode.type) {
+    case 'Quantifier':
+      return { ...astNode, element: replaceBackreferencesToUnsetGroups(astNode.element, groups) };
+    case 'Alternative':
+      return replaceBackreferencesToUnsetGroupsInAlternative(astNode, groups);
+    case 'Pattern':
+    case 'Group':
+      return {
+        ...astNode,
+        alternatives: astNode.alternatives.map((n) => replaceBackreferencesToUnsetGroupsInAlternative(n, groups)),
+      };
+    case 'CapturingGroup': {
+      const index = ++groups.opened; // groups are numbered in the order of their opening parenthesis
+      const alternatives = astNode.alternatives.map((n) => replaceBackreferencesToUnsetGroupsInAlternative(n, groups));
+      groups.closed.add(index).add(astNode.name ?? index);
+      return { ...astNode, alternatives };
+    }
+    case 'Assertion':
+      if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
+        // Unsupported: only count their groups, their content stays as is as a lookbehind matches from right to left
+        for (const n of astNode.alternatives) replaceBackreferencesToUnsetGroupsInAlternative(n, groups);
+      }
+      return astNode;
+    case 'Backreference':
+      return groups.closed.has(astNode.ref)
+        ? astNode
+        : { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] };
+    case 'Character':
+    case 'CharacterSet':
+    case 'CharacterClass':
+    case 'ExpressionCharacterClass':
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
+    case 'CharacterClassRange':
+    case 'ClassStringDisjunction':
+      return astNode; // no group and no backreference in there
+  }
+}
+
 /**
  * Convert an AST of tokens into an arbitrary able to produce the requested pattern
  */
@@ -264,7 +321,7 @@ export function stringMatching(
     dotAll: regex.dotAll,
     unicode: regex.unicode || regex.unicodeSets,
   };
-  const tokens = tokenizeRegex(regex);
+  const tokens = replaceBackreferencesToUnsetGroups(tokenizeRegex(regex), { opened: 0, closed: new Set() });
   let regexRootToken = addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens);
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
