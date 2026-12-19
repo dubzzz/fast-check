@@ -57,6 +57,8 @@ describe('clampRegexAst', () => {
     { source: /(){2,}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
     { source: /(?:a?){2}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
     { source: /(\b){2,}/, target: /(\b){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /(😃)*/, target: onlyEmptyAlternative, maxLength: 1 }, // without the u flag, the emoji is two characters
+    { source: /(😃)*/u, target: /(😃){0,1}/u, maxLength: 1 }, // with the u flag, the emoji is one character
     { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
     { source: /^(){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(?:x{0}){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
@@ -75,6 +77,10 @@ describe('clampRegexAst', () => {
 
   it('should throw when maxLength makes some repetitions impossible', () => {
     expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/too long/);
+  });
+
+  it('should throw when even the shortest match does not fit in maxLength', () => {
+    expect(() => clampRegexAst(tokenizeRegex(/^😃$/), 1, false)).toThrowError(/too long/);
   });
 
   it('should integrate well within the full flow', () => {

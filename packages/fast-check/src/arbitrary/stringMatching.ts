@@ -266,7 +266,9 @@ export function stringMatching(
   );
   const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {
-    return baseArbitrary.filter((s) => [...s].length <= maxLength);
+    return flags.unicode
+      ? baseArbitrary.filter((s) => [...s].length <= maxLength)
+      : baseArbitrary.filter((s) => s.length <= maxLength);
   }
   return baseArbitrary;
 }
