@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { appendRangesForRegex } from './UnicodePropertyArbitraryHelper.js';
+import { appendRangesForRegex, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
+import type { RegexToken } from './TokenizeRegex.js';
+import { tokenizeRegex } from './TokenizeRegex.js';
 
 describe('appendRangesForRegex', () => {
   it.each([
@@ -23,5 +25,21 @@ describe('appendRangesForRegex', () => {
 
     // Assert
     expect(ranges).toEqual(expected);
+  });
+});
+
+describe('unicodeSetsClassSource', () => {
+  it.each(['&&', '--'])('should rebuild classes chaining thousands of %s operations in order', (operator) => {
+    // Arrange
+    type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
+    const operands = Array.from({ length: 20_000 }, (_, index) => `\\u{${(0x100 + index).toString(16)}}`);
+    const source = `[${operands.join(operator)}]`;
+    const ast = tokenizeRegex(new RegExp(source, 'v')) as Pattern;
+
+    // Act
+    const rebuilt = unicodeSetsClassSource(ast.alternatives[0].elements[0]);
+
+    // Assert
+    expect(rebuilt).toBe(source);
   });
 });

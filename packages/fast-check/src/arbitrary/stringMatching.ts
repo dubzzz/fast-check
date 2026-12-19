@@ -105,12 +105,6 @@ function toMatchingArbitrary(
       }
     }
     case 'Quantifier': {
-      if (astNode.max === 0) {
-        if (astNode.min > 0) {
-          throw new Error('Cannot have min>max on Quantifier nodes');
-        }
-        return constant(''); // Never build an element repeated zero times
-      }
       const node = toMatchingArbitrary(astNode.element, constraints, flags);
       const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
       return string({ ...constraints, minLength: astNode.min, maxLength, unit: node });
@@ -265,13 +259,11 @@ export function stringMatching(
     unicode: regex.unicode || regex.unicodeSets,
   };
   const tokens = tokenizeRegex(regex);
-  let regexRootToken = addMissingDotStar(
-    regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens,
+  const regexRootToken = clampRegexAst(
+    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens, flags.multiline),
+    maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
     flags.multiline,
   );
-  if (maxLength !== undefined) {
-    regexRootToken = clampRegexAst(regexRootToken, maxLength);
-  }
   const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {
     return baseArbitrary.filter((s) => [...s].length <= maxLength);
