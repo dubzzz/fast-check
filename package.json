@@ -57,7 +57,7 @@
     "cross-env": "^10.1.0",
     "knip": "^6.56.2",
     "oxfmt": "^0.83.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
     "pkg-pr-new": "^0.0.95",
     "publint": "^0.3.25",
