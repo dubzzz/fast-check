@@ -82,15 +82,21 @@ function clampRegexAstInternal(
     case 'CapturingGroup': {
       // Drop the alternatives too long for maxLength, unless none fits
       const clampeds = astNode.alternatives.map((alternative) => clampAlternative(alternative, maxLength, multiline));
-      const fitting = clampeds.filter((clamped) => clamped.minLength <= maxLength);
-      const kept = fitting.length !== 0 ? fitting : clampeds;
-      const alternatives = kept.map((clamped) => clamped.astNode);
-      return {
-        astNode: { ...astNode, alternatives },
-        minLength: Math.min(...kept.map((clamped) => clamped.minLength)),
-        onlyEmpty: kept.every((clamped) => clamped.onlyEmpty),
-        impossible: kept.some((clamped) => clamped.impossible),
-      };
+      const someFit = clampeds.some((clamped) => clamped.minLength <= maxLength);
+      const alternatives: AlternativeRegexToken[] = [];
+      let minLength = Number.POSITIVE_INFINITY;
+      let onlyEmpty = true;
+      let impossible = false;
+      for (let index = 0; index !== clampeds.length; ++index) {
+        const clamped = clampeds[index];
+        if (!someFit || clamped.minLength <= maxLength) {
+          alternatives.push(clamped.astNode);
+          minLength = Math.min(minLength, clamped.minLength);
+          onlyEmpty = onlyEmpty && clamped.onlyEmpty;
+          impossible = impossible || clamped.impossible;
+        }
+      }
+      return { astNode: { ...astNode, alternatives }, minLength, onlyEmpty, impossible };
     }
     case 'Assertion': {
       const onlyEmpty = !multiline && (astNode.kind === 'start' || astNode.kind === 'end');
