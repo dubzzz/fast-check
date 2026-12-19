@@ -27,7 +27,9 @@ function clampAlternative(
     const reclamped =
       // oxlint-disable-next-line no-use-before-define
       allowance !== pastAllowance ? clampRegexAstInternal(current.astNode, allowance, multiline) : current;
-    refinedExpressions.push(reclamped.astNode);
+    if (astNode.elements[index].type !== 'Quantifier' || !reclamped.onlyEmpty) {
+      refinedExpressions.push(reclamped.astNode);
+    }
     onlyEmpty = onlyEmpty && reclamped.onlyEmpty;
     impossible = impossible || reclamped.impossible;
   }
