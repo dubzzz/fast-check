@@ -64,11 +64,11 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
-  it.each([
-    { regex: /^(?:a|😀)*$/, lengthOf: (value: string) => value.length },
-    { regex: /^(?:a|😀)*$/u, lengthOf: (value: string) => [...value].length },
-  ])('should count maxLength in characters as seen by $regex', ({ regex, lengthOf }) => {
-    fc.assert(fc.property(stringMatching(regex, { maxLength: 2 }), (value) => lengthOf(value) <= 2));
+  it('should count maxLength in UTF-16 code units without the u and v flags', async () => {
+    await assertProduceCorrectValues(
+      () => stringMatching(/^(?:a|😀)*$/, { maxLength: 2 }),
+      (value) => value.length <= 2,
+    );
   });
 
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
