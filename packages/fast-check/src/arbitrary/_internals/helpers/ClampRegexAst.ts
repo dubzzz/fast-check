@@ -30,7 +30,7 @@ function clampAlternative(
     const temporaryAllowance = maxLength - totalMinLength;
     // oxlint-disable-next-line no-use-before-define
     const clamped = clampRegexAstInternal(astNode.elements[index], temporaryAllowance, multiline);
-    const minLength = endsSurrogatePair(astNode.elements, index) ? 0 : clamped.minLength;
+    const minLength = endsSurrogatePair(astNode.elements, index) ? 0 : clamped.minLength; // counted with the high surrogate before it
     totalMinLength += minLength;
     extendedClampeds.push({ value: { ...clamped, minLength }, allowance: temporaryAllowance });
   }
