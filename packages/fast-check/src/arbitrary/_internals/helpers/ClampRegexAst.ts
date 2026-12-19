@@ -3,13 +3,15 @@ import type { RegexToken } from './TokenizeRegex.js';
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
 function endsSurrogatePair(elements: RegexToken[], index: number): boolean {
+  if (index === 0) {
+    return false;
+  }
   const current = elements[index];
-  const previous = index !== 0 ? elements[index - 1] : undefined;
+  const previous = elements[index - 1];
   return (
     current.type === 'Character' &&
     current.value >= 0xdc00 &&
     current.value <= 0xdfff &&
-    previous !== undefined &&
     previous.type === 'Character' &&
     previous.value >= 0xd800 &&
     previous.value <= 0xdbff
