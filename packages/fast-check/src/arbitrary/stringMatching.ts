@@ -263,6 +263,7 @@ export function stringMatching(
     addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
     maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
     flags.multiline,
+    flags.unicode,
   );
   const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {

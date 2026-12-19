@@ -59,6 +59,7 @@ describe('clampRegexAst', () => {
     { source: /(😀)*/, target: /(😀){0,1}/, maxLength: 1 }, // without the u flag, the two halves of an emoji make one code point
     { source: /(😀)+/, target: /(😀){1,1}/, maxLength: 1 }, // without the u flag, the two halves of an emoji make one code point
     { source: /(?:\uDC00\uDC00|a)/, target: /(?:a)/, maxLength: 1 }, // a lone low surrogate is one code point
+    { source: /(?:\u{D83D}\u{DE00}|a)/u, target: /(?:a)/u, maxLength: 1 }, // with the u flag, two escaped surrogates are two code points
     { source: /(\b){2,}/, target: /(\b){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
     { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
     { source: /^(){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
@@ -73,11 +74,13 @@ describe('clampRegexAst', () => {
     // As done by stringMatching, string literals \q{...} are expanded before clamping
     const sourceAst = expandClassStringDisjunctions(tokenizeRegex(source));
     const targetAst = target instanceof RegExp ? expandClassStringDisjunctions(tokenizeRegex(target)) : target;
-    expect(clampRegexAst(sourceAst, maxLength, source.multiline)).toEqual(targetAst);
+    expect(clampRegexAst(sourceAst, maxLength, source.multiline, source.unicode || source.unicodeSets)).toEqual(
+      targetAst,
+    );
   });
 
   it('should throw when maxLength makes some repetitions impossible', () => {
-    expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/too long/);
+    expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false, false)).toThrowError(/too long/);
   });
 
   it('should integrate well within the full flow', () => {
@@ -87,7 +90,7 @@ describe('clampRegexAst', () => {
     const targetAst = tokenizeRegex(/^.{0,9}a.{0,9}$/);
 
     // Act
-    const transformedAst = clampRegexAst(sourceAst, maxLength, false);
+    const transformedAst = clampRegexAst(sourceAst, maxLength, false, false);
 
     // Assert
     expect(transformedAst).toEqual(targetAst);

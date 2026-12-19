@@ -22,6 +22,7 @@ function clampAlternative(
   astNode: AlternativeRegexToken,
   maxLength: number,
   multiline: boolean,
+  unicode: boolean,
 ): { astNode: AlternativeRegexToken; minLength: number; onlyEmpty: boolean; impossible: boolean } {
   let totalMinLength = 0;
   // oxlint-disable-next-line no-use-before-define
@@ -29,8 +30,8 @@ function clampAlternative(
   for (let index = 0; index !== astNode.elements.length; ++index) {
     const temporaryAllowance = maxLength - totalMinLength;
     // oxlint-disable-next-line no-use-before-define
-    const clamped = clampRegexAstInternal(astNode.elements[index], temporaryAllowance, multiline);
-    const minLength = endsSurrogatePair(astNode.elements, index) ? 0 : clamped.minLength; // counted with the high surrogate before it
+    const clamped = clampRegexAstInternal(astNode.elements[index], temporaryAllowance, multiline, unicode);
+    const minLength = !unicode && endsSurrogatePair(astNode.elements, index) ? 0 : clamped.minLength; // counted with the high surrogate before it
     totalMinLength += minLength;
     extendedClampeds.push({ value: { ...clamped, minLength }, allowance: temporaryAllowance });
   }
@@ -43,7 +44,7 @@ function clampAlternative(
     const allowance = maxLength - totalMinLength + current.minLength;
     const reclamped =
       // oxlint-disable-next-line no-use-before-define
-      allowance !== pastAllowance ? clampRegexAstInternal(current.astNode, allowance, multiline) : current;
+      allowance !== pastAllowance ? clampRegexAstInternal(current.astNode, allowance, multiline, unicode) : current;
     if (astNode.elements[index].type !== 'Quantifier' || !reclamped.onlyEmpty) {
       refinedExpressions.push(reclamped.astNode);
     }
@@ -57,6 +58,7 @@ function clampRegexAstInternal(
   astNode: RegexToken,
   maxLength: number,
   multiline: boolean,
+  unicode: boolean,
 ): { astNode: RegexToken; minLength: number; onlyEmpty: boolean; impossible: boolean } {
   switch (astNode.type) {
     case 'Character':
@@ -65,7 +67,7 @@ function clampRegexAstInternal(
     }
     case 'Quantifier': {
       const scaledMaxLength = astNode.min > 1 ? Math.floor(maxLength / astNode.min) : maxLength;
-      const clamped = clampRegexAstInternal(astNode.element, scaledMaxLength, multiline);
+      const clamped = clampRegexAstInternal(astNode.element, scaledMaxLength, multiline, unicode);
       const scaledClampedMinLength = clamped.minLength > 1 ? clamped.minLength : 1;
       const minLength = astNode.min * clamped.minLength;
       let max = astNode.max;
@@ -98,7 +100,9 @@ function clampRegexAstInternal(
     case 'Group':
     case 'CapturingGroup': {
       // Drop the alternatives too long for maxLength, unless none fits
-      const clampeds = astNode.alternatives.map((alternative) => clampAlternative(alternative, maxLength, multiline));
+      const clampeds = astNode.alternatives.map((alternative) =>
+        clampAlternative(alternative, maxLength, multiline, unicode),
+      );
       const fitting = clampeds.filter((clamped) => clamped.minLength <= maxLength);
       const kept = fitting.length !== 0 ? fitting : clampeds;
       const alternatives = kept.map((clamped) => clamped.astNode);
@@ -126,8 +130,13 @@ function clampRegexAstInternal(
  * @param astNode - The AST to be adapted
  * @param maxLength - The max authorized length
  */
-export function clampRegexAst(astNode: RegexToken, maxLength: number, multiline: boolean): RegexToken {
-  const clamped = clampRegexAstInternal(astNode, maxLength, multiline);
+export function clampRegexAst(
+  astNode: RegexToken,
+  maxLength: number,
+  multiline: boolean,
+  unicode: boolean,
+): RegexToken {
+  const clamped = clampRegexAstInternal(astNode, maxLength, multiline, unicode);
   if (clamped.impossible) {
     throw new Error(`Repetitions too long for maxLength ${maxLength}`);
   }
