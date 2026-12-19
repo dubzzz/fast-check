@@ -54,8 +54,9 @@ describe('clampRegexAst', () => {
     { source: /(cd|efg|h?i[a-z]k*){5,}/, target: /(cd|i[a-z]){5,5}/, maxLength: 10 }, // complex mix A (step 4)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|i[a-z]){5,5}){2,10}/, maxLength: 20 }, // complex mix A (step 5)
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|i[a-z]){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
+    { source: /(){2,}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
+    { source: /(?:a?){2}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
     { source: /(\b){2,}/, target: /(\b){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
-    { source: /(?:a?\b){2}/, target: /(?:\b){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
     { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
     { source: /^(){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
     { source: /^(?:x{0}){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
