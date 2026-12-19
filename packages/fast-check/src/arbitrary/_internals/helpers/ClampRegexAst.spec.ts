@@ -84,7 +84,7 @@ describe('clampRegexAst', () => {
     const targetAst = tokenizeRegex(/^.{0,9}a.{0,9}$/);
 
     // Act
-    const transformedAst = clampRegexAst(sourceAst, maxLength);
+    const transformedAst = clampRegexAst(sourceAst, maxLength, false);
 
     // Assert
     expect(transformedAst).toEqual(targetAst);

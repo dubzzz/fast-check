@@ -109,7 +109,7 @@ function clampRegexAstInternal(
  * @param astNode - The AST to be adapted
  * @param maxLength - The max authorized length
  */
-export function clampRegexAst(astNode: RegexToken, maxLength: number, multiline = false): RegexToken {
+export function clampRegexAst(astNode: RegexToken, maxLength: number, multiline: boolean): RegexToken {
   const clamped = clampRegexAstInternal(astNode, maxLength, multiline);
   if (clamped.impossible) {
     throw new Error(`The regex has repetitions that no string of length at most ${maxLength} can satisfy (min>max)`);
