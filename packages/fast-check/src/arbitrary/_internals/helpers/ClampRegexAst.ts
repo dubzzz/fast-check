@@ -2,9 +2,6 @@ import type { RegexToken } from './TokenizeRegex.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
-/**
- * Without the u flag, a low surrogate right after a high surrogate ends the code point started by the high surrogate
- */
 function endsSurrogatePair(elements: RegexToken[], index: number): boolean {
   const current = elements[index];
   const previous = index !== 0 ? elements[index - 1] : undefined;
