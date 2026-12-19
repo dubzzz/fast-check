@@ -64,6 +64,13 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
+  it.each([
+    { regex: /^(?:a|😀)*$/, lengthOf: (value: string) => value.length },
+    { regex: /^(?:a|😀)*$/u, lengthOf: (value: string) => [...value].length },
+  ])('should count maxLength in characters as seen by $regex', ({ regex, lengthOf }) => {
+    fc.assert(fc.property(stringMatching(regex, { maxLength: 2 }), (value) => lengthOf(value) <= 2));
+  });
+
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
