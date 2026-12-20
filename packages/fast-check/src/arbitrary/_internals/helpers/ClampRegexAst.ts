@@ -93,7 +93,6 @@ function clampRegexAstInternal(
       };
     }
     case 'Assertion': {
-      // Without the m flag, ^ and $ only match the empty string at the boundaries of the input
       return { astNode, minLength: 0, onlyEmpty: !multiline, impossible: false };
     }
     case 'Alternative': // Unreachable, alternatives are clamped by clampAlternative
