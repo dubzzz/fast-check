@@ -334,7 +334,6 @@ function tokenizeAlternatives(
       case '?': {
         const previous = safePop(tokens);
         if (previous.type === 'Quantifier') {
-          // A ? after a quantifier makes it lazy, which does not change the strings it matches: keep it as is
           tokens.push(previous);
         } else {
           tokens.push({ type: 'Quantifier', min: 0, max: 1, element: previous });
