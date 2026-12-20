@@ -58,11 +58,17 @@ describe('expandClassStringDisjunctions', () => {
     },
   );
 
-  it('should reject classes matching nothing once their nested classes or operations removed all their strings', () => {
-    expect(() => expandClassStringDisjunctions(tokenizeRegex(/[[\q{ab}]--\q{ab}]/v))).toThrowError(
-      /No character matches/,
-    );
-  });
+  it.each`
+    regex
+    ${/[[\q{ab}]--\q{ab}]/v}
+    ${/[[\q{ab|x}]--[x\q{ab}]]/v}
+    ${/[[\q{ab|x}]&&[\q{cd|y}]]/v}
+  `(
+    'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
+    ({ regex }) => {
+      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/No character matches/);
+    },
+  );
 
   it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
     const operations = `${operator}[a-y]`.repeat(20_000);
