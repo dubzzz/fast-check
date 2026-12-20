@@ -1,8 +1,10 @@
 import { stringify } from '../../../utils/stringify.js';
+import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import type { RegexToken } from './TokenizeRegex.js';
 import { classSetOperands, unicodeSetsClassRanges, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
+type CharacterRegexToken = Extract<RegexToken, { type: 'Character' }>;
 type StringAlternativeRegexToken = Extract<RegexToken, { type: 'ClassStringDisjunction' }>['alternatives'][number];
 
 /**
@@ -48,6 +50,23 @@ function stringValue(string: StringAlternativeRegexToken): string {
   return value;
 }
 
+function rangeToken([min, max]: GraphemeRange): RegexToken {
+  const minToken: CharacterRegexToken = { type: 'Character', value: min };
+  return min === max
+    ? minToken
+    : { type: 'CharacterClassRange', min: minToken, max: { type: 'Character', value: max } };
+}
+
+function classOfMatchedCodePoints(
+  astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
+): RegexToken {
+  const ranges = unicodeSetsClassRanges(astNode);
+  if (ranges.length === 0) {
+    throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
+  }
+  return { type: 'CharacterClass', negate: false, unicodeSets: true, elements: ranges.map(rangeToken) };
+}
+
 function expandUnicodeSetsClass(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
 ): RegexToken {
@@ -73,7 +92,7 @@ function expandUnicodeSetsClass(
     }
   }
   if (containedStrings.length === 0) {
-    return astNode;
+    return classOfMatchedCodePoints(astNode);
   }
   return stringsAndClassGroup(containedStrings, unicodeSetsClassRanges(astNode).length !== 0 ? astNode : undefined);
 }
