@@ -40,7 +40,6 @@ type QuantifierRegexToken = {
   type: 'Quantifier';
   min: number;
   max: number;
-  greedy: boolean;
   element: RegexToken;
 };
 type PatternRegexToken = {
@@ -54,7 +53,6 @@ type AlternativeRegexToken = {
 type CharacterClassRegexToken = {
   type: 'CharacterClass';
   negate: boolean;
-  unicodeSets: boolean;
   elements: RegexToken[];
 };
 type ExpressionCharacterClassRegexToken = {
@@ -284,7 +282,7 @@ function tokenizeUnicodeSetsClass(content: string): CharacterClassRegexToken | E
     pendingRange = false;
   }
   if (operation === undefined) {
-    return { type: 'CharacterClass', negate, unicodeSets: true, elements: operands };
+    return { type: 'CharacterClass', negate, elements: operands };
   }
   // As in a--b--c, operations chain from the left: (a--b)--c
   let expression: ExpressionCharacterClassRegexToken['expression'] = {
@@ -330,16 +328,16 @@ function tokenizeAlternatives(
       case '+': {
         const previous = safePop(tokens);
         const min = firstInBlock === '*' ? 0 : 1;
-        tokens.push({ type: 'Quantifier', min, max: Number.POSITIVE_INFINITY, greedy: true, element: previous });
+        tokens.push({ type: 'Quantifier', min, max: Number.POSITIVE_INFINITY, element: previous });
         break;
       }
       case '?': {
         const previous = safePop(tokens);
         if (previous.type === 'Quantifier') {
-          previous.greedy = false;
+          // A ? after a quantifier makes it lazy, which does not change the strings it matches: keep it as is
           tokens.push(previous);
         } else {
-          tokens.push({ type: 'Quantifier', min: 0, max: 1, greedy: true, element: previous });
+          tokens.push({ type: 'Quantifier', min: 0, max: 1, element: previous });
         }
         break;
       }
@@ -358,7 +356,7 @@ function tokenizeAlternatives(
             : quantifierTokens[1].length !== 0
               ? Number(quantifierTokens[1]) // {min,max}
               : Number.POSITIVE_INFINITY; // {min,}: anything >=min
-        tokens.push({ type: 'Quantifier', min, max, greedy: true, element: previous });
+        tokens.push({ type: 'Quantifier', min, max, element: previous });
         break;
       }
       case '[': {
@@ -401,7 +399,7 @@ function tokenizeAlternatives(
             previousWasSimpleDash = false;
           }
         }
-        tokens.push({ type: 'CharacterClass', negate, unicodeSets: false, elements: subTokens });
+        tokens.push({ type: 'CharacterClass', negate, elements: subTokens });
         break;
       }
       case '(': {
