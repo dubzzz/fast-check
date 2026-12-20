@@ -63,6 +63,8 @@ describe('expandClassStringDisjunctions', () => {
     ${/[[\q{ab}]--\q{ab}]/v}
     ${/[[\q{ab|x}]--[x\q{ab}]]/v}
     ${/[[\q{ab|x}]&&[\q{cd|y}]]/v}
+    ${/[[\q{ab|x}]&&\q{ab}&&x]/v}
+    ${/[[\q{ab|x}]--\q{ab}--x]/v}
   `(
     'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
     ({ regex }) => {
