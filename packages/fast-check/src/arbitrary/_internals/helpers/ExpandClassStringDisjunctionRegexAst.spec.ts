@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import * as fc from 'fast-check';
 import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
@@ -37,20 +38,21 @@ describe('expandClassStringDisjunctions', () => {
 
   it.each`
     regex                                          | equivalent
-    ${/[[\q{abc}]x]/v}                             | ${/abc|[[\q{abc}]x]/v}
+    ${/[[\q{abc}]x]/v}                             | ${/abc|[x]/v}
     ${/[[\q{ab}]]/v}                               | ${/ab/v}
     ${/[\q{abc|x}--x]/v}                           | ${/abc/v}
     ${/[[\q{abc|ab}]&&\q{ab}]/v}                   | ${/ab/v}
     ${/[[\q{abc|xy|z}]--[a-z]]/v}                  | ${/abc|xy/v}
-    ${/[[\q{ab|cd}x]&&[\q{ab}x]]/v}                | ${/ab|[[\q{ab|cd}x]&&[\q{ab}x]]/v}
-    ${/[[\q{ab}][\q{ab|c}]]/v}                     | ${/ab|[[\q{ab}][\q{ab|c}]]/v}
-    ${/[[\q{a|bc|def}]x]/v}                        | ${/def|bc|[[\q{a|bc|def}]x]/v}
-    ${/[[\q{ab|}]x]/v}                             | ${/ab|[[\q{ab|}]x]|/v}
+    ${/[[\q{ab|cd}x]&&[\q{ab}x]]/v}                | ${/ab|[x]/v}
+    ${/[[\q{ab}][\q{ab|c}]]/v}                     | ${/ab|[c]/v}
+    ${/[[\q{a|bc|def}]x]/v}                        | ${/def|bc|[ax]/v}
+    ${/[[\q{ab|}]x]/v}                             | ${/ab|[x]|/v}
     ${/x[[\q{a|}]--a]y/v}                          | ${/x(?:)y/v}
-    ${/x[[\q{ab}]c]+y/v}                           | ${/x(?:ab|[[\q{ab}]c])+y/v}
+    ${/x[[\q{ab}]c]+y/v}                           | ${/x(?:ab|[c])+y/v}
     ${/[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]/v} | ${/🇫🇷/v}
     ${/[[a-z]--\q{ab}]/v}                          | ${/[a-z]/v}
     ${/[[\q{ab|x}]--\q{ab}]/v}                     | ${/[x]/v}
+    ${/[[a-z]--\q{a|b}]/v}                         | ${/[c-z]/v}
   `(
     'should expand the string literals within nested classes or operations of $regex as $equivalent',
     ({ regex, equivalent }) => {
@@ -71,6 +73,37 @@ describe('expandClassStringDisjunctions', () => {
       expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/No character matches/);
     },
   );
+
+  it('should leave no string literal once expanded', () => {
+    const { classSource } = fc.letrec((tie) => ({
+      classSource: fc.oneof(
+        fc.array(tie('operand'), { minLength: 1, maxLength: 3 }).map((operands) => `[${operands.join('')}]`),
+        fc
+          .tuple(tie('operand'), fc.constantFrom('--', '&&'), tie('operand'))
+          .map(([left, operator, right]) => `[${left}${operator}${right}]`),
+      ),
+      operand: fc.oneof(
+        { depthSize: 'small' },
+        fc.constantFrom('a', 'x', '[a-c]', '[x-z]'),
+        fc
+          .array(fc.constantFrom('', 'a', 'x', 'ab', 'xy', 'abc'), { minLength: 1, maxLength: 3 })
+          .map((strings) => `\\q{${strings.join('|')}}`),
+        tie('classSource'),
+      ),
+    }));
+    fc.assert(
+      fc.property(classSource, (source) => {
+        let expanded: RegexToken;
+        try {
+          expanded = expandClassStringDisjunctions(tokenizeRegex(new RegExp(source, 'v')));
+        } catch (err) {
+          expect((err as Error).message).toMatch(/No character matches/);
+          return;
+        }
+        expect(JSON.stringify(expanded)).not.toContain('ClassStringDisjunction');
+      }),
+    );
+  });
 
   it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
     const operations = `${operator}[a-y]`.repeat(20_000);

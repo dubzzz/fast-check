@@ -23,17 +23,17 @@ function stringsAndClassGroup(strings: AlternativeRegexToken[], classToken: Rege
   return { type: 'Group', alternatives: [...longerStrings, ...singleCharacters, ...emptyStrings] };
 }
 
-function multiCharacterStrings(astNode: RegexToken): StringAlternativeRegexToken[] {
+function classStrings(astNode: RegexToken): StringAlternativeRegexToken[] {
   switch (astNode.type) {
     case 'ClassStringDisjunction':
-      return astNode.alternatives.filter((string) => string.elements.length !== 1);
+      return astNode.alternatives;
     case 'CharacterClass':
-      return astNode.elements.flatMap((n) => multiCharacterStrings(n));
+      return astNode.elements.flatMap((n) => classStrings(n));
     case 'ExpressionCharacterClass':
-      return multiCharacterStrings(astNode.expression);
+      return classStrings(astNode.expression);
     case 'ClassSubtraction':
     case 'ClassIntersection':
-      return classSetOperands(astNode).flatMap((n) => multiCharacterStrings(n));
+      return classSetOperands(astNode).flatMap((n) => classStrings(n));
     default:
       return [];
   }
@@ -57,6 +57,10 @@ function rangeToken([min, max]: GraphemeRange): RegexToken {
     : { type: 'CharacterClassRange', min: minToken, max: { type: 'Character', value: max } };
 }
 
+function classOfRanges(ranges: GraphemeRange[]): RegexToken {
+  return { type: 'CharacterClass', negate: false, elements: ranges.map(rangeToken) };
+}
+
 function classOfMatchedCodePoints(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
 ): RegexToken {
@@ -64,13 +68,13 @@ function classOfMatchedCodePoints(
   if (ranges.length === 0) {
     throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
   }
-  return { type: 'CharacterClass', negate: false, elements: ranges.map(rangeToken) };
+  return classOfRanges(ranges);
 }
 
 function expandUnicodeSetsClass(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
 ): RegexToken {
-  const strings = multiCharacterStrings(astNode);
+  const strings = classStrings(astNode);
   if (strings.length === 0) {
     return astNode;
   }
@@ -82,6 +86,9 @@ function expandUnicodeSetsClass(
   const seen = new Set<string>();
   const containedStrings: AlternativeRegexToken[] = [];
   for (const string of strings) {
+    if (string.elements.length === 1) {
+      continue;
+    }
     const value = stringValue(string);
     if (seen.has(value)) {
       continue;
@@ -94,7 +101,8 @@ function expandUnicodeSetsClass(
   if (containedStrings.length === 0) {
     return classOfMatchedCodePoints(astNode);
   }
-  return stringsAndClassGroup(containedStrings, unicodeSetsClassRanges(astNode).length !== 0 ? astNode : undefined);
+  const ranges = unicodeSetsClassRanges(astNode);
+  return stringsAndClassGroup(containedStrings, ranges.length !== 0 ? classOfRanges(ranges) : undefined);
 }
 
 /**
