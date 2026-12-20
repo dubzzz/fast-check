@@ -59,12 +59,26 @@ describe('expandClassStringDisjunctions', () => {
   );
 
   it.each`
+    regex                                 | equivalent
+    ${/(?:[[\q{ab}]--\q{ab}]|c)/v}        | ${/(?:c)/v}
+    ${/[[\q{ab}]--\q{ab}]|c/v}            | ${/c/v}
+    ${/x(?:[[\q{ab|x}]&&\q{ab}&&x]|y)z/v} | ${/x(?:y)z/v}
+    ${/x(?:[[\q{ab}]--\q{ab}])?y/v}       | ${/x(?:)y/v}
+    ${/(?=[[\q{ab}]--\q{ab}])a|b/v}       | ${/b/v}
+    ${/(?![[\q{ab}]--\q{ab}])a/v}         | ${/(?:)a/v}
+  `('should drop the parts of $regex that can never match as $equivalent', ({ regex, equivalent }) => {
+    expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
+  });
+
+  it.each`
     regex
     ${/[[\q{ab}]--\q{ab}]/v}
     ${/[[\q{ab|x}]--[x\q{ab}]]/v}
     ${/[[\q{ab|x}]&&[\q{cd|y}]]/v}
     ${/[[\q{ab|x}]&&\q{ab}&&x]/v}
     ${/[[\q{ab|x}]--\q{ab}--x]/v}
+    ${/(?:[[\q{ab}]--\q{ab}]|[[\q{cd}]--\q{cd}])/v}
+    ${/x[[\q{ab}]--\q{ab}]+/v}
   `(
     'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
     ({ regex }) => {

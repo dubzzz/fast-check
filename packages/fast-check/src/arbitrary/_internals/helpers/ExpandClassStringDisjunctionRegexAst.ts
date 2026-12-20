@@ -57,22 +57,27 @@ function rangeToken([min, max]: GraphemeRange): RegexToken {
     : { type: 'CharacterClassRange', min: minToken, max: { type: 'Character', value: max } };
 }
 
+type Expanded = { astNode: RegexToken; possible: boolean };
+
 function classOfMatchedCodePoints(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
-): RegexToken {
+  emptyClasses: string[],
+): Expanded {
   const ranges = unicodeSetsClassRanges(astNode);
   if (ranges.length === 0) {
-    throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
+    emptyClasses.push(unicodeSetsClassSource(astNode));
+    return { astNode, possible: false };
   }
-  return { type: 'CharacterClass', negate: false, elements: ranges.map(rangeToken) };
+  return { astNode: { type: 'CharacterClass', negate: false, elements: ranges.map(rangeToken) }, possible: true };
 }
 
 function expandUnicodeSetsClass(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
-): RegexToken {
+  emptyClasses: string[],
+): Expanded {
   const strings = multiCharacterStrings(astNode);
   if (strings.length === 0) {
-    return astNode;
+    return { astNode, possible: true };
   }
   const classRegex = new RegExp(`^${unicodeSetsClassSource(astNode)}$`, 'v');
   // For [[\q{ab|cd}x]&&[\q{ab}x]], strings are "ab", "cd" and "ab" again (x is a single character, not a string).
@@ -92,21 +97,22 @@ function expandUnicodeSetsClass(
     }
   }
   if (containedStrings.length === 0) {
-    return classOfMatchedCodePoints(astNode);
+    return classOfMatchedCodePoints(astNode, emptyClasses);
   }
-  return stringsAndClassGroup(containedStrings, unicodeSetsClassRanges(astNode).length !== 0 ? astNode : undefined);
+  const classToken = unicodeSetsClassRanges(astNode).length !== 0 ? astNode : undefined;
+  return { astNode: stringsAndClassGroup(containedStrings, classToken), possible: true };
 }
 
 /**
  * Replace a class holding string literals \q{...} by an equivalent version without them.
  * One-character strings become members of the class, others become alternatives to it.
  */
-function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
+function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>, emptyClasses: string[]): Expanded {
   if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
-    return expandUnicodeSetsClass(astNode); // nested classes are run as a whole by the regex engine
+    return expandUnicodeSetsClass(astNode, emptyClasses); // nested classes are run as a whole by the regex engine
   }
   if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
-    return astNode;
+    return { astNode, possible: true };
   }
   const elements: RegexToken[] = [];
   const strings: AlternativeRegexToken[] = [];
@@ -125,73 +131,100 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
   }
   const classToken: RegexToken = { ...astNode, elements };
   if (strings.length === 0) {
-    return classToken; // only one-character strings
+    return { astNode: classToken, possible: true }; // only one-character strings
   }
-  return stringsAndClassGroup(strings, elements.length !== 0 ? classToken : undefined);
+  return { astNode: stringsAndClassGroup(strings, elements.length !== 0 ? classToken : undefined), possible: true };
 }
 
-function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToken {
-  // oxlint-disable-next-line no-use-before-define
-  const elements = astNode.elements.map((n) => expandClassStringDisjunctions(n));
-  return elements.some((n, index) => n !== astNode.elements[index]) ? { ...astNode, elements } : astNode;
+function expandAlternative(
+  astNode: AlternativeRegexToken,
+  emptyClasses: string[],
+): { astNode: AlternativeRegexToken; possible: boolean } {
+  const elements: RegexToken[] = [];
+  for (const element of astNode.elements) {
+    // oxlint-disable-next-line no-use-before-define
+    const expanded = expandNode(element, emptyClasses);
+    if (!expanded.possible) {
+      return { astNode, possible: false };
+    }
+    elements.push(expanded.astNode);
+  }
+  const changed = elements.some((n, index) => n !== astNode.elements[index]);
+  return { astNode: changed ? { ...astNode, elements } : astNode, possible: true };
 }
 
-function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeRegexToken[] {
+function expandAlternatives(
+  alternatives: AlternativeRegexToken[],
+  emptyClasses: string[],
+): { alternatives: AlternativeRegexToken[]; possible: boolean } {
   let changed = false;
   const expanded: AlternativeRegexToken[] = [];
   for (const alternative of alternatives) {
-    const expandedAlternative = expandAlternative(alternative);
-    changed ||= expandedAlternative !== alternative;
+    const expandedAlternative = expandAlternative(alternative, emptyClasses);
+    if (!expandedAlternative.possible) {
+      changed = true;
+      continue;
+    }
+    changed ||= expandedAlternative.astNode !== alternative;
     const isOnlyClass =
       alternative.elements.length === 1 &&
       (alternative.elements[0].type === 'CharacterClass' ||
         alternative.elements[0].type === 'ExpressionCharacterClass');
-    const [expandedElement] = expandedAlternative.elements;
+    const [expandedElement] = expandedAlternative.astNode.elements;
     if (isOnlyClass && expandedElement.type === 'Group') {
       expanded.push(...expandedElement.alternatives);
     } else {
-      expanded.push(expandedAlternative);
+      expanded.push(expandedAlternative.astNode);
     }
   }
-  return changed ? expanded : alternatives;
+  if (expanded.length === 0) {
+    return { alternatives, possible: false };
+  }
+  return { alternatives: changed ? expanded : alternatives, possible: true };
 }
 
-/**
- * Replace all the classes holding string literals \q{...} by their versions without them
- * @param astNode - The AST to be adapted
- */
-export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
+function expandNode(astNode: RegexToken, emptyClasses: string[]): Expanded {
   switch (astNode.type) {
     case 'Character':
     case 'CharacterSet':
     case 'CharacterClassRange':
     case 'Backreference':
-      return astNode;
-    case 'Quantifier': {
-      const element = expandClassStringDisjunctions(astNode.element);
-      return element !== astNode.element ? { ...astNode, element } : astNode;
-    }
-    case 'Alternative':
-      return expandAlternative(astNode);
-    case 'CharacterClass':
-      return expandClass(astNode);
-    case 'ExpressionCharacterClass':
-      return expandUnicodeSetsClass(astNode);
     case 'ClassSubtraction':
     case 'ClassIntersection':
-      return astNode;
+      return { astNode, possible: true };
+    case 'Quantifier': {
+      const element = expandNode(astNode.element, emptyClasses);
+      if (!element.possible) {
+        return astNode.min === 0
+          ? { astNode: { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] }, possible: true }
+          : { astNode, possible: false };
+      }
+      return {
+        astNode: element.astNode !== astNode.element ? { ...astNode, element: element.astNode } : astNode,
+        possible: true,
+      };
+    }
+    case 'Alternative':
+      return expandAlternative(astNode, emptyClasses);
+    case 'CharacterClass':
+      return expandClass(astNode, emptyClasses);
+    case 'ExpressionCharacterClass':
+      return expandUnicodeSetsClass(astNode, emptyClasses);
     case 'Pattern':
     case 'Group':
     case 'CapturingGroup': {
-      const alternatives = expandAlternatives(astNode.alternatives);
-      return alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode;
+      const { alternatives, possible } = expandAlternatives(astNode.alternatives, emptyClasses);
+      return { astNode: alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode, possible };
     }
     case 'Assertion': {
       if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
-        const alternatives = expandAlternatives(astNode.alternatives);
-        return alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode;
+        const { alternatives, possible } = expandAlternatives(astNode.alternatives, emptyClasses);
+        if (!possible && astNode.negate) {
+          return { astNode: { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] }, possible: true };
+        }
+        return { astNode: alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode, possible };
       }
-      return astNode;
+      return { astNode, possible: true };
     }
     case 'ClassStringDisjunction':
       throw new Error('Wrongly defined AST tree, unexpected ClassStringDisjunction node found!');
@@ -200,4 +233,17 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
       throw new Error(`Unsupported AST node! Got: ${stringify(error)}`);
     }
   }
+}
+
+/**
+ * Replace all the classes holding string literals \q{...} by their versions without them
+ * @param astNode - The AST to be adapted
+ */
+export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
+  const emptyClasses: string[] = [];
+  const expanded = expandNode(astNode, emptyClasses);
+  if (!expanded.possible) {
+    throw new Error(`No character matches the class ${emptyClasses[0]}`);
+  }
+  return expanded.astNode;
 }

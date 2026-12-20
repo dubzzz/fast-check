@@ -262,6 +262,7 @@ export const RegexesOfInterest: {
   { regex: /^[[\q{ab}][\q{ab|c}]]$/v }, // duplicated string
   { regex: /^[[\q{ab|cd}x]&&[\q{ab}x]]$/v }, // string and character kept by an intersection
   { regex: /^[[\q{ab|}]x]$/v }, // empty string next to code points
+  { regex: /^(?:[[\q{ab}]--\q{ab}]|c)$/v }, // alternative matching nothing next to a possible one
   { regex: /^[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]$/v }, // string within a property of strings
 
   // NUL
