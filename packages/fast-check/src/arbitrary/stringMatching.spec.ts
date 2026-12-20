@@ -64,6 +64,13 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
+  it('should count maxLength in UTF-16 code units without the u and v flags', async () => {
+    await assertProduceCorrectValues(
+      () => stringMatching(/^(?:a|😀)*$/, { maxLength: 2 }),
+      (value) => value.length <= 2,
+    );
+  });
+
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {

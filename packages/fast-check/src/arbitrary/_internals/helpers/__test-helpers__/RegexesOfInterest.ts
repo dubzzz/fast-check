@@ -31,6 +31,7 @@ export const RegexesOfInterest: {
   { regex: /(ab|cd){2,3}?/ },
   { regex: /^()a$/ }, // empty capturing group
   { regex: /^a(?:)b$/ }, // empty non-capturing group
+  { regex: /^(){10000000}$/ }, // empty group repeated many times
   { regex: new RegExp('\\x1+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\u123+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\x{2}'), invalidInUnicodeMode: true },

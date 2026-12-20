@@ -64,7 +64,7 @@ function classOfMatchedCodePoints(
   if (ranges.length === 0) {
     throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
   }
-  return { type: 'CharacterClass', negate: false, unicodeSets: true, elements: ranges.map(rangeToken) };
+  return { type: 'CharacterClass', negate: false, elements: ranges.map(rangeToken) };
 }
 
 function expandUnicodeSetsClass(

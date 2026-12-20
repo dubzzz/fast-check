@@ -10,7 +10,7 @@ type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 
 function dotStar(): RegexToken {
   const dot: RegexToken = { type: 'CharacterSet', kind: 'any' };
-  return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, greedy: true, element: dot };
+  return { type: 'Quantifier', min: 0, max: Number.POSITIVE_INFINITY, element: dot };
 }
 
 function withDotStar(elements: RegexToken[], missingStart: boolean, missingEnd: boolean): AlternativeRegexToken {

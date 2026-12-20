@@ -55,14 +55,14 @@
     "@vitest/coverage-v8": "^5.1.2",
     "all-contributors-cli": "^7.0.4",
     "cross-env": "^10.1.0",
-    "knip": "^6.56.2",
+    "knip": "^6.57.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint-tsgolint": "^7.1.2000",
     "pkg-pr-new": "^0.0.95",
     "publint": "^0.3.25",
     "rolldown": "^1.5.1",
-    "rolldown-plugin-dts": "^0.31.2",
+    "rolldown-plugin-dts": "^0.31.3",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }
