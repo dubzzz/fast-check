@@ -3,6 +3,7 @@ import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { clampRegexAst } from './ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
+import { resolveBackreferences } from './ResolveBackreferencesRegexAst.js';
 import { addMissingDotStar } from './SanitizeRegexAst.js';
 
 // No regex literal holds a single empty alternative: new RegExp('') is (?:)
@@ -61,6 +62,24 @@ describe('clampRegexAst', () => {
     // As done by stringMatching, string literals \q{...} are expanded before clamping
     const sourceAst = expandClassStringDisjunctions(tokenizeRegex(source));
     const targetAst = target instanceof RegExp ? expandClassStringDisjunctions(tokenizeRegex(target)) : target;
+    expect(clampRegexAst(sourceAst, maxLength)).toEqual(targetAst);
+  });
+
+  it.each([
+    { source: /(ab)\1*/, target: /(ab)\1{0,4}/, maxLength: 10 }, // \1 counts as the 2 characters of (ab)
+    { source: /(?<n>ab)\k<n>*/, target: /(?<n>ab)\k<n>{0,4}/, maxLength: 10 }, // same with a named backreference
+    { source: /(a+)\1(b+)/, target: /(a{1,8})\1(b{1,8})/, maxLength: 10 }, // \1 takes at least 1 slot
+    { source: /(abc)\1|d/, target: /d/, maxLength: 5 }, // (abc)\1 needs 6 characters
+    { source: /(?:(ab)\1)*/, target: /(?:(ab)\1){0,2}/, maxLength: 10 }, // each repetition needs 4 characters
+    { source: /(ab){2}\1*/, target: /(ab){2}\1{0,3}/, maxLength: 10 }, // the repetitions of (ab) always set it
+    { source: /(a(bc))\2*/, target: /(a(bc))\2{0,3}/, maxLength: 10 }, // (bc) is set whenever (a(bc)) is
+    { source: /(ab)?\1*/, target: /(ab)?\1{0,10}/, maxLength: 10 }, // (ab) may be unset: \1 counts as 0
+    { source: /(?:(ab)|c)\1*/, target: /(?:(ab)|c)\1{0,9}/, maxLength: 10 }, // (ab) may be unset: \1 counts as 0
+    { source: /(?:(ab)|c)+\1*/, target: /(?:(ab)|c){1,10}\1{0,9}/, maxLength: 10 }, // the last repetition may unset (ab)
+  ])('should count backreferences as their group in $source for $maxLength', ({ source, target, maxLength }) => {
+    // As done by stringMatching, groups are numbered and backreferences resolved before clamping
+    const sourceAst = resolveBackreferences(tokenizeRegex(source));
+    const targetAst = resolveBackreferences(tokenizeRegex(target));
     expect(clampRegexAst(sourceAst, maxLength)).toEqual(targetAst);
   });
 

@@ -4,6 +4,7 @@ import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_intern
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { resolveBackreferences } from './_internals/helpers/ResolveBackreferencesRegexAst.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
@@ -14,6 +15,7 @@ import {
   unicodePropertyArbitrary,
   unicodeSetsClassArbitrary,
 } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
+import { array } from './array.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
@@ -62,6 +64,24 @@ type RegexFlags = {
   dotAll: boolean;
   unicode: boolean;
 };
+
+/**
+ * All the nodes of the AST, but the ones of classes and of lookarounds (not supported)
+ */
+function flattenNodes(astNode: RegexToken): RegexToken[] {
+  switch (astNode.type) {
+    case 'Quantifier':
+      return [astNode, ...flattenNodes(astNode.element)];
+    case 'Alternative':
+      return [astNode, ...astNode.elements.flatMap((n) => flattenNodes(n))];
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup':
+      return [astNode, ...astNode.alternatives.flatMap((n) => flattenNodes(n))];
+    default:
+      return [astNode];
+  }
+}
 
 /**
  * Convert an AST of tokens into an arbitrary able to produce the requested pattern
@@ -219,7 +239,7 @@ function toMatchingArbitrary(
       throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
     }
     case 'Backreference': {
-      throw new Error(`Backreference nodes not implemented yet!`);
+      throw new Error(`Wrongly defined AST tree, Backreference nodes are only supposed to be built as derivations!`);
     }
     case 'ClassStringDisjunction': {
       throw new Error(`Wrongly defined AST tree, ClassStringDisjunction nodes not supposed to be scanned!`);
@@ -228,6 +248,153 @@ function toMatchingArbitrary(
       throw raiseUnsupportedASTNode(astNode);
     }
   }
+}
+
+/**
+ * The choices made to build a string matching a regex holding backreferences: the values of its groups, so of its
+ * backreferences, are only known once all the choices preceding them are resolved, from left to right
+ */
+type Derivation =
+  | string
+  | Derivation[]
+  | { group: number; value: Derivation }
+  | { ref: number | string }
+  | { anchor: 'start' | 'end'; value: string }
+  | { repetitions: Derivation[]; min: number; groups: number[] };
+
+/**
+ * Whether the node has to be built as a derivation: groups and backreferences need the values of the groups, ^ and $
+ * decide whether the string may start or end with other characters than the ones of the match
+ */
+function isDerivationNode(astNode: RegexToken): boolean {
+  return (
+    astNode.type === 'CapturingGroup' ||
+    astNode.type === 'Backreference' ||
+    (astNode.type === 'Assertion' && (astNode.kind === 'start' || astNode.kind === 'end'))
+  );
+}
+
+/**
+ * Convert an AST of tokens holding backreferences into an arbitrary able to produce derivations of the requested pattern,
+ * the parts without groups, backreferences, ^ or $ being built as plain strings by toMatchingArbitrary
+ */
+function toDerivationArbitrary(
+  astNode: RegexToken,
+  constraints: Readonly<StringMatchingConstraints>,
+  flags: RegexFlags,
+): Arbitrary<Derivation> {
+  if (!flattenNodes(astNode).some(isDerivationNode)) {
+    return toMatchingArbitrary(astNode, constraints, flags);
+  }
+  switch (astNode.type) {
+    case 'Quantifier': {
+      if (astNode.max === 0) {
+        return toMatchingArbitrary(astNode, constraints, flags);
+      }
+      const element = toDerivationArbitrary(astNode.element, constraints, flags);
+      const maxLength = astNode.max !== Number.POSITIVE_INFINITY ? astNode.max : undefined;
+      const groups = flattenNodes(astNode.element).flatMap((n) =>
+        // oxlint-disable-next-line typescript/no-non-null-assertion
+        n.type === 'CapturingGroup' ? [n.index!] : [],
+      );
+      return array(element, { minLength: astNode.min, maxLength, size: constraints.size }).map((repetitions) => ({
+        repetitions,
+        min: astNode.min,
+        groups,
+      }));
+    }
+    case 'Alternative':
+      return tuple(...astNode.elements.map((n) => toDerivationArbitrary(n, constraints, flags)));
+    case 'Pattern':
+    case 'Group':
+    case 'CapturingGroup': {
+      const alternatives = astNode.alternatives.map((n) => toDerivationArbitrary(n, constraints, flags));
+      const content = alternatives.length === 1 ? alternatives[0] : oneof(...alternatives);
+      // oxlint-disable-next-line typescript/no-non-null-assertion
+      return astNode.type === 'CapturingGroup' ? content.map((value) => ({ group: astNode.index!, value })) : content;
+    }
+    case 'Backreference':
+      return constant({ ref: astNode.ref });
+    case 'Assertion': {
+      const anchor = astNode.kind === 'start' ? 'start' : 'end'; // the other assertions are not derivation nodes
+      return toMatchingArbitrary(astNode, constraints, flags).map((value) => ({ anchor, value }));
+    }
+    default:
+      return toMatchingArbitrary(astNode, constraints, flags); // never reached: the other nodes hold no derivation node
+  }
+}
+
+type DerivationState = {
+  value: string;
+  captures: Map<number | string, string>;
+  startReached: boolean;
+  endReached: boolean;
+};
+
+/**
+ * Append the string of a derivation, as the regex engine matches it: from left to right, setting the value of a group
+ * once its content is matched (ECMA-262, CompileAtom: https://tc39.es/ecma262/#sec-compileatom)
+ */
+function resolveDerivation(derivation: Derivation, state: DerivationState): void {
+  if (typeof derivation === 'string') {
+    state.value += derivation;
+  } else if (Array.isArray(derivation)) {
+    for (const d of derivation) resolveDerivation(d, state);
+  } else if ('ref' in derivation) {
+    state.value += state.captures.get(derivation.ref) ?? ''; // a group not set matches ''
+  } else if ('group' in derivation) {
+    const start = state.value.length;
+    resolveDerivation(derivation.value, state);
+    state.captures.set(derivation.group, state.value.substring(start));
+  } else if ('anchor' in derivation) {
+    state.startReached ||= derivation.anchor === 'start' && state.value === '';
+    state.endReached ||= derivation.anchor === 'end';
+    state.value += derivation.value;
+  } else {
+    let count = 0;
+    for (const repetition of derivation.repetitions) {
+      // Each repetition starts by unsetting the groups it holds, and the engine rejects one matching '' once the minimum
+      // is reached: it is skipped, groups included (ECMA-262, RepeatMatcher:
+      // https://tc39.es/ecma262/#sec-runtime-semantics-repeatmatcher-abstract-operation)
+      const { value, captures } = state;
+      state.captures = new Map(captures);
+      for (const group of derivation.groups) state.captures.delete(group);
+      resolveDerivation(repetition, state);
+      if (state.value.length === value.length && count >= derivation.min) {
+        state.captures = captures;
+      } else {
+        ++count;
+      }
+    }
+  }
+}
+
+/**
+ * Convert an AST of tokens holding backreferences into an arbitrary able to produce the requested pattern.
+ * Contrary to addMissingDotStar, never puts the characters allowed before and after the match into its groups: they are
+ * added around the resolved derivation, unless it reached ^ at its start or $.
+ */
+function toBackreferencesArbitrary(
+  astNode: RegexToken,
+  constraints: Readonly<StringMatchingConstraints>,
+  flags: RegexFlags,
+): Arbitrary<string> {
+  const max = constraints.maxLength !== undefined ? constraints.maxLength : Number.POSITIVE_INFINITY;
+  const dotStar: RegexToken = {
+    type: 'Quantifier',
+    min: 0,
+    max,
+    greedy: true,
+    element: { type: 'CharacterSet', kind: 'any' },
+  };
+  const surrounding = toMatchingArbitrary(dotStar, constraints, flags);
+  return tuple(surrounding, toDerivationArbitrary(astNode, constraints, flags), surrounding).map(
+    ([before, derivation, after]) => {
+      const state: DerivationState = { value: '', captures: new Map(), startReached: false, endReached: false };
+      resolveDerivation(derivation, state);
+      return `${state.startReached ? '' : before}${state.value}${state.endReached ? '' : after}`;
+    },
+  );
 }
 
 /**
@@ -264,12 +431,16 @@ export function stringMatching(
     dotAll: regex.dotAll,
     unicode: regex.unicode || regex.unicodeSets,
   };
-  const tokens = tokenizeRegex(regex);
-  let regexRootToken = addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens);
+  const rawTokens = tokenizeRegex(regex);
+  const tokens = resolveBackreferences(regex.unicodeSets ? expandClassStringDisjunctions(rawTokens) : rawTokens);
+  const hasBackreferences = flattenNodes(tokens).some((n) => n.type === 'Backreference');
+  let regexRootToken = hasBackreferences ? tokens : addMissingDotStar(tokens);
   if (maxLength !== undefined) {
     regexRootToken = clampRegexAst(regexRootToken, maxLength);
   }
-  const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
+  const baseArbitrary = hasBackreferences
+    ? toBackreferencesArbitrary(regexRootToken, sanitizedConstraints, flags)
+    : toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
   if (maxLength !== undefined) {
     return baseArbitrary.filter((s) => [...s].length <= maxLength);
   }

@@ -75,11 +75,73 @@ describe('stringMatching (integration)', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
 
-  // oxlint-disable-next-line no-useless-backreference
-  it.each([{ regex: /^\1(a)$/ }, { regex: /^(?:\1(a)|b)+$/ }, { regex: /^\2(a)(b)$/ }])(
-    'should reject the backreference to a group opened later in $regex',
-    ({ regex }) => {
-      expect(() => stringMatching(regex)).toThrowError(/Backreference nodes not implemented yet/);
+  /* oxlint-disable no-useless-backreference */
+  it.each([
+    { regex: /^\1(a)$/ },
+    { regex: /^(?:\1(a)|b)+$/ },
+    { regex: /^\2(a)(b)$/ },
+    { regex: /^(a\1)+$/ },
+    { regex: /^(?:\1b|(a))+$/ }, // (a) is unset at the start of each repetition, before \1 runs
+    { regex: /^\k<n>(?<n>a)$/ },
+    { regex: /^\1(a)$/u },
+    { regex: /^\1(a)$/v },
+  ])('should only produce correct values for the backreference to a group not set yet in $regex', async ({ regex }) => {
+    const arb = stringMatching(regex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
+    await assertProduceCorrectValues(() => arb, isCorrect);
+  });
+
+  it.each([
+    { regex: /^(a|b)\1$/ },
+    { regex: /^(?<w>[a-z]+)-\k<w>$/ },
+    { regex: /^(a(b))\2\1$/ },
+    { regex: /^(a)\1\2(b)$/ },
+    { regex: /^(a)?\1$/ }, // \1 is '' when (a) is skipped
+    { regex: /^([ab])*\1$/ },
+    { regex: /^(?:(a)|b)+\1$/ }, // each repetition unsets (a): \1 is '' when the last one is b
+    { regex: /^(?:(a)|)+\1$/ }, // a repetition matching '' is rejected once the minimum is reached: it cannot unset (a)
+    { regex: /^(?:(a)|){2}\1$/ }, // but it is accepted before
+    { regex: /(a|b)\1$/ }, // the characters before the match are not part of (a|b)
+    { regex: /(^a|b)\1/ }, // characters may only come before b
+    { regex: /^(a)\1|(b)\2/ },
+    { regex: /^(\w)\1$/m },
+    { regex: /^(.)\1$/u },
+    { regex: /^([\q{ab|c}])\1$/v },
+  ])('should only produce correct values for the backreferences in $regex', async ({ regex }) => {
+    const arb = stringMatching(regex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
+    await assertProduceCorrectValues(() => arb, isCorrect);
+  });
+
+  it.each([
+    { regex: /^(?:(aaaa)|b)(c)\2$/, maxLength: 3 }, // clamping drops (aaaa), \2 still refers to (c)
+    { regex: /^(a+)\1$/, maxLength: 6 },
+    { regex: /^(?:(a)|b)\1{3}$/, maxLength: 2 }, // (a) may be unset: \1 must not count as 1 character
+  ])(
+    'should only produce correct values for the backreferences in $regex with maxLength $maxLength',
+    async ({ regex, maxLength }) => {
+      const arb = stringMatching(regex, { maxLength });
+      const isCorrect = (value: unknown) =>
+        typeof value === 'string' && value.length <= maxLength && matches(regex, value);
+      await assertProduceCorrectValues(() => arb, isCorrect);
+    },
+  );
+
+  it('should reject the backreferences that cannot fit in maxLength', () => {
+    // Without counting \1 as (a{3}), the arbitrary would be built but never produce any value
+    expect(() => stringMatching(/^(a{3})\1$/, { maxLength: 4 })).toThrowError();
+  });
+  /* oxlint-enable no-useless-backreference */
+
+  const duplicateNamedGroups = regexIfSupported('^(?:(?<n>a)|b(?<n>c))\\k<n>$'); // Node 24+
+  it.skipIf(duplicateNamedGroups === null)(
+    'should only produce correct values for the backreferences to duplicate named groups',
+    async () => {
+      // oxlint-disable-next-line typescript/no-non-null-assertion
+      const regex = duplicateNamedGroups!;
+      const arb = stringMatching(regex);
+      const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
+      await assertProduceCorrectValues(() => arb, isCorrect);
     },
   );
 });
@@ -94,6 +156,14 @@ function matches(regex: RegExp, value: string): boolean {
   const source =
     nodeMissingSomeUnicodeMatches && regex.flags.includes('u') ? `^[\\s\\S]*?(?:${regex.source})` : regex.source;
   return new RegExp(source, regex.flags).test(value);
+}
+
+function regexIfSupported(source: string): RegExp | null {
+  try {
+    return new RegExp(source);
+  } catch {
+    return null;
+  }
 }
 
 type Extra = { regex: RegExp };

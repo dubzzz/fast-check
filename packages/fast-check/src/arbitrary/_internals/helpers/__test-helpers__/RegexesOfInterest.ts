@@ -186,16 +186,25 @@ export const RegexesOfInterest: {
   { regex: /^$/ },
 
   // Backreferences
-  { regex: /(a)\1/, unsupportedByStringMatching: true },
-  { regex: /(?<label>[A-Z][a-z]*) \k<label>/, unsupportedByStringMatching: true },
-  { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
-  { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
+  { regex: /(a)\1/ },
+  { regex: /(?<label>[A-Z][a-z]*) \k<label>/ },
+  { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/ },
+  { regex: /(a(b))\2\1/ },
+  { regex: /([ab])*\1/ }, // \1 is the last repetition of ([ab]), or '' without repetitions
+  { regex: /(?:(a)|b)+\1/ }, // each repetition unsets (a): \1 is '' when the last one is b
+  { regex: /(?:(a)|)+\1/ }, // a repetition matching '' is rejected once the minimum is reached: it cannot unset (a)
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /\1(a)/, unsupportedByStringMatching: true }, // forward reference: \1 is reached before (a), it matches ''
+  { regex: /\1(a)/ }, // forward reference: \1 is reached before (a), it matches ''
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /(?:\1(a)|b)+/, unsupportedByStringMatching: true },
+  { regex: /(?:\1(a)|b)+/ },
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /\2(a)(b)/, unsupportedByStringMatching: true },
+  { regex: /\2(a)(b)/ },
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /(a\1)+/ }, // nested reference: \1 is reached before the end of (a\1), it matches ''
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /\k<n>(?<n>a)/ },
+  // oxlint-disable-next-line no-useless-backreference
+  { regex: /(a)\1\2(b)/ },
 
   // Lookarounds
   { regex: /(?=a)/, unsupportedByStringMatching: true },

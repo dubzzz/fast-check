@@ -79,7 +79,7 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
       return { astNode, minLength: 0 };
     }
     case 'Backreference': {
-      return { astNode, minLength: 0 }; // Not supported
+      return { astNode, minLength: astNode.minLength ?? 0 }; // the one of its group, 0 if it may be reached with it unset
     }
     case 'ClassStringDisjunction': {
       return { astNode, minLength: 0 }; // Not supported, only found in classes before expandClassStringDisjunctions
@@ -94,4 +94,12 @@ function clampRegexAstInternal(astNode: RegexToken, maxLength: number): { astNod
  */
 export function clampRegexAst(astNode: RegexToken, maxLength: number): RegexToken {
   return clampRegexAstInternal(astNode, maxLength).astNode;
+}
+
+/**
+ * Compute the minimal length of the strings matching an AST Node
+ * @param astNode - The AST to be measured
+ */
+export function minLengthOfRegexAst(astNode: RegexToken): number {
+  return clampRegexAstInternal(astNode, Number.POSITIVE_INFINITY).minLength;
 }
