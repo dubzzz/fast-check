@@ -2,4 +2,4 @@
 "fast-check": minor
 ---
 
-✨ Support backreferences to groups not set yet in `stringMatching`
+✨ Support backreferences in `stringMatching`

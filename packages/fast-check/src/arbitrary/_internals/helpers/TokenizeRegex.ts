@@ -85,6 +85,7 @@ type CapturingGroupRegexToken = {
   type: 'CapturingGroup';
   name: string | null;
   alternatives: AlternativeRegexToken[];
+  index?: number; // number of the group, not set by tokenizeRegex: stringMatching numbers them before clamping
 };
 type AssertionRegexToken =
   | {

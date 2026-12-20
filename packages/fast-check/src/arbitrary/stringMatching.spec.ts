@@ -92,12 +92,52 @@ describe('stringMatching (integration)', () => {
   });
 
   it.each([
-    { regex: /^(a)\1\2(b)$/, maxLength: undefined },
-    { regex: /^(?:(aaaa)|b)(c)\2$/, maxLength: 3 }, // clamping drops (aaaa) but \2 still refers to (c)
-  ])('should reject the backreference to a group already set in $regex', ({ regex, maxLength }) => {
-    expect(() => stringMatching(regex, { maxLength })).toThrowError(/Backreference nodes not implemented yet/);
+    { regex: /^(a|b)\1$/ },
+    { regex: /^(?<w>[a-z]+)-\k<w>$/ },
+    { regex: /^(a(b))\2\1$/ },
+    { regex: /^(a)\1\2(b)$/ },
+    { regex: /^(a)?\1$/ }, // \1 is '' when (a) is skipped
+    { regex: /^([ab])*\1$/ },
+    { regex: /^(?:(a)|b)+\1$/ }, // each repetition unsets (a): \1 is '' when the last one is b
+    { regex: /^(?:(a)|)+\1$/ }, // a repetition matching '' is rejected once the minimum is reached: it cannot unset (a)
+    { regex: /^(?:(a)|){2}\1$/ }, // but it is accepted before
+    { regex: /(a|b)\1$/ }, // the characters before the match are not part of (a|b)
+    { regex: /(^a|b)\1/ }, // characters may only come before b
+    { regex: /^(a)\1|(b)\2/ },
+    { regex: /^(\w)\1$/m },
+    { regex: /^(.)\1$/u },
+    { regex: /^([\q{ab|c}])\1$/v },
+  ])('should only produce correct values for the backreferences in $regex', async ({ regex }) => {
+    const arb = stringMatching(regex);
+    const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
+    await assertProduceCorrectValues(() => arb, isCorrect);
   });
+
+  it.each([
+    { regex: /^(?:(aaaa)|b)(c)\2$/, maxLength: 3 }, // clamping drops (aaaa), \2 still refers to (c)
+    { regex: /^(a+)\1$/, maxLength: 6 },
+  ])(
+    'should only produce correct values for the backreferences in $regex with maxLength $maxLength',
+    async ({ regex, maxLength }) => {
+      const arb = stringMatching(regex, { maxLength });
+      const isCorrect = (value: unknown) =>
+        typeof value === 'string' && value.length <= maxLength && matches(regex, value);
+      await assertProduceCorrectValues(() => arb, isCorrect);
+    },
+  );
   /* oxlint-enable no-useless-backreference */
+
+  const duplicateNamedGroups = regexIfSupported('^(?:(?<n>a)|b(?<n>c))\\k<n>$'); // Node 24+
+  it.skipIf(duplicateNamedGroups === null)(
+    'should only produce correct values for the backreferences to duplicate named groups',
+    async () => {
+      // oxlint-disable-next-line typescript/no-non-null-assertion
+      const regex = duplicateNamedGroups!;
+      const arb = stringMatching(regex);
+      const isCorrect = (value: unknown) => typeof value === 'string' && matches(regex, value);
+      await assertProduceCorrectValues(() => arb, isCorrect);
+    },
+  );
 });
 
 // Helpers
@@ -110,6 +150,14 @@ function matches(regex: RegExp, value: string): boolean {
   const source =
     nodeMissingSomeUnicodeMatches && regex.flags.includes('u') ? `^[\\s\\S]*?(?:${regex.source})` : regex.source;
   return new RegExp(source, regex.flags).test(value);
+}
+
+function regexIfSupported(source: string): RegExp | null {
+  try {
+    return new RegExp(source);
+  } catch {
+    return null;
+  }
 }
 
 type Extra = { regex: RegExp };
