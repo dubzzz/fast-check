@@ -85,7 +85,7 @@ type CapturingGroupRegexToken = {
   type: 'CapturingGroup';
   name: string | null;
   alternatives: AlternativeRegexToken[];
-  index?: number; // number of the group, not set by tokenizeRegex: stringMatching numbers them before clamping
+  index?: number; // number of the group, not set by tokenizeRegex: resolveBackreferences numbers them before clamping
 };
 type AssertionRegexToken =
   | {
@@ -106,6 +106,7 @@ type AssertionRegexToken =
 type BackreferenceRegexToken = {
   type: 'Backreference';
   ref: number | string;
+  minLength?: number; // not set by tokenizeRegex: resolveBackreferences sets it from the one of its group
 };
 type StringAlternativeRegexToken = {
   type: 'StringAlternative';

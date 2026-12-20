@@ -116,6 +116,7 @@ describe('stringMatching (integration)', () => {
   it.each([
     { regex: /^(?:(aaaa)|b)(c)\2$/, maxLength: 3 }, // clamping drops (aaaa), \2 still refers to (c)
     { regex: /^(a+)\1$/, maxLength: 6 },
+    { regex: /^(?:(a)|b)\1{3}$/, maxLength: 2 }, // (a) may be unset: \1 must not count as 1 character
   ])(
     'should only produce correct values for the backreferences in $regex with maxLength $maxLength',
     async ({ regex, maxLength }) => {
@@ -125,6 +126,11 @@ describe('stringMatching (integration)', () => {
       await assertProduceCorrectValues(() => arb, isCorrect);
     },
   );
+
+  it('should reject the backreferences that cannot fit in maxLength', () => {
+    // Without counting \1 as (a{3}), the arbitrary would be built but never produce any value
+    expect(() => stringMatching(/^(a{3})\1$/, { maxLength: 4 })).toThrowError();
+  });
   /* oxlint-enable no-useless-backreference */
 
   const duplicateNamedGroups = regexIfSupported('^(?:(?<n>a)|b(?<n>c))\\k<n>$'); // Node 24+

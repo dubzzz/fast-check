@@ -4,6 +4,7 @@ import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_intern
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { resolveBackreferences } from './_internals/helpers/ResolveBackreferencesRegexAst.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
@@ -63,69 +64,6 @@ type RegexFlags = {
   dotAll: boolean;
   unicode: boolean;
 };
-
-type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
-type CapturingGroupsState = { opened: number; closed: Map<number | string, number[]> };
-
-function resolveBackreferencesInAlternative(
-  astNode: AlternativeRegexToken,
-  groups: CapturingGroupsState,
-): AlternativeRegexToken {
-  // oxlint-disable-next-line no-use-before-define
-  return { ...astNode, elements: astNode.elements.map((n) => resolveBackreferences(n, groups)) };
-}
-
-/**
- * Number the capturing groups and make the backreferences refer to them by number. It has to run on the tokens of the
- * whole regex: clamping may drop groups, and shift the numbers of the others.
- * The backreferences reached before the end of their group, as in \1(a) or (a\1), are replaced by (?:): they only
- * match ''. An earlier repetition cannot have set the group either, as each repetition starts by unsetting the groups it
- * holds (ECMA-262, RepeatMatcher: https://tc39.es/ecma262/#sec-runtime-semantics-repeatmatcher-abstract-operation).
- */
-function resolveBackreferences(astNode: RegexToken, groups: CapturingGroupsState): RegexToken {
-  switch (astNode.type) {
-    case 'Quantifier':
-      return { ...astNode, element: resolveBackreferences(astNode.element, groups) };
-    case 'Alternative':
-      return resolveBackreferencesInAlternative(astNode, groups);
-    case 'Pattern':
-    case 'Group':
-      return {
-        ...astNode,
-        alternatives: astNode.alternatives.map((n) => resolveBackreferencesInAlternative(n, groups)),
-      };
-    case 'CapturingGroup': {
-      const index = ++groups.opened; // groups are numbered in the order of their opening parenthesis
-      const alternatives = astNode.alternatives.map((n) => resolveBackreferencesInAlternative(n, groups));
-      groups.closed.set(index, [index]);
-      if (astNode.name !== null) {
-        groups.closed.set(astNode.name, [...(groups.closed.get(astNode.name) ?? []), index]);
-      }
-      return { ...astNode, index, alternatives };
-    }
-    case 'Assertion':
-      if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
-        // Unsupported: only count their groups, their content stays as is as a lookbehind matches from right to left
-        for (const n of astNode.alternatives) resolveBackreferencesInAlternative(n, groups);
-      }
-      return astNode;
-    case 'Backreference': {
-      // Groups sharing a name cannot be set together, and unset ones match '': \k<n> is (?:\1\2) when (?<n>) are 1 and 2
-      const indices = groups.closed.get(astNode.ref) ?? [];
-      const elements = indices.map((ref): RegexToken => ({ type: 'Backreference', ref }));
-      return elements.length === 1 ? elements[0] : { type: 'Group', alternatives: [{ type: 'Alternative', elements }] };
-    }
-    case 'Character':
-    case 'CharacterSet':
-    case 'CharacterClass':
-    case 'ExpressionCharacterClass':
-    case 'ClassSubtraction':
-    case 'ClassIntersection':
-    case 'CharacterClassRange':
-    case 'ClassStringDisjunction':
-      return astNode; // no group and no backreference in there
-  }
-}
 
 /**
  * All the nodes of the AST, but the ones of classes and of lookarounds (not supported)
@@ -493,8 +431,8 @@ export function stringMatching(
     dotAll: regex.dotAll,
     unicode: regex.unicode || regex.unicodeSets,
   };
-  const resolvedTokens = resolveBackreferences(tokenizeRegex(regex), { opened: 0, closed: new Map() });
-  const tokens = regex.unicodeSets ? expandClassStringDisjunctions(resolvedTokens) : resolvedTokens;
+  const rawTokens = tokenizeRegex(regex);
+  const tokens = resolveBackreferences(regex.unicodeSets ? expandClassStringDisjunctions(rawTokens) : rawTokens);
   const hasBackreferences = flattenNodes(tokens).some((n) => n.type === 'Backreference');
   let regexRootToken = hasBackreferences ? tokens : addMissingDotStar(tokens);
   if (maxLength !== undefined) {
