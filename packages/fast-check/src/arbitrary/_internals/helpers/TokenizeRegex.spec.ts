@@ -75,4 +75,15 @@ describe('tokenizeRegex', () => {
       expect(tokenizedRevampedUpdated).toEqual(tokenized);
     });
   });
+
+  it.each([
+    { regex: /(?=a)/, error: /lookahead/ },
+    { regex: /(?!a)/, error: /lookahead/ },
+    { regex: /(?<=a>b)/, error: /lookbehind/ }, // not a group named "=a"
+    { regex: /(?<!a>b)/, error: /lookbehind/ }, // not a group named "!a"
+    { regex: /\b/, error: /\\b/ },
+    { regex: /\B/, error: /\\B/ },
+  ])('should reject the unsupported $regex', ({ regex, error }) => {
+    expect(() => tokenizeRegex(regex)).toThrowError(error);
+  });
 });

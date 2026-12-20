@@ -84,22 +84,10 @@ type CapturingGroupRegexToken = {
   name: string | null;
   alternatives: AlternativeRegexToken[];
 };
-type AssertionRegexToken =
-  | {
-      type: 'Assertion';
-      kind: 'start' | 'end';
-    }
-  | {
-      type: 'Assertion';
-      kind: 'lookahead' | 'lookbehind';
-      negate: boolean;
-      alternatives: AlternativeRegexToken[];
-    }
-  | {
-      type: 'Assertion';
-      kind: 'word';
-      negate: boolean;
-    };
+type AssertionRegexToken = {
+  type: 'Assertion';
+  kind: 'start' | 'end';
+};
 type BackreferenceRegexToken = {
   type: 'Backreference';
   ref: number | string;
@@ -408,11 +396,9 @@ function tokenizeAlternatives(
             const alternatives = tokenizeAlternatives(blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
             tokens.push({ type: 'Group', alternatives });
           } else if (blockContent[1] === '=' || blockContent[1] === '!') {
-            const alternatives = tokenizeAlternatives(blockContent.substring(2), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({ type: 'Assertion', kind: 'lookahead', negate: blockContent[1] === '!', alternatives });
+            throw new Error(`Assertions of kind lookahead not implemented yet!`);
           } else if (blockContent[1] === '<' && (blockContent[2] === '=' || blockContent[2] === '!')) {
-            const alternatives = tokenizeAlternatives(blockContent.substring(3), unicodeMode, unicodeSetsMode, groups);
-            tokens.push({ type: 'Assertion', kind: 'lookbehind', negate: blockContent[2] === '!', alternatives });
+            throw new Error(`Assertions of kind lookbehind not implemented yet!`); // not a named group, even with a > in it
           } else {
             const chunks = blockContent.split('>');
             if (chunks.length < 2 || chunks[0][1] !== '<') {
@@ -437,7 +423,7 @@ function tokenizeAlternatives(
         } else if (block === '$') {
           tokens.push({ type: 'Assertion', kind: 'end' });
         } else if (block === '\\b' || block === '\\B') {
-          tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
+          throw new Error(`Meta character ${block} not implemented yet!`);
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
           if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {

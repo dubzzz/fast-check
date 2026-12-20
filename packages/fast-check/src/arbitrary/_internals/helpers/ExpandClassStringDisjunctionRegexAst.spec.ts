@@ -27,7 +27,6 @@ describe('expandClassStringDisjunctions', () => {
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
     ${/[\q{ab}]|c/v}         | ${/ab|c/v}
     ${/x([\q{ab}c])+y/v}     | ${/x(ab|[c])+y/v}
-    ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
     ${/x[\q{ab}c]y/v}        | ${/x(?:ab|[c])y/v}
     ${/[\q{ab}c]+/v}         | ${/(?:ab|[c])+/v}
     ${/(?:[\q{ab}]|c)|d/v}   | ${/(?:ab|c)|d/v}

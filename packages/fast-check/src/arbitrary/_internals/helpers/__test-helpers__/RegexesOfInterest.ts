@@ -192,15 +192,6 @@ export const RegexesOfInterest: {
   { regex: /(?<la>[A-Z][a-z]*) (?<lb>[A-Z][a-z]*) \k<lb> \k<la>/, unsupportedByStringMatching: true },
   { regex: /(a(b))\2\1/, unsupportedByStringMatching: true },
 
-  // Lookarounds
-  { regex: /(?=a)/, unsupportedByStringMatching: true },
-  { regex: /(?!a)/, unsupportedByStringMatching: true },
-  { regex: /(?<=a)/, unsupportedByStringMatching: true },
-  { regex: /(?<!a)/, unsupportedByStringMatching: true },
-  { regex: /(?=(a+))/, unsupportedByStringMatching: true },
-  { regex: /(?!(a+)b)/, unsupportedByStringMatching: true },
-  { regex: /(?<=([ab]+)([bc]+))/, unsupportedByStringMatching: true },
-
   // Properties
   // @ts-expect-error Missing unicode mode on Regex
   { regex: /\P{Emoji_Presentation}/ },

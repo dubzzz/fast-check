@@ -108,17 +108,12 @@ function addMissingDotStarTraversal(
       return { ...astNode, alternatives };
     }
     case 'Assertion': {
-      if (astNode.kind === 'start' || astNode.kind === 'lookahead') {
+      if (astNode.kind === 'start') {
         traversalResults.hasStart = true;
-        return astNode;
-      } else if (astNode.kind === 'end' || astNode.kind === 'lookbehind') {
-        traversalResults.hasEnd = true;
-        return astNode;
-      } else if (astNode.kind === 'word') {
-        return astNode;
       } else {
-        throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
+        traversalResults.hasEnd = true;
       }
+      return astNode;
     }
     case 'Backreference':
       return astNode;

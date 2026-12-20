@@ -117,7 +117,7 @@ function toMatchingArbitrary(
         if (n.type === 'Character') {
           // Plain character: accumulate it into the pending run instead of a dedicated child leading to a constant
           pendingAggregatedValue += String.fromCodePoint(n.value);
-        } else if (flags.multiline || n.type !== 'Assertion' || (n.kind !== 'start' && n.kind !== 'end')) {
+        } else if (flags.multiline || n.type !== 'Assertion') {
           // Any other node, except ^/$ assertions when in no-multiline mode
           if (pendingAggregatedValue !== '') {
             childrenArbitraries.push(constant(pendingAggregatedValue));
@@ -179,38 +179,32 @@ function toMatchingArbitrary(
       return oneof(...astNode.alternatives.map((n) => toMatchingArbitrary(n, constraints, flags)));
     }
     case 'Assertion': {
-      if (astNode.kind === 'start' || astNode.kind === 'end') {
-        if (flags.multiline) {
-          if (astNode.kind === 'start') {
-            return oneof(
-              constant(''),
-              tuple(string({ unit: defaultChar(flags.unicode) }), constantFrom(...newLineChars)).map(
-                (t) => `${t[0]}${t[1]}`,
-                (value) => {
-                  assertUnmappable(typeof value === 'string' && value.length !== 0);
-                  return [value.substring(0, value.length - 1), value[value.length - 1]];
-                },
-              ),
-            );
-          } else {
-            return oneof(
-              constant(''),
-              tuple(constantFrom(...newLineChars), string({ unit: defaultChar(flags.unicode) })).map(
-                (t) => `${t[0]}${t[1]}`,
-                (value) => {
-                  assertUnmappable(typeof value === 'string' && value.length !== 0);
-                  return [value[0], value.substring(1)];
-                },
-              ),
-            );
-          }
+      if (flags.multiline) {
+        if (astNode.kind === 'start') {
+          return oneof(
+            constant(''),
+            tuple(string({ unit: defaultChar(flags.unicode) }), constantFrom(...newLineChars)).map(
+              (t) => `${t[0]}${t[1]}`,
+              (value) => {
+                assertUnmappable(typeof value === 'string' && value.length !== 0);
+                return [value.substring(0, value.length - 1), value[value.length - 1]];
+              },
+            ),
+          );
+        } else {
+          return oneof(
+            constant(''),
+            tuple(constantFrom(...newLineChars), string({ unit: defaultChar(flags.unicode) })).map(
+              (t) => `${t[0]}${t[1]}`,
+              (value) => {
+                assertUnmappable(typeof value === 'string' && value.length !== 0);
+                return [value[0], value.substring(1)];
+              },
+            ),
+          );
         }
-        return constant('');
       }
-      if (astNode.kind === 'word') {
-        throw new Error(`Meta character ${astNode.negate ? '\\B' : '\\b'} not implemented yet!`);
-      }
-      throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
+      return constant('');
     }
     case 'Backreference': {
       throw new Error(`Backreference nodes not implemented yet!`);

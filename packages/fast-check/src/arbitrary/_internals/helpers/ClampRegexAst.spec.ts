@@ -56,7 +56,7 @@ describe('clampRegexAst', () => {
     { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|i[a-z]){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
     { source: /(){2,}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
     { source: /(?:a?){2}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
-    { source: /(\b){2,}/, target: /(\b){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /(^){2,}/m, target: /(^){2,2}/m, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
     { source: /(😃)*/, target: onlyEmptyAlternative, maxLength: 1 }, // without the u flag, the emoji is two characters
     { source: /(😃)*/u, target: /(😃){0,1}/u, maxLength: 1 }, // with the u flag, the emoji is one character
     { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength

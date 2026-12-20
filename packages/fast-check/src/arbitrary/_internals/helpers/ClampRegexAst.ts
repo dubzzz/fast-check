@@ -93,8 +93,8 @@ function clampRegexAstInternal(
       };
     }
     case 'Assertion': {
-      const onlyEmpty = !multiline && (astNode.kind === 'start' || astNode.kind === 'end');
-      return { astNode, minLength: 0, onlyEmpty, impossible: false };
+      // Without the m flag, ^ and $ only match the empty string at the boundaries of the input
+      return { astNode, minLength: 0, onlyEmpty: !multiline, impossible: false };
     }
     case 'Alternative': // Unreachable, alternatives are clamped by clampAlternative
     case 'Backreference': // Not supported
