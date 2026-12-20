@@ -136,7 +136,7 @@ An empty first page, then a single todo: the client stopped after the first page
 
 ### Failures are reported, never leaked
 
-This client promises a single kind of error to its callers: whatever goes wrong, it rejects with an `ApiError`.
+This client promises a single kind of error to its callers: whether the request fails or the body cannot be read, it rejects with an `ApiError`. Checking that a readable body really is a user, with a schema for instance, is a separate concern.
 
 ```ts title="users.ts"
 export type User = { id: string; name: string };
@@ -162,7 +162,7 @@ The property generates descriptions of failures rather than `Response` objects, 
 import { ApiError, getUser } from './users';
 
 describe('getUser', () => {
-  it('should reject with an ApiError whenever the server does not send a user', async () => {
+  it('should reject with an ApiError whenever the request fails or the body is not JSON', async () => {
     await fc.assert(
       fc.property(failureArb, async (failure) => {
         // Arrange
@@ -290,6 +290,15 @@ Aborting the previous request with an `AbortController` is the other classic fix
 :::tip[Hold any handler]
 Awaiting `s.schedule(...)` inside a handler works for any endpoint, and the code under test does not need to know about fast-check. Use it to check caches, deduplication of concurrent requests or optimistic updates against every order of responses.
 :::
+
+## Playground
+
+This playground runs the recipe [Every page gets fetched](#every-page-gets-fetched) in your browser, with MSW 3. Click "Run project": the test passes as is. Then follow the `Bug:` comment in `todos.ts` to bring back the short page shortcut and watch fast-check report the split into pages that loses todos. It imports from `msw/http` and calls the API over plain `http`, two changes StackBlitz requires (see the comment in `todos.spec.ts`).
+
+import Playground from './_playgrounds/Playground';
+import { mswPlayground } from './_playgrounds/msw.mjs';
+
+<Playground {...mswPlayground} />
 
 ## In the wild
 

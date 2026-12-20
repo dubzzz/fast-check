@@ -110,7 +110,7 @@ Shrunk 2 time(s)
 Caused by: AssertionError: expected 500 to be less than 500
 ```
 
-An empty array is truthy, so it passes the `!name` check, and `{}` has no `filter` method, so `uniqueTags` throws. The `as` cast describes what the client should send, not what it sends. Check the shape instead, by hand or with a schema library:
+An empty array is truthy, so it passes the `!name` check, and `{}` is not iterable, so `uniqueTags` throws. The `as` cast describes what the client should send, not what it sends. Check the shape instead, by hand or with a schema library:
 
 ```ts
 app.post('/users', (req, res) => {
@@ -323,13 +323,24 @@ async function fetchAllPages(app: Express, limit: number): Promise<User[]> {
   while (offset !== null) {
     const response = await request(app).get('/users').query({ offset, limit });
     items.push(...response.body.items);
+    // A cursor that does not move forward would make this loop run forever
+    expect(response.body.next === null || response.body.next > offset).toBe(true);
     offset = response.body.next;
   }
   return items;
 }
 ```
 
-This implementation passes. Introduce an off-by-one in `next` or in the `slice` bounds and fast-check answers with one or two users and a `limit` of 1.
+This implementation passes. Introduce an off-by-one in `next` or in the `slice` bounds and fast-check usually answers within a single run, with one or two users and a `limit` of 1.
+
+## Playground
+
+This playground runs the recipe [Never answer with a server error](#never-answer-with-a-server-error) in your browser, with supertest sending the generated bodies to the app. Click "Run project": the test passes as is. Then follow the `Bug:` comment in `app.ts` to bring back the naive `!name` check and watch fast-check report a body answered with a 500.
+
+import Playground from './_playgrounds/Playground';
+import { expressPlayground } from './_playgrounds/express.mjs';
+
+<Playground {...expressPlayground} />
 
 ## In the wild
 

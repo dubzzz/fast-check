@@ -231,7 +231,7 @@ import * as z from 'zod';
 export const DisplayName = z.string().min(1, 'Required').trim();
 ```
 
-Whatever comes out of a schema should go back in unchanged. This property knows nothing about the rules of the schema, so it fits any schema whose output type is also a valid input:
+A schema made of checks and normalizations such as `trim` or `toLowerCase` should give back its own output unchanged: normalizing twice is the same as normalizing once. This property knows nothing about the rules of the schema, so it fits any such idempotent schema, but not one whose transforms keep changing the value, such as appending a suffix:
 
 ```ts title="display-name.spec.ts"
 import { describe, it, expect } from 'vitest';
@@ -344,6 +344,15 @@ Caused by: ZodError: [
 +  decode: (price) => Number(price.replace('.', '')),
 +  encode: (cents) => String(cents).padStart(3, '0').replace(/(\d{2})$/, '.$1'),
 ```
+
+## Playground
+
+This playground runs the recipe [Parsing accepts its own output](#parsing-accepts-its-own-output) in your browser. Click "Run project": the schema ships with the fix, so the test passes. Then follow the `Bug:` comment in `display-name.ts` to put `.min(1)` back before `.trim()` and watch fast-check report the blank name.
+
+import Playground from './_playgrounds/Playground';
+import { zodPlayground } from './_playgrounds/zod.mjs';
+
+<Playground {...zodPlayground} />
 
 ## In the wild
 

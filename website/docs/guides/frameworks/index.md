@@ -12,6 +12,7 @@ Each page follows the same layout:
 
 - **Why** — the classes of bugs that property-based testing is good at catching in that context.
 - **Recipes** — a handful of short, self-contained tests you can copy and adapt.
+- **Playground** — one of the recipes running in your browser on StackBlitz: the test passes as shipped, and a `Bug:` comment tells which lines to swap to watch fast-check find the bug.
 - **In the wild** — open source projects already doing it, to see how it looks at scale.
 
 :::info[Prerequisites]

@@ -148,6 +148,8 @@ export const SearchQuery = Schema.String.pipe(
 );
 ```
 
+The encoder has the same weakness: `encodeURIComponent` throws on lone surrogates such as `'\ud800'`, which `fc.string()` does not generate. Give it the same treatment if the values you encode do not come from a decode.
+
 ### Money is never created nor destroyed
 
 A transfer between two accounts, written against an `Accounts` service:
@@ -350,6 +352,15 @@ describe('User', () => {
 :::warning[Stick to the fast-check bundled with Effect 3]
 `effect@3` depends on fast-check 3 and re-exports it as `FastCheck`: `Arbitrary.make`, as well as `it.prop` from `@effect/vitest` 0.x, build on it. Run their arbitraries with that same instance, so asynchronous predicates need `fc.asyncProperty`. Mixing them with fast-check 5 is not supported: simple schemas happen to work, but a fast-check 3 `fc.double()` run by fast-check 5 throws `mrng.nextArrayInt is not a function`.
 :::
+
+## Playground
+
+This playground runs the recipe [Encoding then decoding gives the value back](#encoding-then-decoding-gives-the-value-back) in your browser. Click "Run project": the test passes as is. Then follow the `Bug:` comment in `tags.ts` to bring back the plain `raw.split(',')` and watch fast-check report `Counterexample: [[]]`. The test checks the `Result` of `Schema.decodeResult` rather than calling `decodeSync`, so the rejected decoding shows up in the diff.
+
+import Playground from './_playgrounds/Playground';
+import { effectPlayground } from './_playgrounds/effect.mjs';
+
+<Playground {...effectPlayground} />
 
 ## In the wild
 

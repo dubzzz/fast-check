@@ -341,6 +341,15 @@ describe.each(Object.entries(servers))('/items on %s', (_name, connect) => {
 - **Hono** implements the Fetch API: `getRequestListener` from `@hono/node-server` turns `app.fetch` into a Node.js request listener. Without supertest, `app.request()` sends requests to the app directly.
 - **Fastify** must be ready before supertest uses its underlying `app.server`. `fc.asyncModelRun` accepts the asynchronous setup this requires.
 
+## Playground
+
+This playground runs the recipe [Any sequence of requests keeps the resource consistent](#any-sequence-of-requests-keeps-the-resource-consistent) in your browser, reduced to three commands: create, delete and list. Requests are slower in the browser, so it runs 10 scenarios instead of 20. Click "Run project": the test passes as is. Follow the `Bug:` comment in `items.ts` to reuse ids after a delete, and fast-check reports the shortest sequence of requests that breaks the listing.
+
+import Playground from './_playgrounds/Playground';
+import { supertestPlayground } from './_playgrounds/supertest.mjs';
+
+<Playground {...supertestPlayground} />
+
 ## In the wild
 
 These projects run fast-check v4 and its `fc.asyncProperty`, which `fc.property` covers since v5.

@@ -119,7 +119,7 @@ An empty name splits into `[""]` and `""[0]` is `undefined`. Leading, trailing a
 
 ### Any sequence of key presses keeps exactly one tab selected
 
-Tabs that follow the usual keyboard pattern: arrow keys move the selection and wrap around at both ends.
+Tabs driven by the keyboard: arrow keys move the selection and wrap around at both ends. To keep the example short, it leaves out moving the focus to the selected tab, which an accessible implementation also needs.
 
 ```tsx title="Tabs.tsx"
 import { useState, type KeyboardEvent } from 'react';
@@ -307,6 +307,15 @@ The only item is `""` and the user typed `" "`. The search for `" "` resolved fi
 ```
 
 Here the network is stubbed by injecting `search`. For components calling `fetch` directly, see [MSW](/docs/guides/frameworks/msw/).
+
+## Playground
+
+This playground runs the recipe [Any sequence of key presses keeps exactly one tab selected](#any-sequence-of-key-presses-keeps-exactly-one-tab-selected) in your browser, with happy-dom in place of jsdom, which does not load in StackBlitz. Click "Run project": the test passes as is. Then follow the `Bug:` comment in `Tabs.tsx` to bring back the negative index and watch fast-check report the key presses that leave no tab selected.
+
+import Playground from './_playgrounds/Playground';
+import { reactPlayground } from './_playgrounds/react.mjs';
+
+<Playground {...reactPlayground} />
 
 ## In the wild
 
