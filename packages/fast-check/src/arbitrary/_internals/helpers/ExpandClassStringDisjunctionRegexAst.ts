@@ -229,6 +229,7 @@ function expandNode(astNode: RegexToken, emptyClasses: string[]): Expanded {
     case 'CharacterSet':
     case 'CharacterClassRange':
     case 'Backreference':
+    case 'Assertion':
     case 'ClassSubtraction':
     case 'ClassIntersection':
       return { astNode, possible: true };
@@ -255,16 +256,6 @@ function expandNode(astNode: RegexToken, emptyClasses: string[]): Expanded {
     case 'CapturingGroup': {
       const { alternatives, possible } = expandAlternatives(astNode.alternatives, emptyClasses);
       return { astNode: alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode, possible };
-    }
-    case 'Assertion': {
-      if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
-        const { alternatives, possible } = expandAlternatives(astNode.alternatives, emptyClasses);
-        if (!possible && astNode.negate) {
-          return { astNode: { type: 'Group', alternatives: [{ type: 'Alternative', elements: [] }] }, possible: true };
-        }
-        return { astNode: alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode, possible };
-      }
-      return { astNode, possible: true };
     }
     case 'ClassStringDisjunction':
       throw new Error('Wrongly defined AST tree, unexpected ClassStringDisjunction node found!');

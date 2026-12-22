@@ -27,7 +27,6 @@ describe('expandClassStringDisjunctions', () => {
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
     ${/[\q{ab}]|c/v}         | ${/ab|c/v}
     ${/x([\q{ab}c])+y/v}     | ${/x(ab|[c])+y/v}
-    ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
     ${/x[\q{ab}c]y/v}        | ${/x(?:ab|[c])y/v}
     ${/[\q{ab}c]+/v}         | ${/(?:ab|[c])+/v}
     ${/(?:[\q{ab}]|c)|d/v}   | ${/(?:ab|c)|d/v}
@@ -54,8 +53,6 @@ describe('expandClassStringDisjunctions', () => {
     ${/[[a-z]--\q{a|b}]/v}                         | ${/[c-z]/v}
     ${/[[\q{ab}]--\q{ab}]|c/v}                     | ${/c/v}
     ${/x(?:[[\q{ab}]--\q{ab}])?y/v}                | ${/x(?:)y/v}
-    ${/(?=[[\q{ab}]--\q{ab}])a|b/v}                | ${/b/v}
-    ${/(?![[\q{ab}]--\q{ab}])a/v}                  | ${/(?:)a/v}
   `(
     'should expand the string literals within nested classes or operations of $regex as $equivalent',
     ({ regex, equivalent }) => {
@@ -79,11 +76,19 @@ describe('expandClassStringDisjunctions', () => {
     },
   );
 
-  it.each([{ regex: /(?![\p{RGI_Emoji_Flag_Sequence}--\q{ab}])a/v }, { regex: /(?![[\q{ab}\u{D800}]--\q{ab}])a/v }])(
+  it.each([{ regex: /[\p{RGI_Emoji_Flag_Sequence}--\q{ab}]|c/v }, { regex: /[[\q{ab}\u{D800}]--\q{ab}]|c/v }])(
     'should keep rejecting $regex as its class may still match values with no code point listed',
     ({ regex }) => {
       const ast = tokenizeRegex(regex);
       expect(() => expandClassStringDisjunctions(ast)).toThrowError(/No character matches/);
+    },
+  );
+
+  it.each([{ regex: /(?=[\q{ab}])a/v }, { regex: /(?<![[\q{ab}]--\q{ab}])a/v }])(
+    'should leave the lookarounds of $regex untouched',
+    ({ regex }) => {
+      const ast = tokenizeRegex(regex);
+      expect(expandClassStringDisjunctions(ast)).toBe(ast);
     },
   );
 
