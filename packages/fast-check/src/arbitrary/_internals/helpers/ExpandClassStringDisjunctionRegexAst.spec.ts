@@ -27,7 +27,6 @@ describe('expandClassStringDisjunctions', () => {
     ${/[^\q{a|b}c]/v}        | ${/[^abc]/v}
     ${/[\q{ab}]|c/v}         | ${/ab|c/v}
     ${/x([\q{ab}c])+y/v}     | ${/x(ab|[c])+y/v}
-    ${/(?=[\q{ab}])/v}       | ${/(?=ab)/v}
     ${/x[\q{ab}c]y/v}        | ${/x(?:ab|[c])y/v}
     ${/[\q{ab}c]+/v}         | ${/(?:ab|[c])+/v}
     ${/(?:[\q{ab}]|c)|d/v}   | ${/(?:ab|c)|d/v}
@@ -70,6 +69,14 @@ describe('expandClassStringDisjunctions', () => {
     'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
     ({ regex }) => {
       expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/No character matches/);
+    },
+  );
+
+  it.each([{ regex: /(?=[\q{ab}])a/v }, { regex: /(?<![[\q{ab}]--\q{ab}])a/v }])(
+    'should leave the lookarounds of $regex untouched',
+    ({ regex }) => {
+      const ast = tokenizeRegex(regex);
+      expect(expandClassStringDisjunctions(ast)).toBe(ast);
     },
   );
 
