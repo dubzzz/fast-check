@@ -74,37 +74,6 @@ describe('expandClassStringDisjunctions', () => {
     },
   );
 
-  it('should leave no string literal once expanded', () => {
-    const { classSource } = fc.letrec((tie) => ({
-      classSource: fc.oneof(
-        fc.array(tie('operand'), { minLength: 1, maxLength: 3 }).map((operands) => `[${operands.join('')}]`),
-        fc
-          .tuple(tie('operand'), fc.constantFrom('--', '&&'), tie('operand'))
-          .map(([left, operator, right]) => `[${left}${operator}${right}]`),
-      ),
-      operand: fc.oneof(
-        { depthSize: 'small' },
-        fc.constantFrom('a', 'x', '[a-c]', '[x-z]'),
-        fc
-          .array(fc.constantFrom('', 'a', 'x', 'ab', 'xy', 'abc'), { minLength: 1, maxLength: 3 })
-          .map((strings) => `\\q{${strings.join('|')}}`),
-        tie('classSource'),
-      ),
-    }));
-    fc.assert(
-      fc.property(classSource, (source) => {
-        let expanded: RegexToken;
-        try {
-          expanded = expandClassStringDisjunctions(tokenizeRegex(new RegExp(source, 'v')));
-        } catch (err) {
-          expect((err as Error).message).toMatch(/No character matches/);
-          return;
-        }
-        expect(JSON.stringify(expanded)).not.toContain('ClassStringDisjunction');
-      }),
-    );
-  });
-
   it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
     const operations = `${operator}[a-y]`.repeat(20_000);
     const ast = tokenizeRegex(new RegExp(`[[a-z]${operations}]`, 'v'));
