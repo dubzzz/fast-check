@@ -19,8 +19,8 @@ describe('clampRegexAst', () => {
     { source: /(abc)*/, target: /(abc){0,3}/, maxLength: 10 }, // unbound "*" range must only allow repetitions fitting in maxLength
     { source: /(abc){0,}/, target: /(abc){0,3}/, maxLength: 10 }, // same as "*"
     { source: /a?/, target: /a?/, maxLength: 10 }, // optional must be unchanged when length >0
-    { source: /a?/, target: /a{0,0}/, maxLength: 0 }, // optional must be dropped when length=0
-    { source: /(a*)?/, target: /(a{0,0}){0,0}/, maxLength: 0 }, // optional must be dropped when length=0, even if it can be empty
+    { source: /a?/, target: onlyEmptyAlternative, maxLength: 0 }, // optional must be dropped when length=0
+    { source: /(a*)?/, target: onlyEmptyAlternative, maxLength: 0 }, // optional must be dropped when length=0, even if it can be empty
     { source: /(a*)/, target: /(a{0,10})/, maxLength: 10 }, // forward clamping through "(<something>)"
     { source: /a*|b*/, target: /a{0,10}|b{0,10}/, maxLength: 10 }, // forward clamping through "<something>|<something>"
     { source: /a*b*/, target: /a{0,10}b{0,10}/, maxLength: 10 }, // forward clamping through "<something><something>"
@@ -31,7 +31,7 @@ describe('clampRegexAst', () => {
     { source: /|cde/, target: onlyEmptyAlternative, maxLength: 2 }, // drop too large static parts even when mixed with empty parts
     { source: /cde|/, target: onlyEmptyAlternative, maxLength: 2 }, // drop too large static parts even when mixed with empty parts
     { source: /a|bc|def|hijk|lmn|op|q/, target: /a|bc|op|q/, maxLength: 2 }, // drop too large static parts from "Disjunction"
-    { source: /abcd*|efg*h|i*jkl*|mn*o*p*/, target: /i{0,0}jkl{0,0}|mn{0,1}o{0,1}p{0,1}/, maxLength: 2 }, // drop too large "*" parts from "Disjunction"
+    { source: /abcd*|efg*h|i*jkl*|mn*o*p*/, target: /jk|mn{0,1}o{0,1}p{0,1}/, maxLength: 2 }, // drop too large "*" parts from "Disjunction"
     { source: /(abc)+/, target: /(abc){1,3}/, maxLength: 10 }, // restrict non-unitary repetetions
     { source: /(abc)+/, target: /(abc){1,3}/, maxLength: 11 }, // restrict non-unitary repetetions
     { source: /(abc)+/, target: /(abc){1,4}/, maxLength: 12 }, // restrict non-unitary repetetions
@@ -49,19 +49,38 @@ describe('clampRegexAst', () => {
     { source: /((a{2,3}){3,4}){5,6}/, target: /((a{2,2}){3,3}){5,5}/, maxLength: 30 }, // restrict range repetition on range repetition on range repetion when short capping in source
     { source: /((a{2,100}){3,100}){5,100}/, target: /((a{2,2}){3,3}){5,5}/, maxLength: 30 }, // restrict range repetition on range repetition on range repetion when large capping in source
     { source: /(cd){5,}/, target: /(cd){5,5}/, maxLength: 10 }, // complex mix A (step 1)
-    { source: /(h?iZk*){5,}/, target: /(h{0,0}iZk{0,0}){5,5}/, maxLength: 10 }, // complex mix A (step 2)
-    { source: /(h?i[a-z]k*){5,}/, target: /(h{0,0}i[a-z]k{0,0}){5,5}/, maxLength: 10 }, // complex mix A (step 3)
-    { source: /(cd|efg|h?i[a-z]k*){5,}/, target: /(cd|h{0,0}i[a-z]k{0,0}){5,5}/, maxLength: 10 }, // complex mix A (step 4)
-    { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,5}){2,10}/, maxLength: 20 }, // complex mix A (step 5)
-    { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|h{0,0}i[a-z]k{0,0}){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
-    { source: /(){2,}/, target: /(){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
-    { source: /(?:a?){2}/, target: /(?:a{0,0}){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /(h?iZk*){5,}/, target: /(iZ){5,5}/, maxLength: 10 }, // complex mix A (step 2)
+    { source: /(h?i[a-z]k*){5,}/, target: /(i[a-z]){5,5}/, maxLength: 10 }, // complex mix A (step 3)
+    { source: /(cd|efg|h?i[a-z]k*){5,}/, target: /(cd|i[a-z]){5,5}/, maxLength: 10 }, // complex mix A (step 4)
+    { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|i[a-z]){5,5}){2,10}/, maxLength: 20 }, // complex mix A (step 5)
+    { source: /(ab|(cd|efg|h?i[a-z]k*){5,}){2,}/, target: /(ab|(cd|i[a-z]){5,6}){2,12}/, maxLength: 25 }, // complex mix A (step 6)
+    { source: /(){2,}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
+    { source: /(?:a?){2}/, target: onlyEmptyAlternative, maxLength: 1 }, // an element that can only be empty is dropped with its repetitions
+    { source: /(\b){2,}/, target: /(\b){2,2}/, maxLength: 1 }, // an element that can be empty keeps its minimal number of repetitions
+    { source: /(😃)*/, target: onlyEmptyAlternative, maxLength: 1 }, // without the u flag, the emoji is two characters
+    { source: /(😃)*/u, target: /(😃){0,1}/u, maxLength: 1 }, // with the u flag, the emoji is one character
     { source: /[\q{abc|d}]+/v, target: /(?:[d]){1,2}/v, maxLength: 2 }, // drop strings longer than maxLength
+    { source: /^(){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(?:x{0}){10}$/, target: /^$/, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(?:^|$){10}a$/, target: /^a$/, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(?:^|$){10}a$/m, target: /^(?:^|$){10}a$/m, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(?:a?){3}$/, target: /^(?:a?){3}$/, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(a?)\1{10}$/, target: /^(a?)\1{10}$/, maxLength: Number.POSITIVE_INFINITY },
+    { source: /^(?:a?){1000000}$/, target: /^$/, maxLength: 1 },
+    { source: /^(?:a{3}|b)$/, target: /^(?:b)$/, maxLength: 1 },
   ])('should transform $source into $target for $maxLength', ({ source, target, maxLength }) => {
     // As done by stringMatching, string literals \q{...} are expanded before clamping
     const sourceAst = expandClassStringDisjunctions(tokenizeRegex(source));
     const targetAst = target instanceof RegExp ? expandClassStringDisjunctions(tokenizeRegex(target)) : target;
-    expect(clampRegexAst(sourceAst, maxLength)).toEqual(targetAst);
+    expect(clampRegexAst(sourceAst, maxLength, source.multiline)).toEqual(targetAst);
+  });
+
+  it('should throw when maxLength makes some repetitions impossible', () => {
+    expect(() => clampRegexAst(tokenizeRegex(/(?:a{1}){2}/), 1, false)).toThrowError(/too long/);
+  });
+
+  it('should throw when even the shortest match does not fit in maxLength', () => {
+    expect(() => clampRegexAst(tokenizeRegex(/^😃$/), 1, false)).toThrowError(/too long/);
   });
 
   it('should integrate well within the full flow', () => {
@@ -71,7 +90,7 @@ describe('clampRegexAst', () => {
     const targetAst = tokenizeRegex(/^.{0,9}a.{0,9}$/);
 
     // Act
-    const transformedAst = clampRegexAst(sourceAst, maxLength);
+    const transformedAst = clampRegexAst(sourceAst, maxLength, false);
 
     // Assert
     expect(transformedAst).toEqual(targetAst);

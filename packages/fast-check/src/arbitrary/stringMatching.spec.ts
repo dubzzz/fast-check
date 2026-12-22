@@ -65,6 +65,13 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
+  it('should count maxLength in UTF-16 code units without the u and v flags', async () => {
+    await assertProduceCorrectValues(
+      () => stringMatching(/^(?:a|😀)*$/, { maxLength: 2 }),
+      (value) => value.length <= 2,
+    );
+  });
+
   it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
@@ -72,9 +79,12 @@ describe('stringMatching (integration)', () => {
     },
   );
 
-  it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
-    expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
-  });
+  it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
+    'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
+    },
+  );
 
   it('should read \\k as an identity escape when the regex has no named group', async () => {
     // @ts-expect-error Referencing non-existing group in Regex
