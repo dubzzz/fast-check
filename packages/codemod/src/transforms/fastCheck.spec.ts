@@ -14,6 +14,9 @@ describe('namedFastCheckExport', () => {
     { source: "import fc from 'fast-check'; fc['check']();", expected: undefined },
     { source: "import * as ns from 'fast-check'; ns.assert();", expected: 'assert' },
     { source: "import { sample as draw } from 'fast-check'; draw();", expected: 'sample' },
+    { source: "import { fc } from '@fast-check/vitest'; fc.check();", expected: 'check' },
+    { source: "import { fc as ns } from '@fast-check/jest'; ns.assert();", expected: 'assert' },
+    { source: "import { test } from '@fast-check/vitest'; test();", expected: undefined },
     { source: "import { type check } from 'fast-check'; check();", expected: undefined },
     { source: "import type { check } from 'fast-check'; check();", expected: undefined },
     { source: "import type * as types from 'fast-check'; types.check();", expected: undefined },
@@ -103,6 +106,14 @@ describe('isFastCheckNamespace', () => {
     { declaration: "import { property as fc } from 'fast-check';", expected: false },
     { declaration: "import type * as fc from 'fast-check';", expected: false },
     { declaration: "import fc from 'other';", expected: false },
+    { declaration: "import { fc } from '@fast-check/ava';", expected: true },
+    { declaration: "import { fc } from '@fast-check/jest';", expected: true },
+    { declaration: "import { fc } from '@fast-check/jest/worker';", expected: true },
+    { declaration: "import { fc } from '@fast-check/vitest';", expected: true },
+    { declaration: "import { type fc } from '@fast-check/vitest';", expected: false },
+    { declaration: "import { test as fc } from '@fast-check/vitest';", expected: false },
+    { declaration: "import * as fc from '@fast-check/vitest';", expected: false },
+    { declaration: "import { fc } from 'other';", expected: false },
   ] as const)('should identify namespace imports in $declaration', ({ declaration, expected }) => {
     // Arrange
     const call = findCall(j(`${declaration} use(fc);`), 'use');

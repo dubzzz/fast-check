@@ -2,6 +2,17 @@ import type { ASTPath, Identifier, JSCodeshift, MemberExpression } from 'jscodes
 import { isNamedMember, isConstIdentifierDeclarator } from './ast.js';
 import { findBinding, findBindings } from './bindings.js';
 import { resolveImport } from './imports.js';
+import type { ImportBinding } from './imports.js';
+
+// Packages connecting fast-check to a test runner. Each one re-exports the whole fast-check namespace as `fc`.
+const testRunnerPackages = ['@fast-check/ava', '@fast-check/jest', '@fast-check/jest/worker', '@fast-check/vitest'];
+
+// Whether an import gives the whole fast-check namespace, values and types included.
+export function importsFastCheckNamespace({ source, namedExport }: ImportBinding): boolean {
+  return source === 'fast-check'
+    ? namedExport === undefined
+    : namedExport === 'fc' && testRunnerPackages.includes(source);
+}
 
 // The lookups below resolve named references only: an identifier, as `check`, or a member written with a dot, as
 // `fc.check`. Computed access, as `fc['check']`, reaches the same export at runtime but is not resolved: the
@@ -9,7 +20,7 @@ import { resolveImport } from './imports.js';
 
 export function isFastCheckNamespace(j: JSCodeshift, path: ASTPath, node: unknown): node is Identifier {
   const binding = resolveImport(j, path, node);
-  return binding?.source === 'fast-check' && !binding.typeOnly && binding.namedExport === undefined;
+  return binding !== undefined && !binding.typeOnly && importsFastCheckNamespace(binding);
 }
 
 // A member of a fast-check namespace written with a dot, as `fc.property`.

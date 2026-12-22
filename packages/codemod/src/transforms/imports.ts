@@ -2,7 +2,7 @@ import type { ASTPath, Collection, ImportDeclaration, ImportSpecifier, JSCodeshi
 import { withComments } from './comments.js';
 import { findBinding } from './bindings.js';
 
-type ImportBinding = {
+export type ImportBinding = {
   source: string;
   namedExport: string | undefined;
   typeOnly: boolean;

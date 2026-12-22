@@ -2,6 +2,7 @@ import type { API, ASTPath, CallExpression, FileInfo } from 'jscodeshift';
 import { isNamedMember } from '../ast.js';
 import { callsInsideOut } from '../calls.js';
 import { findBinding, findBindings } from '../bindings.js';
+import { importsFastCheckNamespace } from '../fastCheck.js';
 import { resolveImport } from '../imports.js';
 import { parseFile } from '../transformFile.js';
 
@@ -27,7 +28,12 @@ export default function transform(file: FileInfo, api: API): string {
       return false;
     }
     const origin = resolveImport(j, binding, imported);
-    return origin?.source === 'fast-check' && origin.namedExport === (qualified ? undefined : 'Random');
+    if (!origin) {
+      return false;
+    }
+    return qualified
+      ? importsFastCheckNamespace(origin)
+      : origin.source === 'fast-check' && origin.namedExport === 'Random';
   }
 
   let changed = false;

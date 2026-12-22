@@ -31,6 +31,7 @@ describe('runnerAwaitsCallback', () => {
     "import { xtest } from '@jest/globals'; xtest('case', () => run());",
     "import { it } from 'mocha'; it('case', () => run());",
     "import { specify } from 'mocha'; specify('case', function () { run(); });",
+    "import test from 'ava'; test('case', () => run());",
     "import { test as spec } from 'node:test'; spec('case', () => run());",
     "import test from 'node:test'; test('case', () => run());",
     "import { default as spec } from 'node:test'; spec('case', () => run());",
@@ -38,6 +39,9 @@ describe('runnerAwaitsCallback', () => {
     "import { xit } from 'bun:test'; xit('case', () => run());",
     "import { it } from '@std/testing/bdd'; it('case', () => run());",
     "import { test } from 'jsr:@std/testing@^1.0.0/bdd'; test('case', () => run());",
+    "import { it } from '@fast-check/vitest'; it('case', () => run());",
+    "import { it } from '@fast-check/jest'; it('case', () => run());",
+    "import { test } from '@fast-check/ava'; test('case', () => run());",
     "Deno.test('case', () => run());",
     // Modifiers
     "test.only('case', () => run());",
@@ -79,7 +83,10 @@ describe('runnerAwaitsCallback', () => {
     "import { test } from 'vitest'; test('case', (context) => run(context));",
     "import { test } from 'vitest'; test('case', ({ expect }) => run(expect));",
     "import test from 'node:test'; test('case', (t) => run(t));",
+    "import test from 'ava'; test('case', (t) => run(t));",
     "import { it } from '@std/testing/bdd'; it('case', function (t) { run(t); });",
+    "import { test } from '@fast-check/vitest'; test('case', ({ expect }) => run(expect));",
+    "import { test } from '@fast-check/ava'; test('case', (t) => run(t));",
     "Deno.test('case', (t) => run(t));",
   ])('should accept the test context parameter in %s', (source) => {
     // Arrange
@@ -98,6 +105,7 @@ describe('runnerAwaitsCallback', () => {
     "import { test } from 'node:test'; test({ skip: false }, () => run());",
     "import { test } from 'bun:test'; test('case', { retry: 3 }, () => run());",
     "import { it } from '@std/testing/bdd'; it('case', { sanitizeOps: false }, () => run());",
+    "import { test } from '@fast-check/vitest'; test('case', { timeout: 1000 }, () => run());",
     "Deno.test('case', { permissions: { read: true } }, () => run());",
   ])('should accept a callback after options in %s', (source) => {
     // Arrange
@@ -149,6 +157,7 @@ describe('runnerAwaitsCallback', () => {
     "test('case', { timeout: 1000 }, () => run());",
     "import { test } from '@jest/globals'; test('case', { timeout: 1000 }, () => run());",
     "import { it } from 'mocha'; it('case', { timeout: 1000 }, () => run());",
+    "import test from 'ava'; test('case', { timeout: 1000 }, () => run());",
     "import { test } from 'vitest'; test('case', options, () => run(), extra);",
     "function callback() { run(); } test('case', callback);",
     "Deno.test({ name: 'case', fn() { run(); } });",
@@ -168,6 +177,7 @@ describe('runnerAwaitsCallback', () => {
     "test.skipIf(condition)('case', (done) => run(done));",
     "import { it } from 'mocha'; it('case', function (done) { run(done); });",
     "import { test } from '@jest/globals'; test('case', (done) => run(done));",
+    "import { test } from '@fast-check/jest'; test('case', (done) => run(done));",
     "import { test } from 'bun:test'; test('case', (done) => run(done));",
     "import test from 'node:test'; test('case', (t, done) => run(t, done));",
     "Deno.test('case', (t, extra) => run(t, extra));",

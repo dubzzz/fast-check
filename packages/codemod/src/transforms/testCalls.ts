@@ -19,6 +19,8 @@ const doneRunner: Runner = { context: 0, optionsBeforeCallback: false };
 const bunRunner: Runner = { context: 0, optionsBeforeCallback: true };
 // Vitest, node:test and Deno pass a test context first. node:test passes `done` second, the others never do.
 const contextRunner: Runner = { context: 1, optionsBeforeCallback: true };
+// AVA passes a test context first too, but takes the callback right after the name.
+const avaRunner: Runner = { context: 1, optionsBeforeCallback: false };
 
 // Tests declared through globals: Jest, Vitest with globals, Mocha, Jasmine and Bun. The runner is unknown, so a
 // global gets the most restrictive call shape.
@@ -29,9 +31,14 @@ const testModules: readonly { source: RegExp; exports: readonly string[]; runner
   { source: /^vitest$/, exports: ['it', 'test'], runner: contextRunner },
   { source: /^@jest\/globals$/, exports: ['it', 'test', 'fit', 'xit', 'xtest'], runner: doneRunner },
   { source: /^mocha$/, exports: ['it', 'test', 'specify', 'xit', 'xspecify'], runner: doneRunner },
+  { source: /^ava$/, exports: ['default'], runner: avaRunner },
   { source: /^node:test$/, exports: ['default', 'it', 'test'], runner: contextRunner },
   { source: /^bun:test$/, exports: ['it', 'test', 'xit', 'xtest'], runner: bunRunner },
   { source: /^(?:jsr:)?@std\/testing(?:@[^/]+)?\/bdd$/, exports: ['it', 'test'], runner: contextRunner },
+  // Same call shapes as the test runner they wrap
+  { source: /^@fast-check\/vitest$/, exports: ['it', 'test'], runner: contextRunner },
+  { source: /^@fast-check\/jest$/, exports: ['it', 'test'], runner: doneRunner },
+  { source: /^@fast-check\/ava$/, exports: ['test'], runner: avaRunner },
 ];
 
 // Members that return a test function: conditions, as `test.skipIf(condition)`, and parameterized tests, as
