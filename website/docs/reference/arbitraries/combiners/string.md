@@ -28,6 +28,10 @@ fc.stringMatching(/\s(html|php|css|java(script)?)\s/);
 // Note: The regex does not contain ^ or $ assertions, so extra text could be added before and after the match
 // Examples of generated values: "ca php\f", "鐖屑戋ㄎ鐓絏Ꮕ php \b欳\u0003\u0001", "꓁햍뵵เ html __", "\u0003 php ", "壙 css �೼ኦ"…
 
+fc.stringMatching(/\bcat\b/);
+// Note: Regex matching "cat" as a whole word, the characters right before and after it are never word characters
+// Examples of generated values: "cat￱￱\u0000", "cat⎛ᖫ憛�ࣦ坾", "cat㣃Ꚗ⧅", "촞ᇔ⩡傒胀녠鯑ݻ歇\bcat\u0004⍻", "cat"…
+
 fc.stringMatching(/^rgb\((?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d),(?:\d|[1-9]\d|1\d\d|2[0-5]\d)\)$/);
 // Note: Regex matching RGB colors
 // Examples of generated values: "rgb(237,2,6)", "rgb(7,3,9)", "rgb(257,23,251)", "rgb(168,0,46)", "rgb(253,230,41)"…

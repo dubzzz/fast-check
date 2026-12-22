@@ -68,12 +68,72 @@ function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
   throw new Error(`Unsupported member of a negated class! Received: ${stringify(astNode)}`);
 }
 
-export function negatedClassRanges(elements: RegexToken[], unicode: boolean): GraphemeRange[] {
-  const ranges = elements.reduce<GraphemeRange[]>(
+function rangesOutsideMembers(elements: RegexToken[], unicode: boolean): GraphemeRange[] {
+  return elements.reduce<GraphemeRange[]>(
     (acc, n) => intersectGraphemeRanges(acc, complementRanges(classMemberRanges(n))),
     [[0, unicode ? 0x10ffff : 0xffff]],
   );
+}
+
+export function negatedClassRanges(elements: RegexToken[], unicode: boolean): GraphemeRange[] {
+  const ranges = rangesOutsideMembers(elements, unicode);
   const rangesWithoutSurrogates = intersectGraphemeRanges(ranges, fullAlphabetRanges);
   // lone surrogates are only produced when the class matches nothing else, and never with u or v as they could pair
   return rangesWithoutSurrogates.length !== 0 || unicode ? rangesWithoutSurrogates : ranges;
+}
+
+const lineTerminatorRanges: GraphemeRange[] = [
+  [0x0a, 0x0a],
+  [0x0d, 0x0d],
+  [0x2028, 0x2029],
+];
+
+function isSingleCharacterMember(astNode: RegexToken): boolean {
+  if (astNode.type === 'CharacterSet') {
+    return astNode.kind !== 'any' && (astNode.kind !== 'property' || !astNode.strings);
+  }
+  return astNode.type === 'Character' || astNode.type === 'CharacterClassRange';
+}
+
+/**
+ * Ranges of the characters matched by a token consuming exactly one character: a character, a set or a class.
+ * Null for any other token, including the nested classes and the strings of the v flag.
+ */
+export function singleCharacterRanges(astNode: RegexToken, unicode: boolean, dotAll: boolean): GraphemeRange[] | null {
+  const allRanges: GraphemeRange[] = [[0, unicode ? 0x10ffff : 0xffff]];
+  if (astNode.type === 'CharacterSet' && astNode.kind === 'any') {
+    return dotAll ? allRanges : intersectGraphemeRanges(allRanges, complementRanges(lineTerminatorRanges));
+  }
+  if (astNode.type === 'CharacterClass') {
+    if (!astNode.elements.every(isSingleCharacterMember)) {
+      return null;
+    }
+    return astNode.negate
+      ? negatedClassRanges(astNode.elements, unicode)
+      : intersectGraphemeRanges(allRanges, complementRanges(rangesOutsideMembers(astNode.elements, unicode)));
+  }
+  if (astNode.type === 'CharacterClassRange' || !isSingleCharacterMember(astNode)) {
+    return null;
+  }
+  return intersectGraphemeRanges(allRanges, classMemberRanges(astNode));
+}
+
+/**
+ * Ranges of the characters of \w, or of \W when negated
+ */
+export function wordCharacterRanges(negate: boolean): GraphemeRange[] {
+  return characterSetRanges('word', negate);
+}
+
+/**
+ * Build a class matching exactly the characters of the given ranges
+ */
+export function classOfRanges(ranges: GraphemeRange[]): RegexToken {
+  const elements = complementRanges(ranges).map(([min, max]): RegexToken => ({
+    type: 'CharacterClassRange',
+    min: { type: 'Character', value: min },
+    max: { type: 'Character', value: max },
+  }));
+  // As a negated class, it is generated from its exact ranges
+  return { type: 'CharacterClass', negate: true, elements };
 }

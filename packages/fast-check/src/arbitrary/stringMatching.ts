@@ -3,6 +3,7 @@ import { stringify } from '../utils/stringify.js';
 import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_internals/helpers/CharacterClassRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
+import { expandWordBoundaries } from './_internals/helpers/ExpandWordBoundaryRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
@@ -207,9 +208,6 @@ function toMatchingArbitrary(
         }
         return constant('');
       }
-      if (astNode.kind === 'word') {
-        throw new Error(`Meta character ${astNode.negate ? '\\B' : '\\b'} not implemented yet!`);
-      }
       throw new Error(`Assertions of kind ${astNode.kind} not implemented yet!`);
     }
     case 'Backreference': {
@@ -260,7 +258,7 @@ export function stringMatching(
   };
   const tokens = tokenizeRegex(regex);
   const regexRootToken = clampRegexAst(
-    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
+    addMissingDotStar(expandWordBoundaries(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens, flags)),
     maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
     flags.multiline,
   );

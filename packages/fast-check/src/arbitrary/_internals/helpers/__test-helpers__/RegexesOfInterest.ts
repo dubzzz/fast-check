@@ -186,6 +186,27 @@ export const RegexesOfInterest: {
   { regex: /\^ab\$/ },
   { regex: /^$/ },
 
+  // Word boundaries
+  { regex: /\bcat\b/ },
+  { regex: /\Bcat\B/ },
+  { regex: /^\bcat\b$/ },
+  { regex: /\bcat|dog\b/ },
+  { regex: /^\B$/ }, // the empty string: both sides are non-word
+  { regex: /\b-?\d+/ }, // the minus sign is only kept after a word character
+  { regex: /\b[\w.]+@\w+\.\w+\b/ }, // a class made of word and non-word characters
+  { regex: /\bÉcole\b/ }, // É is not a word character, even with the u or v flag
+  { regex: /foo\b.*\bbar/ }, // the same repetition between two boundaries
+  { regex: /\w+\b\s*\w+/ }, // \s* cannot be empty
+  { regex: /\b.\b/s },
+  { regex: /\b\S+\b/ },
+  { regex: /^\w+\b/m },
+  { regex: /(?:a\b-)+/ },
+  { regex: /(?:foo\bbar|baz)/ }, // only the branch satisfying its boundary remains
+  { regex: /\b\p{L}+\b/u },
+  { regex: /foo\bbar/, unmatchable: true }, // no match possible!
+  { regex: /\b(?:cat|dog)\b/, unsupportedByStringMatching: true }, // next to a group
+  { regex: /(?:\bcat|dog)/, unsupportedByStringMatching: true }, // at the edge of a group
+
   // Backreferences
   { regex: /(a)\1/, unsupportedByStringMatching: true },
   { regex: /(?<label>[A-Z][a-z]*) \k<label>/, unsupportedByStringMatching: true },

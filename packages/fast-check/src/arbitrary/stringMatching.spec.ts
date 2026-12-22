@@ -81,6 +81,27 @@ describe('stringMatching (integration)', () => {
   it('should reject classes relying on the syntax specific to unicode sets mode but matching no character', () => {
     expect(() => stringMatching(/[[a-z]&&[0-9]]/v)).toThrowError(/No character matches/);
   });
+
+  it('should only produce the word itself when maxLength leaves no room around its word boundaries', async () => {
+    await assertProduceCorrectValues(
+      () => stringMatching(/\bcat\b/, { maxLength: 3 }),
+      (value) => value === 'cat',
+    );
+  });
+
+  it.each([{ regex: /\b(?:cat|dog)\b/ }, { regex: /(?:\bcat|dog)/ }, { regex: /\b[\w&&[a-z]]/v }])(
+    'should reject word boundaries next to a group or a nested class in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/only supported next to/);
+    },
+  );
+
+  it.each([{ regex: /foo\bbar/ }, { regex: /^\b$/ }, { regex: /\b\B/ }])(
+    'should reject word boundaries no string can satisfy in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/No string can satisfy/);
+    },
+  );
 });
 
 // Helpers
