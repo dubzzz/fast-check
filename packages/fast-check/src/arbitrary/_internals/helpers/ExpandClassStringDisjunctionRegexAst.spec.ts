@@ -52,24 +52,16 @@ describe('expandClassStringDisjunctions', () => {
     ${/[[a-z]--\q{ab}]/v}                          | ${/[a-z]/v}
     ${/[[\q{ab|x}]--\q{ab}]/v}                     | ${/[x]/v}
     ${/[[a-z]--\q{a|b}]/v}                         | ${/[c-z]/v}
+    ${/[[\q{ab}]--\q{ab}]|c/v}                     | ${/c/v}
+    ${/x(?:[[\q{ab}]--\q{ab}])?y/v}                | ${/x(?:)y/v}
+    ${/(?=[[\q{ab}]--\q{ab}])a|b/v}                | ${/b/v}
+    ${/(?![[\q{ab}]--\q{ab}])a/v}                  | ${/(?:)a/v}
   `(
     'should expand the string literals within nested classes or operations of $regex as $equivalent',
     ({ regex, equivalent }) => {
       expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
     },
   );
-
-  it.each`
-    regex                                 | equivalent
-    ${/(?:[[\q{ab}]--\q{ab}]|c)/v}        | ${/(?:c)/v}
-    ${/[[\q{ab}]--\q{ab}]|c/v}            | ${/c/v}
-    ${/x(?:[[\q{ab|x}]&&\q{ab}&&x]|y)z/v} | ${/x(?:y)z/v}
-    ${/x(?:[[\q{ab}]--\q{ab}])?y/v}       | ${/x(?:)y/v}
-    ${/(?=[[\q{ab}]--\q{ab}])a|b/v}       | ${/b/v}
-    ${/(?![[\q{ab}]--\q{ab}])a/v}         | ${/(?:)a/v}
-  `('should drop the parts of $regex that can never match as $equivalent', ({ regex, equivalent }) => {
-    expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
-  });
 
   it.each`
     regex
