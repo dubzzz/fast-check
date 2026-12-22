@@ -56,7 +56,7 @@
     "all-contributors-cli": "^7.0.4",
     "cross-env": "^10.1.0",
     "knip": "^6.57.0",
-    "oxfmt": "^0.83.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.1.2000",
     "pkg-pr-new": "^0.0.95",
