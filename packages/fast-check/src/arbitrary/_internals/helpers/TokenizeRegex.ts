@@ -438,7 +438,7 @@ function tokenizeAlternatives(
           tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
-          if (reference !== 0 && (unicodeMode || reference <= groups)) {
+          if (block[1] !== '0' && (unicodeMode || reference <= groups)) {
             tokens.push({ type: 'Backreference', ref: reference });
           } else {
             tokens.push(blockToCharToken(block));
