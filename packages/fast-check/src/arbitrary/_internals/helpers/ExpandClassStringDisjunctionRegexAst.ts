@@ -55,6 +55,16 @@ function hasPropertyOfStrings(astNode: RegexToken): boolean {
   }
 }
 
+function matchesLoneSurrogate(astNode: RegexToken): boolean {
+  const classRegex = new RegExp(`^${unicodeSetsClassSource(astNode)}$`, 'v');
+  for (let codeUnit = 0xd800; codeUnit !== 0xe000; ++codeUnit) {
+    if (classRegex.test(String.fromCharCode(codeUnit))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function stringValue(string: StringAlternativeRegexToken): string {
   let value = '';
   for (const n of string.elements) {
@@ -85,7 +95,7 @@ function classOfMatchedCodePoints(
 ): Expanded {
   const ranges = unicodeSetsClassRanges(astNode);
   if (ranges.length === 0) {
-    if (hasPropertyOfStrings(astNode)) {
+    if (hasPropertyOfStrings(astNode) || matchesLoneSurrogate(astNode)) {
       throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
     }
     emptyClasses.push(unicodeSetsClassSource(astNode));
