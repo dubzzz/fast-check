@@ -167,6 +167,7 @@ function expandAlternative(
   astNode: AlternativeRegexToken,
   emptyClasses: string[],
 ): { astNode: AlternativeRegexToken; possible: boolean } {
+  let changed = false;
   const elements: RegexToken[] = [];
   for (const element of astNode.elements) {
     // oxlint-disable-next-line no-use-before-define
@@ -174,9 +175,11 @@ function expandAlternative(
     if (!expanded.possible) {
       return { astNode, possible: false };
     }
+    if (expanded.astNode !== element) {
+      changed = true;
+    }
     elements.push(expanded.astNode);
   }
-  const changed = elements.some((n, index) => n !== astNode.elements[index]);
   return { astNode: changed ? { ...astNode, elements } : astNode, possible: true };
 }
 
