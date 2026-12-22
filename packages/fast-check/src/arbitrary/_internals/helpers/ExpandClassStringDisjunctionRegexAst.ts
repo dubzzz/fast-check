@@ -39,6 +39,22 @@ function classStrings(astNode: RegexToken): StringAlternativeRegexToken[] {
   }
 }
 
+function hasPropertyOfStrings(astNode: RegexToken): boolean {
+  switch (astNode.type) {
+    case 'CharacterSet':
+      return astNode.kind === 'property' && astNode.strings;
+    case 'CharacterClass':
+      return astNode.elements.some((n) => hasPropertyOfStrings(n));
+    case 'ExpressionCharacterClass':
+      return hasPropertyOfStrings(astNode.expression);
+    case 'ClassSubtraction':
+    case 'ClassIntersection':
+      return classSetOperands(astNode).some((n) => hasPropertyOfStrings(n));
+    default:
+      return false;
+  }
+}
+
 function stringValue(string: StringAlternativeRegexToken): string {
   let value = '';
   for (const n of string.elements) {
@@ -69,6 +85,9 @@ function classOfMatchedCodePoints(
 ): Expanded {
   const ranges = unicodeSetsClassRanges(astNode);
   if (ranges.length === 0) {
+    if (hasPropertyOfStrings(astNode)) {
+      throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
+    }
     emptyClasses.push(unicodeSetsClassSource(astNode));
     return { astNode, possible: false };
   }

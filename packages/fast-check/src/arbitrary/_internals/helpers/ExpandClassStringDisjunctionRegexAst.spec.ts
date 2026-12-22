@@ -87,6 +87,11 @@ describe('expandClassStringDisjunctions', () => {
     },
   );
 
+  it('should keep rejecting classes left with no code point when properties of strings may still match', () => {
+    const ast = tokenizeRegex(/(?![\p{RGI_Emoji_Flag_Sequence}--\q{ab}])a/v);
+    expect(() => expandClassStringDisjunctions(ast)).toThrowError(/No character matches/);
+  });
+
   it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
     const operations = `${operator}[a-y]`.repeat(20_000);
     const ast = tokenizeRegex(new RegExp(`[[a-z]${operations}]`, 'v'));
