@@ -36,13 +36,59 @@ describe('expandClassStringDisjunctions', () => {
   });
 
   it.each`
-    regex
-    ${/[[a-z]--\q{ab}]/v}
-    ${/[[\q{ab}]]/v}
+    regex                                          | equivalent
+    ${/[[\q{abc}]x]/v}                             | ${/abc|[x]/v}
+    ${/[[\q{ab}]]/v}                               | ${/ab/v}
+    ${/[\q{abc|x}--x]/v}                           | ${/abc/v}
+    ${/[[\q{abc|ab}]&&\q{ab}]/v}                   | ${/ab/v}
+    ${/[[\q{abc|xy|z}]--[a-z]]/v}                  | ${/abc|xy/v}
+    ${/[[\q{ab|cd}x]&&[\q{ab}x]]/v}                | ${/ab|[x]/v}
+    ${/[[\q{ab}][\q{ab|c}]]/v}                     | ${/ab|[c]/v}
+    ${/[[\q{a|bc|def}]x]/v}                        | ${/def|bc|[ax]/v}
+    ${/[[\q{ab|}]x]/v}                             | ${/ab|[x]|/v}
+    ${/x[[\q{a|}]--a]y/v}                          | ${/x(?:)y/v}
+    ${/x[[\q{ab}]c]+y/v}                           | ${/x(?:ab|[c])+y/v}
+    ${/[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]/v} | ${/🇫🇷/v}
+    ${/[[a-z]--\q{ab}]/v}                          | ${/[a-z]/v}
+    ${/[[\q{ab|x}]--\q{ab}]/v}                     | ${/[x]/v}
+    ${/[[a-z]--\q{a|b}]/v}                         | ${/[c-z]/v}
   `(
-    'should reject strings not made of exactly one character within nested classes or operations in $regex',
+    'should expand the string literals within nested classes or operations of $regex as $equivalent',
+    ({ regex, equivalent }) => {
+      expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
+    },
+  );
+
+  it.each`
+    regex
+    ${/[[\q{ab}]--\q{ab}]/v}
+    ${/[[\q{ab|x}]--[x\q{ab}]]/v}
+    ${/[[\q{ab|x}]&&[\q{cd|y}]]/v}
+    ${/[[\q{ab|x}]&&\q{ab}&&x]/v}
+    ${/[[\q{ab|x}]--\q{ab}--x]/v}
+  `(
+    'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
     ({ regex }) => {
-      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/unicode sets/);
+      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/No character matches/);
+    },
+  );
+
+  it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
+    const operations = `${operator}[a-y]`.repeat(20_000);
+    const ast = tokenizeRegex(new RegExp(`[[a-z]${operations}]`, 'v'));
+    expect(expandClassStringDisjunctions(ast)).toBe(ast);
+  });
+
+  it.each`
+    operator | last            | equivalent
+    ${'--'}  | ${'\\q{ab}'}    | ${/[z]/v}
+    ${'&&'}  | ${'[b\\q{ab}]'} | ${/[b]/v}
+  `(
+    'should simplify classes chaining thousands of $operator operations when they remove all their strings',
+    ({ operator, last, equivalent }) => {
+      const operations = `${operator}[a-y]`.repeat(20_000);
+      const astWithString = tokenizeRegex(new RegExp(`[[a-z]${operations}${operator}${last}]`, 'v'));
+      expect(expandClassStringDisjunctions(astWithString)).toEqual(tokenizeRegex(equivalent));
     },
   );
 });
