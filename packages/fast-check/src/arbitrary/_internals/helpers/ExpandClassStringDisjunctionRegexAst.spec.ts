@@ -69,18 +69,12 @@ describe('expandClassStringDisjunctions', () => {
     ${/[[\q{ab|x}]--\q{ab}--x]/v}
     ${/(?:[[\q{ab}]--\q{ab}]|[[\q{cd}]--\q{cd}])/v}
     ${/x[[\q{ab}]--\q{ab}]+/v}
+    ${/[\p{RGI_Emoji_Flag_Sequence}--\q{ab}]|c/v}
+    ${/[[\q{ab}\u{D800}]--\q{ab}]|c/v}
   `(
-    'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
+    'should reject $regex as one of its classes lists nothing once its nested classes or operations applied',
     ({ regex }) => {
       expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/No character matches/);
-    },
-  );
-
-  it.each([{ regex: /[\p{RGI_Emoji_Flag_Sequence}--\q{ab}]|c/v }, { regex: /[[\q{ab}\u{D800}]--\q{ab}]|c/v }])(
-    'should keep rejecting $regex as its class may still match values with no code point listed',
-    ({ regex }) => {
-      const ast = tokenizeRegex(regex);
-      expect(() => expandClassStringDisjunctions(ast)).toThrowError(/No character matches/);
     },
   );
 
