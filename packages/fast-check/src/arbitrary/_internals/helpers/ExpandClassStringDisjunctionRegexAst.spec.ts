@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import * as fc from 'fast-check';
 import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
 import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
