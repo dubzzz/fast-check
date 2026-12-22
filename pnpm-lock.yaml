@@ -229,8 +229,8 @@ importers:
         specifier: ^7.1.2000
         version: 7.1.2000
       pkg-pr-new:
-        specifier: ^0.0.95
-        version: 0.0.95
+        specifier: ^0.0.96
+        version: 0.0.96
       publint:
         specifier: ^0.3.25
         version: 0.3.25
@@ -8845,8 +8845,8 @@ packages:
     resolution: {integrity: sha512-Ie9z/WINcxxLp27BKOCHGde4ITq9UklYKDzVo1nhk5sqGEXU3FpkwP5GM2voTGJkGd9B3Otl+Q4uwSOeSUtOBA==}
     engines: {node: '>=14.16'}
 
-  pkg-pr-new@0.0.95:
-    resolution: {integrity: sha512-rpuo5k4FIEHW7A84KBGE4iNTbBxX1+ehtKSKOeRXWuxdIEQCOhSg1X8Wop0Hpn+/YYH1AoKTkHg7RZqsdsZ2zQ==}
+  pkg-pr-new@0.0.96:
+    resolution: {integrity: sha512-Bf+yC07plGl4//ojB/w8JM15+k+EXU7t5dfDTgOo5sNCAM9Ap7ZLQ9CKnqG4Pt5MuY3iIA/lc0iDz8ARJSDI9w==}
     hasBin: true
 
   pkijs@3.4.3:
@@ -21159,7 +21159,7 @@ snapshots:
     dependencies:
       find-up: 6.3.0
 
-  pkg-pr-new@0.0.95: {}
+  pkg-pr-new@0.0.96: {}
 
   pkijs@3.4.3:
     dependencies:
