@@ -1,13 +1,7 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { stringify } from '../utils/stringify.js';
 import { addMissingCases } from './_internals/helpers/AddMissingCasesRegexAst.js';
-import {
-  classRanges,
-  digitChars,
-  negatedClassRanges,
-  spaceChars,
-  wordChars,
-} from './_internals/helpers/CharacterClassRanges.js';
+import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_internals/helpers/CharacterClassRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
@@ -67,7 +61,6 @@ function raiseUnsupportedASTNode(astNode: never): Error {
 type RegexFlags = {
   multiline: boolean;
   dotAll: boolean;
-  ignoreCase: boolean;
   unicode: boolean;
 };
 
@@ -156,18 +149,6 @@ function toMatchingArbitrary(
         const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.elements, flags.unicode));
         if (arbitrary === null) {
           throw new Error(`No character matches the negated class ${stringify(astNode)}`);
-        }
-        return arbitrary;
-      }
-      if (
-        flags.ignoreCase &&
-        !astNode.elements.some((n) => n.type === 'CharacterSet' && n.kind === 'property' && n.strings)
-      ) {
-        // All the characters are equally likely: for /[а-я]/i, addMissingCases adds А-Я but also rare letters such as ᲀ.
-        // Its additions come last, so that values shrink towards the characters written in the regex.
-        const arbitrary = buildArbitraryForRanges(classRanges(astNode.elements, flags.unicode));
-        if (arbitrary === null) {
-          throw new Error(`No character matches the class ${stringify(astNode)}`);
         }
         return arbitrary;
       }
@@ -276,7 +257,6 @@ export function stringMatching(
   const flags: RegexFlags = {
     multiline: regex.multiline,
     dotAll: regex.dotAll,
-    ignoreCase: regex.ignoreCase,
     unicode: regex.unicode || regex.unicodeSets,
   };
   const rawTokens = tokenizeRegex(regex);

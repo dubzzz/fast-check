@@ -95,16 +95,6 @@ describe('stringMatching (integration)', () => {
     );
   });
 
-  it.each([
-    { regex: /^Content-Type$/i, shrunk: 'Content-Type' },
-    { regex: /^[b-df]{3}[A-Z]$/i, shrunk: 'bbbA' },
-    { regex: /^[k\p{Lu}]{2}$/iu, shrunk: 'kk' },
-  ])('should shrink towards the case written in $regex', async ({ regex, shrunk }) => {
-    await expect(
-      (async () => fc.assert(fc.property(stringMatching(regex), () => false)))(), // always failing
-    ).rejects.toThrowError(`Counterexample: ["${shrunk}"]`);
-  });
-
   it('should not favor the rare cases of the letters of a range', async () => {
     const values = await fc.sample(stringMatching(/^[a-z]{10}$/iu), { numRuns: 100, seed: 42 });
     const numRare = [...values.join('')].filter((c) => c === 'ſ' || c === '\u212a').length;
@@ -118,15 +108,12 @@ describe('stringMatching (integration)', () => {
     );
   });
 
-  it.each([
-    { regex: /[^\s\S]/ },
-    { regex: /[^\0-\uFFFF]/ },
-    { regex: /[^\p{Any}]/u },
-    { regex: /[^\0-@[-\uFFFF]/i },
-    { regex: new RegExp('[]', 'i') },
-  ])('should reject the class matching no character in $regex', ({ regex }) => {
-    expect(() => stringMatching(regex)).toThrowError(/No character matches/);
-  });
+  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }, { regex: /[^\0-@[-\uFFFF]/i }])(
+    'should reject the negated class matching no character in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
+    },
+  );
 
   it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
     'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',

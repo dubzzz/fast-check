@@ -1,4 +1,3 @@
-import { stringify } from '../../../utils/stringify.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import { rangeToken } from './ExpandClassStringDisjunctionRegexAst.js';
 import type { RegexToken } from './TokenizeRegex.js';
@@ -89,21 +88,6 @@ function rejectsAllCases(astNode: CharacterSetRegexToken, unicodeFlag: UnicodeFl
   }
 }
 
-function classWithMissingCases(astNode: RegexToken, negate: boolean, unicodeFlag: UnicodeFlag): RegexToken | undefined {
-  const missing = missingMembers([astNode], unicodeFlag);
-  return missing.length !== 0 ? { type: 'CharacterClass', negate, elements: [astNode, ...missing] } : undefined;
-}
-
-function addMissingCasesToSet(astNode: CharacterSetRegexToken, unicodeFlag: UnicodeFlag): RegexToken {
-  if (astNode.kind === 'any') {
-    return astNode;
-  }
-  const extended = rejectsAllCases(astNode, unicodeFlag)
-    ? classWithMissingCases({ ...astNode, negate: false }, true, unicodeFlag) // \W becomes [^\wſ\u{212a}]
-    : classWithMissingCases(astNode, false, unicodeFlag);
-  return extended ?? astNode;
-}
-
 function addMissingCasesToClass(astNode: CharacterClassRegexToken, unicodeFlag: UnicodeFlag): CharacterClassRegexToken {
   const members: RegexToken[] = []; // the ones having their missing cases added at the end of the class
   const elements = astNode.elements.map((n) => {
@@ -118,7 +102,37 @@ function addMissingCasesToClass(astNode: CharacterClassRegexToken, unicodeFlag: 
     // oxlint-disable-next-line no-use-before-define
     return addMissingCases(n, unicodeFlag);
   });
-  return { ...astNode, elements: [...elements, ...missingMembers(members, unicodeFlag)] };
+  const missing = missingMembers(members, unicodeFlag);
+  // All the members of a class are equally likely: in [a-zA-Zſ], ſ would come as often as a-z. With u or v, we nest the
+  // missing cases as all the characters of a class with nested ones are equally likely. We don't for the properties of
+  // strings, such as \p{RGI_Emoji}: a class with nested ones only produces single characters.
+  const nestMissing =
+    missing.length !== 0 &&
+    unicodeFlag !== '' &&
+    !astNode.negate &&
+    members.some((n) => n.type !== 'Character') &&
+    !members.some((n) => n.type === 'CharacterSet' && n.kind === 'property' && n.strings);
+  return {
+    ...astNode,
+    elements: nestMissing
+      ? [...elements, { type: 'CharacterClass', negate: false, elements: missing }]
+      : [...elements, ...missing],
+  };
+}
+
+function classWithMissingCases(astNode: RegexToken, negate: boolean, unicodeFlag: UnicodeFlag): RegexToken | undefined {
+  const extended = addMissingCasesToClass({ type: 'CharacterClass', negate, elements: [astNode] }, unicodeFlag);
+  return extended.elements.length !== 1 ? extended : undefined;
+}
+
+function addMissingCasesToSet(astNode: CharacterSetRegexToken, unicodeFlag: UnicodeFlag): RegexToken {
+  if (astNode.kind === 'any') {
+    return astNode;
+  }
+  const extended = rejectsAllCases(astNode, unicodeFlag)
+    ? classWithMissingCases({ ...astNode, negate: false }, true, unicodeFlag) // \W becomes [^\wſ\u{212a}]
+    : classWithMissingCases(astNode, false, unicodeFlag);
+  return extended ?? astNode;
 }
 
 function addMissingCasesToOperation(astNode: ExpressionCharacterClassRegexToken, unicodeFlag: UnicodeFlag): RegexToken {
@@ -190,8 +204,6 @@ export function addMissingCases(astNode: RegexToken, unicodeFlag: UnicodeFlag): 
       return addMissingCasesToStrings(astNode, unicodeFlag);
     case 'Quantifier':
       return { ...astNode, element: addMissingCases(astNode.element, unicodeFlag) };
-    case 'Alternative':
-      return addMissingCasesToAlternatives([astNode], unicodeFlag)[0];
     case 'Pattern':
     case 'Group':
     case 'CapturingGroup':
@@ -200,14 +212,10 @@ export function addMissingCases(astNode: RegexToken, unicodeFlag: UnicodeFlag): 
       return astNode.kind === 'lookahead' || astNode.kind === 'lookbehind'
         ? { ...astNode, alternatives: addMissingCasesToAlternatives(astNode.alternatives, unicodeFlag) }
         : astNode;
+    case 'Alternative': // Unreachable, handled by addMissingCasesToAlternatives
+    case 'ClassSubtraction': // Unreachable, handled by addMissingCasesToOperation
+    case 'ClassIntersection': // Unreachable, handled by addMissingCasesToOperation
     case 'Backreference':
       return astNode;
-    case 'ClassSubtraction':
-    case 'ClassIntersection':
-      throw new Error(`Wrongly defined AST tree, ${astNode.type} nodes are only supposed to be found in classes!`);
-    default: {
-      const error: never = astNode;
-      throw new Error(`Unsupported AST node! Got: ${stringify(error)}`);
-    }
   }
 }

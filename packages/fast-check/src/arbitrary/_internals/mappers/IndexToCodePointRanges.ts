@@ -12,7 +12,7 @@ function buildCodePointRanges(ranges: GraphemeRange[]): CodePointRange[] {
     codePointRanges.push({ from, first, last });
     from += last - first + 1;
   }
-  return codePointRanges.sort((a, b) => a.first - b.first); // ordered for findCodePointRange
+  return codePointRanges;
 }
 
 function findCodePointRange(codePointRanges: CodePointRange[], codePoint: number): CodePointRange {
@@ -30,7 +30,7 @@ function findCodePointRange(codePointRanges: CodePointRange[], codePoint: number
 }
 
 /**
- * Ranges have to be non-overlapping
+ * Ranges have to be ordered and non-overlapping
  */
 export function indexToCodePointRangesUnmapperFor(ranges: GraphemeRange[]): (value: unknown) => number {
   const codePointRanges = buildCodePointRanges(ranges);

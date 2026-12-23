@@ -33,16 +33,19 @@ describe('addMissingCases', () => {
     ${/ß/iu}                     | ${/[ßẞ]/u}
     ${/s/iu}                     | ${/[sSſ]/u}
     ${/𐐀/iu}                     | ${/[𐐀𐐨]/u}
-    ${/\w/iu}                    | ${/[\wſ\u{212a}]/u}
+    ${/[a-z_]/iu}                | ${/[a-z_[A-Zſ\u{212a}]]/v}
+    ${/[^a-z]/iu}                | ${/[^a-zA-Zſ\u{212a}]/u}
+    ${/[\p{RGI_Emoji}a-c]/iv}    | ${/[\p{RGI_Emoji}a-cA-C]/v}
+    ${/\w/iu}                    | ${/[\w[ſ\u{212a}]]/v}
     ${/\W/iu}                    | ${/[^\wſ\u{212a}]/u}
     ${/[\W_]/iu}                 | ${/[[^\wſ\u{212a}]_]/v}
     ${/[^\w\s]/iu}               | ${/[^\w\sſ\u{212a}]/u}
     ${/\d\s\p{Nd}\P{Nd}/iu}      | ${/\d\s\p{Nd}\P{Nd}/u}
-    ${/\p{ASCII}/iu}             | ${/[\p{ASCII}ſ\u{212a}]/u}
-    ${/\P{ASCII}/iu}             | ${/[\P{ASCII}KSks]/u}
+    ${/\p{ASCII}/iu}             | ${/[\p{ASCII}[ſ\u{212a}]]/v}
+    ${/\P{ASCII}/iu}             | ${/[\P{ASCII}[KSks]]/v}
     ${/[a[^b]]/iv}               | ${/[a[^bB]A]/v}
-    ${/[[a-c]--[AB]--c]/iv}      | ${/[[a-cA-C]--[ABa-b]--[cC]]/v}
-    ${/[^\w&&[a-c]]/iv}          | ${/[^[\wſ\u{212a}]&&[a-cA-C]]/v}
+    ${/[[a-c]--[AB]--c]/iv}      | ${/[[a-c[A-C]]--[ABa-b]--[cC]]/v}
+    ${/[^\w&&[a-c]]/iv}          | ${/[^[\w[ſ\u{212a}]]&&[a-c[A-C]]]/v}
     ${/[\q{b|1||A}c]/iv}         | ${/[\q{B|b|1||A|a}cC]/v}
   `('should replace $regex by $equivalent', ({ regex, equivalent }) => {
     expect(addMissingCasesFor(regex)).toEqual(tokenizeRegex(equivalent));
@@ -65,7 +68,7 @@ describe('addMissingCases', () => {
       { type: 'Pattern' }
     >;
     expect(unicodeSetsClassSource(ast.alternatives[0].elements[0])).toBe(
-      `[[a-cA-C]${operations}]`.replace(/[\w]/g, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`),
+      `[[a-c[A-C]]${operations}]`.replace(/[\w]/g, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`),
     );
   });
 });
