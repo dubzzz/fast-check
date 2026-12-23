@@ -12,11 +12,13 @@ Here are 5 prompts to copy into the agent of your choice. Start with the first o
 
 ## Do they really find bugs?
 
-We tried these prompts on 10 popular open source projects that were not using fast-check, and refined them along the way. They uncovered 21 bugs, and we reproduced each of them without fast-check. Here are three of them:
+We tried each of these prompts on the same 12 popular open source projects, none of them using fast-check, and refined the wording along the way. They uncovered 77 different bugs, and we reproduced each of them without fast-check. Here is one per prompt:
 
 - a date library reads 3 PM back as 3 AM when the time is written in Japanese,
 - a CSV library moves a character from one cell to the next, without reporting any error,
-- a form helper says "admin is taken" while the field already contains "alice".
+- an HTTP client sends the whole file to the server even though the upload was canceled,
+- a form helper says "admin is taken" while the field already contains "alice",
+- a time zone helper misses some clock changes in New York since it was made faster.
 
 We are not naming the projects, as these bugs may not be fixed yet.
 
@@ -26,7 +28,7 @@ All the prompts share the same rules. The agent is asked not to edit your source
 
 **Start with this one.** The agent picks a few functions and writes down what must always be true about them. Then fast-check looks for an input proving it wrong.
 
-_In our trials: 9 bugs in 2 projects._
+_In our trials: 36 bugs in 10 of the 12 projects._
 
 ```txt
 You're a coding agent working in the user's repository. If this prompt
@@ -34,11 +36,15 @@ doesn't apply, say why in one line and stop.
 Don't edit source code: report bugs with a suggested fix and let the user
 decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
-Follow the project's test runner, file layout and naming. If fast-check is
-missing, add it as a dev dependency: version 5, or version 4 if Node is
-below 22.12 or Jest runs in CommonJS mode. If you end up keeping no test,
-remove it.
-Use `import * as fc from 'fast-check'` and always `await
+Follow the project's test runner, file layout and naming, and make sure the
+project's usual test command runs your new tests. If fast-check is missing,
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12
+or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
+keep use it.
+Run tests with a time limit and a memory limit, as code broken on purpose
+can loop forever. Leave no process running.
+Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
+project written with `require`, and always `await
 fc.assert(fc.property(...))`, even when the predicate is async. Only version
 4 needs `fc.asyncProperty` for async predicates.
 
@@ -66,8 +72,9 @@ documentation, using fast-check
 6. When a test passes, break the source on purpose in a disposable copy.
    Delete the test if it stays green, or if the existing tests already catch
    that break.
-7. Keep five properties at most. Each one must fit on one screen, check one
-   idea and be clear to someone who has never used fast-check.
+7. Keep five properties at most. Each one must fit in 40 lines, helpers
+   included, check one idea and be clear to someone who has never used
+   fast-check.
 
 Report each bug with the exact call, actual and expected results, the
 promise it breaks and the failing seed. List what you dropped and why.
@@ -97,7 +104,7 @@ The first test explains the bug. The second one keeps trying other times and loc
 
 Use it if your project saves, exports or sends data: files, URLs, forms, local storage... What you read back should be what you wrote.
 
-_In our trials: 5 bugs in 3 projects._
+_In our trials: 17 bugs in 9 of the 12 projects._
 
 ```txt
 You're a coding agent working in the user's repository. If this prompt
@@ -105,11 +112,15 @@ doesn't apply, say why in one line and stop.
 Don't edit source code: report bugs with a suggested fix and let the user
 decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
-Follow the project's test runner, file layout and naming. If fast-check is
-missing, add it as a dev dependency: version 5, or version 4 if Node is
-below 22.12 or Jest runs in CommonJS mode. If you end up keeping no test,
-remove it.
-Use `import * as fc from 'fast-check'` and always `await
+Follow the project's test runner, file layout and naming, and make sure the
+project's usual test command runs your new tests. If fast-check is missing,
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12
+or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
+keep use it.
+Run tests with a time limit and a memory limit, as code broken on purpose
+can loop forever. Leave no process running.
+Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
+project written with `require`, and always `await
 fc.assert(fc.property(...))`, even when the predicate is async. Only version
 4 needs `fc.asyncProperty` for async predicates.
 
@@ -141,20 +152,20 @@ fast-check
    Delete the test if it stays green, or if the existing tests already catch
    that break.
 8. Keep three properties at most, and favor the ones that found a bug. Each
-   one must fit on one screen and be clear to someone who has never used
-   fast-check. If a generator needs more than two exclusions, test a simpler
-   shape of data instead.
+   one must fit in 40 lines, helpers included, and be clear to someone who
+   has never used fast-check. If a generator needs more than two exclusions,
+   test a simpler shape of data instead.
 
 Report each bug with the value, its encoded form, what came back, the
 promise it breaks and the failing seed. List what you excluded and why.
 Finding no bug is a valid result: say so instead of stretching one.
 ```
 
-## 3. Stop slow answers from replacing newer ones
+## 3. Shake out race conditions
 
-Use it if your UI loads data while users type, filter or navigate. When an old answer comes back last, users see the wrong result. You will rarely notice it on a fast connection, but fast-check can try the answers in any order.
+Use it if your project has caches, queues, locks, retries, or anything that loads and saves in the background. When two operations overlap and one answers later than expected, updates get lost. You will rarely notice it on your machine, but fast-check can try the answers in any order.
 
-_In our trials: 5 bugs in 2 projects._
+_In our trials: 16 bugs in 8 projects, out of the 9 with something to check._
 
 ```txt
 You're a coding agent working in the user's repository. If this prompt
@@ -162,11 +173,78 @@ doesn't apply, say why in one line and stop.
 Don't edit source code: report bugs with a suggested fix and let the user
 decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
-Follow the project's test runner, file layout and naming. If fast-check is
-missing, add it as a dev dependency: version 5, or version 4 if Node is
-below 22.12 or Jest runs in CommonJS mode. If you end up keeping no test,
-remove it.
-Use `import * as fc from 'fast-check'` and always `await
+Follow the project's test runner, file layout and naming, and make sure the
+project's usual test command runs your new tests. If fast-check is missing,
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12
+or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
+keep use it.
+Run tests with a time limit and a memory limit, as code broken on purpose
+can loop forever. Leave no process running.
+Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
+project written with `require`, and always `await
+fc.assert(fc.property(...))`, even when the predicate is async. Only version
+4 needs `fc.asyncProperty` for async predicates.
+
+Find race conditions in this repository by letting fast-check choose the
+order in which promises resolve. Read
+https://fast-check.dev/docs/guides/race-conditions/index.md first.
+
+1. Look for async code where two operations can overlap: caches, queues,
+   locks, retries, load then save, initialization, refresh, cancellation.
+   Prefer code that receives its async dependency, such as a callback, a
+   storage or a client.
+2. For each, write one sentence that must hold in any order. Good ones: the
+   latest call wins, nothing runs twice, the limit is never exceeded, no
+   update is lost, every caller gets an answer.
+3. Turn each sentence into a test with that sentence as its title. Take
+   `fc.scheduler()` as `s` and create the code under test and its fakes
+   inside the predicate, since it runs 100 times. Wrap the fake dependency
+   with `s.scheduleFunction(fake)`, start the overlapping calls without
+   awaiting them, run `await s.waitIdle()`, then check the outcome.
+4. `s.scheduleFunction` shuffles when answers come back. To also shuffle
+   when calls start, use `s.schedule(Promise.resolve('save')).then(() =>
+   save())`.
+5. No sleeps and no real timers. If the code relies on timers, drive fake
+   ones from the scheduler as shown in the guide.
+6. When a test fails, read the order printed in the counterexample and
+   replay it with promises you resolve by hand, without fast-check. It's a
+   bug only if documented usage of the public API can reach that order.
+7. For each bug, add that replay as a plain example test right above the
+   property. Keep both failing. If the behavior is debatable, keep no test
+   and report it as a question.
+8. When a test passes, remove the guard that protects the code (version
+   check, lock, abort) in a disposable copy. Delete the test if it stays
+   green, or if the existing tests already catch that break.
+9. Keep three properties at most. Each one must fit in 40 lines, fakes and
+   helpers included, and be clear to someone who has never used fast-check.
+
+Report each bug as a short timeline (who starts, who answers first, what
+ends up wrong), with the promise it breaks and the failing seed. List what
+you dropped and why. Finding no bug is a valid result: say so instead of
+stretching one.
+```
+
+## 4. Stop slow answers from replacing newer ones
+
+The same idea for your UI. Use it if you load data while users type, filter or navigate: when an old answer comes back last, they see the wrong result.
+
+_In our trials: 10 bugs in 4 projects, out of the 6 with something to check._
+
+```txt
+You're a coding agent working in the user's repository. If this prompt
+doesn't apply, say why in one line and stop.
+Don't edit source code: report bugs with a suggested fix and let the user
+decide. Don't commit, push or open issues and pull requests unless the user
+explicitly asks.
+Follow the project's test runner, file layout and naming, and make sure the
+project's usual test command runs your new tests. If fast-check is missing,
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12
+or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
+keep use it.
+Run tests with a time limit and a memory limit, as code broken on purpose
+can loop forever. Leave no process running.
+Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
+project written with `require`, and always `await
 fc.assert(fc.property(...))`, even when the predicate is async. Only version
 4 needs `fc.asyncProperty` for async predicates.
 
@@ -201,78 +279,20 @@ first.
 9. When a test passes, remove the guard (request id, abort, cleanup) in a
    disposable copy. Delete the test if it stays green, or if the existing
    tests already catch that break.
-10. Keep three properties at most. Each one must fit on one screen and be
-    clear to someone who has never used fast-check.
+10. Keep three properties at most. Each one must fit in 40 lines, components
+    and helpers included, and be clear to someone who has never used
+    fast-check.
 
 Report each bug as what the user did, what they saw and what they should
 have seen, with the failing seed. List what you dropped and why. Finding no
 bug is a valid result: say so instead of stretching one.
 ```
 
-## 4. Shake out race conditions
-
-The same idea without the UI: caches, queues, locks, retries, or anything that loads and saves in the background.
-
-_In our trials: 2 bugs in 2 projects._
-
-```txt
-You're a coding agent working in the user's repository. If this prompt
-doesn't apply, say why in one line and stop.
-Don't edit source code: report bugs with a suggested fix and let the user
-decide. Don't commit, push or open issues and pull requests unless the user
-explicitly asks.
-Follow the project's test runner, file layout and naming. If fast-check is
-missing, add it as a dev dependency: version 5, or version 4 if Node is
-below 22.12 or Jest runs in CommonJS mode. If you end up keeping no test,
-remove it.
-Use `import * as fc from 'fast-check'` and always `await
-fc.assert(fc.property(...))`, even when the predicate is async. Only version
-4 needs `fc.asyncProperty` for async predicates.
-
-Find race conditions in this repository by letting fast-check choose the
-order in which promises resolve. Read
-https://fast-check.dev/docs/guides/race-conditions/index.md first.
-
-1. Look for async code where two operations can overlap: caches, queues,
-   locks, retries, load then save, initialization, refresh, cancellation.
-   Prefer code that receives its async dependency, such as a callback, a
-   storage or a client.
-2. For each, write one sentence that must hold in any order. Good ones: the
-   latest call wins, nothing runs twice, the limit is never exceeded, no
-   update is lost, every caller gets an answer.
-3. Turn each sentence into a test with that sentence as its title. Take
-   `fc.scheduler()` as `s` and create the code under test and its fakes
-   inside the predicate, since it runs 100 times. Wrap the fake dependency
-   with `s.scheduleFunction(fake)`, start the overlapping calls without
-   awaiting them, run `await s.waitIdle()`, then check the outcome.
-4. `s.scheduleFunction` shuffles when answers come back. To also shuffle
-   when calls start, use `s.schedule(Promise.resolve('save')).then(() =>
-   save())`.
-5. No sleeps and no real timers. If the code relies on timers, drive fake
-   ones from the scheduler as shown in the guide.
-6. When a test fails, read the order printed in the counterexample and
-   replay it with promises you resolve by hand, without fast-check. It's a
-   bug only if documented usage of the public API can reach that order.
-7. For each bug, add that replay as a plain example test right above the
-   property. Keep both failing. If the behavior is debatable, keep no test
-   and report it as a question.
-8. When a test passes, remove the guard that protects the code (version
-   check, lock, abort) in a disposable copy. Delete the test if it stays
-   green, or if the existing tests already catch that break.
-9. Keep three properties at most. Each one must fit on one screen and be
-   clear to someone who has never used fast-check.
-
-Report each bug as a short timeline (who starts, who answers first, what
-ends up wrong), with the promise it breaks and the failing seed. List what
-you dropped and why. Finding no bug is a valid result: say so instead of
-stretching one.
-```
-
 ## 5. Prove your rewrite changed nothing
 
 Use it after a refactoring or a performance change, whether it comes from you or from an agent. The old code is the best specification you can get: fast-check sends the same inputs to both versions and compares the results.
 
-_In our trial: 600,000 inputs sent to 6 functions rewritten for performance, and no regression. For this one, finding nothing is the good news._
+_In our trials, on changes these projects had already merged: 8 regressions still there today in 6 of the 12 projects. The prompt also found 5 regressions that had been fixed since, one of them after 23 months._
 
 ```txt
 You're a coding agent working in the user's repository. If this prompt
@@ -280,11 +300,15 @@ doesn't apply, say why in one line and stop.
 Don't edit source code: report bugs with a suggested fix and let the user
 decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
-Follow the project's test runner, file layout and naming. If fast-check is
-missing, add it as a dev dependency: version 5, or version 4 if Node is
-below 22.12 or Jest runs in CommonJS mode. If you end up keeping no test,
-remove it.
-Use `import * as fc from 'fast-check'` and always `await
+Follow the project's test runner, file layout and naming, and make sure the
+project's usual test command runs your new tests. If fast-check is missing,
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12
+or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
+keep use it.
+Run tests with a time limit and a memory limit, as code broken on purpose
+can loop forever. Leave no process running.
+Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
+project written with `require`, and always `await
 fc.assert(fc.property(...))`, even when the predicate is async. Only version
 4 needs `fc.asyncProperty` for async predicates.
 
@@ -306,7 +330,8 @@ compared to its merge base.
    purpose and check that the comparison notices.
 5. For each difference, replay the counterexample in plain code and say
    which side matches the docs, types and existing tests: the old one (a
-   regression), the new one (an accidental fix) or neither.
+   regression), the new one (an accidental fix) or neither. Then exclude
+   only that case and run the comparison again.
 6. Turn each regression into one plain example test using the shrunk input.
    Delete the comparison and the temporary file.
 
