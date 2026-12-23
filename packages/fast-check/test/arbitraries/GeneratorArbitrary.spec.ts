@@ -29,6 +29,29 @@ describe(`GeneratorArbitrary (seed: ${seed})`, () => {
     expect(out.counterexample![0].values()).toEqual([1, 0]);
   });
 
+  it('should not mix up arbitraries built from different regexes', async () => {
+    await fc.assert(
+      fc.property(fc.gen(), (gen) => {
+        expect(gen(fc.stringMatching, /^a$/)).toBe('a');
+        expect(gen(fc.stringMatching, /^b$/)).toBe('b');
+      }),
+      { seed: seed },
+    );
+  });
+
+  it('should be able to shrink arbitraries built from regexes', async () => {
+    const out = await assertAndGetRunDetails(
+      fc.property(fc.gen(), (gen) => {
+        const v1 = gen(fc.stringMatching, /^a*$/);
+        const v2 = gen(fc.stringMatching, /^b*$/);
+        expect(v1.length).toBeGreaterThanOrEqual(v2.length);
+      }),
+      { seed: seed },
+    );
+    expect(out.failed).toBe(true);
+    expect(out.counterexample![0].values()).toEqual(['', 'b']);
+  });
+
   it('should be able to shrink two related arbitraries', async () => {
     const squareArb = (size: number) => {
       const arb = fc.array(fc.array(fc.nat(), { minLength: size, maxLength: size }), {
