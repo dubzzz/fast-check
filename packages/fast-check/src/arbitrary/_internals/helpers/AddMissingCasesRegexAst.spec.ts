@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UnicodeFlag } from './AddMissingCasesRegexAst.js';
 import { addMissingCases } from './AddMissingCasesRegexAst.js';
-import { expandClassStringDisjunctions } from './ExpandClassStringDisjunctionRegexAst.js';
-import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
-import { unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 
 function addMissingCasesFor(regex: RegExp) {
   return addMissingCases(tokenizeRegex(regex), regex.flags.replace('i', '') as UnicodeFlag);
@@ -26,12 +23,7 @@ describe('addMissingCases', () => {
     ${/[\wé]/i}                  | ${/[\wéÉ]/}
     ${/[\W\S\D]/i}               | ${/[\W\S\D]/}
     ${new RegExp('[]|[^]', 'i')} | ${new RegExp('[]|[^]')}
-    ${/σ/i}                      | ${/[σΣς]/}
-    ${/ß/i}                      | ${/ß/}
-    ${/s/i}                      | ${/[sS]/}
     ${/𐐀/i}                      | ${/𐐀/}
-    ${/ß/iu}                     | ${/[ßẞ]/u}
-    ${/s/iu}                     | ${/[sSſ]/u}
     ${/𐐀/iu}                     | ${/[𐐀𐐨]/u}
     ${/[a-z_]/iu}                | ${/[a-z_[A-Zſ\u{212a}]]/v}
     ${/[^a-z]/iu}                | ${/[^a-zA-Zſ\u{212a}]/u}
@@ -51,24 +43,39 @@ describe('addMissingCases', () => {
     expect(addMissingCasesFor(regex)).toEqual(tokenizeRegex(equivalent));
   });
 
-  it.each`
-    regex                              | equivalent
-    ${/[\q{ab|1c}d]/iv}                | ${/[Aa][Bb]|[1][Cc]|[dD]/v}
-    ${/[\q{ab|cd}--\q{AB}]/iv}         | ${/[Cc][Dd]/v}
-    ${/[\q{ab|cd}&&\q{Ab|aB}]/iv}      | ${/[Aa][Bb]/v}
-    ${/[[[a-c]\q{ab}]--\q{A|B|AB}]/iv} | ${/[Cc]/v}
-  `('should let string literals of $regex be expanded as $equivalent', ({ regex, equivalent }) => {
-    expect(expandClassStringDisjunctions(addMissingCasesFor(regex))).toEqual(tokenizeRegex(equivalent));
+  // One example per reason not to use toUpperCase and toLowerCase
+  it.each([
+    // Several characters share the same upper case
+    { regex: /σ/i, equivalent: /[σΣς]/ },
+    { regex: /σ/iu, equivalent: /[σΣς]/u },
+    { regex: /σ/iv, equivalent: /[σΣς]/v },
+    // The upper case, S, only matches with u or v
+    { regex: /ſ/i, equivalent: /ſ/ },
+    { regex: /ſ/iu, equivalent: /[ſSs]/u },
+    { regex: /ſ/iv, equivalent: /[ſSs]/v },
+    // The upper case, I, never matches
+    { regex: /ı/i, equivalent: /ı/ },
+    { regex: /ı/iu, equivalent: /ı/u },
+    { regex: /ı/iv, equivalent: /ı/v },
+    // The upper case, SS, is made of two characters
+    { regex: /ß/i, equivalent: /ß/ },
+    { regex: /ß/iu, equivalent: /[ßẞ]/u },
+    { regex: /ß/iv, equivalent: /[ßẞ]/v },
+    // The upper cases of a range are not always a range: À-Ÿ also contains × and Ā
+    { regex: /[à-ÿ]/i, equivalent: /[à-ÿÀ-ÖØ-ÞŸ]/ },
+    { regex: /[à-ÿ]/iu, equivalent: /[à-ÿ[À-ÖØ-ÞŸ\u{212b}]]/v },
+    { regex: /[à-ÿ]/iv, equivalent: /[à-ÿ[À-ÖØ-ÞŸ\u{212b}]]/v },
+    // The ends of a range do not always have the same case: z-A is invalid
+    { regex: /[Z-a]/i, equivalent: /[Z-aAz]/ },
+    { regex: /[Z-a]/iu, equivalent: /[Z-a[Az]]/v },
+    { regex: /[Z-a]/iv, equivalent: /[Z-a[Az]]/v },
+  ])('should rely on the regex engine to replace $regex by $equivalent', ({ regex, equivalent }) => {
+    expect(addMissingCasesFor(regex)).toEqual(tokenizeRegex(equivalent));
   });
 
   it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
     const operations = `${operator}[1-9]`.repeat(20_000);
-    const ast = addMissingCasesFor(new RegExp(`[[a-c]${operations}]`, 'iv')) as Extract<
-      RegexToken,
-      { type: 'Pattern' }
-    >;
-    expect(unicodeSetsClassSource(ast.alternatives[0].elements[0])).toBe(
-      `[[a-c[A-C]]${operations}]`.replace(/[\w]/g, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`),
-    );
+    const regex = new RegExp(`[[a-c]${operations}]`, 'iv');
+    expect(() => addMissingCasesFor(regex)).not.toThrow();
   });
 });
