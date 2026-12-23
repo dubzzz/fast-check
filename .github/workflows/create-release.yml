@@ -16,6 +16,7 @@ on:
           - worker
           - poisoning
           - packaged
+          - unicode
       dry_run:
         description: 'Dry run (skip release creation)'
         required: false
