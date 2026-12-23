@@ -46,11 +46,12 @@ export function naiveIsEqual(v1: unknown, v2: unknown): boolean {
       return false;
     }
 
-    if (v1 instanceof RegExp) {
-      if (!(v2 instanceof RegExp)) return false;
-      if (v1.source !== v2.source || v1.flags !== v2.flags) return false;
-    } else if (v2 instanceof RegExp) {
-      return false;
+    const tag = Object.prototype.toString.call(v1);
+    if (tag !== Object.prototype.toString.call(v2)) return false;
+    if (tag === '[object RegExp]') {
+      const r1 = v1 as RegExp;
+      const r2 = v2 as RegExp;
+      if (r1.source !== r2.source || r1.flags !== r2.flags) return false;
     }
 
     if (Object.keys(v1).length !== Object.keys(v2).length) {

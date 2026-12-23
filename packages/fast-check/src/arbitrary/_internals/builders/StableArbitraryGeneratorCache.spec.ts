@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { runInNewContext } from 'node:vm';
 import { naiveIsEqual } from './StableArbitraryGeneratorCache.js';
 
 describe('naiveIsEqual', () => {
@@ -18,5 +19,12 @@ describe('naiveIsEqual', () => {
     const alreadyUsed = /a/g;
     alreadyUsed.test('a'); // lastIndex is now 1
     expect(naiveIsEqual(alreadyUsed, /a/g)).toBe(true);
+  });
+
+  it('should compare regexes coming from another realm by source and flags', () => {
+    expect(naiveIsEqual(runInNewContext('/a/'), runInNewContext('/a/'))).toBe(true);
+    expect(naiveIsEqual(runInNewContext('/a/'), runInNewContext('/b/'))).toBe(false);
+    expect(naiveIsEqual(runInNewContext('/a/'), /a/)).toBe(true);
+    expect(naiveIsEqual(runInNewContext('/a/'), /b/)).toBe(false);
   });
 });
