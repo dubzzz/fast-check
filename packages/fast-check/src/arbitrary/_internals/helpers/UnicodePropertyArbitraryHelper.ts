@@ -33,9 +33,13 @@ export function appendRangesForRegex(regex: RegExp, from: number, to: number, ra
 }
 
 function extractRangesForProperty(regex: RegExp): GraphemeRange[] {
+  const unicode = regex.unicode || regex.unicodeSets;
   const ranges: GraphemeRange[] = [];
   appendRangesForRegex(regex, 0, 0xd7ff, ranges);
-  appendRangesForRegex(regex, 0xe000, 0x10ffff, ranges);
+  appendRangesForRegex(regex, 0xe000, unicode ? 0x10ffff : 0xffff, ranges);
+  if (ranges.length === 0 && !unicode) {
+    appendRangesForRegex(regex, 0xd800, 0xdfff, ranges); // lone surrogates, only when nothing else matches
+  }
   return ranges;
 }
 
@@ -171,12 +175,18 @@ export function classSetOperands(astNode: ClassSetOperation): RegexToken[] {
   return operands.reverse();
 }
 
-export function unicodeSetsClassSource(astNode: RegexToken): string {
+/**
+ * Rebuild the source of a class, or of one of its members
+ * @param flags - Flags of the regex changing what classes match: i, u and v
+ */
+export function classSource(astNode: RegexToken, flags: string): string {
   switch (astNode.type) {
-    case 'Character':
-      return `\\u{${astNode.value.toString(16)}}`;
+    case 'Character': {
+      const hexa = astNode.value.toString(16);
+      return flags === 'i' ? `\\u${hexa.padStart(4, '0')}` : `\\u{${hexa}}`; // \u{61} needs the u or v flag
+    }
     case 'CharacterClassRange':
-      return `${unicodeSetsClassSource(astNode.min)}-${unicodeSetsClassSource(astNode.max)}`;
+      return `${classSource(astNode.min, flags)}-${classSource(astNode.max, flags)}`;
     case 'CharacterSet':
       switch (astNode.kind) {
         case 'digit':
@@ -190,46 +200,46 @@ export function unicodeSetsClassSource(astNode: RegexToken): string {
       }
       break; // . cannot be part of a class
     case 'ClassStringDisjunction': {
-      const strings = astNode.alternatives.map((string) =>
-        string.elements.map((n) => unicodeSetsClassSource(n)).join(''),
-      );
+      const strings = astNode.alternatives.map((string) => string.elements.map((n) => classSource(n, flags)).join(''));
       return `\\q{${strings.join('|')}}`;
     }
     case 'CharacterClass':
-      return `[${astNode.negate ? '^' : ''}${astNode.elements.map((n) => unicodeSetsClassSource(n)).join('')}]`;
+      return `[${astNode.negate ? '^' : ''}${astNode.elements.map((n) => classSource(n, flags)).join('')}]`;
     case 'ExpressionCharacterClass':
-      return `[${astNode.negate ? '^' : ''}${unicodeSetsClassSource(astNode.expression)}]`;
+      return `[${astNode.negate ? '^' : ''}${classSource(astNode.expression, flags)}]`;
     case 'ClassSubtraction':
       return classSetOperands(astNode)
-        .map((n) => unicodeSetsClassSource(n))
+        .map((n) => classSource(n, flags))
         .join('--');
     case 'ClassIntersection':
       return classSetOperands(astNode)
-        .map((n) => unicodeSetsClassSource(n))
+        .map((n) => classSource(n, flags))
         .join('&&');
   }
   throw new Error(`Unexpected member of a class! Received: ${stringify(astNode)}`);
 }
 
-export function unicodeSetsClassRanges(astNode: RegexToken): GraphemeRange[] {
-  const classSource = unicodeSetsClassSource(astNode);
-  let ranges = rangesCache.get(classSource);
+export function classRanges(astNode: RegexToken, flags: string): GraphemeRange[] {
+  const source = classSource(astNode, flags);
+  const cacheKey = `${flags}:${source}`;
+  let ranges = rangesCache.get(cacheKey);
   if (ranges === undefined) {
-    ranges = extractRangesForProperty(new RegExp(`^${classSource}$`, 'v'));
-    rangesCache.set(classSource, ranges);
+    ranges = extractRangesForProperty(new RegExp(`^${source}$`, flags));
+    rangesCache.set(cacheKey, ranges);
   }
   return ranges;
 }
 
-export function unicodeSetsClassArbitrary(astNode: RegexToken): Arbitrary<string> {
-  const classSource = unicodeSetsClassSource(astNode);
-  let arbitrary = cache.get(classSource);
+export function classArbitrary(astNode: RegexToken, flags: string): Arbitrary<string> {
+  const source = classSource(astNode, flags);
+  const cacheKey = `${flags}:${source}`;
+  let arbitrary = cache.get(cacheKey);
   if (arbitrary === undefined) {
-    arbitrary = buildArbitraryForRanges(unicodeSetsClassRanges(astNode));
-    cache.set(classSource, arbitrary);
+    arbitrary = buildArbitraryForRanges(classRanges(astNode, flags));
+    cache.set(cacheKey, arbitrary);
   }
   if (arbitrary === null) {
-    throw new Error(`No character matches the class ${classSource}`);
+    throw new Error(`No character matches the class ${source}`);
   }
   return arbitrary;
 }

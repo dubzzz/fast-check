@@ -20,7 +20,7 @@ export interface MixedCaseConstraints {
   untoggleAll?: (toggledString: string) => string;
 }
 
-function defaultToggleCase(rawChar: string) {
+export function defaultToggleCase(rawChar: string): string {
   const upper = rawChar.toUpperCase();
   if (upper !== rawChar) return upper;
   return rawChar.toLowerCase();

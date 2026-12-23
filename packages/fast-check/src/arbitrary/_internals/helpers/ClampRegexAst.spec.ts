@@ -70,8 +70,8 @@ describe('clampRegexAst', () => {
     { source: /^(?:a{3}|b)$/, target: /^(?:b)$/, maxLength: 1 },
   ])('should transform $source into $target for $maxLength', ({ source, target, maxLength }) => {
     // As done by stringMatching, string literals \q{...} are expanded before clamping
-    const sourceAst = expandClassStringDisjunctions(tokenizeRegex(source));
-    const targetAst = target instanceof RegExp ? expandClassStringDisjunctions(tokenizeRegex(target)) : target;
+    const sourceAst = expandClassStringDisjunctions(tokenizeRegex(source), 'v');
+    const targetAst = target instanceof RegExp ? expandClassStringDisjunctions(tokenizeRegex(target), 'v') : target;
     expect(clampRegexAst(sourceAst, maxLength, source.multiline)).toEqual(targetAst);
   });
 

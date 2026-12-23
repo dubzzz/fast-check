@@ -1,7 +1,7 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import type { RegexToken } from './TokenizeRegex.js';
-import { classSetOperands, unicodeSetsClassRanges, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
+import { classRanges, classSetOperands, classSource } from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 type CharacterRegexToken = Extract<RegexToken, { type: 'Character' }>;
@@ -63,22 +63,24 @@ function classOfRanges(ranges: GraphemeRange[]): RegexToken {
 
 function classOfMatchedCodePoints(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
+  flags: string,
 ): RegexToken {
-  const ranges = unicodeSetsClassRanges(astNode);
+  const ranges = classRanges(astNode, flags);
   if (ranges.length === 0) {
-    throw new Error(`No character matches the class ${unicodeSetsClassSource(astNode)}`);
+    throw new Error(`No character matches the class ${classSource(astNode, flags)}`);
   }
   return classOfRanges(ranges);
 }
 
 function expandUnicodeSetsClass(
   astNode: Extract<RegexToken, { type: 'CharacterClass' | 'ExpressionCharacterClass' }>,
+  flags: string,
 ): RegexToken {
   const strings = classStrings(astNode);
   if (strings.length === 0) {
     return astNode;
   }
-  const classRegex = new RegExp(`^${unicodeSetsClassSource(astNode)}$`, 'v');
+  const classRegex = new RegExp(`^${classSource(astNode, flags)}$`, flags);
   // For [[\q{ab|cd}x]&&[\q{ab}x]], strings are "ab", "cd" and "ab" again (x is a single character, not a string).
   // We don't push the second "ab": an intersection only keeps the strings written on both of its sides, so they
   // always come more than once. Pushing each copy would make "ab" two branches against one for x, so "ab" would be
@@ -99,9 +101,9 @@ function expandUnicodeSetsClass(
     }
   }
   if (containedStrings.length === 0) {
-    return classOfMatchedCodePoints(astNode);
+    return classOfMatchedCodePoints(astNode, flags);
   }
-  const ranges = unicodeSetsClassRanges(astNode);
+  const ranges = classRanges(astNode, flags);
   return stringsAndClassGroup(containedStrings, ranges.length !== 0 ? classOfRanges(ranges) : undefined);
 }
 
@@ -109,9 +111,9 @@ function expandUnicodeSetsClass(
  * Replace a class holding string literals \q{...} by an equivalent version without them.
  * One-character strings become members of the class, others become alternatives to it.
  */
-function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): RegexToken {
+function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>, flags: string): RegexToken {
   if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
-    return expandUnicodeSetsClass(astNode); // nested classes are run as a whole by the regex engine
+    return expandUnicodeSetsClass(astNode, flags); // nested classes are run as a whole by the regex engine
   }
   if (!astNode.elements.some((n) => n.type === 'ClassStringDisjunction')) {
     return astNode;
@@ -138,17 +140,17 @@ function expandClass(astNode: Extract<RegexToken, { type: 'CharacterClass' }>): 
   return stringsAndClassGroup(strings, elements.length !== 0 ? classToken : undefined);
 }
 
-function expandAlternative(astNode: AlternativeRegexToken): AlternativeRegexToken {
+function expandAlternative(astNode: AlternativeRegexToken, flags: string): AlternativeRegexToken {
   // oxlint-disable-next-line no-use-before-define
-  const elements = astNode.elements.map((n) => expandClassStringDisjunctions(n));
+  const elements = astNode.elements.map((n) => expandClassStringDisjunctions(n, flags));
   return elements.some((n, index) => n !== astNode.elements[index]) ? { ...astNode, elements } : astNode;
 }
 
-function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeRegexToken[] {
+function expandAlternatives(alternatives: AlternativeRegexToken[], flags: string): AlternativeRegexToken[] {
   let changed = false;
   const expanded: AlternativeRegexToken[] = [];
   for (const alternative of alternatives) {
-    const expandedAlternative = expandAlternative(alternative);
+    const expandedAlternative = expandAlternative(alternative, flags);
     changed ||= expandedAlternative !== alternative;
     const isOnlyClass =
       alternative.elements.length === 1 &&
@@ -167,8 +169,9 @@ function expandAlternatives(alternatives: AlternativeRegexToken[]): AlternativeR
 /**
  * Replace all the classes holding string literals \q{...} by their versions without them
  * @param astNode - The AST to be adapted
+ * @param flags - Flags of the regex changing what classes match: i, u and v
  */
-export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
+export function expandClassStringDisjunctions(astNode: RegexToken, flags: string): RegexToken {
   switch (astNode.type) {
     case 'Character':
     case 'CharacterSet':
@@ -176,27 +179,27 @@ export function expandClassStringDisjunctions(astNode: RegexToken): RegexToken {
     case 'Backreference':
       return astNode;
     case 'Quantifier': {
-      const element = expandClassStringDisjunctions(astNode.element);
+      const element = expandClassStringDisjunctions(astNode.element, flags);
       return element !== astNode.element ? { ...astNode, element } : astNode;
     }
     case 'Alternative':
-      return expandAlternative(astNode);
+      return expandAlternative(astNode, flags);
     case 'CharacterClass':
-      return expandClass(astNode);
+      return expandClass(astNode, flags);
     case 'ExpressionCharacterClass':
-      return expandUnicodeSetsClass(astNode);
+      return expandUnicodeSetsClass(astNode, flags);
     case 'ClassSubtraction':
     case 'ClassIntersection':
       return astNode;
     case 'Pattern':
     case 'Group':
     case 'CapturingGroup': {
-      const alternatives = expandAlternatives(astNode.alternatives);
+      const alternatives = expandAlternatives(astNode.alternatives, flags);
       return alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode;
     }
     case 'Assertion': {
       if (astNode.kind === 'lookahead' || astNode.kind === 'lookbehind') {
-        const alternatives = expandAlternatives(astNode.alternatives);
+        const alternatives = expandAlternatives(astNode.alternatives, flags);
         return alternatives !== astNode.alternatives ? { ...astNode, alternatives } : astNode;
       }
       return astNode;

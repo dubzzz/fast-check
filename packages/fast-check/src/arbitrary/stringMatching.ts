@@ -11,12 +11,13 @@ import type { RegexToken } from './_internals/helpers/TokenizeRegex.js';
 import { tokenizeRegex } from './_internals/helpers/TokenizeRegex.js';
 import {
   buildArbitraryForRanges,
+  classArbitrary,
   unicodePropertyArbitrary,
-  unicodeSetsClassArbitrary,
 } from './_internals/helpers/UnicodePropertyArbitraryHelper.js';
 import { constant } from './constant.js';
 import { constantFrom } from './constantFrom.js';
 import { integer } from './integer.js';
+import { defaultToggleCase, mixedCase } from './mixedCase.js';
 import { oneof } from './oneof.js';
 import { string } from './string.js';
 import { tuple } from './tuple.js';
@@ -60,7 +61,9 @@ function raiseUnsupportedASTNode(astNode: never): Error {
 type RegexFlags = {
   multiline: boolean;
   dotAll: boolean;
+  ignoreCase: boolean;
   unicode: boolean;
+  classFlags: string; // the ones changing what classes match: i, u and v
 };
 
 /**
@@ -76,6 +79,10 @@ function toMatchingArbitrary(
       return constant(String.fromCodePoint(astNode.value));
     }
     case 'CharacterSet': {
+      if (flags.ignoreCase && (astNode.kind === 'word' || astNode.kind === 'property') && astNode.negate) {
+        // Other cases of the rejected characters may be rejected too: a for \P{Lu} with /iv, ſ for \W with /iu
+        return classArbitrary(astNode, flags.classFlags);
+      }
       switch (astNode.kind) {
         case 'any': {
           const forbiddenChars = flags.dotAll ? terminatorCharsSet : newLineAndTerminatorCharsSet;
@@ -142,7 +149,10 @@ function toMatchingArbitrary(
     }
     case 'CharacterClass':
       if (astNode.elements.some((n) => n.type === 'CharacterClass' || n.type === 'ExpressionCharacterClass')) {
-        return unicodeSetsClassArbitrary(astNode); // nested classes, only with the v flag, are run by the regex engine
+        return classArbitrary(astNode, flags.classFlags); // nested classes, only with the v flag, are run by the regex engine
+      }
+      if (flags.ignoreCase && astNode.negate) {
+        return classArbitrary(astNode, flags.classFlags); // [^a] rejects A as it is another case of a
       }
       if (astNode.negate) {
         const arbitrary = buildArbitraryForRanges(negatedClassRanges(astNode.elements, flags.unicode));
@@ -153,7 +163,7 @@ function toMatchingArbitrary(
       }
       return oneof(...astNode.elements.map((n) => toMatchingArbitrary(n, constraints, flags)));
     case 'ExpressionCharacterClass':
-      return unicodeSetsClassArbitrary(astNode); // differences and intersections are run by the regex engine
+      return classArbitrary(astNode, flags.classFlags); // differences and intersections are run by the regex engine
     case 'ClassSubtraction':
     case 'ClassIntersection':
       throw new Error(`Wrongly defined AST tree, ${astNode.type} nodes are only supposed to be found in classes!`);
@@ -225,6 +235,18 @@ function toMatchingArbitrary(
 }
 
 /**
+ * Only toggle the case when the flag i makes both versions equivalent for the regex engine,
+ * eg.: ß never becomes SS, and ſ only becomes S with the u or v flag
+ */
+function buildToggleCase(unicode: boolean): (rawChar: string) => string {
+  const equivalentCharsRegex = new RegExp('^(.)\\1$', unicode ? 'isu' : 'is');
+  return (rawChar) => {
+    const toggledChar = defaultToggleCase(rawChar);
+    return equivalentCharsRegex.test(rawChar + toggledChar) ? toggledChar : rawChar;
+  };
+}
+
+/**
  * For strings matching the provided regex
  *
  * @param regex - Arbitrary able to generate random strings (possibly multiple characters)
@@ -240,14 +262,14 @@ export function stringMatching(
     // Supported:
     //   d - generate indices for substring matches
     //   g - all matches, not limited to first match
+    //   i - case-insensitive
     //   m - multiline
     //   s - dot matches newline character
     //   u - unicode support
     //   v - unicode sets support
     // Not supported:
-    //   i - case-insensitive
     //   y - search at the exact position in the text or sticky mode
-    if (flag !== 'd' && flag !== 'g' && flag !== 'm' && flag !== 's' && flag !== 'u' && flag !== 'v') {
+    if (flag !== 'd' && flag !== 'g' && flag !== 'i' && flag !== 'm' && flag !== 's' && flag !== 'u' && flag !== 'v') {
       throw new Error(`Unable to use "stringMatching" against a regex using the flag ${flag}`);
     }
   }
@@ -256,15 +278,20 @@ export function stringMatching(
   const flags: RegexFlags = {
     multiline: regex.multiline,
     dotAll: regex.dotAll,
+    ignoreCase: regex.ignoreCase,
     unicode: regex.unicode || regex.unicodeSets,
+    classFlags: regex.flags.replace(/[^iuv]/g, ''),
   };
   const tokens = tokenizeRegex(regex);
   const regexRootToken = clampRegexAst(
-    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
+    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens, flags.classFlags) : tokens),
     maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
     flags.multiline,
   );
-  const baseArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
+  const matchingArbitrary = toMatchingArbitrary(regexRootToken, sanitizedConstraints, flags);
+  const baseArbitrary = flags.ignoreCase
+    ? mixedCase(matchingArbitrary, { toggleCase: buildToggleCase(flags.unicode) })
+    : matchingArbitrary;
   if (maxLength !== undefined) {
     return flags.unicode
       ? baseArbitrary.filter((s) => [...s].length <= maxLength)
