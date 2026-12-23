@@ -38,9 +38,10 @@ decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
 Follow the project's test runner, file layout and naming, and make sure the
 project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12
-or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
-keep use it.
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
+Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
+`moduleResolution: node`. Remove it at the end if none of the tests you keep
+use it.
 Run tests with a time limit and a memory limit, as code broken on purpose
 can loop forever. Leave no process running.
 Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
@@ -114,9 +115,10 @@ decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
 Follow the project's test runner, file layout and naming, and make sure the
 project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12
-or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
-keep use it.
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
+Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
+`moduleResolution: node`. Remove it at the end if none of the tests you keep
+use it.
 Run tests with a time limit and a memory limit, as code broken on purpose
 can loop forever. Leave no process running.
 Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
@@ -175,9 +177,10 @@ decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
 Follow the project's test runner, file layout and naming, and make sure the
 project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12
-or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
-keep use it.
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
+Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
+`moduleResolution: node`. Remove it at the end if none of the tests you keep
+use it.
 Run tests with a time limit and a memory limit, as code broken on purpose
 can loop forever. Leave no process running.
 Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
@@ -187,7 +190,8 @@ fc.assert(fc.property(...))`, even when the predicate is async. Only version
 
 Find race conditions in this repository by letting fast-check choose the
 order in which promises resolve. Read
-https://fast-check.dev/docs/guides/race-conditions/index.md first.
+https://fast-check.dev/docs/guides/race-conditions/index.md first. These
+tests need fast-check 4.2 or later: ask before upgrading an older one.
 
 1. Look for async code where two operations can overlap: caches, queues,
    locks, retries, load then save, initialization, refresh, cancellation.
@@ -238,9 +242,10 @@ decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
 Follow the project's test runner, file layout and naming, and make sure the
 project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12
-or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
-keep use it.
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
+Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
+`moduleResolution: node`. Remove it at the end if none of the tests you keep
+use it.
 Run tests with a time limit and a memory limit, as code broken on purpose
 can loop forever. Leave no process running.
 Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
@@ -251,7 +256,8 @@ fc.assert(fc.property(...))`, even when the predicate is async. Only version
 Find the places in this UI where a slow, outdated answer replaces a newer
 one. Use the scheduler of fast-check to choose the order in which answers
 come back. Read https://fast-check.dev/docs/guides/race-conditions/index.md
-first.
+first. These tests need fast-check 4.2 or later: ask before upgrading an
+older one.
 
 1. List components, hooks or composables that load data when a prop, an
    input or a route changes: search boxes, detail pages, filters,
@@ -302,9 +308,10 @@ decide. Don't commit, push or open issues and pull requests unless the user
 explicitly asks.
 Follow the project's test runner, file layout and naming, and make sure the
 project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12
-or Jest runs in CommonJS mode. Remove it at the end if none of the tests you
-keep use it.
+add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
+Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
+`moduleResolution: node`. Remove it at the end if none of the tests you keep
+use it.
 Run tests with a time limit and a memory limit, as code broken on purpose
 can loop forever. Leave no process running.
 Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
@@ -321,11 +328,12 @@ compared to its merge base.
 1. List the functions whose body changed while their behavior was supposed
    to stay the same. Skip intended behavior changes.
 2. Extract each original with `git show <base>:<path>` into a temporary file
-   next to the tests.
+   next to the current one, so that its imports still work.
 3. Write one test per function: for any input, the old and the new version
-   return the same result or both throw. Generate everything the types
-   accept, plus inputs built from the characters, sizes or shapes the
-   changed lines look for.
+   return the same result or both throw. If they modify their arguments or
+   some state, compare that too. Generate everything the types accept, plus
+   inputs built from the characters, sizes or shapes the changed lines look
+   for.
 4. Run it once with `numRuns: 100_000`. Then break the new version on
    purpose and check that the comparison notices.
 5. For each difference, replay the counterexample in plain code and say
