@@ -4599,20 +4599,19 @@ Execution summary:
 
 exports[`NoRegression > stringMatching (i flag) 1`] = `
 [Error: Property failed after 1 tests
-{ seed: 42, path: "0:0:0:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: ["#00a a a\\u0000"]
-Shrunk 8 time(s)
+{ seed: 42, path: "0:0:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["#000 a a\\u0000"]
+Shrunk 7 time(s)
 
 Execution summary:
-[31m×[0m ["#22f S jA\\u0010"]
-. [31m×[0m ["#02f S jA\\u0010"]
-. . [31m×[0m ["#00f S jA\\u0010"]
-. . . [31m×[0m ["#00a S jA\\u0010"]
-. . . . [31m×[0m ["#00a A jA\\u0010"]
-. . . . . [31m×[0m ["#00A a A\\u0010"]
-. . . . . . [31m×[0m ["#00A a a\\u0010"]
-. . . . . . . [31m×[0m ["#00A a a\\u0000"]
-. . . . . . . . [31m×[0m ["#00a a a\\u0000"]]
+[31m×[0m ["#323 qMSVvD g\\u0002"]
+. [31m×[0m ["#023 qMSVvD g\\u0002"]
+. . [31m×[0m ["#003 qMSVvD g\\u0002"]
+. . . [31m×[0m ["#000 qMSVvD g\\u0002"]
+. . . . [31m×[0m ["#000 D g\\u0002"]
+. . . . . [31m×[0m ["#000 a g\\u0002"]
+. . . . . . [31m×[0m ["#000 a a\\u0002"]
+. . . . . . . [31m×[0m ["#000 a a\\u0000"]]
 `;
 
 exports[`NoRegression > stringMatching (no flag) 1`] = `

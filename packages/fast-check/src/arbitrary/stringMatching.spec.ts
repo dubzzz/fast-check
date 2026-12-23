@@ -82,12 +82,33 @@ describe('stringMatching (integration)', () => {
   it.each([
     { regex: /^a$/i, expected: 'a' },
     { regex: /^a$/i, expected: 'A' },
+    { regex: /^s$/iu, expected: 'ſ' },
     { regex: /^𐐀$/iu, expected: '𐐨' },
+    { regex: /^\p{Lu}$/iu, expected: 'é' },
+    { regex: /^[\q{ab|cd}--\q{AB}]$/iv, expected: 'cD' },
+    { regex: /^[\p{Emoji_Keycap_Sequence}a]$/iv, expected: 'A' },
+    { regex: /^[\p{Emoji_Keycap_Sequence}a]$/iv, expected: '1\uFE0F\u20E3' },
   ])('should be able to produce $expected for the case-insensitive regex $regex', async ({ regex, expected }) => {
     await assertProduceSomeSpecificValues(
       () => stringMatching(regex),
       (value) => value === expected,
     );
+  });
+
+  it.each([
+    { regex: /^Content-Type$/i, shrunk: 'Content-Type' },
+    { regex: /^[b-df]{3}[A-Z]$/i, shrunk: 'bbbA' },
+    { regex: /^[k\p{Lu}]{2}$/iu, shrunk: 'kk' },
+  ])('should shrink towards the case written in $regex', async ({ regex, shrunk }) => {
+    await expect(
+      (async () => fc.assert(fc.property(stringMatching(regex), () => false)))(), // always failing
+    ).rejects.toThrowError(`Counterexample: ["${shrunk}"]`);
+  });
+
+  it('should not favor the rare cases of the letters of a range', async () => {
+    const values = await fc.sample(stringMatching(/^[a-z]{10}$/iu), { numRuns: 100, seed: 42 });
+    const numRare = [...values.join('')].filter((c) => c === 'ſ' || c === '\u212a').length;
+    expect(numRare).toBeLessThan(200); // 2 out of 54 characters, but they would be half of them if chosen as often as a-z
   });
 
   it('should count maxLength in UTF-16 code units without the u and v flags', async () => {
@@ -97,12 +118,15 @@ describe('stringMatching (integration)', () => {
     );
   });
 
-  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }, { regex: /[^\0-@[-\uFFFF]/i }])(
-    'should reject the negated class matching no character in $regex',
-    ({ regex }) => {
-      expect(() => stringMatching(regex)).toThrowError(/No character matches/);
-    },
-  );
+  it.each([
+    { regex: /[^\s\S]/ },
+    { regex: /[^\0-\uFFFF]/ },
+    { regex: /[^\p{Any}]/u },
+    { regex: /[^\0-@[-\uFFFF]/i },
+    { regex: new RegExp('[]', 'i') },
+  ])('should reject the class matching no character in $regex', ({ regex }) => {
+    expect(() => stringMatching(regex)).toThrowError(/No character matches/);
+  });
 
   it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
     'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',

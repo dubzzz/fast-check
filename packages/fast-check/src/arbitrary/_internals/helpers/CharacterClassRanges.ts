@@ -65,7 +65,27 @@ function classMemberRanges(astNode: RegexToken): GraphemeRange[] {
       }
       break;
   }
-  throw new Error(`Unsupported member of a negated class! Received: ${stringify(astNode)}`);
+  throw new Error(`Unsupported member of a class! Received: ${stringify(astNode)}`);
+}
+
+// lone surrogates are only produced when the class matches nothing else, and never with u or v as they could pair
+function dropSurrogates(ranges: GraphemeRange[], unicode: boolean): GraphemeRange[] {
+  const rangesWithoutSurrogates = ranges.flatMap((range) => intersectGraphemeRanges([range], fullAlphabetRanges));
+  return rangesWithoutSurrogates.length !== 0 || unicode ? rangesWithoutSurrogates : ranges;
+}
+
+/**
+ * Ranges matched by a class, without any overlap and following the order of its elements
+ */
+export function classRanges(elements: RegexToken[], unicode: boolean): GraphemeRange[] {
+  const ranges: GraphemeRange[] = [];
+  let remainingRanges: GraphemeRange[] = [[0, unicode ? 0x10ffff : 0xffff]];
+  for (const n of elements) {
+    const memberRanges = classMemberRanges(n);
+    ranges.push(...intersectGraphemeRanges(remainingRanges, memberRanges));
+    remainingRanges = intersectGraphemeRanges(remainingRanges, complementRanges(memberRanges));
+  }
+  return dropSurrogates(ranges, unicode);
 }
 
 export function negatedClassRanges(elements: RegexToken[], unicode: boolean): GraphemeRange[] {
@@ -73,7 +93,5 @@ export function negatedClassRanges(elements: RegexToken[], unicode: boolean): Gr
     (acc, n) => intersectGraphemeRanges(acc, complementRanges(classMemberRanges(n))),
     [[0, unicode ? 0x10ffff : 0xffff]],
   );
-  const rangesWithoutSurrogates = intersectGraphemeRanges(ranges, fullAlphabetRanges);
-  // lone surrogates are only produced when the class matches nothing else, and never with u or v as they could pair
-  return rangesWithoutSurrogates.length !== 0 || unicode ? rangesWithoutSurrogates : ranges;
+  return dropSurrogates(ranges, unicode);
 }

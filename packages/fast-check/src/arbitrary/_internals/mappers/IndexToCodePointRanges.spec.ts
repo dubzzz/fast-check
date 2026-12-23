@@ -74,7 +74,8 @@ describe('indexToCodePointRangesUnmapperFor (equivalence)', () => {
         ranges.push([sorted[index], index + 1 < sorted.length ? sorted[index + 1] : sorted[index]]);
       }
       return ranges;
-    });
+    })
+    .chain((ranges) => fc.shuffledSubarray(ranges, { minLength: ranges.length }));
   const unmapOrUndefined = (unmapper: (value: unknown) => number, value: unknown) => {
     try {
       return unmapper(value);
@@ -83,13 +84,14 @@ describe('indexToCodePointRangesUnmapperFor (equivalence)', () => {
     }
   };
 
-  it('should unmap as mapToConstant does on the entries of the same ranges', () => {
-    fc.assert(
+  it('should unmap as mapToConstant does on the entries of the same ranges', async () => {
+    await fc.assert(
       fc.property(rangesArbitrary, fc.nat({ max: windowSize + 1 }), (ranges, codePointOffset) => {
         // Arrange
         const entries = ranges.map(convertGraphemeRangeToMapToConstantEntry);
         // Around the window, so that values just outside of the ranges get checked too
-        const value = String.fromCodePoint(Math.min(Math.max(ranges[0][0] - 1 + codePointOffset, 0), 0x10ffff));
+        const start = Math.min(...ranges.map((range) => range[0]));
+        const value = String.fromCodePoint(Math.min(Math.max(start - 1 + codePointOffset, 0), 0x10ffff));
 
         // Act
         const unmapped = unmapOrUndefined(indexToCodePointRangesUnmapperFor(ranges), value);

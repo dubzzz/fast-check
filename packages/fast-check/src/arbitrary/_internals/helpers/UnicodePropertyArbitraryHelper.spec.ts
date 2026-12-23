@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { appendRangesForRegex, classRanges, classSource } from './UnicodePropertyArbitraryHelper.js';
+import { appendRangesForRegex, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import type { RegexToken } from './TokenizeRegex.js';
 import { tokenizeRegex } from './TokenizeRegex.js';
-
-type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
 
 describe('appendRangesForRegex', () => {
   it.each([
@@ -30,39 +28,18 @@ describe('appendRangesForRegex', () => {
   });
 });
 
-describe('classSource', () => {
+describe('unicodeSetsClassSource', () => {
   it.each(['&&', '--'])('should rebuild classes chaining thousands of %s operations in order', (operator) => {
     // Arrange
+    type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
     const operands = Array.from({ length: 20_000 }, (_, index) => `\\u{${(0x100 + index).toString(16)}}`);
     const source = `[${operands.join(operator)}]`;
     const ast = tokenizeRegex(new RegExp(source, 'v')) as Pattern;
 
     // Act
-    const rebuilt = classSource(ast.alternatives[0].elements[0], 'v');
+    const rebuilt = unicodeSetsClassSource(ast.alternatives[0].elements[0]);
 
     // Assert
     expect(rebuilt).toBe(source);
-  });
-});
-
-describe('classRanges', () => {
-  it.each([
-    { regex: /[[a-c]--[AB]]/v, expected: [[97, 99]] },
-    {
-      regex: /[[a-c]--[AB]]/iv, // same class, but matching something else given the flags
-      expected: [
-        [67, 67],
-        [99, 99],
-      ],
-    },
-  ])('should collect ranges matching the class of $regex', ({ regex, expected }) => {
-    // Arrange
-    const ast = tokenizeRegex(regex) as Pattern;
-
-    // Act
-    const ranges = classRanges(ast.alternatives[0].elements[0], regex.flags);
-
-    // Assert
-    expect(ranges).toEqual(expected);
   });
 });

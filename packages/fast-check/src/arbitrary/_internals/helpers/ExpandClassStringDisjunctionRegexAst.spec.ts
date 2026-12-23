@@ -7,7 +7,7 @@ describe('expandClassStringDisjunctions', () => {
   it('should only rebuild the nodes leading to string literals', () => {
     type Pattern = Extract<RegexToken, { type: 'Pattern' }>;
     const ast = tokenizeRegex(/a(b)[\q{cd}]/v) as Pattern;
-    const expanded = expandClassStringDisjunctions(ast, 'v') as Pattern;
+    const expanded = expandClassStringDisjunctions(ast) as Pattern;
     expect(expanded).not.toBe(ast);
     const [elements, expandedElements] = [ast.alternatives[0].elements, expanded.alternatives[0].elements];
     expect(expandedElements[0]).toBe(elements[0]); // a
@@ -32,7 +32,7 @@ describe('expandClassStringDisjunctions', () => {
     ${/[\q{ab}c]+/v}         | ${/(?:ab|[c])+/v}
     ${/(?:[\q{ab}]|c)|d/v}   | ${/(?:ab|c)|d/v}
   `('should expand the string literals of $regex as $equivalent', ({ regex, equivalent }) => {
-    expect(expandClassStringDisjunctions(tokenizeRegex(regex), regex.flags)).toEqual(tokenizeRegex(equivalent));
+    expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
   });
 
   it.each`
@@ -52,11 +52,10 @@ describe('expandClassStringDisjunctions', () => {
     ${/[[a-z]--\q{ab}]/v}                          | ${/[a-z]/v}
     ${/[[\q{ab|x}]--\q{ab}]/v}                     | ${/[x]/v}
     ${/[[a-z]--\q{a|b}]/v}                         | ${/[c-z]/v}
-    ${/[\q{ab|cd}--\q{AB}]/iv}                     | ${/cd/iv}
   `(
     'should expand the string literals within nested classes or operations of $regex as $equivalent',
     ({ regex, equivalent }) => {
-      expect(expandClassStringDisjunctions(tokenizeRegex(regex), regex.flags)).toEqual(tokenizeRegex(equivalent));
+      expect(expandClassStringDisjunctions(tokenizeRegex(regex))).toEqual(tokenizeRegex(equivalent));
     },
   );
 
@@ -70,16 +69,14 @@ describe('expandClassStringDisjunctions', () => {
   `(
     'should reject $regex as it matches nothing once its nested classes or operations removed all its strings',
     ({ regex }) => {
-      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex), regex.flags)).toThrowError(
-        /No character matches/,
-      );
+      expect(() => expandClassStringDisjunctions(tokenizeRegex(regex))).toThrowError(/No character matches/);
     },
   );
 
   it.each(['&&', '--'])('should go through classes chaining thousands of %s operations', (operator) => {
     const operations = `${operator}[a-y]`.repeat(20_000);
     const ast = tokenizeRegex(new RegExp(`[[a-z]${operations}]`, 'v'));
-    expect(expandClassStringDisjunctions(ast, 'v')).toBe(ast);
+    expect(expandClassStringDisjunctions(ast)).toBe(ast);
   });
 
   it.each`
@@ -91,7 +88,7 @@ describe('expandClassStringDisjunctions', () => {
     ({ operator, last, equivalent }) => {
       const operations = `${operator}[a-y]`.repeat(20_000);
       const astWithString = tokenizeRegex(new RegExp(`[[a-z]${operations}${operator}${last}]`, 'v'));
-      expect(expandClassStringDisjunctions(astWithString, 'v')).toEqual(tokenizeRegex(equivalent));
+      expect(expandClassStringDisjunctions(astWithString)).toEqual(tokenizeRegex(equivalent));
     },
   );
 });
