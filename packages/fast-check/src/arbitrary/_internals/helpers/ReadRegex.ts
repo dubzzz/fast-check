@@ -99,13 +99,7 @@ export enum TokenizerBlockMode {
 /**
  * Find the index past-one of the last character of the block starting at index "from" in "text"
  */
-function blockEndFrom(
-  text: string,
-  from: number,
-  unicodeMode: boolean,
-  mode: TokenizerBlockMode,
-  namedGroupsMode: boolean,
-): number {
+function blockEndFrom(text: string, from: number, unicodeMode: boolean, mode: TokenizerBlockMode): number {
   switch (text[from]) {
     case '[': {
       if (mode === TokenizerBlockMode.Character) {
@@ -212,8 +206,8 @@ function blockEndFrom(
           return subIndex + 1;
         }
         case 'k': {
-          if (!namedGroupsMode) {
-            return from + 2;
+          if (mode === TokenizerBlockMode.Character) {
+            return from + 2; // only an identity escape within classes
           }
           let subIndex = from + 2;
           for (; subIndex < text.length && text[subIndex] !== '>'; ++subIndex) {
@@ -251,13 +245,7 @@ function blockEndFrom(
 /**
  * Extract the block starting at "from" in "text"
  */
-export function readFrom(
-  text: string,
-  from: number,
-  unicodeMode: boolean,
-  mode: TokenizerBlockMode,
-  namedGroupsMode: boolean = unicodeMode,
-): string {
-  const to = blockEndFrom(text, from, unicodeMode, mode, namedGroupsMode);
+export function readFrom(text: string, from: number, unicodeMode: boolean, mode: TokenizerBlockMode): string {
+  const to = blockEndFrom(text, from, unicodeMode, mode);
   return text.substring(from, to);
 }

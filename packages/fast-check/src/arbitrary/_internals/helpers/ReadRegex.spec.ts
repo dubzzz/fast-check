@@ -70,8 +70,8 @@ describe('readFrom', () => {
     ${'\\P{Emoji_Presentation}'} | ${['\\P', '\\P{Emoji_Presentation}']}
     ${'\\p{Emoji_Presentation'}  | ${['\\p', null]}
     ${'\\P{Emoji_Presentation'}  | ${['\\P', null]}
-    ${'\\k<a>'}                  | ${['\\k', '\\k<a>']}
-    ${'\\k<group_name>'}         | ${['\\k', '\\k<group_name>']}
+    ${'\\k<a>'}                  | ${'\\k<a>'}
+    ${'\\k<group_name>'}         | ${'\\k<group_name>'}
     ${'\\k<group_name'}          | ${['\\k', null]}
     ${'(?<la>a(?<lb>b)c)'}       | ${'(?<la>a(?<lb>b)c)'}
     ${'🐱'}                      | ${['\ud83d', '🐱']}

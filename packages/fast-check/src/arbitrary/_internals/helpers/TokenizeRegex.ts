@@ -308,11 +308,10 @@ function tokenizeAlternatives(
   const alternatives: AlternativeRegexToken[] = [];
   let tokens: RegexToken[] = [];
   const blockMode = unicodeSetsMode ? TokenizerBlockMode.FullUnicodeSets : TokenizerBlockMode.Full;
-  const namedGroupsMode = unicodeMode || groups.hasNamed;
   for (
-    let index = 0, block = readFrom(regexSource, index, unicodeMode, blockMode, namedGroupsMode);
+    let index = 0, block = readFrom(regexSource, index, unicodeMode, blockMode);
     index !== regexSource.length;
-    index += block.length, block = readFrom(regexSource, index, unicodeMode, blockMode, namedGroupsMode)
+    index += block.length, block = readFrom(regexSource, index, unicodeMode, blockMode)
   ) {
     const firstInBlock = block[0];
     switch (firstInBlock) {
@@ -446,8 +445,13 @@ function tokenizeAlternatives(
           } else {
             tokens.push(blockToCharToken(block));
           }
-        } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
-          tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
+        } else if (block[0] === '\\' && block[1] === 'k') {
+          if (unicodeMode || groups.hasNamed) {
+            tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
+          } else {
+            block = '\\k'; // identity escape: without any named group, \k<a> is k then <a>
+            tokens.push(blockToCharToken(block));
+          }
         } else {
           tokens.push(blockToCharToken(block));
         }
@@ -460,35 +464,15 @@ function tokenizeAlternatives(
 }
 
 /**
- * Check if the source opens a named group, skipping escaped characters and classes (not nested without u or v flag)
- */
-function hasNamedGroup(regexSource: string): boolean {
-  let inClass = false;
-  for (let index = 0; index < regexSource.length; ++index) {
-    const char = regexSource[index];
-    if (char === '\\') {
-      ++index;
-    } else if (inClass) {
-      inClass = char !== ']';
-    } else if (char === '[') {
-      inClass = true;
-    } else if (char === '(' && regexSource.startsWith('?<', index + 1)) {
-      const next = regexSource[index + 3];
-      if (next !== '=' && next !== '!') {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-/**
  * Build the AST corresponding to the passed instance of RegExp
  */
 export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const groups = { lastIndex: 0, hasNamed: hasNamedGroup(regex.source) };
+  // Thanks to its extra empty alternative, this regex always matches '' and exposes all the groups
+  // oxlint-disable-next-line typescript/no-non-null-assertion
+  const emptyMatch = new RegExp(`|${regex.source}`, regex.flags).exec('')!;
+  const groups = { lastIndex: 0, hasNamed: emptyMatch.groups !== undefined };
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }
