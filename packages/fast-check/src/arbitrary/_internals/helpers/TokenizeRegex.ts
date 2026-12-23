@@ -418,14 +418,12 @@ function tokenizeAlternatives(
             if (chunks.length < 2 || chunks[0][1] !== '<') {
               throw new Error(`Unsupported regex content found at ${JSON.stringify(block)}`);
             }
-            ++groups.lastIndex;
             const name = chunks[0].substring(2);
             const content = chunks.slice(1).join('>');
             const alternatives = tokenizeAlternatives(content, unicodeMode, unicodeSetsMode, groups);
             tokens.push({ type: 'CapturingGroup', name, alternatives });
           }
         } else {
-          ++groups.lastIndex;
           const alternatives = tokenizeAlternatives(blockContent, unicodeMode, unicodeSetsMode, groups);
           tokens.push({ type: 'CapturingGroup', name: null, alternatives });
         }
@@ -465,6 +463,9 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const groups = { lastIndex: 0 };
+  // Thanks to its extra empty alternative, this regex always matches '' and exposes all the groups
+  // oxlint-disable-next-line typescript/no-non-null-assertion
+  const emptyMatch = new RegExp(`|${regex.source}`, regex.flags).exec('')!;
+  const groups = { lastIndex: emptyMatch.length - 1 };
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }
