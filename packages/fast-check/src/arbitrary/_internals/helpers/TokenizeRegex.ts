@@ -303,7 +303,7 @@ function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
-  groups: { lastIndex: number },
+  groups: { lastIndex: number; hasNamed: boolean },
 ): AlternativeRegexToken[] {
   const alternatives: AlternativeRegexToken[] = [];
   let tokens: RegexToken[] = [];
@@ -445,8 +445,13 @@ function tokenizeAlternatives(
           } else {
             tokens.push(blockToCharToken(block));
           }
-        } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
-          tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
+        } else if (block[0] === '\\' && block[1] === 'k') {
+          if (unicodeMode || groups.hasNamed) {
+            tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
+          } else {
+            block = '\\k'; // identity escape: without any named group, \k<a> is k then <a>
+            tokens.push(blockToCharToken(block));
+          }
         } else {
           tokens.push(blockToCharToken(block));
         }
@@ -465,6 +470,9 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  const groups = { lastIndex: 0 };
+  // Thanks to its extra empty alternative, this regex always matches '' and exposes all the groups
+  // oxlint-disable-next-line typescript/no-non-null-assertion
+  const emptyMatch = new RegExp(`|${regex.source}`, regex.flags).exec('')!;
+  const groups = { lastIndex: 0, hasNamed: emptyMatch.groups !== undefined };
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }

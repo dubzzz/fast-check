@@ -206,6 +206,9 @@ function blockEndFrom(text: string, from: number, unicodeMode: boolean, mode: To
           return subIndex + 1;
         }
         case 'k': {
+          if (mode === TokenizerBlockMode.Character) {
+            return from + 2; // only an identity escape within classes
+          }
           let subIndex = from + 2;
           for (; subIndex < text.length && text[subIndex] !== '>'; ++subIndex) {
             // nothing
