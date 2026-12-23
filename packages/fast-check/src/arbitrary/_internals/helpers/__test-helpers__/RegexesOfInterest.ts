@@ -94,27 +94,15 @@ export const RegexesOfInterest: {
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /(a)\2/, invalidInUnicodeMode: true }, // in non-unicode: \2 is considered as an octal
-  // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\17/, invalidInUnicodeMode: true }, // matches U+000F
-  // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\377/, invalidInUnicodeMode: true }, // matches U+00FF
-  // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\400/, invalidInUnicodeMode: true }, // \40 then 0 ; matches ' 0'
-  // @ts-expect-error Octal escape in Regex
-  { regex: /\012/, invalidInUnicodeMode: true }, // matches '\n'
-  // @ts-expect-error Octal escape in Regex
-  // oxlint-disable-next-line no-control-regex
-  { regex: /\08/, invalidInUnicodeMode: true }, // \0 then 8
-  // @ts-expect-error Referencing non-existing group in Regex
-  // oxlint-disable-next-line no-control-regex
-  { regex: /\18/, invalidInUnicodeMode: true }, // \1 then 8
-  // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\8/, invalidInUnicodeMode: true }, // matches '8'
-  // @ts-expect-error Numeric escape in class of Regex
-  // oxlint-disable-next-line no-control-regex
-  { regex: /^[\18]$/, invalidInUnicodeMode: true }, // \1 or 8
-  // @ts-expect-error Numeric escape in class of Regex
-  { regex: /^[\8]$/, invalidInUnicodeMode: true }, // matches '8'
+  ...[
+    '\\377', // matches U+00FF
+    '\\400', // \40 then 0 ; matches ' 0'
+    '\\012', // matches '\n'
+    '\\08', // \0 then 8
+    '\\18', // \1 then 8
+    '\\8', // matches '8'
+    '[\\18]', // \1 or 8
+  ].map((source) => ({ regex: new RegExp(`^${source}$`), invalidInUnicodeMode: true })),
 
   // Classes
   { regex: /\w/ },

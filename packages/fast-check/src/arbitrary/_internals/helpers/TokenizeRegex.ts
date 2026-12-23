@@ -441,9 +441,9 @@ function tokenizeAlternatives(
           if (block[1] !== '0' && (unicodeMode || reference <= groups.lastIndex)) {
             tokens.push({ type: 'Backreference', ref: reference });
           } else {
-            // Not a backreference: an escape read as in classes, \18 being \1 then 8
-            const escape = readFrom(block, 0, unicodeMode, TokenizerBlockMode.Character);
-            tokens.push(blockToCharToken(escape), ...block.substring(escape.length).split('').map(character));
+            // Not a backreference: read as in classes, \18 being \1 then 8
+            block = readFrom(block, 0, unicodeMode, TokenizerBlockMode.Character);
+            tokens.push(blockToCharToken(block));
           }
         } else if (block[0] === '\\' && block[1] === 'k' && block.length !== 2) {
           tokens.push({ type: 'Backreference', ref: block.substring(3, block.length - 1) });
