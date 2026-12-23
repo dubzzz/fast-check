@@ -303,7 +303,7 @@ function tokenizeAlternatives(
   regexSource: string,
   unicodeMode: boolean,
   unicodeSetsMode: boolean,
-  groups: number,
+  groups: { lastIndex: number },
 ): AlternativeRegexToken[] {
   const alternatives: AlternativeRegexToken[] = [];
   let tokens: RegexToken[] = [];
@@ -438,7 +438,7 @@ function tokenizeAlternatives(
           tokens.push({ type: 'Assertion', kind: 'word', negate: block === '\\B' });
         } else if (block[0] === '\\' && isDigit(block[1])) {
           const reference = Number(block.substring(1));
-          if (block[1] !== '0' && (unicodeMode || reference <= groups)) {
+          if (reference !== 0 && (unicodeMode || reference <= groups.lastIndex)) {
             tokens.push({ type: 'Backreference', ref: reference });
           } else {
             tokens.push(blockToCharToken(block));
@@ -463,8 +463,9 @@ export function tokenizeRegex(regex: RegExp): RegexToken {
   const flags = [...regex.flags];
   const unicodeSetsMode = flags.indexOf('v') !== -1;
   const unicodeMode = unicodeSetsMode || flags.indexOf('u') !== -1;
-  // \N may refer to a group opened after it, as in \1(a): count them all, the empty alternative matching '' at once
+  // Thanks to its extra empty alternative, this regex always matches '' and exposes all the groups
   // oxlint-disable-next-line typescript/no-non-null-assertion
-  const groups = new RegExp(`|${regex.source}`, regex.flags).exec('')!.length - 1;
+  const emptyMatch = new RegExp(`|${regex.source}`, regex.flags).exec('')!;
+  const groups = { lastIndex: emptyMatch.length - 1 };
   return { type: 'Pattern', alternatives: tokenizeAlternatives(regex.source, unicodeMode, unicodeSetsMode, groups) };
 }

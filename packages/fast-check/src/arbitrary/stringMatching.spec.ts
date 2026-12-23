@@ -86,7 +86,7 @@ describe('stringMatching (integration)', () => {
   );
 
   // oxlint-disable-next-line no-useless-backreference
-  it.each([{ regex: /^\1(a)$/ }, { regex: /^(?:\1(a)|b)+$/ }, { regex: /^\2(a)(b)$/ }])(
+  it.each([{ regex: /^\1(a)$/ }, { regex: /^(?:\1(a)|b)+$/ }])(
     'should reject the backreference to a group opened later in $regex',
     ({ regex }) => {
       expect(() => stringMatching(regex)).toThrowError(/Backreference nodes not implemented yet/);

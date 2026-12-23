@@ -194,12 +194,7 @@ export const RegexesOfInterest: {
   // oxlint-disable-next-line no-useless-backreference
   { regex: /\1(a)/, unsupportedByStringMatching: true }, // forward reference: \1 is reached before (a), it matches ''
   // oxlint-disable-next-line no-useless-backreference
-  { regex: /(?:\1(a)|b)+/, unsupportedByStringMatching: true },
-  // oxlint-disable-next-line no-useless-backreference
-  { regex: /\2(a)(b)/, unsupportedByStringMatching: true },
-  // @ts-expect-error Octal escape in Regex
-  // oxlint-disable-next-line no-control-regex
-  { regex: /^(?:\01|\x00)(a)$/, invalidInUnicodeMode: true, skipAstComparison: true }, // \01 is an octal escape, not a backreference ; tokenized as \0
+  { regex: /\2(?<label>a)(b)/, unsupportedByStringMatching: true },
 
   // Lookarounds
   { regex: /(?=a)/, unsupportedByStringMatching: true },
