@@ -46,6 +46,15 @@ export function naiveIsEqual(v1: unknown, v2: unknown): boolean {
       return false;
     }
 
+    // Regexes have no enumerable keys: without this check, any two of them would be considered equal.
+    // Their lastIndex is ignored, as it changes whenever they are used.
+    if (v1 instanceof RegExp) {
+      if (!(v2 instanceof RegExp)) return false;
+      if (v1.source !== v2.source || v1.flags !== v2.flags) return false;
+    } else if (v2 instanceof RegExp) {
+      return false;
+    }
+
     if (Object.keys(v1).length !== Object.keys(v2).length) {
       return false;
     }
