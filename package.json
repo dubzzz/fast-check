@@ -11,7 +11,7 @@
     },
     "packageManager": {
       "name": "pnpm",
-      "version": "12.29.0",
+      "version": "12.30.1",
       "onFail": "download"
     }
   },
@@ -55,15 +55,15 @@
     "@vitest/coverage-v8": "^5.1.2",
     "all-contributors-cli": "^7.0.4",
     "cross-env": "^10.1.0",
-    "knip": "^6.56.2",
-    "oxfmt": "^0.83.0",
+    "knip": "^6.57.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "pkg-pr-new": "^0.0.95",
+    "oxlint-tsgolint": "^7.1.2000",
+    "pkg-pr-new": "^0.0.96",
     "publint": "^0.3.25",
     "rolldown": "^1.5.1",
-    "rolldown-plugin-dts": "^0.31.2",
-    "typescript": "~7.0.2",
+    "rolldown-plugin-dts": "^0.31.3",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }
 }

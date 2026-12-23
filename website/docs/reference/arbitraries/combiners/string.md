@@ -18,7 +18,7 @@ String matching the passed regex.
 **with:**
 
 - `regex` — _the regex to be matched by produced strings_
-- `maxLength?` — default: `0x7fffffff` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _maximal number of code-points (included)_
+- `maxLength?` — default: `0x7fffffff` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _maximal number of characters (included): code-points with the `u` or `v` flag, UTF-16 code units otherwise_
 - `size?` — default: `undefined` [more](/docs/reference/configuration/larger-entries-by-default/#size-explained) — _how large should the generated values be?_
 
 **Usages:**

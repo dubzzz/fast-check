@@ -31,6 +31,7 @@ export const RegexesOfInterest: {
   { regex: /(ab|cd){2,3}?/ },
   { regex: /^()a$/ }, // empty capturing group
   { regex: /^a(?:)b$/ }, // empty non-capturing group
+  { regex: /^(){10000000}$/ }, // empty group repeated many times
   { regex: new RegExp('\\x1+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\u123+'), invalidInUnicodeMode: true },
   { regex: new RegExp('\\x{2}'), invalidInUnicodeMode: true },
@@ -272,6 +273,17 @@ export const RegexesOfInterest: {
   { regex: /^[\q{\b}]$/v }, // backspace as a one-character string
   { regex: /^[\q{a\b|c}]$/v }, // backspace within a longer string
   { regex: /[^\q{a|b}c]/v }, // one-character strings within a negated class
+
+  // Unicode sets: string literals within nested classes, differences and intersections
+  { regex: /^[[\q{abc}]x]$/v }, // string within a nested class
+  { regex: /^[\q{abc|x}--x]$/v }, // strings only, no code point left
+  { regex: /^[[\q{ab|c}]--\q{ab}]$/v }, // string dropped by a difference
+  { regex: /^[[\q{abc|ab}]&&\q{ab}]$/v }, // string dropped by an intersection
+  { regex: /^[[\q{a|}]--a]$/v }, // empty string, no code point left
+  { regex: /^[[\q{ab}][\q{ab|c}]]$/v }, // duplicated string
+  { regex: /^[[\q{ab|cd}x]&&[\q{ab}x]]$/v }, // string and character kept by an intersection
+  { regex: /^[[\q{ab|}]x]$/v }, // empty string next to code points
+  { regex: /^[\p{RGI_Emoji_Flag_Sequence}&&\q{🇫🇷|ab}]$/v }, // string within a property of strings
 
   // NUL
   { regex: /\0/ },

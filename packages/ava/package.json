@@ -44,7 +44,7 @@
     "fast-check": "workspace:*",
     "rolldown": "^1.5.1",
     "rxjs": "^7.8.2",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   },
   "keywords": [
