@@ -383,10 +383,21 @@ But you may not be done yet! Some of the breaking changes coming in 5.x cannot b
 
 We dropped the CommonJS build of fast-check. CommonJS projects can still call `require('fast-check')`, as Node supports requiring ES Modules since 22.12.0. But you may have to check that your test runner or bundler is able to load them too.
 
-If you use TypeScript, you may face new errors on your imports of fast-check:
+### TypeScript configuration
 
-- **`TS2307: Cannot find module 'fast-check' or its corresponding type declarations`**: Make sure to use the latest version of 5.x. Versions 5.0.0 and 5.0.1 do not expose their types to projects ignoring the `exports` field of `package.json`. It covers projects setting `resolvePackageJsonExports` to `false` and projects relying on the legacy `node` mode of `moduleResolution`. With TypeScript 5.x, this mode is the default one for `"module": "commonjs"`.
-- **`TS2307: Cannot find module 'pure-rand/types/JumpableRandomGenerator'`**: Your project ignores the `exports` field too, but pure-rand needs it. Prefer `nodenext` or `bundler` for `moduleResolution`. If you cannot change it, set `skipLibCheck` to `true`.
+With TypeScript 6 and above, the default configuration works with fast-check. You have nothing to do unless you changed how TypeScript resolves modules.
+
+With TypeScript 5.8 and 5.9, set `module` explicitly. When it's missing or set to `commonjs`, TypeScript relies on its legacy `node` mode, which ignores the `exports` field of `package.json`. We recommend one of these configurations:
+
+- `"module": "nodenext"` if Node runs your code directly,
+- `"module": "esnext"` with `"moduleResolution": "bundler"` if your code goes through a bundler or a tool such as Vitest.
+
+If you still get errors on your imports, look for yours:
+
+- **`TS2307: Cannot find module '...' or its corresponding type declarations`**: Your project ignores the `exports` field, either because of the legacy `node` mode or because it sets `resolvePackageJsonExports` to `false`. Move to one of the configurations above and drop `resolvePackageJsonExports`. If you cannot, it depends on the module mentioned in the error:
+  - `fast-check`: Upgrade to the latest version of 5.x. Only versions 5.0.0 and 5.0.1 have this problem.
+  - `pure-rand/types/JumpableRandomGenerator`: Set `skipLibCheck` to `true`.
+  - `@fast-check/vitest` or another of our packages: There is no alternative, you have to change your configuration.
 - **`TS1479: The current file is a CommonJS module whose imports will produce 'require' calls`**: With `node16` and `node18`, TypeScript refuses to `require` ES Modules even if Node supports it. Set `module` to `nodenext`, or to `node20` if you have at least TypeScript 5.9.
 - **`TS1192: Module '"[...]/fast-check"' has no default export`**: Follow [Replace default imports](#replace-default-imports).
 
