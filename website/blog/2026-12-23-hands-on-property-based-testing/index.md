@@ -1,17 +1,17 @@
 ---
-title: Your tests pass. Can they survive these 2 prompts?
-description: Prompts like these found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent. Copy the first one into your coding agent and see what it finds in your code.
+title: Hands-on property-based testing in 2 prompts
+description: Try property-based testing on your own code with 2 prompts for your coding agent. Similar ones found bugs in all 12 open source projects we tried.
 authors: [dubzzz]
 tags: [tips, ai, race-conditions]
 ---
 
-Prompts like these found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent. Copy the first one into your coding agent and see what it finds in your code.
+The best way to discover property-based testing is to try it on your own code. Copy the first of these 2 prompts into your coding agent and see what it finds. Similar prompts found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent.
 
 {/* truncate */}
 
 Your tests check the cases you thought about. Bugs hide in the ones you didn't. fast-check is good at finding them, but writing a first property-based test takes some practice. Your coding agent can write it for you.
 
-Here are 2 prompts to get it started: one for edge cases, one for race conditions. Start with the first one: it fits almost any project and only takes a few minutes.
+The first prompt looks for edge cases, the second one for race conditions. Start with the first one: it fits almost any project and only takes a few minutes.
 
 ## Do they really find bugs?
 
