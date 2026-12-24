@@ -1,15 +1,16 @@
 ---
-title: Hands-on property-based testing in 2 prompts
-description: Try property-based testing on your own code with 2 prompts for your coding agent. Similar ones found bugs in all 12 open source projects we tried.
+title: Turn your AI agent into a bug hunter in 2 prompts
+title_meta: 'Property-based testing: turn your AI agent into a bug hunter'
+description: 2 prompts to find edge cases and race conditions with property-based testing. Similar ones found bugs in all 12 open source projects we tried.
 authors: [dubzzz]
 tags: [tips, ai, race-conditions]
 ---
 
-The best way to discover property-based testing is to try it on your own code. Copy the first of these 2 prompts into your coding agent and see what it finds. Similar prompts found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent.
+Your AI agent can write tests. With property-based testing, it can also hunt bugs. Copy the first of these 2 prompts into your agent and see what it finds in your code. Similar prompts found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent.
 
 {/* truncate */}
 
-Your tests check the cases you thought about. Bugs hide in the ones you didn't. fast-check is good at finding them, but writing a first property-based test takes some practice. Your coding agent can write it for you.
+Your tests check the cases you thought about. Bugs hide in the others. That's where property-based testing helps: you describe what must always be true, and fast-check tries to break it. Writing a first property takes some practice, but your agent can do it for you.
 
 The first prompt looks for edge cases, the second one for race conditions. Start with the first one: it fits almost any project and only takes a few minutes.
 
