@@ -383,7 +383,12 @@ But you may not be done yet! Some of the breaking changes coming in 5.x cannot b
 
 We dropped the CommonJS build of fast-check. CommonJS projects can still call `require('fast-check')`, as Node supports requiring ES Modules since 22.12.0. But you may have to check that your test runner or bundler is able to load them too.
 
-If you use TypeScript, the legacy `node` mode of `moduleResolution` cannot find our types anymore. Prefer `nodenext` or `bundler`.
+If you use TypeScript, you may face new errors on your imports of fast-check:
+
+- **`TS2307: Cannot find module 'fast-check' or its corresponding type declarations`**: Make sure to use the latest version of 5.x. Versions 5.0.0 and 5.0.1 do not expose their types to projects ignoring the `exports` field of `package.json`. It covers projects setting `resolvePackageJsonExports` to `false` and projects relying on the legacy `node` mode of `moduleResolution`. With TypeScript 5.x, this mode is the default one for `"module": "commonjs"`.
+- **`TS2307: Cannot find module 'pure-rand/types/JumpableRandomGenerator'`**: Your project ignores the `exports` field too, but pure-rand needs it. Prefer `nodenext` or `bundler` for `moduleResolution`. If you cannot change it, set `skipLibCheck` to `true`.
+- **`TS1479: The current file is a CommonJS module whose imports will produce 'require' calls`**: With `node16` and `node18`, TypeScript refuses to `require` ES Modules even if Node supports it. Set `module` to `nodenext`, or to `node20` if you have at least TypeScript 5.9.
+- **`TS1192: Module '"[...]/fast-check"' has no default export`**: Follow [Replace default imports](#replace-default-imports).
 
 ### Always await `assert`
 
