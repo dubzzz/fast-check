@@ -47,7 +47,7 @@
     "update:documentation": "cross-env UPDATE_CODE_SNIPPETS=true pnpm run test --project fast-check test/documentation"
   },
   "devDependencies": {
-    "@atproto/api": "^0.34.2",
+    "@atproto/api": "^0.34.3",
     "@changesets/cli": "^3.2.0",
     "@fast-check/packaged": "workspace:*",
     "@types/jest": "^30.0.0",
