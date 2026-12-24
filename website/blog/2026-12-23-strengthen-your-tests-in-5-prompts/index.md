@@ -22,7 +22,7 @@ We tried each of these prompts on the same 12 popular open source projects, none
 
 We are not naming the projects, as these bugs may not be fixed yet.
 
-All the prompts share the same rules. The agent is asked not to edit your source code: it only adds tests and reports what it found. And something only counts as a bug if it breaks a promise made by your documentation, your types or your existing tests.
+All the prompts share the same rules. The agent fixes the bugs it finds and adds a unit test for each of them. It never edits your existing tests, and it asks you when the right behavior is not obvious. And something only counts as a bug if it breaks a promise made by your documentation, your types or your existing tests, in a way your users could notice.
 
 ## 1. Find the edge cases your tests missed
 
@@ -33,56 +33,60 @@ _In our trials: 36 bugs in 10 of the 12 projects._
 ```txt
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
-Don't edit source code: report bugs with a suggested fix and let the user
-decide. Don't commit, push or open issues and pull requests unless the user
-explicitly asks.
-Follow the project's test runner, file layout and naming, and make sure the
-project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
-Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
-`moduleResolution: node`. Remove it at the end if none of the tests you keep
-use it.
-Run tests with a time limit and a memory limit, as code broken on purpose
-can loop forever. Leave no process running.
-Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
-project written with `require`, and always `await
-fc.assert(fc.property(...))`, even when the predicate is async. Only version
-4 needs `fc.asyncProperty` for async predicates.
+Start with the core features, where a bug would hurt users most. A bug in a
+deep helper only counts if the public API or a real caller can trigger it,
+and if users would notice.
+Fix the bugs you find with the smallest possible change. Never edit existing
+tests. If a fix breaks one, or if the expected behavior is debatable, undo
+it, leave no failing test behind and ask the user. Don't commit, push or
+open issues and pull requests unless the user explicitly asks.
+Write all tests the way this project does: same runner, files, naming and
+shape. The project's usual test command must run them.
+When a property finds a bug, add a unit test for the minimal case reported
+by fast-check, with more realistic values if it still fails for the same
+reason. Check that it fails before the fix. Add no other unit test: if you
+spot a bug yourself, widen the property until fast-check finds it.
+If fast-check is already installed, keep that version. Otherwise add the
+latest as a dev dependency and, before anything else, check that
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
+throwaway test. If it doesn't run or type-check, go back one major version
+at a time until it does, instead of changing the project's configuration.
+Always `await fc.assert(...)`, or failures can go unnoticed.
+Run tests with time and memory limits, as code broken on purpose can loop
+forever. At the end, leave no process running, and remove fast-check if you
+added it and no test uses it.
 
 Add a few property-based tests that find real bugs and read like
 documentation, using fast-check
 (https://fast-check.dev/docs/introduction/what-is-property-based-testing/index.md).
 
-1. Shortlist exported functions with real logic on strings, numbers, dates
-   or collections. Read their docs, types, callers and existing tests. Skip
-   thin wrappers.
+1. Shortlist functions with real logic on strings, numbers, dates or
+   collections, starting with the ones behind the core features. Read their
+   docs, types, callers and existing tests. Skip thin wrappers.
 2. For each, write one sentence that must hold for every valid input. Good
    ones: nothing gets lost, the result stays within bounds, applying it
    twice changes nothing, two functions agree with each other. Don't
    recompute the expected value the way the source does.
-3. Turn each sentence into a test with that sentence as its title. Generate
-   everything the contract accepts: add `min`, `max`, `maxLength` or
-   `filter` only when the docs or types exclude a value.
-4. When a test fails, replay the counterexample in plain code, without
-   fast-check. It's a bug only if it breaks something the docs, types or
-   existing tests promise. Otherwise correct the sentence, not the
+3. Turn each sentence into a property. Generate everything the contract
+   accepts: add `min`, `max`, `maxLength` or `filter` only when the docs or
+   types exclude a value.
+4. When a property fails, it's a bug only if it breaks something the docs,
+   types or existing tests promise. Otherwise correct the sentence, not the
    generator.
-5. For each bug, add a plain example test right above the property, with the
-   simplest input a real user could send. Keep both failing. If the behavior
-   is debatable, keep no test and report it as a question.
-6. When a test passes, break the source on purpose in a disposable copy.
-   Delete the test if it stays green, or if the existing tests already catch
-   that break.
-7. Keep five properties at most. Each one must fit in 40 lines, helpers
+5. When a property passes, break the source on purpose in a disposable copy.
+   Delete the property if it stays green, or if the existing tests already
+   catch that break.
+6. Keep five properties at most. Each one must fit in 40 lines, helpers
    included, check one idea and be clear to someone who has never used
    fast-check.
 
-Report each bug with the exact call, actual and expected results, the
-promise it breaks and the failing seed. List what you dropped and why.
-Finding no bug is a valid result: say so instead of stretching one.
+Report each bug with the exact call, the results before and after the fix,
+the promise it broke and who is affected. List your questions, and what you
+dropped and why. Finding no bug is a valid result: say so instead of
+stretching one.
 ```
 
-For each bug, you get a plain example followed by the property that found it. Here is a simplified version of what we got for the date library:
+For each bug, you get a fix, a unit test with the case found by fast-check, and the property that found it. Here is a simplified version of what we got for the date library:
 
 ```ts
 it('should parse 3 PM written in Japanese', () => {
@@ -110,21 +114,28 @@ _In our trials: 17 bugs in 9 of the 12 projects._
 ```txt
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
-Don't edit source code: report bugs with a suggested fix and let the user
-decide. Don't commit, push or open issues and pull requests unless the user
-explicitly asks.
-Follow the project's test runner, file layout and naming, and make sure the
-project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
-Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
-`moduleResolution: node`. Remove it at the end if none of the tests you keep
-use it.
-Run tests with a time limit and a memory limit, as code broken on purpose
-can loop forever. Leave no process running.
-Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
-project written with `require`, and always `await
-fc.assert(fc.property(...))`, even when the predicate is async. Only version
-4 needs `fc.asyncProperty` for async predicates.
+Start with the core features, where a bug would hurt users most. A bug in a
+deep helper only counts if the public API or a real caller can trigger it,
+and if users would notice.
+Fix the bugs you find with the smallest possible change. Never edit existing
+tests. If a fix breaks one, or if the expected behavior is debatable, undo
+it, leave no failing test behind and ask the user. Don't commit, push or
+open issues and pull requests unless the user explicitly asks.
+Write all tests the way this project does: same runner, files, naming and
+shape. The project's usual test command must run them.
+When a property finds a bug, add a unit test for the minimal case reported
+by fast-check, with more realistic values if it still fails for the same
+reason. Check that it fails before the fix. Add no other unit test: if you
+spot a bug yourself, widen the property until fast-check finds it.
+If fast-check is already installed, keep that version. Otherwise add the
+latest as a dev dependency and, before anything else, check that
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
+throwaway test. If it doesn't run or type-check, go back one major version
+at a time until it does, instead of changing the project's configuration.
+Always `await fc.assert(...)`, or failures can go unnoticed.
+Run tests with time and memory limits, as code broken on purpose can loop
+forever. At the end, leave no process running, and remove fast-check if you
+added it and no test uses it.
 
 Check that data survives a round trip through this repository's code, using
 fast-check
@@ -134,33 +145,30 @@ fast-check
    decode, serialize and deserialize, format and parse, save and load, URL
    or form state. Read what the docs promise to preserve and what they
    openly drop.
-2. Write one test per pair with default options: decoding an encoded value
-   gives back the same value. Generate values, not encoded text, in the
-   simplest shape that holds real data.
+2. Write one property per pair with default options: decoding an encoded
+   value gives back the same value. Generate values, not encoded text, in
+   the simplest shape that holds real data.
 3. `fc.string()` only produces printable ASCII. When the format accepts any
    text, use `fc.string({ unit: 'binary' })`. Add a second generator made of
-   the characters the format treats as special, for example `fc.string({
-   unit: fc.constantFrom(',', '"', '\n', ' ', 'a') })` for CSV.
+   the characters the format treats as special, for example
+   `fc.string({ unit: fc.constantFrom(',', '"', '\n', ' ', 'a') })` for CSV.
 4. Then try the documented options that change the encoding, one option per
-   test. Never mix several options in one test.
-5. When a test fails, replay the counterexample in plain code, without
-   fast-check. It's a bug only if the docs, types or existing tests promise
-   to preserve that value. Otherwise exclude it from the generator with a
-   one-line comment quoting the documented limit.
-6. For each bug, add a plain example test right above the property, with the
-   simplest value a real user could send. Keep both failing. If the loss is
-   debatable, keep no test and report it as a question.
-7. When a test passes, break the source on purpose in a disposable copy.
-   Delete the test if it stays green, or if the existing tests already catch
-   that break.
-8. Keep three properties at most, and favor the ones that found a bug. Each
+   property. Never mix several options in one property.
+5. When a property fails, it's a bug only if the docs, types or existing
+   tests promise to preserve that value. Otherwise exclude it from the
+   generator with a one-line comment quoting the documented limit.
+6. When a property passes, break the source on purpose in a disposable copy.
+   Delete the property if it stays green, or if the existing tests already
+   catch that break.
+7. Keep three properties at most, and favor the ones that found a bug. Each
    one must fit in 40 lines, helpers included, and be clear to someone who
    has never used fast-check. If a generator needs more than two exclusions,
    test a simpler shape of data instead.
 
-Report each bug with the value, its encoded form, what came back, the
-promise it breaks and the failing seed. List what you excluded and why.
-Finding no bug is a valid result: say so instead of stretching one.
+Report each bug with the value, its encoded form, what came back before and
+after the fix, and the promise it broke. List your questions, and what you
+excluded and why. Finding no bug is a valid result: say so instead of
+stretching one.
 ```
 
 ## 3. Shake out race conditions
@@ -172,26 +180,32 @@ _In our trials: 16 bugs in 8 projects, out of the 9 with something to check._
 ```txt
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
-Don't edit source code: report bugs with a suggested fix and let the user
-decide. Don't commit, push or open issues and pull requests unless the user
-explicitly asks.
-Follow the project's test runner, file layout and naming, and make sure the
-project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
-Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
-`moduleResolution: node`. Remove it at the end if none of the tests you keep
-use it.
-Run tests with a time limit and a memory limit, as code broken on purpose
-can loop forever. Leave no process running.
-Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
-project written with `require`, and always `await
-fc.assert(fc.property(...))`, even when the predicate is async. Only version
-4 needs `fc.asyncProperty` for async predicates.
+Start with the core features, where a bug would hurt users most. A bug in a
+deep helper only counts if the public API or a real caller can trigger it,
+and if users would notice.
+Fix the bugs you find with the smallest possible change. Never edit existing
+tests. If a fix breaks one, or if the expected behavior is debatable, undo
+it, leave no failing test behind and ask the user. Don't commit, push or
+open issues and pull requests unless the user explicitly asks.
+Write all tests the way this project does: same runner, files, naming and
+shape. The project's usual test command must run them.
+When a property finds a bug, add a unit test for the minimal case reported
+by fast-check, with more realistic values if it still fails for the same
+reason. Check that it fails before the fix. Add no other unit test: if you
+spot a bug yourself, widen the property until fast-check finds it.
+If fast-check is already installed, keep that version. Otherwise add the
+latest as a dev dependency and, before anything else, check that
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
+throwaway test. If it doesn't run or type-check, go back one major version
+at a time until it does, instead of changing the project's configuration.
+Always `await fc.assert(...)`, or failures can go unnoticed.
+Run tests with time and memory limits, as code broken on purpose can loop
+forever. At the end, leave no process running, and remove fast-check if you
+added it and no test uses it.
 
 Find race conditions in this repository by letting fast-check choose the
 order in which promises resolve. Read
-https://fast-check.dev/docs/guides/race-conditions/index.md first. These
-tests need fast-check 4.2 or later: ask before upgrading an older one.
+https://fast-check.dev/docs/guides/race-conditions/index.md first.
 
 1. Look for async code where two operations can overlap: caches, queues,
    locks, retries, load then save, initialization, refresh, cancellation.
@@ -200,32 +214,29 @@ tests need fast-check 4.2 or later: ask before upgrading an older one.
 2. For each, write one sentence that must hold in any order. Good ones: the
    latest call wins, nothing runs twice, the limit is never exceeded, no
    update is lost, every caller gets an answer.
-3. Turn each sentence into a test with that sentence as its title. Take
-   `fc.scheduler()` as `s` and create the code under test and its fakes
-   inside the predicate, since it runs 100 times. Wrap the fake dependency
-   with `s.scheduleFunction(fake)`, start the overlapping calls without
-   awaiting them, run `await s.waitIdle()`, then check the outcome.
+3. Turn each sentence into a property. Take `fc.scheduler()` as `s` and
+   create the code under test and its fakes inside the predicate, since it
+   runs 100 times. Wrap the fake dependency with `s.scheduleFunction(fake)`,
+   start the overlapping calls without awaiting them, run
+   `await s.waitIdle()`, then check the outcome.
 4. `s.scheduleFunction` shuffles when answers come back. To also shuffle
-   when calls start, use `s.schedule(Promise.resolve('save')).then(() =>
-   save())`.
+   when calls start, use
+   `s.schedule(Promise.resolve('save')).then(() => save())`.
 5. No sleeps and no real timers. If the code relies on timers, drive fake
    ones from the scheduler as shown in the guide.
-6. When a test fails, read the order printed in the counterexample and
-   replay it with promises you resolve by hand, without fast-check. It's a
-   bug only if documented usage of the public API can reach that order.
-7. For each bug, add that replay as a plain example test right above the
-   property. Keep both failing. If the behavior is debatable, keep no test
-   and report it as a question.
-8. When a test passes, remove the guard that protects the code (version
-   check, lock, abort) in a disposable copy. Delete the test if it stays
+6. When a property fails, it's a bug only if documented usage of the public
+   API can reach the order printed by fast-check. In the unit test, replay
+   that order with promises you resolve by hand.
+7. When a property passes, remove the guard that protects the code (version
+   check, lock, abort) in a disposable copy. Delete the property if it stays
    green, or if the existing tests already catch that break.
-9. Keep three properties at most. Each one must fit in 40 lines, fakes and
+8. Keep three properties at most. Each one must fit in 40 lines, fakes and
    helpers included, and be clear to someone who has never used fast-check.
 
 Report each bug as a short timeline (who starts, who answers first, what
-ends up wrong), with the promise it breaks and the failing seed. List what
-you dropped and why. Finding no bug is a valid result: say so instead of
-stretching one.
+ended up wrong), with the promise it broke and the fix. List your questions,
+and what you dropped and why. Finding no bug is a valid result: say so
+instead of stretching one.
 ```
 
 ## 4. Stop slow answers from replacing newer ones
@@ -237,34 +248,40 @@ _In our trials: 10 bugs in 4 projects, out of the 6 with something to check._
 ```txt
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
-Don't edit source code: report bugs with a suggested fix and let the user
-decide. Don't commit, push or open issues and pull requests unless the user
-explicitly asks.
-Follow the project's test runner, file layout and naming, and make sure the
-project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
-Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
-`moduleResolution: node`. Remove it at the end if none of the tests you keep
-use it.
-Run tests with a time limit and a memory limit, as code broken on purpose
-can loop forever. Leave no process running.
-Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
-project written with `require`, and always `await
-fc.assert(fc.property(...))`, even when the predicate is async. Only version
-4 needs `fc.asyncProperty` for async predicates.
+Start with the core features, where a bug would hurt users most. A bug in a
+deep helper only counts if the public API or a real caller can trigger it,
+and if users would notice.
+Fix the bugs you find with the smallest possible change. Never edit existing
+tests. If a fix breaks one, or if the expected behavior is debatable, undo
+it, leave no failing test behind and ask the user. Don't commit, push or
+open issues and pull requests unless the user explicitly asks.
+Write all tests the way this project does: same runner, files, naming and
+shape. The project's usual test command must run them.
+When a property finds a bug, add a unit test for the minimal case reported
+by fast-check, with more realistic values if it still fails for the same
+reason. Check that it fails before the fix. Add no other unit test: if you
+spot a bug yourself, widen the property until fast-check finds it.
+If fast-check is already installed, keep that version. Otherwise add the
+latest as a dev dependency and, before anything else, check that
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
+throwaway test. If it doesn't run or type-check, go back one major version
+at a time until it does, instead of changing the project's configuration.
+Always `await fc.assert(...)`, or failures can go unnoticed.
+Run tests with time and memory limits, as code broken on purpose can loop
+forever. At the end, leave no process running, and remove fast-check if you
+added it and no test uses it.
 
 Find the places in this UI where a slow, outdated answer replaces a newer
 one. Use the scheduler of fast-check to choose the order in which answers
 come back. Read https://fast-check.dev/docs/guides/race-conditions/index.md
-first. These tests need fast-check 4.2 or later: ask before upgrading an
-older one.
+first.
 
 1. List components, hooks or composables that load data when a prop, an
    input or a route changes: search boxes, detail pages, filters,
    pagination, async form validation, hand-written `useAsync` helpers. Skip
    the ones already handing that work to a data-fetching library.
-2. For each, write one test titled "should show the answer to the latest
-   request, whatever the order of the answers".
+2. For each, write one property: whatever the order of the answers, the
+   screen ends up showing the answer to the latest request.
 3. Take `fc.scheduler()` as `s` and a generated list of successive inputs.
    Fake the loader with `s.scheduleFunction(async (input) => ...)` so that
    each answer identifies its request. Mount inside the predicate and
@@ -276,22 +293,19 @@ older one.
    debounce, drive the timers from the scheduler as shown in the guide.
 6. Once that works, let some requests fail: an old error must not replace a
    newer answer.
-7. When a test fails, replay the printed order with promises you resolve by
-   hand, without fast-check. It's a bug only if normal usage can reach that
-   order.
-8. For each bug, add that replay as a plain example test right above the
-   property, with two realistic inputs. Keep both failing. If the behavior
-   is debatable, keep no test and report it as a question.
-9. When a test passes, remove the guard (request id, abort, cleanup) in a
-   disposable copy. Delete the test if it stays green, or if the existing
-   tests already catch that break.
-10. Keep three properties at most. Each one must fit in 40 lines, components
-    and helpers included, and be clear to someone who has never used
-    fast-check.
+7. When a property fails, it's a bug only if normal usage can reach the
+   order printed by fast-check. In the unit test, replay that order with
+   promises you resolve by hand and two realistic inputs.
+8. When a property passes, remove the guard (request id, abort, cleanup) in
+   a disposable copy. Delete the property if it stays green, or if the
+   existing tests already catch that break.
+9. Keep three properties at most. Each one must fit in 40 lines, components
+   and helpers included, and be clear to someone who has never used
+   fast-check.
 
-Report each bug as what the user did, what they saw and what they should
-have seen, with the failing seed. List what you dropped and why. Finding no
-bug is a valid result: say so instead of stretching one.
+Report each bug as what the user did, what they saw and what they see now.
+List your questions, and what you dropped and why. Finding no bug is a valid
+result: say so instead of stretching one.
 ```
 
 ## 5. Prove your rewrite changed nothing
@@ -303,21 +317,28 @@ _In our trials, on changes these projects had already merged: 8 regressions stil
 ```txt
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
-Don't edit source code: report bugs with a suggested fix and let the user
-decide. Don't commit, push or open issues and pull requests unless the user
-explicitly asks.
-Follow the project's test runner, file layout and naming, and make sure the
-project's usual test command runs your new tests. If fast-check is missing,
-add it as a dev dependency: version 5, or version 4 if Node is below 22.12,
-Jest runs in CommonJS mode, or TypeScript is below 5.8 or set to
-`moduleResolution: node`. Remove it at the end if none of the tests you keep
-use it.
-Run tests with a time limit and a memory limit, as code broken on purpose
-can loop forever. Leave no process running.
-Use `import * as fc from 'fast-check'`, or `require('fast-check')` in a
-project written with `require`, and always `await
-fc.assert(fc.property(...))`, even when the predicate is async. Only version
-4 needs `fc.asyncProperty` for async predicates.
+Start with the core features, where a bug would hurt users most. A bug in a
+deep helper only counts if the public API or a real caller can trigger it,
+and if users would notice.
+Fix the bugs you find with the smallest possible change. Never edit existing
+tests. If a fix breaks one, or if the expected behavior is debatable, undo
+it, leave no failing test behind and ask the user. Don't commit, push or
+open issues and pull requests unless the user explicitly asks.
+Write all tests the way this project does: same runner, files, naming and
+shape. The project's usual test command must run them.
+When a property finds a bug, add a unit test for the minimal case reported
+by fast-check, with more realistic values if it still fails for the same
+reason. Check that it fails before the fix. Add no other unit test: if you
+spot a bug yourself, widen the property until fast-check finds it.
+If fast-check is already installed, keep that version. Otherwise add the
+latest as a dev dependency and, before anything else, check that
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
+throwaway test. If it doesn't run or type-check, go back one major version
+at a time until it does, instead of changing the project's configuration.
+Always `await fc.assert(...)`, or failures can go unnoticed.
+Run tests with time and memory limits, as code broken on purpose can loop
+forever. At the end, leave no process running, and remove fast-check if you
+added it and no test uses it.
 
 Check that rewritten code still behaves like the code it replaced, by
 sending both the same inputs generated with fast-check
@@ -328,31 +349,33 @@ compared to its merge base.
 1. List the functions whose body changed while their behavior was supposed
    to stay the same. Skip intended behavior changes.
 2. Extract each original with `git show <base>:<path>` into a temporary file
-   next to the current one, so that its imports still work.
-3. Write one test per function: for any input, the old and the new version
-   return the same result or both throw. If they modify their arguments or
-   some state, compare that too. Generate everything the types accept, plus
-   inputs built from the characters, sizes or shapes the changed lines look
-   for.
+   next to the current one, so that its imports still work. Do the same for
+   the helpers it uses if they changed too.
+3. Write one comparison per function: for any input, the old and the new
+   version return the same result or both throw. If they modify their
+   arguments or some state, compare that too. Generate everything the types
+   accept, plus inputs built from the characters, sizes or shapes the
+   changed lines look for.
 4. Run it once with `numRuns: 100_000`. Then break the new version on
-   purpose and check that the comparison notices.
-5. For each difference, replay the counterexample in plain code and say
-   which side matches the docs, types and existing tests: the old one (a
-   regression), the new one (an accidental fix) or neither. Then exclude
-   only that case and run the comparison again.
-6. Turn each regression into one plain example test using the shrunk input.
-   Delete the comparison and the temporary file.
+   purpose in a disposable copy and check that the comparison notices.
+5. For each difference, say which side matches the docs, types and existing
+   tests: the old one (a regression, to fix in the new code), the new one
+   (an accidental fix, to keep) or neither (ask the user). Then exclude only
+   that case and run the comparison again.
+6. For each regression, keep the unit test, plus one property on the new
+   code alone if a simple sentence would have caught it. Delete the
+   comparisons and the temporary files.
 
 Report each difference with the call, the old and new results, your verdict
-and the failing seed. If there's none, report how many inputs were compared
-and the break you used to check the comparison. Finding no difference is a
-valid result: say so instead of stretching one.
+and the fix. If there's none, report how many inputs were compared and the
+break you used to check the comparison. Finding no difference is a valid
+result: say so instead of stretching one.
 ```
 
 ## What to do with the results?
 
-- **Read the plain examples first.** They show each bug without any knowledge of fast-check. If you disagree with one, tell your agent why and drop the test.
-- **Keep both tests once the bug is fixed.** The example documents the bug, the property looks for similar ones.
+- **Start with the unit tests.** They show each bug without any knowledge of fast-check. If you disagree with one, ask your agent to drop it along with its fix.
+- **Keep both tests.** The unit test documents the bug, the property looks for similar ones.
 - **Keep the seed if a property fails later.** fast-check tries new inputs on each run, so it may find something new in your CI. The [test report](/docs/get-started/quick-start/read-test-reports/) contains everything needed to replay the failure.
 
 ## Going further
