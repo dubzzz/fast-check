@@ -389,7 +389,7 @@ With TypeScript 6 and above, the default configuration works with fast-check. Yo
 
 With TypeScript 5.8 and 5.9, set `module` explicitly. When it's missing or set to `commonjs`, TypeScript relies on its legacy `node` mode, which ignores the `exports` field of `package.json`. We recommend one of these configurations:
 
-- `"module": "nodenext"` if Node runs your code directly,
+- `"module": "nodenext"` if Node runs your code directly. If you also set `moduleResolution`, remove it or TypeScript will report `TS5109`.
 - `"module": "esnext"` with `"moduleResolution": "bundler"` if your code goes through a bundler or a tool such as Vitest.
 
 If you still get errors on your imports, look for yours:
