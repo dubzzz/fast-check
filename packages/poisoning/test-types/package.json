@@ -1,0 +1,5 @@
+{
+  "description": "Isolates the fixtures from the package, so that they import it the way users do instead of importing themselves",
+  "private": true,
+  "type": "module"
+}
