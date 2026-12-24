@@ -16,7 +16,7 @@ export class GeneratorArbitrary extends Arbitrary<GeneratorValue> {
   private readonly arbitraryCache = buildStableArbitraryGeneratorCache(naiveIsEqual);
 
   generate(mrng: Random, biasFactor: number | undefined): Value<GeneratorValue> {
-    return buildGeneratorValue(mrng, biasFactor, () => [], this.arbitraryCache);
+    return buildGeneratorValue(mrng.split(), biasFactor, () => [], this.arbitraryCache);
   }
 
   canShrinkWithoutContext(_value: unknown): _value is GeneratorValue {

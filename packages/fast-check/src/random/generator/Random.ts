@@ -1,5 +1,6 @@
 import { uniformBigInt } from 'pure-rand/distribution/uniformBigInt';
 import { uniformInt } from 'pure-rand/distribution/uniformInt';
+import { xorshift128plusFromState } from 'pure-rand/generator/xorshift128plus';
 import type { JumpableRandomGenerator } from 'pure-rand/types/JumpableRandomGenerator';
 
 /**
@@ -25,6 +26,24 @@ export class Random {
    */
   clone(): Random {
     return new Random(this.internalRng);
+  }
+
+  /**
+   * Hand over the current sequence to a new instance, and move the current instance to an unrelated one
+   *
+   * To be used instead of {@link clone} when generating a value holding its own random number generator.
+   * With a clone, the values generated next to it would come from the very same random numbers.
+   *
+   * @internal
+   */
+  split(): Random {
+    const other = this.clone();
+    const rng = this.internalRng;
+    // Without the jump, the new sequence would be derived from the first values of the sequence being handed over.
+    // With only the jump, the new sequence would be the one used by the next run of the property.
+    rng.jump();
+    this.internalRng = xorshift128plusFromState([rng.next(), rng.next(), rng.next(), rng.next()]);
+    return other;
   }
 
   /**

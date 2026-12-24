@@ -13,13 +13,13 @@ beforeEach(beforeEachHook);
 
 describe('SchedulerArbitrary', () => {
   describe('generate', () => {
-    it('should instanciate a SchedulerImplem on generate and clone the random generator', () => {
+    it('should instanciate a SchedulerImplem on generate and split the random generator', () => {
       // Arrange
       const act = vi.fn();
-      const { instance: mrng, clone } = fakeRandom(); // random received by generate (risk to be altered from the outside so we clone it)
+      const { instance: mrng, split } = fakeRandom(); // random received by generate (will be used to generate other values so we split it)
       const { instance: mrng1, clone: clone1 } = fakeRandom(); // random used by the first taskScheduler
       const { instance: mrng2 } = fakeRandom(); // random used by the clone of taskScheduler is needed
-      clone.mockReturnValueOnce(mrng1);
+      split.mockReturnValueOnce(mrng1);
       clone1.mockReturnValueOnce(mrng2);
       const fakeScheduler = {} as SchedulerImplemMock.SchedulerImplem<unknown>;
       const SchedulerImplem = vi.spyOn(SchedulerImplemMock, 'SchedulerImplem');
@@ -38,18 +38,18 @@ describe('SchedulerArbitrary', () => {
         act,
         expect.objectContaining({ clone: expect.any(Function), nextTaskIndex: expect.any(Function) }),
       );
-      expect(clone).toHaveBeenCalledTimes(1);
+      expect(split).toHaveBeenCalledTimes(1);
       expect(clone1).toHaveBeenCalledTimes(1);
     });
 
-    it('should build a taskScheduler pulling random values out of the cloned instance of Random', () => {
+    it('should build a taskScheduler pulling random values out of the instance of Random handed over by split', () => {
       // Arrange
       const act = vi.fn();
       const scheduledTasks = [{}, {}, {}, {}, {}, {}, {}, {}] as ScheduledTask<unknown>[];
-      const { instance: mrng, clone } = fakeRandom();
+      const { instance: mrng, split } = fakeRandom();
       const { instance: mrng1, clone: clone1 } = fakeRandom();
       const { instance: mrng2, nextInt } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
+      split.mockReturnValueOnce(mrng1);
       clone1.mockReturnValueOnce(mrng2);
       const fakeScheduler = {} as SchedulerImplemMock.SchedulerImplem<unknown>;
       const SchedulerImplem = vi.spyOn(SchedulerImplemMock, 'SchedulerImplem');
@@ -72,11 +72,11 @@ describe('SchedulerArbitrary', () => {
       // Arrange
       const act = vi.fn();
       const scheduledTasks = [{}, {}, {}, {}, {}, {}, {}, {}] as ScheduledTask<unknown>[];
-      const { instance: mrng, clone } = fakeRandom();
+      const { instance: mrng, split } = fakeRandom();
       const { instance: mrng1, clone: clone1, nextInt: nextIntOnSource } = fakeRandom();
       const { instance: mrng2, nextInt } = fakeRandom();
       const { instance: mrng3, nextInt: nextIntBis } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
+      split.mockReturnValueOnce(mrng1);
       clone1.mockReturnValueOnce(mrng2).mockReturnValueOnce(mrng3);
       nextInt.mockReturnValueOnce(5).mockReturnValueOnce(2);
       nextIntBis.mockReturnValueOnce(5).mockReturnValueOnce(2);
@@ -126,10 +126,10 @@ describe('SchedulerArbitrary', () => {
     it('should return false even for its own values', () => {
       // Arrange
       const act = vi.fn();
-      const { instance: mrng, clone } = fakeRandom();
+      const { instance: mrng, split } = fakeRandom();
       const { instance: mrng1, clone: clone1 } = fakeRandom();
       const { instance: mrng2 } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
+      split.mockReturnValueOnce(mrng1);
       clone1.mockReturnValueOnce(mrng2);
 
       // Act
@@ -146,10 +146,10 @@ describe('SchedulerArbitrary', () => {
     it('should always shrink to nil', () => {
       // Arrange
       const act = vi.fn();
-      const { instance: mrng, clone } = fakeRandom();
+      const { instance: mrng, split } = fakeRandom();
       const { instance: mrng1, clone: clone1 } = fakeRandom();
       const { instance: mrng2 } = fakeRandom();
-      clone.mockReturnValueOnce(mrng1);
+      split.mockReturnValueOnce(mrng1);
       clone1.mockReturnValueOnce(mrng2);
 
       // Act

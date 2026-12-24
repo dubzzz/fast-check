@@ -44,4 +44,30 @@ describe(`RandomEnough (seed: ${seed})`, () => {
     // Python code: >>> N = 1000 ; print(1 - (2**32 - N)**N / (2**(32*N)))
     expect(numIdenticalValues).toBeLessThanOrEqual(5);
   });
+  it.each<{ name: string; pick: fc.Arbitrary<() => boolean | Promise<boolean>> }>([
+    { name: 'scheduler', pick: fc.scheduler().map((s) => () => isFirstTaskResolvedFirst(s)) },
+    { name: 'gen', pick: fc.gen().map((g) => () => g(fc.boolean)) },
+    { name: 'iterator', pick: fc.iterator(fc.boolean(), { minLength: 1 }).map((it) => () => it.next().value!) },
+  ])('should not link the values following $name to the ones it produces', async ({ pick }) => {
+    const seenCombinations = new Set<string>();
+    await fc.assert(
+      fc.property(pick, fc.boolean(), pick, async (pickA, value, pickB) => {
+        seenCombinations.add([await pickA(), value, await pickB()].join());
+      }),
+      { seed, numRuns: 1000 },
+    );
+    // Each of the 8 combinations has 1 chance over 8 to be selected by each run,
+    // thus the probability to miss at least one of them is lower than: 8 * (7/8)**1000 = 8e-58
+    expect(seenCombinations.size).toBe(8);
+  });
 });
+
+// Helpers
+
+async function isFirstTaskResolvedFirst(s: fc.Scheduler): Promise<boolean> {
+  const resolved: number[] = [];
+  s.schedule(Promise.resolve(1)).then((id) => resolved.push(id));
+  s.schedule(Promise.resolve(2)).then((id) => resolved.push(id));
+  await s.waitIdle();
+  return resolved[0] === 1;
+}
