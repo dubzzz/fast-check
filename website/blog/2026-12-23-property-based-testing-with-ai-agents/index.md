@@ -15,6 +15,8 @@ Your tests check the cases you thought about. Property-based testing looks for t
 
 The first prompt looks for edge cases, the second one for race conditions. Start with the first one: it fits almost any project and only takes a few minutes.
 
+Both work on private code too, whether it's a library, an API or a web app. They tell your agent to keep the tests away from real services, and not to commit or publish anything unless you ask.
+
 ## Do they really find bugs?
 
 We tried earlier versions of these prompts on the same 12 popular open source projects, none of them using property-based testing, and used what we learned to improve them. They uncovered 69 different bugs, and we reproduced each of them without fast-check. Here are four of them:
@@ -24,9 +26,11 @@ We tried earlier versions of these prompts on the same 12 popular open source pr
 - an HTTP client sends the whole file to the server even though the upload was canceled,
 - a form helper says "admin is taken" while the field already contains "alice".
 
+We also ran them on three open source SaaS products with a React front end, the closest we could get to a private codebase. They fixed 26 bugs there. For instance, a search showed the results of the previous one, and a dashboard ignored a filter without telling anyone.
+
 We are not naming the projects, as these bugs may not be fixed yet.
 
-Both prompts share the same rules. The agent fixes the bugs it finds and adds a unit test for each of them. It never edits your existing tests, and it asks you when the right behavior is not obvious. And something only counts as a bug if it breaks a promise made by your documentation, your types or your existing tests, in a way your users could notice.
+Both prompts share the same rules. The agent fixes the bugs it finds and adds a unit test for each of them. It never edits your existing tests, and it asks you when the right behavior is not obvious. And something only counts as a bug if it breaks a promise made by your documentation, your types, your existing tests or your interface, in a way your users could notice.
 
 ## 1. Find the edge cases your tests missed
 
@@ -38,24 +42,31 @@ _In our trials: 46 bugs, with at least one in each of the 12 projects._
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
 Start with the core features, where a bug would hurt users most. A bug in a
-deep helper only counts if the public API or a real caller can trigger it,
-and if users would notice.
+deep helper only counts if a user, the public API or a real caller can
+trigger it, and if users would notice.
+Something is a bug only if it breaks a promise made by the docs, specs,
+types or existing tests, or by what the interface tells its users. If
+nothing settles it, ask the user.
 Fix the bugs you find with the smallest possible change. Never edit existing
 tests. If a fix breaks one, or if the expected behavior is debatable, undo
 it, leave no failing test behind and ask the user. Don't commit, push or
 open issues and pull requests unless the user explicitly asks.
 Write all tests the way this project does: same runner, files, naming and
-shape. The project's usual test command must run them.
+shape. The project's usual test command must run them. They must never reach
+a real service, such as a backend, a database or a payment provider: use
+fakes, the project's own if it has some, and made-up data.
 When a property finds a bug, add a unit test for the minimal case reported
 by fast-check, with more realistic values if it still fails for the same
 reason. Check that it fails before the fix. Add no other unit test: if you
 spot a bug yourself, widen the property until fast-check finds it.
 If fast-check is already installed, keep that version. Otherwise add the
 latest as a dev dependency and, before anything else, check that
-`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
-throwaway test. If it doesn't run or type-check, go back one major version
-at a time until it does, instead of changing the project's configuration.
-Always `await fc.assert(...)`, or failures can go unnoticed.
+`import * as fc from 'fast-check'` and
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` pass in a throwaway
+test. If it doesn't run or type-check, or doesn't support the Node version
+used by the project's CI, go back one major version at a time until it does,
+instead of changing the project's configuration. Always
+`await fc.assert(...)`, or failures can go unnoticed.
 Run tests with time and memory limits, as code broken on purpose can loop
 forever. At the end, leave no process running, and remove fast-check if you
 added it and no test uses it.
@@ -64,23 +75,28 @@ Add a few property-based tests that find real bugs and read like
 documentation, using fast-check
 (https://fast-check.dev/docs/introduction/what-is-property-based-testing/index.md).
 
-1. Shortlist functions with real logic on strings, numbers, dates or
-   collections, starting with the ones behind the core features. Read their
-   docs, types, callers and existing tests. Skip thin wrappers.
+1. Shortlist functions with real logic, starting with the ones behind the
+   core features. In a library, look at the public API. In an app, look at
+   prices, quotas, permissions, dates and time zones, filters and sorting,
+   form validation, state updates, imports and exports. Read their docs,
+   types, callers and existing tests. Skip thin wrappers and components that
+   only display data. If the logic isn't exported, export it as is: never
+   copy it into a test.
 2. For each, write one sentence that must hold for every valid input. Never
    recompute the result the way the source does. Try these ideas, strongest
    first:
    - Functions that work together: decoding an encoded value gives it back
-     (stringify and parse, format and parse, save and load), or two
+     (stringify and parse, save and load, filters and their URL), or two
      functions agree with each other.
-   - What the result owes to its input: nothing gets lost, it stays within
-     bounds, applying the function twice changes nothing.
+   - What the result owes to its input: nothing gets lost, a total matches
+     its lines, it stays within bounds, applying the function twice changes
+     nothing.
    - Inputs with an obvious answer: removing duplicates from a list without
      any returns the same list.
    - A simpler way to get the same result: a slow but obvious version, or
      what the platform already offers.
-   - What is true whatever the input: a distance is never negative. Use it
-     only if nothing stronger fits.
+   - What is true whatever the input: a price is never negative. Use it only
+     if nothing stronger fits.
 3. Turn each sentence into a property. Generate everything the contract
    accepts: add `min`, `max`, `maxLength` or `filter` only when the docs or
    types exclude a value. `fc.string()` only produces printable ASCII: use
@@ -89,9 +105,9 @@ documentation, using fast-check
    `fc.string({ unit: fc.constantFrom(',', '"', '\n', 'a') })` for CSV.
 4. Start with the default options, then try the documented ones, one at a
    time.
-5. When a property fails, it's a bug only if it breaks something the docs,
-   types or existing tests promise. Otherwise correct the sentence, or
-   exclude the value with a one-line comment quoting the documented limit.
+5. When a property fails without breaking a promise, correct the sentence,
+   or exclude the value with a one-line comment quoting the documented
+   limit.
 6. When a property passes, break the source on purpose in a disposable copy.
    Delete the property if it stays green, or if the existing tests already
    catch that break.
@@ -134,24 +150,31 @@ _In our trials: 23 bugs in 8 projects, out of the 9 with something to check._
 You're a coding agent working in the user's repository. If this prompt
 doesn't apply, say why in one line and stop.
 Start with the core features, where a bug would hurt users most. A bug in a
-deep helper only counts if the public API or a real caller can trigger it,
-and if users would notice.
+deep helper only counts if a user, the public API or a real caller can
+trigger it, and if users would notice.
+Something is a bug only if it breaks a promise made by the docs, specs,
+types or existing tests, or by what the interface tells its users. If
+nothing settles it, ask the user.
 Fix the bugs you find with the smallest possible change. Never edit existing
 tests. If a fix breaks one, or if the expected behavior is debatable, undo
 it, leave no failing test behind and ask the user. Don't commit, push or
 open issues and pull requests unless the user explicitly asks.
 Write all tests the way this project does: same runner, files, naming and
-shape. The project's usual test command must run them.
+shape. The project's usual test command must run them. They must never reach
+a real service, such as a backend, a database or a payment provider: use
+fakes, the project's own if it has some, and made-up data.
 When a property finds a bug, add a unit test for the minimal case reported
 by fast-check, with more realistic values if it still fails for the same
 reason. Check that it fails before the fix. Add no other unit test: if you
 spot a bug yourself, widen the property until fast-check finds it.
 If fast-check is already installed, keep that version. Otherwise add the
 latest as a dev dependency and, before anything else, check that
-`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
-throwaway test. If it doesn't run or type-check, go back one major version
-at a time until it does, instead of changing the project's configuration.
-Always `await fc.assert(...)`, or failures can go unnoticed.
+`import * as fc from 'fast-check'` and
+`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` pass in a throwaway
+test. If it doesn't run or type-check, or doesn't support the Node version
+used by the project's CI, go back one major version at a time until it does,
+instead of changing the project's configuration. Always
+`await fc.assert(...)`, or failures can go unnoticed.
 Run tests with time and memory limits, as code broken on purpose can loop
 forever. At the end, leave no process running, and remove fast-check if you
 added it and no test uses it.
@@ -161,24 +184,27 @@ order in which promises resolve. Read
 https://fast-check.dev/docs/guides/race-conditions/index.md first.
 
 1. Look for async code where two operations can overlap. In a UI: search
-   boxes, filters, pagination, detail pages, async form validation.
-   Elsewhere: caches, queues, locks, retries, load then save, refresh,
+   boxes, filters, pagination, detail pages, async form validation,
+   autosave, double clicks, optimistic updates, switching account.
+   Elsewhere: caches, queues, locks, retries, load then save, token refresh,
    cancellation. Prefer code that receives its async dependency, such as a
-   loader, a callback, a storage or a client.
+   loader, a callback, a storage or a client. If it imports its API client
+   instead, mock that client the way the project does.
 2. For each, write one sentence that must hold in any order. Good ones: the
    screen ends up showing the answer to the latest request, an old error
    never replaces a newer answer, nothing runs twice, no update is lost,
    nothing happens after a cancellation.
-3. Turn each sentence into a property. Take `fc.scheduler()` as `s` and
-   create the code under test and its fakes inside the predicate, since it
-   runs 100 times. Wrap the fake dependency with `s.scheduleFunction(fake)`,
-   start the overlapping calls without awaiting them, run
-   `await s.waitIdle()`, then check the outcome.
+3. Turn each sentence into a property. Take `fc.scheduler()` as `s`, the
+   last argument of the property, and create the code under test and its
+   fakes inside the predicate, since it runs 100 times. Wrap the fake
+   dependency with `s.scheduleFunction(fake)`, start the overlapping calls
+   without awaiting them, run `await s.waitIdle()`, then check the outcome.
 4. `s.scheduleFunction` shuffles when answers come back. To also shuffle
    when calls start, use
    `s.schedule(Promise.resolve('save')).then(() => save())`.
-5. For components and hooks, mount and unmount inside the predicate, let the
-   UI flush before checking it, and check that nothing is still loading.
+5. In a UI, test the hook or function that holds the logic rather than a
+   whole component when you can. Mount and unmount inside the predicate, let
+   the UI flush before checking it, and check that nothing is still loading.
    With React, pass `act` to `fc.scheduler({ act })`.
 6. No sleeps and no real timers. If the code relies on timers or debounce,
    drive fake ones from the scheduler as shown in the guide.
