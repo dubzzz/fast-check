@@ -1,14 +1,17 @@
 ---
-title: Strengthen your tests in 3 prompts
+title: Your tests pass. Can they survive these 2 prompts?
+description: Prompts like these found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent. Copy the first one into your coding agent and see what it finds in your code.
 authors: [dubzzz]
 tags: [tips, ai, race-conditions]
 ---
 
-Your tests check the cases you thought about. Bugs hide in the ones you didn't. fast-check is good at finding them, but writing a first property-based test takes some practice. Your coding agent can write it for you.
-
-Here are 3 prompts to copy into the agent of your choice. Start with the first one: it fits almost any project and only takes a few minutes.
+Prompts like these found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent. Copy the first one into your coding agent and see what it finds in your code.
 
 {/* truncate */}
+
+Your tests check the cases you thought about. Bugs hide in the ones you didn't. fast-check is good at finding them, but writing a first property-based test takes some practice. Your coding agent can write it for you.
+
+Here are 2 prompts to get it started: one for edge cases, one for race conditions. Start with the first one: it fits almost any project and only takes a few minutes.
 
 ## Do they really find bugs?
 
@@ -21,13 +24,13 @@ We tried earlier versions of these prompts on the same 12 popular open source pr
 
 We are not naming the projects, as these bugs may not be fixed yet.
 
-All the prompts share the same rules. The agent fixes the bugs it finds and adds a unit test for each of them. It never edits your existing tests, and it asks you when the right behavior is not obvious. And something only counts as a bug if it breaks a promise made by your documentation, your types or your existing tests, in a way your users could notice.
+Both prompts share the same rules. The agent fixes the bugs it finds and adds a unit test for each of them. It never edits your existing tests, and it asks you when the right behavior is not obvious. And something only counts as a bug if it breaks a promise made by your documentation, your types or your existing tests, in a way your users could notice.
 
 ## 1. Find the edge cases your tests missed
 
-**Start with this one.** The agent picks a few functions and writes down what must always be true about them. Then fast-check looks for an input proving it wrong.
+**Start with this one.** The agent picks a few functions and writes down what must always be true about them: what you save can be read back, nothing gets lost, a faster version gives the same result as a simple one... Then fast-check looks for an input proving it wrong.
 
-_In our trials: 36 bugs in 10 of the 12 projects._
+_In our trials: 46 bugs, with at least one in each of the 12 projects._
 
 ```txt
 You're a coding agent working in the user's repository. If this prompt
@@ -62,22 +65,37 @@ documentation, using fast-check
 1. Shortlist functions with real logic on strings, numbers, dates or
    collections, starting with the ones behind the core features. Read their
    docs, types, callers and existing tests. Skip thin wrappers.
-2. For each, write one sentence that must hold for every valid input. Good
-   ones: nothing gets lost, the result stays within bounds, applying it
-   twice changes nothing, two functions agree with each other. Don't
-   recompute the expected value the way the source does.
+2. For each, write one sentence that must hold for every valid input. Never
+   recompute the result the way the source does. Try these ideas, strongest
+   first:
+   - Functions that work together: decoding an encoded value gives it back
+     (stringify and parse, format and parse, save and load), or two
+     functions agree with each other.
+   - What the result owes to its input: nothing gets lost, it stays within
+     bounds, applying the function twice changes nothing.
+   - Inputs with an obvious answer: removing duplicates from a list without
+     any returns the same list.
+   - A simpler way to get the same result: a slow but obvious version, or
+     what the platform already offers.
+   - What is true whatever the input: a distance is never negative. Use it
+     only if nothing stronger fits.
 3. Turn each sentence into a property. Generate everything the contract
    accepts: add `min`, `max`, `maxLength` or `filter` only when the docs or
-   types exclude a value.
-4. When a property fails, it's a bug only if it breaks something the docs,
-   types or existing tests promise. Otherwise correct the sentence, not the
-   generator.
-5. When a property passes, break the source on purpose in a disposable copy.
+   types exclude a value. `fc.string()` only produces printable ASCII: use
+   `fc.string({ unit: 'binary' })` when any text is accepted, and also try
+   strings made of the characters the code treats as special, such as
+   `fc.string({ unit: fc.constantFrom(',', '"', '\n', 'a') })` for CSV.
+4. Start with the default options, then try the documented ones, one at a
+   time.
+5. When a property fails, it's a bug only if it breaks something the docs,
+   types or existing tests promise. Otherwise correct the sentence, or
+   exclude the value with a one-line comment quoting the documented limit.
+6. When a property passes, break the source on purpose in a disposable copy.
    Delete the property if it stays green, or if the existing tests already
    catch that break.
-6. Keep five properties at most. Each one must fit in 40 lines, helpers
-   included, check one idea and be clear to someone who has never used
-   fast-check.
+7. Keep five properties at most, and favor the ones that found a bug. Each
+   one must fit in 40 lines, helpers included, check one idea and be clear
+   to someone who has never used fast-check.
 
 Report each bug with the exact call, the results before and after the fix,
 the promise it broke and who is affected. List your questions, and what you
@@ -104,73 +122,7 @@ it('should parse back any time it wrote, in every locale', async () => {
 
 The first test explains the bug. The second one keeps trying other times and locales.
 
-## 2. Check that your data survives a round trip
-
-Use it if your project saves, exports or sends data: files, URLs, forms, local storage... What you read back should be what you wrote.
-
-_In our trials: 17 bugs in 9 of the 12 projects._
-
-```txt
-You're a coding agent working in the user's repository. If this prompt
-doesn't apply, say why in one line and stop.
-Start with the core features, where a bug would hurt users most. A bug in a
-deep helper only counts if the public API or a real caller can trigger it,
-and if users would notice.
-Fix the bugs you find with the smallest possible change. Never edit existing
-tests. If a fix breaks one, or if the expected behavior is debatable, undo
-it, leave no failing test behind and ask the user. Don't commit, push or
-open issues and pull requests unless the user explicitly asks.
-Write all tests the way this project does: same runner, files, naming and
-shape. The project's usual test command must run them.
-When a property finds a bug, add a unit test for the minimal case reported
-by fast-check, with more realistic values if it still fails for the same
-reason. Check that it fails before the fix. Add no other unit test: if you
-spot a bug yourself, widen the property until fast-check finds it.
-If fast-check is already installed, keep that version. Otherwise add the
-latest as a dev dependency and, before anything else, check that
-`await fc.assert(fc.property(fc.nat(), (n) => n >= 0))` passes in a
-throwaway test. If it doesn't run or type-check, go back one major version
-at a time until it does, instead of changing the project's configuration.
-Always `await fc.assert(...)`, or failures can go unnoticed.
-Run tests with time and memory limits, as code broken on purpose can loop
-forever. At the end, leave no process running, and remove fast-check if you
-added it and no test uses it.
-
-Check that data survives a round trip through this repository's code, using
-fast-check
-(https://fast-check.dev/docs/introduction/what-is-property-based-testing/index.md).
-
-1. Find pairs that should undo each other: parse and stringify, encode and
-   decode, serialize and deserialize, format and parse, save and load, URL
-   or form state. Read what the docs promise to preserve and what they
-   openly drop.
-2. Write one property per pair with default options: decoding an encoded
-   value gives back the same value. Generate values, not encoded text, in
-   the simplest shape that holds real data.
-3. `fc.string()` only produces printable ASCII. When the format accepts any
-   text, use `fc.string({ unit: 'binary' })`. Add a second generator made of
-   the characters the format treats as special, for example
-   `fc.string({ unit: fc.constantFrom(',', '"', '\n', ' ', 'a') })` for CSV.
-4. Then try the documented options that change the encoding, one option per
-   property. Never mix several options in one property.
-5. When a property fails, it's a bug only if the docs, types or existing
-   tests promise to preserve that value. Otherwise exclude it from the
-   generator with a one-line comment quoting the documented limit.
-6. When a property passes, break the source on purpose in a disposable copy.
-   Delete the property if it stays green, or if the existing tests already
-   catch that break.
-7. Keep three properties at most, and favor the ones that found a bug. Each
-   one must fit in 40 lines, helpers included, and be clear to someone who
-   has never used fast-check. If a generator needs more than two exclusions,
-   test a simpler shape of data instead.
-
-Report each bug with the value, its encoded form, what came back before and
-after the fix, and the promise it broke. List your questions, and what you
-excluded and why. Finding no bug is a valid result: say so instead of
-stretching one.
-```
-
-## 3. Shake out race conditions
+## 2. Shake out race conditions
 
 Use it if your UI loads data while users type or navigate, or if your code has caches, queues, retries or anything saving in the background. When answers come back in an unexpected order, users see the wrong result or lose an update. You will rarely notice it on a fast connection, but fast-check can try the answers in any order.
 
@@ -259,6 +211,6 @@ Prompts are great for a first try. If you want your agent to keep these habits e
 npx skills add dubzzz/fast-check --skill javascript-testing-expert
 ```
 
-And if you want to understand what the agent wrote, have a look at [what property-based testing is](/docs/introduction/what-is-property-based-testing/) and at our guide on [race conditions](/docs/guides/race-conditions/).
+And if you want to understand what the agent wrote, have a look at [what property-based testing is](/docs/introduction/what-is-property-based-testing/) and at our guide on [race conditions](/docs/guides/race-conditions/). The ideas listed in the first prompt come from [Find the best properties for Property Based Testing](https://medium.com/@nicolasdubien/find-the-best-properties-for-property-based-testing-ee2ed9d442e1).
 
 Did one of these prompts find a bug in your project? [Tell us about it](https://github.com/dubzzz/fast-check/discussions)!
