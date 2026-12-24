@@ -12,7 +12,7 @@ Here are 3 prompts to copy into the agent of your choice. Start with the first o
 
 ## Do they really find bugs?
 
-We tried each of these prompts on the same 12 popular open source projects, none of them using fast-check, and refined the wording along the way. They uncovered 69 different bugs, and we reproduced each of them without fast-check. Here are four of them:
+We tried earlier versions of these prompts on the same 12 popular open source projects, none of them using fast-check, and used what we learned to improve them. They uncovered 69 different bugs, and we reproduced each of them without fast-check. Here are four of them:
 
 - a date library reads 3 PM back as 3 AM when the time is written in Japanese,
 - a CSV library moves a character from one cell to the next, without reporting any error,
@@ -235,8 +235,8 @@ https://fast-check.dev/docs/guides/race-conditions/index.md first.
    id, version check, lock, abort) in a disposable copy. Delete the property
    if it stays green, or if the existing tests already catch that break.
 9. Keep five properties at most. Each one must fit in 40 lines, fakes,
-   components and helpers included, and be clear to someone who has never
-   used fast-check.
+   components and helpers included, check one idea and be clear to someone
+   who has never used fast-check.
 
 Report each bug as a short timeline (what the user or caller did, which
 answer came first, what ended up wrong), with the promise it broke and the
@@ -248,6 +248,7 @@ valid result: say so instead of stretching one.
 
 - **Start with the unit tests.** They show each bug without any knowledge of fast-check. If you disagree with one, ask your agent to drop it along with its fix.
 - **Keep both tests.** The unit test documents the bug, the property looks for similar ones.
+- **Run the same prompt again.** The agent doesn't look at the same places each time. On one project, two runs of the first prompt fixed 2 and 6 bugs, with only one in common.
 - **Keep the seed if a property fails later.** fast-check tries new inputs on each run, so it may find something new in your CI. The [test report](/docs/get-started/quick-start/read-test-reports/) contains everything needed to replay the failure.
 
 ## Going further
