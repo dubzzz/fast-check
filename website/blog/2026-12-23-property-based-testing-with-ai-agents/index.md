@@ -1,6 +1,5 @@
 ---
-title: Turn your AI agent into a bug hunter in 2 prompts
-title_meta: 'Property-based testing: turn your AI agent into a bug hunter'
+title: Turn AI agents into bug hunters with property-based testing
 description: 2 prompts to find edge cases and race conditions with property-based testing. Similar ones found bugs in all 12 open source projects we tried.
 authors: [dubzzz]
 tags: [tips, ai, race-conditions]
