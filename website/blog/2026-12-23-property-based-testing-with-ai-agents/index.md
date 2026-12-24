@@ -1,21 +1,23 @@
 ---
 title: Turn AI agents into bug hunters with property-based testing
-description: 2 prompts to find edge cases and race conditions with property-based testing. Similar ones found bugs in all 12 open source projects we tried.
+description: Two prompts to find the bugs your tests missed with property-based testing. We ran them on major open source projects and some of the bugs were serious.
 authors: [dubzzz]
 tags: [tips, ai, race-conditions]
 ---
 
-Your AI agent can write tests. With property-based testing, it can also hunt bugs. Copy the first of these 2 prompts into your agent and see what it finds in your code. Similar prompts found bugs in all 12 popular open source projects we tried, from dates read wrong to canceled uploads still sent.
+Your tests pass. Maybe nobody has tried the right input yet.
+
+Paste one of these two prompts into your AI agent and let it hunt for you. They are great starters for property-based testing. We ran them on major open source projects that had no property-based tests, and they found real bugs. Some were serious, like data silently lost or canceled uploads sent anyway.
 
 {/* truncate */}
 
-Your tests check the cases you thought about. Bugs hide in the others. That's where property-based testing helps: you describe what must always be true, and fast-check tries to break it. Writing a first property takes some practice, but your agent can do it for you.
+Your tests check the cases you thought about. Property-based testing looks for the others. You describe what must always be true, and fast-check tries many inputs to break it. Writing a first property takes some practice, but your agent can do it for you.
 
 The first prompt looks for edge cases, the second one for race conditions. Start with the first one: it fits almost any project and only takes a few minutes.
 
 ## Do they really find bugs?
 
-We tried earlier versions of these prompts on the same 12 popular open source projects, none of them using fast-check, and used what we learned to improve them. They uncovered 69 different bugs, and we reproduced each of them without fast-check. Here are four of them:
+We tried earlier versions of these prompts on the same 12 popular open source projects, none of them using property-based testing, and used what we learned to improve them. They uncovered 69 different bugs, and we reproduced each of them without fast-check. Here are four of them:
 
 - a date library reads 3 PM back as 3 AM when the time is written in Japanese,
 - a CSV library moves a character from one cell to the next, without reporting any error,
