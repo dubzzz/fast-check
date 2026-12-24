@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { assertNoPoisoning, restoreGlobals } from '../src/main.js';
 
 const options = {
-  ignoredRootRegex: /(__vitest_worker__|__vitest_mocker__|AbortController|Symbol\(undici\.globalDispatcher\.\d+\))/,
+  ignoredRootRegex: /(__vitest_worker__|__vitest_mocker__|AbortController)/,
 };
 
 describe('assertNoPoisoning', () => {
@@ -11,6 +11,33 @@ describe('assertNoPoisoning', () => {
     expect(() => assertNoPoisoning(options)).not.toThrow();
     restoreGlobals(options);
     expect(() => assertNoPoisoning(options)).not.toThrow();
+  });
+
+  it('should not throw any Error if reading globals makes the runtime define others', async () => {
+    // Arrange
+    const lazy = new Proxy(
+      { key: 'value' },
+      {
+        getOwnPropertyDescriptor: (target, key) => {
+          // Mimics Node: reading globalThis.FormData defines a non-configurable global for undici
+          (globalThis as any).definedByLazy = 'Hello';
+          return Reflect.getOwnPropertyDescriptor(target, key);
+        },
+      },
+    );
+    (globalThis as any).lazy = lazy;
+    vi.resetModules();
+
+    // Act / Assert
+    try {
+      const freshPackage = await import('../src/main.js');
+      expect(() => freshPackage.assertNoPoisoning(options)).not.toThrow();
+      freshPackage.restoreGlobals(options);
+      expect((globalThis as any).definedByLazy).toBe('Hello');
+    } finally {
+      delete (globalThis as any).lazy;
+      delete (globalThis as any).definedByLazy;
+    }
   });
 
   it('should throw an Error if new global appeared and be able to revert the change', () => {
