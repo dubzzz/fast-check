@@ -2,6 +2,9 @@ import { captureAllGlobals } from './internals/CaptureAllGlobals.js';
 import { shouldIgnoreGlobal, shouldIgnoreProperty } from './internals/FilterNonEligibleDiffs.js';
 import { trackDiffsOnGlobals } from './internals/TrackDiffsOnGlobal.js';
 
+// Reading a global may be enough for the runtime to define others: Node defines the ones of undici when reading FormData.
+// The first capture gets all of them defined, so that the second one does not miss any.
+captureAllGlobals();
 const initialGlobals = captureAllGlobals();
 
 /**
