@@ -128,6 +128,11 @@ describe(`NoRegression`, () => {
       ),
     );
   });
+  it('stringMatching (i flag)', async () => {
+    await expectPropertyToThrowErrorMatchingSnapshot(
+      fc.property(fc.stringMatching(/^#(?:[0-9a-f]{3}){1,2} [a-z]+ \w+[^a-z\s]$/i), (v) => testFunc(v)),
+    );
+  });
   it('stringMatching (u flag)', async () => {
     await expectPropertyToThrowErrorMatchingSnapshot(
       fc.property(

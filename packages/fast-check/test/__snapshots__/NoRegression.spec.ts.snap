@@ -4597,6 +4597,23 @@ Execution summary:
 . . [32m√[0m ["CB"]]
 `;
 
+exports[`NoRegression > stringMatching (i flag) 1`] = `
+[Error: Property failed after 1 tests
+{ seed: 42, path: "0:0:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: ["#00a a a\\u0000"]
+Shrunk 7 time(s)
+
+Execution summary:
+[31m×[0m ["#22f s jA\\u0010"]
+. [31m×[0m ["#02f s jA\\u0010"]
+. . [31m×[0m ["#00f s jA\\u0010"]
+. . . [31m×[0m ["#00a s jA\\u0010"]
+. . . . [31m×[0m ["#00a a jA\\u0010"]
+. . . . . [31m×[0m ["#00a a A\\u0010"]
+. . . . . . [31m×[0m ["#00a a a\\u0010"]
+. . . . . . . [31m×[0m ["#00a a a\\u0000"]]
+`;
+
 exports[`NoRegression > stringMatching (no flag) 1`] = `
 [Error: Property failed after 3 tests
 { seed: 42, path: "2:0:0:0:0:0:0", endOnFailure: true }

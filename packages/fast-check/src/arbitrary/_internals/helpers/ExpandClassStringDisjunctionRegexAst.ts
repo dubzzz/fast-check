@@ -1,7 +1,12 @@
 import { stringify } from '../../../utils/stringify.js';
 import type { GraphemeRange } from '../data/GraphemeRanges.js';
 import type { RegexToken } from './TokenizeRegex.js';
-import { classSetOperands, unicodeSetsClassRanges, unicodeSetsClassSource } from './UnicodePropertyArbitraryHelper.js';
+import {
+  classSetOperands,
+  stringCharacter,
+  unicodeSetsClassRanges,
+  unicodeSetsClassSource,
+} from './UnicodePropertyArbitraryHelper.js';
 
 type AlternativeRegexToken = Extract<RegexToken, { type: 'Alternative' }>;
 type CharacterRegexToken = Extract<RegexToken, { type: 'Character' }>;
@@ -41,7 +46,8 @@ function classStrings(astNode: RegexToken): StringAlternativeRegexToken[] {
 
 function stringValue(string: StringAlternativeRegexToken): string {
   let value = '';
-  for (const n of string.elements) {
+  for (const element of string.elements) {
+    const n = stringCharacter(element);
     if (n.type !== 'Character') {
       throw new Error(`Unexpected member of a string of \\q{...}! Received: ${stringify(n)}`);
     }
@@ -50,7 +56,7 @@ function stringValue(string: StringAlternativeRegexToken): string {
   return value;
 }
 
-function rangeToken([min, max]: GraphemeRange): RegexToken {
+export function rangeToken([min, max]: GraphemeRange): RegexToken {
   const minToken: CharacterRegexToken = { type: 'Character', value: min };
   return min === max
     ? minToken
