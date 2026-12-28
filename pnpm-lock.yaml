@@ -217,8 +217,8 @@ importers:
         specifier: ^10.1.0
         version: 10.1.0
       knip:
-        specifier: ^6.58.0
-        version: 6.58.0
+        specifier: ^6.59.0
+        version: 6.59.0
       oxfmt:
         specifier: ^0.84.0
         version: 0.84.0
@@ -7760,8 +7760,8 @@ packages:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
     engines: {node: '>=6'}
 
-  knip@6.58.0:
-    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
+  knip@6.59.0:
+    resolution: {integrity: sha512-go++yOJs8hIFiCAz/XqazSyreUFOhv/daDOVhSqv6eL3P0ZI6iSHqRq7NneMVmuflP3HnZoOlCGoR++1ZzE9qw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -19749,7 +19749,7 @@ snapshots:
 
   kleur@3.0.3: {}
 
-  knip@6.58.0:
+  knip@6.59.0:
     dependencies:
       formatly: 0.14.0
       get-tsconfig: 4.14.8
