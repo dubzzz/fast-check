@@ -72,6 +72,8 @@ jobs:
             run: node --run knip
           - name: Check dependency trust and deduplication
             run: pnpm dedupe --check --ignore-scripts
+          - name: Check dependency permissions
+            run: pnpm permissions check
           - name: Typecheck
             run: |
               sed -i '/"compilerOptions": {/a\    "paths": { "fast-check": ["../packages/fast-check/src/fast-check.ts"] },' playground/tsconfig.json
