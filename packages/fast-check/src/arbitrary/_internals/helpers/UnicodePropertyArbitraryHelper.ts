@@ -171,6 +171,14 @@ export function classSetOperands(astNode: ClassSetOperation): RegexToken[] {
   return operands.reverse();
 }
 
+/**
+ * With the flag i, addMissingCases replaces the characters of the strings \q{...} by classes holding all their cases.
+ * These cases are ordered so the first one can stand for all of them: \q{ab} and \q{AB} are both seen as \q{AB}.
+ */
+export function stringCharacter(astNode: RegexToken): RegexToken {
+  return astNode.type === 'CharacterClass' ? astNode.elements[0] : astNode;
+}
+
 export function unicodeSetsClassSource(astNode: RegexToken): string {
   switch (astNode.type) {
     case 'Character':
@@ -191,7 +199,7 @@ export function unicodeSetsClassSource(astNode: RegexToken): string {
       break; // . cannot be part of a class
     case 'ClassStringDisjunction': {
       const strings = astNode.alternatives.map((string) =>
-        string.elements.map((n) => unicodeSetsClassSource(n)).join(''),
+        string.elements.map((n) => unicodeSetsClassSource(stringCharacter(n))).join(''),
       );
       return `\\q{${strings.join('|')}}`;
     }

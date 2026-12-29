@@ -5,6 +5,7 @@ import { stringMatching } from './stringMatching.js';
 import {
   assertProduceCorrectValues,
   assertProduceSameValueGivenSameSeed,
+  assertProduceSomeSpecificValues,
 } from './__test-helpers__/ArbitraryAssertions.js';
 import { RegexesOfInterest } from './_internals/helpers/__test-helpers__/RegexesOfInterest.js';
 
@@ -64,6 +65,42 @@ describe('stringMatching (integration)', () => {
     await assertProduceCorrectValues(() => arb, isCorrect, { extraParameters, assertParameters: { numRuns: 1 } });
   });
 
+  it.each([
+    { regex: /^[ßſı\u212a]$/i }, // letters with another case in Unicode, but not for this regex
+    { regex: /^[^\W\d_a-rt-z]$/i }, // only s and S
+    { regex: /^[^\W\d_a-rt-z]$/iu }, // only s, S and ſ
+    { regex: /^[^\0-\ud7ff\ue000-\uffff]$/i }, // only lone surrogates
+    { regex: /^\P{Lu}{50}$/iv }, // excluding upper cases also excludes the lower cases having one
+    { regex: /^[[a-c]--[AB]]$/iv }, // only c and C
+    { regex: /^[\q{ab|cd}--\q{AB}]$/iv }, // only cd, in any case
+  ])('should only produce correct values for the case-insensitive regex $regex', async ({ regex }) => {
+    const arb = stringMatching(regex);
+    const isCorrect = (value: string) => matches(regex, value);
+    await assertProduceCorrectValues(() => arb, isCorrect);
+  });
+
+  it.each([
+    { regex: /^a$/i, expected: 'a' },
+    { regex: /^a$/i, expected: 'A' },
+    { regex: /^s$/iu, expected: 'ſ' },
+    { regex: /^𐐀$/iu, expected: '𐐨' },
+    { regex: /^\p{Lu}$/iu, expected: 'é' },
+    { regex: /^[\q{ab|cd}--\q{AB}]$/iv, expected: 'cD' },
+    { regex: /^[\p{Emoji_Keycap_Sequence}a]$/iv, expected: 'A' },
+    { regex: /^[\p{Emoji_Keycap_Sequence}a]$/iv, expected: '1\uFE0F\u20E3' },
+  ])('should be able to produce $expected for the case-insensitive regex $regex', async ({ regex, expected }) => {
+    await assertProduceSomeSpecificValues(
+      () => stringMatching(regex),
+      (value) => value === expected,
+    );
+  });
+
+  it('should not favor the rare cases of the letters of a range', async () => {
+    const values = await fc.sample(stringMatching(/^[a-z]{10}$/iu), { numRuns: 100, seed: 42 });
+    const numRare = [...values.join('')].filter((c) => c === 'ſ' || c === '\u212a').length;
+    expect(numRare).toBeLessThan(200); // 2 out of 54 characters, but they would be half of them if chosen as often as a-z
+  });
+
   it('should count maxLength in UTF-16 code units without the u and v flags', async () => {
     await assertProduceCorrectValues(
       () => stringMatching(/^(?:a|😀)*$/, { maxLength: 2 }),
@@ -71,7 +108,7 @@ describe('stringMatching (integration)', () => {
     );
   });
 
-  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }])(
+  it.each([{ regex: /[^\s\S]/ }, { regex: /[^\0-\uFFFF]/ }, { regex: /[^\p{Any}]/u }, { regex: /[^\0-@[-\uFFFF]/i }])(
     'should reject the negated class matching no character in $regex',
     ({ regex }) => {
       expect(() => stringMatching(regex)).toThrowError(/No character matches/);
@@ -197,7 +234,7 @@ function regexBasedOnChunks(): fc.Arbitrary<Extra> {
           // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions#advanced_searching_with_flags
           d: fc.boolean(), // indices
           g: fc.boolean(), // global
-          // i: fc.boolean(), // case-insensitive
+          i: fc.boolean(), // case-insensitive
           m: fc.boolean(), // multiline for ^ and $
           s: fc.boolean(), // multiline for .
           u: fc.boolean(), // unicode
@@ -205,9 +242,9 @@ function regexBasedOnChunks(): fc.Arbitrary<Extra> {
         })
         .map(
           (flags) =>
-            `${flags.d && supportFlagD ? 'd' : ''}${flags.g ? 'g' : ''}${flags.m ? 'm' : ''}${flags.s ? 's' : ''}${
-              flags.u ? 'u' : ''
-            }`,
+            `${flags.d && supportFlagD ? 'd' : ''}${flags.g ? 'g' : ''}${flags.i ? 'i' : ''}${flags.m ? 'm' : ''}${
+              flags.s ? 's' : ''
+            }${flags.u ? 'u' : ''}`,
         ),
     })
     .map(({ disjunctions, flags }) => {

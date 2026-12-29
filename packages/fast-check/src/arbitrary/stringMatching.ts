@@ -1,5 +1,6 @@
 import type { Arbitrary } from '../check/arbitrary/definition/Arbitrary.js';
 import { stringify } from '../utils/stringify.js';
+import { addMissingCases } from './_internals/helpers/AddMissingCasesRegexAst.js';
 import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_internals/helpers/CharacterClassRanges.js';
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
@@ -240,14 +241,14 @@ export function stringMatching(
     // Supported:
     //   d - generate indices for substring matches
     //   g - all matches, not limited to first match
+    //   i - case-insensitive
     //   m - multiline
     //   s - dot matches newline character
     //   u - unicode support
     //   v - unicode sets support
     // Not supported:
-    //   i - case-insensitive
     //   y - search at the exact position in the text or sticky mode
-    if (flag !== 'd' && flag !== 'g' && flag !== 'm' && flag !== 's' && flag !== 'u' && flag !== 'v') {
+    if (flag !== 'd' && flag !== 'g' && flag !== 'i' && flag !== 'm' && flag !== 's' && flag !== 'u' && flag !== 'v') {
       throw new Error(`Unable to use "stringMatching" against a regex using the flag ${flag}`);
     }
   }
@@ -258,7 +259,10 @@ export function stringMatching(
     dotAll: regex.dotAll,
     unicode: regex.unicode || regex.unicodeSets,
   };
-  const tokens = tokenizeRegex(regex);
+  const rawTokens = tokenizeRegex(regex);
+  const tokens = regex.ignoreCase
+    ? addMissingCases(rawTokens, regex.unicodeSets ? 'v' : regex.unicode ? 'u' : '')
+    : rawTokens;
   const regexRootToken = clampRegexAst(
     addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
     maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
