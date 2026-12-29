@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 slug: /guides/
-description: Techniques that go beyond a single property — fake data libraries, model-based testing, race conditions and fuzzing loops.
+description: Techniques that go beyond a single property — fake data libraries, model-based testing, race conditions, fuzzing loops and recipes for popular frameworks.
 ---
 
 # Guides
@@ -15,6 +15,7 @@ Each page solves a different class of problem that cannot be expressed cleanly a
 - **Race conditions** — when the bug is not in what your async code does but in which order its callbacks resolve. fast-check's scheduler lets you deterministically explore those interleavings.
 - **Detect race conditions** — a step-by-step tutorial on race conditions, writing a failing test and refining it iteration after iteration.
 - **Fuzzing** — when you want to keep hunting for counterexamples across runs or beyond the default budget, turning fast-check into a continuous fuzz loop rather than a CI gate.
+- **Frameworks and libraries** — short recipes showing how fast-check fits alongside React, MSW, Express, supertest, Zod and Effect, with pointers to open source projects already doing it.
 
 :::tip[Want a hands-on walkthrough on race conditions?]
 [Race conditions](/docs/guides/race-conditions/) is the reference. If you would rather learn by writing a failing test step by step, the [Detect race conditions tutorial](/docs/guides/detect-race-conditions/), right after it in this section, covers the same ground interactively.
