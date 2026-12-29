@@ -85,15 +85,24 @@ export const RegexesOfInterest: {
 
   // Octal
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\125/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // matches 'U' ; tokenized as decimal instead of octal
+  { regex: /\125/, invalidInUnicodeMode: true }, // matches 'U'
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /\1/, invalidInUnicodeMode: true },
   // @ts-expect-error Referencing non-existing group in Regex
-  { regex: /\1000/, invalidInUnicodeMode: true, unsupportedByStringMatching: true, skipAstComparison: true }, // in non-unicode: \100 then 0 ; matches '@0' ; tokenized as decimal instead of octal
+  { regex: /\1000/, invalidInUnicodeMode: true }, // in non-unicode: \100 then 0 ; matches '@0'
   // @ts-expect-error Referencing non-existing group in Regex
   // oxlint-disable-next-line no-control-regex
   { regex: /(a)\2/, invalidInUnicodeMode: true }, // in non-unicode: \2 is considered as an octal
+  ...[
+    '\\377', // matches U+00FF
+    '\\400', // \40 then 0 ; matches ' 0'
+    '\\012', // matches '\n'
+    '\\08', // \0 then 8
+    '\\18', // \1 then 8
+    '\\8', // matches '8'
+    '[\\18]', // \1 or 8
+  ].map((source) => ({ regex: new RegExp(`^${source}$`), invalidInUnicodeMode: true })),
 
   // Classes
   { regex: /\w/ },
