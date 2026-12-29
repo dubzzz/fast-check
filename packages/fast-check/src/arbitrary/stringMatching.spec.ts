@@ -78,6 +78,13 @@ describe('stringMatching (integration)', () => {
     },
   );
 
+  it.each([{ regex: /a^$b/ }, { regex: /a^b/m }])(
+    'should reject the anchors that no string can satisfy in $regex',
+    ({ regex }) => {
+      expect(() => stringMatching(regex)).toThrowError(/Unable to satisfy the anchors/);
+    },
+  );
+
   it.each([{ regex: /[[a-z]&&[0-9]]/v }, { regex: /[[\q{ab}]--\q{ab}]/v }])(
     'should reject the class relying on the syntax specific to unicode sets mode but matching nothing in $regex',
     ({ regex }) => {
@@ -141,6 +148,8 @@ function hardcodedRegex(): fc.Arbitrary<Extra> {
     { regex: /^https?:\/\/(www\.)?github\.com\/[A-Za-z0-9]+$/ },
     // Twitter profile
     { regex: /^https?:\/\/twitter.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/ },
+    // Markdown code block
+    { regex: /^```[\s\S]*?^```$/m },
     // Emojis
     { regex: /^\p{Emoji}+$/u },
     // Non-emojis

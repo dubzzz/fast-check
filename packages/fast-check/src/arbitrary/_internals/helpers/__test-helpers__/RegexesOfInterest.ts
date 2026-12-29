@@ -182,7 +182,12 @@ export const RegexesOfInterest: {
   { regex: /(^|a)(b|$)/ },
   { regex: /(a|^)($|b)/ },
   { regex: /a^$b/, unmatchable: true }, // no match possible!
-  { regex: /a*^$b*/, unsupportedByStringMatching: true }, // matches '', but not 'aa', seems equivalent to /^$/ ; not supported for now, considered to be a malformed regex
+  { regex: /a*^$b*/ }, // matches '', but not 'aa', equivalent to /^$/
+  { regex: /(a?)^b$(c?)/ },
+  { regex: /^(\d+(\.|$)){4}/ }, // only the last repetition can reach the end
+  { regex: /((^|,)\w*){3}/ }, // only the first repetition can follow the start, except if the ones before are empty
+  { regex: /[\s\S]*^a$[\s\S]*/m }, // a line anywhere with /m, the whole string without it
+  { regex: /(?:^\w*$\n?)+/m }, // several lines with /m, one line without it
   { regex: /\^ab\$/ },
   { regex: /^$/ },
 

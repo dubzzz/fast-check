@@ -4,6 +4,7 @@ import { digitChars, negatedClassRanges, spaceChars, wordChars } from './_intern
 import { clampRegexAst } from './_internals/helpers/ClampRegexAst.js';
 import { expandClassStringDisjunctions } from './_internals/helpers/ExpandClassStringDisjunctionRegexAst.js';
 import type { SizeForArbitrary } from './_internals/helpers/MaxLengthFromMinLength.js';
+import { moveAnchorsToEdges } from './_internals/helpers/MoveAnchorsToEdgesRegexAst.js';
 import { addMissingDotStar } from './_internals/helpers/SanitizeRegexAst.js';
 import { assertUnmappable } from './_internals/helpers/SharedUnmapperError.js';
 import { stringUnit } from './_internals/StringUnitArbitrary.js';
@@ -260,7 +261,7 @@ export function stringMatching(
   };
   const tokens = tokenizeRegex(regex);
   const regexRootToken = clampRegexAst(
-    addMissingDotStar(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens),
+    addMissingDotStar(moveAnchorsToEdges(regex.unicodeSets ? expandClassStringDisjunctions(tokens) : tokens, flags)),
     maxLength !== undefined ? maxLength : Number.POSITIVE_INFINITY,
     flags.multiline,
   );
