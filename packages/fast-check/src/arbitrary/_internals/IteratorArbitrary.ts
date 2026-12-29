@@ -44,6 +44,7 @@ export class IteratorArbitrary<T> extends Arbitrary<IteratorObject<T, undefined>
   generate(mrng: Random, biasFactor: number | undefined): Value<IteratorObject<T, undefined>> {
     const appliedBiasFactor = biasFactor !== undefined && mrng.nextInt(1, biasFactor) === 1 ? biasFactor : undefined;
     const targetLength = this.drawTargetLength(mrng);
+    const producerMrng = mrng.split();
     const enrichedProducer = () => {
       const seenValues: T[] | null = this.history ? [] : null;
       let numSeenValues = 0;
@@ -57,7 +58,7 @@ export class IteratorArbitrary<T> extends Arbitrary<IteratorObject<T, undefined>
           yield value;
         }
       };
-      const s = g(this.arb, mrng.clone());
+      const s = g(this.arb, producerMrng.clone());
       return Object.defineProperties(s, {
         toString: {
           value: () =>

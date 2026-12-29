@@ -26,7 +26,7 @@ export class SchedulerArbitrary<TMetaData> extends Arbitrary<Scheduler<TMetaData
   }
 
   generate(mrng: Random, _biasFactor: number | undefined): Value<Scheduler<TMetaData>> {
-    return new Value(new SchedulerImplem<TMetaData>(this.act, buildNextTaskIndex(mrng.clone())), undefined);
+    return new Value(new SchedulerImplem<TMetaData>(this.act, buildNextTaskIndex(mrng.split())), undefined);
   }
 
   canShrinkWithoutContext(_value: unknown): _value is Scheduler<TMetaData> {
