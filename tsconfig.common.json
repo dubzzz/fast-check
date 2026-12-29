@@ -27,6 +27,7 @@
       "@fast-check/jest/worker": ["./packages/jest/src/jest-fast-check-worker.ts"],
       "@fast-check/packaged": ["./packages/packaged/src/packaged.ts"],
       "@fast-check/poisoning": ["./packages/poisoning/src/main.ts"],
+      "@fast-check/unicode": ["./packages/unicode/src/main.ts"],
       "@fast-check/vitest": ["./packages/vitest/src/vitest-fast-check.ts"],
       "@fast-check/worker": ["./packages/worker/src/main.ts"]
     }
