@@ -3,7 +3,7 @@ import { promises as fs } from 'fs';
 import { promisify } from 'util';
 import { execFile as _execFile } from 'child_process';
 import type { afterEach, beforeEach } from 'vitest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const execFile = promisify(_execFile);
 
@@ -16,6 +16,14 @@ declare const afterAllVi: typeof afterAll;
 declare const beforeEachVi: typeof beforeEach;
 declare const afterEachVi: typeof afterEach;
 declare const expectVi: typeof expect;
+declare const itVi: (name: string, fn: (context: RandomContext) => void) => void;
+
+// Typings of `random` from the context of Vitest (since vitest@5.2.0),
+// declared locally to keep compiling against versions of Vitest not offering them
+type RandomContext = { random: { draw: <T>(label: string, source: _fc.Arbitrary<T>) => T } };
+
+// Random adapters are only supported since vitest@5.2.0
+const supportsRandomAdapter = 'addRandomAdapter' in vi;
 
 const generatedTestsDirectoryName = '.test-artifacts';
 const generatedTestsDirectory = path.join(import.meta.dirname, '..', generatedTestsDirectoryName);
@@ -482,6 +490,77 @@ describe.each<DescribeOptions>([
       expect(out).toContain('Expect 2 to equal 1');
       expect(out).toContain('Property failed after 1 tests');
     });
+
+    it.concurrent(`should give access to the expect of the context with ${runnerName}`, async () => {
+      // Arrange
+      const specDirectory = await writeToFile(runnerName, () => {
+        runner('local expect', ({ expect: localExpect }) => {
+          localExpect(1).toBe(1);
+        });
+      });
+
+      // Act
+      const out = await runSpec(specDirectory);
+
+      // Assert
+      expectPass(out);
+    });
+  });
+
+  describe.skipIf(!supportsRandomAdapter)('random.draw', () => {
+    it.concurrent(`should draw values from arbitraries with ${runnerName}`, async () => {
+      // Arrange
+      const specDirectory = await writeToFile(runnerName, () => {
+        runner('draw', (context) => {
+          const { random } = context as unknown as RandomContext;
+          const values = random.draw('values', fc.array(fc.nat()));
+          expectVi(values).toSatisfy(Array.isArray);
+          expectVi(values).toSatisfy((vs: unknown[]) => vs.every((v) => Number.isInteger(v)));
+        });
+      });
+
+      // Act
+      const out = await runSpec(specDirectory);
+
+      // Assert
+      expectPass(out);
+    });
+
+    it.concurrent(`should shrink values drawn from arbitraries with ${runnerName}`, async () => {
+      // Arrange
+      const specDirectory = await writeToFile(runnerName, () => {
+        runner('draw', { repeats: 99, shrink: true } as object, (context) => {
+          const { random } = context as unknown as RandomContext;
+          const amounts = random.draw('amounts', fc.array(fc.integer({ min: -100, max: 100 })));
+          expectVi(amounts.filter((amount) => amount >= -3)).toEqual(amounts);
+        });
+      });
+
+      // Act
+      const out = await runSpec(specDirectory);
+
+      // Assert
+      expectFail(out);
+      expect(out).toContain('expected [] to deeply equal [ -4 ]');
+    });
+
+    it.concurrent(`should draw values from arbitraries with it of vitest when using ${runnerName}`, async () => {
+      // Arrange
+      const specDirectory = await writeToFile(runnerName, () => {
+        describeVi('suite', () => {
+          itVi('draw', ({ random }) => {
+            const values = random.draw('values', fc.array(fc.nat()));
+            expectVi(values).toSatisfy(Array.isArray);
+          });
+        });
+      });
+
+      // Act
+      const out = await runSpec(specDirectory);
+
+      // Assert
+      expectPass(out);
+    });
   });
 });
 
@@ -503,7 +582,7 @@ async function writeToFile(runner: 'test' | 'it', fileContent: () => void): Prom
       : (testCode: string) => testCode;
   const importFromFastCheckVitest = `import {${runner} as runner} from '@fast-check/vitest';\n`;
   const specContent =
-    "import {describe,describe as describeVi,afterAll as afterAllVi,beforeEach as beforeEachVi,afterEach as afterEachVi,expect as expectVi} from 'vitest';\n" +
+    "import {describe,describe as describeVi,it as itVi,afterAll as afterAllVi,beforeEach as beforeEachVi,afterEach as afterEachVi,expect as expectVi} from 'vitest';\n" +
     "import * as fc from 'fast-check';\n" +
     importFromFastCheckVitest +
     wrapInDescribeIfNeeded(

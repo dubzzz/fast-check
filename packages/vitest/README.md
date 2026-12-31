@@ -88,6 +88,24 @@ Please note that the properties accepted by `@fast-check/vitest` as input can ei
 
 Vitest's `beforeEach` and `afterEach` hooks are natively integrated into predicates. They are called respectively before and after each execution of the predicate. If a predicate runs _n_ times, `beforeEach` will be called _n_ times before it and `afterEach` _n_ times after it. The only caveat is that cleanup functions returned by `beforeEach` on the first predicate execution are deferred until the end of the test, as they are handled by vitest's own teardown mechanism. All other cleanups run between predicate executions as expected.
 
+### Seeded random values of Vitest (experimental)
+
+Since Vitest 5.2, each test comes with a seeded random source of its own: `context.random` ([more](https://main.vitest.dev/guide/seeded-tests/random-values)). Importing `@fast-check/vitest` registers an adapter, so that arbitraries of fast-check can be passed to `random.draw`:
+
+```javascript
+import { test, fc } from '@fast-check/vitest';
+import { expect } from 'vitest';
+
+test('every refund is paid', { repeats: 99, shrink: true }, ({ random }) => {
+  const amounts = random.draw('amounts', fc.array(fc.integer({ min: -100, max: 100 })));
+  expect(refund(amounts)).toEqual(amounts);
+});
+```
+
+Values drawn this way are seeded by Vitest (`--seed`), failures can be replayed with the command printed by Vitest, and shrinking relies on the shrinkers of fast-check.
+
+The adapter gets registered when `@fast-check/vitest` is imported. If a test file only imports `fast-check`, add `import '@fast-check/vitest'` to one of your `setupFiles`. Random adapters are still experimental on Vitest's side.
+
 ### Advanced
 
 If you want to forward custom parameters to fast-check, `test.prop` accepts an optional `fc.Parameters` ([more](https://fast-check.dev/docs/reference/runners/#assert)).

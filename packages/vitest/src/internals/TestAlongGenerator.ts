@@ -14,6 +14,19 @@ type Sig2 = [name: string | Function, fn?: TestFunction<ExtraContext>, options?:
 // oxlint-disable-next-line typescript/no-unsafe-function-type
 type Sig3 = [name: string | Function, options?: TestCollectorOptions, fn?: TestFunction<ExtraContext>];
 
+/**
+ * Enrich the context of Vitest with `g`
+ *
+ * Vitest defines some properties of its context as non-enumerable getters (eg.: `random`, `expect`).
+ * As a spread would drop them, we copy the descriptors of all the properties instead.
+ */
+function withGenerator<TContext extends object>(context: TContext, g: GeneratorValue): TContext & ExtraContext {
+  return Object.defineProperties({} as TContext & ExtraContext, {
+    ...Object.getOwnPropertyDescriptors(context),
+    g: { value: g, configurable: true, enumerable: true, writable: true },
+  });
+}
+
 function isSig1OrSig2(args: Sig1 | Sig2 | Sig3): args is Sig1 | Sig2 {
   return typeof args[1] === 'function' || (args[1] === undefined && args[2] === undefined);
 }
@@ -48,7 +61,7 @@ function taskCollectorBuilder(this: any, ...args: Sig1 | Sig2 | Sig3) {
                     },
                     { values: () => g.values() },
                   );
-                  return Promise.resolve(fn({ ...context, g: refinedG }));
+                  return Promise.resolve(fn(withGenerator(context, refinedG)));
                 }),
                 parameters,
               );
