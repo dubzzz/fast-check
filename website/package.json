@@ -32,7 +32,7 @@
     "@docusaurus/theme-classic": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@mdx-js/react": "^3.1.1",
+    "@mdx-js/react": "^3.2.0",
     "@types/lodash": "^4.17.28",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
