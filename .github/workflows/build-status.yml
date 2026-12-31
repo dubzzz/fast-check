@@ -436,6 +436,9 @@ jobs:
               TS_VERSION: latest
             run: &check_types |
               pnpm --package "typescript@${TS_VERSION}" dlx tsc --noEmit --skipLibCheck --strict --module NodeNext --moduleResolution NodeNext packages/*/test-types/*.cts packages/*/test-types/*.mts
+              # Some projects ignore "exports" when looking for types. But a package importing itself never does, so the
+              # fixtures of fast-check cannot detect missing types: the ones of the packages depending on it can.
+              pnpm --package "typescript@${TS_VERSION}" dlx tsc --noEmit --skipLibCheck --strict --module ESNext --moduleResolution Bundler --resolvePackageJsonExports false packages/*/test-types/*.cts packages/*/test-types/*.mts
           # Various intermediate versions of Typescript (if any required)
           # Minimal requirement for TypeScript
           - name: Check types (TypeScript 5.8)
