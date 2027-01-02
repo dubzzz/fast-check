@@ -88,9 +88,9 @@ describe('stringMatching (integration)', () => {
 
 // Helpers
 
-// Node 26+ misses some /u matches ending with a class before $, a leading ^ avoids it
-// See https://github.com/nodejs/node/issues/68197, not fixed as of v26.15.0 and v27.0.0-alpha.0.3.0
-const nodeMissingSomeUnicodeMatches = Number(process.versions.node.split('.')[0]) >= 26;
+// Node 26 misses some /u matches ending with a class before $, a leading ^ avoids it
+// See https://github.com/nodejs/node/issues/68197, V8 fix not backported to Node 26 as of v26.15.1
+const nodeMissingSomeUnicodeMatches = Number(process.versions.node.split('.')[0]) === 26;
 
 function matches(regex: RegExp, value: string): boolean {
   const source =
